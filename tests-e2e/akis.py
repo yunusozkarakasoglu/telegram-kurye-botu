@@ -913,6 +913,61 @@ def senaryo_iptal_hakedis(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
     T.ok("kurye kazancında iptal tutarı > 0", float(kz.get("iptal_tl") or 0) > 0, str(kz.get("iptal_tl")))
 
 
+def senaryo_toplu_odeme(api: Api, o: dict[str, Oturum]) -> None:
+    """Toplu "ödendi" işaretleme: restoran (kendi paketleri) + yönetici (global)."""
+    T.bolum("TOPLU ÖDEME · ÖDENDİ İŞARETLEME")
+    admin, rest, k1 = o["admin"], o["rest"], o["k1"]
+    rest2 = api.giris(PHONES[REST2])
+
+    def odeme_ozet(token):
+        d = api.cagir("GET", "/api/restoran/odemeler?range=all", token=token)
+        return d.get("ozet") or {}
+
+    once = odeme_ozet(rest.token)
+    T.ok("başlangıçta ödenmemiş var", int(once.get("odenmeyen_adet") or 0) > 0, str(once.get("odenmeyen_adet")))
+
+    # 1) Kurye bazlı toplu işaretleme (kendi restoranı)
+    kuryeler = (api.cagir("GET", "/api/restoran/odemeler?range=all", token=rest.token).get("kuryeler") or [])
+    hedef = next((k for k in kuryeler if (k.get("odenmeyen") or 0) > 0), None)
+    if hedef:
+        r = api.cagir("POST", "/api/restoran/odeme", {"courier": hedef["courier"], "all": True}, token=rest.token)
+        T.ok("kurye bazlı toplu işaretlendi", int(r.get("count") or 0) == int(hedef["odenmeyen"]),
+             f"count={r.get('count')} beklenen={hedef['odenmeyen']}")
+        d2 = api.cagir("GET", f"/api/restoran/odemeler/kurye?courier={hedef['courier']}&range=all", token=rest.token)
+        T.ok("kurye dökümünde kalan 0", int((d2.get("ozet") or {}).get("kalan_tl") or 0) == 0,
+             str((d2.get("ozet") or {}).get("kalan_tl")))
+
+    # 2) Tekrar çağrı zararsız (idempotent)
+    tekrar = api.cagir("POST", "/api/restoran/odeme", {"courier": hedef["courier"] if hedef else 0, "all": True}, token=rest.token)
+    T.ok("tekrar işaretleme 0 kayıt değiştirir", int(tekrar.get("count") or 0) == 0, str(tekrar.get("count")))
+
+    # 3) Owner izolasyonu: restoran2 "all" dese bile yalnız kendi paketlerini işaretler
+    o2_once = (api.cagir("GET", "/api/restoran/odemeler?range=all", token=rest.token).get("ozet") or {})
+    api.cagir("POST", "/api/restoran/odeme", {"all": True}, token=rest2.token)
+    o2_sonra = (api.cagir("GET", "/api/restoran/odemeler?range=all", token=rest.token).get("ozet") or {})
+    T.ok("diğer restoran bizim ödemelerimizi değiştirmez",
+         int(o2_sonra.get("odenen_adet") or 0) == int(o2_once.get("odenen_adet") or 0),
+         f"{o2_once.get('odenen_adet')} → {o2_sonra.get('odenen_adet')}")
+
+    # 4) Seçim yok + all yok → 422
+    bos = api.cagir("POST", "/api/restoran/odeme", {}, token=rest.token, bekle_hata=True)
+    T.esit("seçimsiz istek reddedilir", 422, bos.get("_status"))
+
+    # 5) Yönetici global toplu işaretleme
+    oncesi = api.cagir("GET", "/api/yonetim/odemeler", token=admin.token).get("items") or []
+    if oncesi:
+        ra = api.cagir("POST", "/api/yonetim/odeme", {"all": True}, token=admin.token)
+        T.ok("yönetici toplu işaretledi", int(ra.get("count") or 0) >= 1, str(ra.get("count")))
+        sonrasi = api.cagir("GET", "/api/yonetim/odemeler", token=admin.token).get("items") or []
+        T.ok("ödeme listesi azaldı", len(sonrasi) < len(oncesi), f"{len(oncesi)} → {len(sonrasi)}")
+
+    # 6) Yetki
+    y1 = api.cagir("POST", "/api/restoran/odeme", {"all": True}, token=k1.token, bekle_hata=True)
+    T.esit("kurye restoran ödeme ucunu kullanamaz", 403, y1.get("_status"))
+    y2 = api.cagir("POST", "/api/yonetim/odeme", {"all": True}, token=rest.token, bekle_hata=True)
+    T.esit("restoran yönetici ödeme ucunu kullanamaz", 403, y2.get("_status"))
+
+
 def senaryo_rapor_filtre(api: Api, o: dict[str, Oturum]) -> None:
     """Rapor filtre aralıkları (Bugün/Bu hafta/Bu ay/Tüm/Aralık) + kurye ödeme dökümü."""
     T.bolum("RAPOR · FİLTRE ARALIKLARI + KURYE ÖDEME DÖKÜMÜ")
@@ -1231,6 +1286,7 @@ def main() -> int:
     senaryo_bolge_senkron(api, oturumlar)
     senaryo_destek(api, oturumlar)
     senaryo_iptal_hakedis(api, oturumlar, baglam)
+    senaryo_toplu_odeme(api, oturumlar)
     senaryo_rapor_filtre(api, oturumlar)
     senaryo_saha(api, oturumlar)
     senaryo_restoran_konum(api, oturumlar, baglam)

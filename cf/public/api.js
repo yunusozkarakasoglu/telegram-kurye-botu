@@ -436,6 +436,7 @@
     iptalOnizleme: function (paketId) { return req('GET', '/api/restoran/iptal-onizleme?paket=' + encodeURIComponent(paketId)); },
     restoranRapor: function (aralik) { return req('GET', '/api/restoran/rapor' + aralikQs(aralik)); },
     destek: function () { return req('GET', '/api/destek'); },
+    restoranOdemeToplu: function (arg) { return req('POST', '/api/restoran/odeme', arg || {}); },
     restoranOdemeler: function (aralik) { return req('GET', '/api/restoran/odemeler' + aralikQs(aralik)); },
     restoranKuryeOdeme: function (courier, aralik) {
       return req('GET', '/api/restoran/odemeler/kurye?courier=' + encodeURIComponent(courier) + aralikQs(aralik).replace('?', '&'));
@@ -482,6 +483,7 @@
         return req('GET', '/api/yonetim/siparisler' + (q.length ? '?' + q.join('&') : ''));
       }
       if (what === 'rapor') return req('GET', '/api/yonetim/rapor' + (arg && arg.date ? '?date=' + encodeURIComponent(arg.date) : ''));
+      if (what === 'odemeToplu') return req('POST', '/api/yonetim/odeme', arg || {});
       if (what === 'gunSonu') return req('GET', '/api/yonetim/gun-sonu' + (arg && arg.date ? '?date=' + encodeURIComponent(arg.date) : ''));
       if (what === 'gunSonuGonder') return req('POST', '/api/yonetim/gun-sonu/gonder', arg || {});
       if (what === 'mesaj') return req('POST', '/api/yonetim/mesaj', arg || {});
@@ -552,7 +554,7 @@
     }
   };
   ['oturum', 'havuz', 'kabul', 'atamaKarar', 'notEkle', 'kmGir', 'teslim', 'iptal', 'aktar', 'paketlerim', 'gecmis',
-    'kazanc', 'talepVer', 'kuryeTalep', 'restoranKuryeler', 'atamalar', 'atamaAc', 'atamaDurum', 'atamaIptal', 'atamaTeklif', 'atamaAl', 'iptaller', 'iptalTamam', 'iptalOnizleme', 'restoranRapor', 'restoranOdemeler', 'restoranKuryeOdeme', 'destek', 'paketlerimRestoran', 'profil', 'durum', 'durumOzet', 'kayit', 'sistem', 'aktarimKuryeler', 'aktarimTeklifler', 'aktarimKarar', 'aktarTumu', 'bildirimler', 'bildirimOkundu', 'bildirimTemizle', 'odeme', 'giris', 'girisKullanicilar', 'pinDurum', 'pinOlustur', 'pinDogrula', 'pinDegistir', 'yonetim'].forEach(function (m) {
+    'kazanc', 'talepVer', 'kuryeTalep', 'restoranKuryeler', 'atamalar', 'atamaAc', 'atamaDurum', 'atamaIptal', 'atamaTeklif', 'atamaAl', 'iptaller', 'iptalTamam', 'iptalOnizleme', 'restoranRapor', 'restoranOdemeler', 'restoranKuryeOdeme', 'restoranOdemeToplu', 'destek', 'paketlerimRestoran', 'profil', 'durum', 'durumOzet', 'kayit', 'sistem', 'aktarimKuryeler', 'aktarimTeklifler', 'aktarimKarar', 'aktarTumu', 'bildirimler', 'bildirimOkundu', 'bildirimTemizle', 'odeme', 'giris', 'girisKullanicilar', 'pinDurum', 'pinOlustur', 'pinDogrula', 'pinDegistir', 'yonetim'].forEach(function (m) {
       Api[m] = function () {
         var a = Array.prototype.slice.call(arguments);
         var target = mode === 'real' ? real : mock;

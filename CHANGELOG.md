@@ -3,6 +3,9 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v214 — 28.11.2026
+- **Toplu “ödendi” işaretleme**: restoran kurye ödeme dökümünde ve yönetici Ödemeler sayfasında tek dokunuş (onay pencereli). `POST /api/restoran/odeme` (kendi paketleri; kurye/aralık/seçim) · `POST /api/yonetim/odeme` (global). Yalnız ödenmemiş + ödeme konusu (teslim + iptal hakedişi) işaretlenir; tekrar çağrı zararsız.
+
 ## v213 — 28.11.2026
 - **Kurallar → İptal durumları** metnine **paket iptali + 10 dk hakediş** kuralları eklendi (alınmadı 0 · <10 dk 0 · 10+ dk taban ücret · kurye/müşteri kapıda iptali tam hakediş). Yönetici düzenleyebilir; hakediş yine koddan (`ops.cancelEarning`) hesaplanır.
 

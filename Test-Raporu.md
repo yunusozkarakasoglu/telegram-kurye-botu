@@ -1134,3 +1134,17 @@ Bu yüzden ekran artık **iki tutarlı satır** gösteriyor: `34 = teslim 23 + i
 | Canlı mevcut kurulum | ✔ `settings.rule_iptal` migrate edildi (633 → 962 karakter, `changes: 1`) |
 | Kod uyumu | ✔ `ops.cancelEarning`: alınmadı 0 · <10 dk 0 · 10+ dk `tariff[0]` · kurye iptali tam |
 | e2e | ✔ 4 metin testi · **289/289 PASS** · deploy `f8fdf0c8` (v213) |
+
+### Toplu "ödendi" işaretleme (28.11.2026, v214)
+
+| Kontrol | Sonuç |
+|---|---|
+| Restoran kurye dökümü | ✔ “✔ Tümünü ödendi işaretle (2) · 300 TL” → tıklayınca kartlar 33/33/0, Kalan 0 TL, rapor yenilendi |
+| Yönetici Ödemeler | ✔ “✔ Tümünü ödendi işaretle (N)” + onay (“Hayır / Evet, işaretle”) |
+| Uçlar | ✔ `POST /api/restoran/odeme` · `POST /api/yonetim/odeme` |
+| Kapsam | ✔ ödeme konusu = teslim + iptal hakedişi · yalnız ödenmemiş → **idempotent** (2. çağrı `count=0`) |
+| Owner izolasyonu | ✔ restoran2 “all” dese bile başka restoranın ödemesi değişmiyor (`3 → 3`) |
+| Seçimsiz istek | ✔ **422** |
+| Yetki | ✔ kurye → restoran ucu **403** · restoran → yönetici ucu **403** |
+
+**e2e:** 299/299 PASS (TOPLU ÖDEME senaryosu: 10 test) · cron 9/9 · tutarlılık TEMİZ · deploy `485143a9` (v214)

@@ -2,6 +2,7 @@ import { Bot } from "./core";
 import type { Account, Env, PackageRow } from "./types";
 import { authenticate, HttpError, identity, verifyInitData } from "./auth";
 import { adminRoutes } from "./apiadmin";
+import { topluOdeme } from "./odemeler";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
 export { json, fail } from "./apidto";
 import * as apiCourier from "./apicourier";
@@ -891,6 +892,22 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
           odendi: r.payment_received === 1,
         })),
       });
+    }
+
+    // Restoran: toplu "ödendi" işaretleme (kurye dökümü / aralık / seçili paketler)
+    if (path === "/restoran/odeme" && method === "POST") {
+      if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const body = await readBody(request);
+      const aralik = body.from || body.to ? aralikCoz(url, bot.now()) : null;
+      const r = await topluOdeme(bot, {
+        owner: user.id,
+        courier: Number(body.courier || 0) || undefined,
+        ids: Array.isArray(body.ids) ? body.ids : undefined,
+        all: body.all === true,
+        from: aralik ? aralik.start : undefined,
+        to: aralik ? aralik.end : undefined,
+      });
+      return r.ok ? json({ ok: true, count: r.count }) : fail(r.error || "Kaydedilemedi", 422, "invalid");
     }
 
     // Restoran: claim'i iptal et

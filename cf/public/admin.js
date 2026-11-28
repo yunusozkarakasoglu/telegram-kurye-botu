@@ -1227,7 +1227,28 @@
             '<button class="sm ' + (group === 'restaurant' ? 'p' : '') + '" data-og2="restaurant">Restorana göre</button>' +
             '<button class="sm ' + (group === 'courier' ? 'p' : '') + '" data-og2="courier">Kuryeye göre</button>' +
             '<button class="p" id="od-ref" style="padding:10px 16px">↻ Yenile</button></div>' +
+            (rows.length ? '<div class="filters" style="margin-bottom:8px">' +
+              '<button class="sm" id="od-hepsi" style="border-color:rgba(52,211,153,.5);color:#34d399">✔ Tümünü ödendi işaretle (' + rows.length + ')</button>' +
+              '</div>' : '') +
             '<p class="note">Toplam tahsil edilmemiş: <b>' + money(sum) + '</b> · ' + rows.length + ' paket</p>' + table);
+          var hepsiBtn = $('od-hepsi');
+          if (hepsiBtn) hepsiBtn.onclick = function () {
+            var sh = UI.openSheet('<h2>Tümünü ödendi işaretle</h2>' +
+              '<p><b>' + rows.length + ' paket</b> · <b>' + money(sum) + '</b> ödendi olarak işaretlenecek.</p>' +
+              '<p class="note">Yalnız bu listedeki (filtre uygulanmış) paketler etkilenir.</p>' +
+              '<div class="acts" style="gap:8px;flex-wrap:nowrap">' +
+                '<button class="g" id="oh-no" style="flex:1">Hayır</button>' +
+                '<button class="p" id="oh-yes" style="flex:1">Evet, işaretle</button></div>');
+            sh.querySelector('#oh-no').onclick = function () { UI.closeSheet(); };
+            sh.querySelector('#oh-yes').onclick = function () {
+              UI.closeSheet();
+              API.yonetim('odemeToplu', { ids: rows.map(function (x) { return x.id; }), all: true })
+                .then(function (r) {
+                  UI.toast((r.count || 0) + ' paket ödendi işaretlendi', 'success');
+                  load(true);
+                }).catch(function (e) { UI.toast(e.message || 'İşaretlenemedi', 'error'); });
+            };
+          };
           $('oq').value = q;
           $('oq').oninput = function () { q = ($('oq').value || '').toLocaleLowerCase('tr'); draw(); };
           $('od-ref').onclick = function () { this.disabled = true; this.textContent = 'Yükleniyor…'; load(true); };

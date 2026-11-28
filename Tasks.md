@@ -27,6 +27,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v214 — toplu “ödendi” işaretleme**: `odemeler.ts → topluOdeme()` · `POST /api/restoran/odeme` (kurye/aralık/seçim/all, owner izolasyonu) · `POST /api/yonetim/odeme` (global) · restoran kurye dökümünde ve yönetici Ödemeler'de tek dokunuş (onaylı) · e2e **TOPLU ÖDEME** 10 test · 299/299.
 - [x] **v213 — İptal hakediş kuralları metni**: **Sistem → Kurallar → İptal durumları** alanına paket iptali + 10 dk kuralları (alınmadı 0 · <10 dk 0 · 10+ dk taban · kapıda iptal tam) · `RULE_DEFAULTS` + canlı `settings` migrate · altında “hesap koddan” notu · e2e 4 metin testi (289/289).
 - [x] **v212 — iptal hakedişi ödeme tabanı**: iptal olup hakedişi olan paketler restoran ödeme özetine/dökümüne, kurye kazanç toplamına ve `rapor.ciro_tl`'ye dahil · kurye “ödenmeyen” (tüm restoranlar) ile restoran (kendi paketleri) farkı **not olarak eklendi** · e2e **İPTAL HAKEDİŞİ** senaryosu (6 test) · 285/285.
 - [x] **v208-211 — hesap tutarlılığı + rapor filtreleri**: ödeme tipi **“Ödendi” → “Online”** (canlıda 9 kayıt migrate) · **Paket/Km = toplam km / toplam paket** · ödeme kartları **Paket(=teslim) · Ödendi · Ödenmedi · Toplam tutar · Kalan** · **⚙ Filtre** çubuğu + sheet (**Bugün · Bu hafta · Bu ay · Tüm zamanlar · Aralık seç**) · kurye **kart** satırı (x/y ödendi · N ödenmedi · TL) + **kurye ödeme döküm sayfası** (Ödenmeyen/Tümü) · e2e **277/277**.

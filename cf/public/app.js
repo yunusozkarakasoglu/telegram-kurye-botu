@@ -1420,6 +1420,9 @@
         '<div class="rp-grid two">' +
           kart('Toplam tutar', money(o.toplam_tl || 0)) + kart('Kalan', money(o.kalan_tl || 0)) +
         '</div>' +
+        ((o.odenmeyen || 0) > 0
+          ? '<button class="p od-hepsi" id="od-hepsi">✔ Tümünü ödendi işaretle (' + o.odenmeyen + ')' +
+            '<span>' + money(o.kalan_tl || 0) + '</span></button>' : '') +
         '<div class="seg two" style="margin:10px 2px 8px">' +
           '<button data-odf="odenmeyen" class="on">Ödenmeyen (' + (o.odenmeyen || 0) + ')</button>' +
           '<button data-odf="tumu">Tümü (' + (o.paket || 0) + ')</button>' +
@@ -1428,6 +1431,17 @@
         { full: true }
       );
       sh.querySelector('#od-back').onclick = function () { UI.closeSheet(); };
+      var hepsi = sh.querySelector('#od-hepsi');
+      if (hepsi) hepsi.onclick = function () {
+        hepsi.disabled = true;
+        API.restoranOdemeToplu({ courier: courier, from: aralik.from, to: aralik.to, all: true })
+          .then(function (r) {
+            UI.closeSheet();
+            UI.toast((r.count || 0) + ' paket ödendi olarak işaretlendi', 'success');
+            renderRestRapor();
+          })
+          .catch(function (e) { hepsi.disabled = false; UI.toast(e.message || 'İşaretlenemedi', 'error'); });
+      };
       function liste(filtre) {
         var items = paketler.filter(function (p) { return filtre === 'tumu' || !p.odendi; });
         sh.querySelector('#od-list').innerHTML = items.length ? items.map(function (p) {

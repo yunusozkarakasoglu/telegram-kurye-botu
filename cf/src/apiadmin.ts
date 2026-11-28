@@ -2,6 +2,7 @@ import { Bot } from "./core";
 import type { Account } from "./types";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
 import { makePinHash, validPin } from "./pin";
+import { topluOdeme } from "./odemeler";
 import { RULE_DEFAULTS } from "./constants";
 import { validPhone } from "./util";
 import * as accept from "./accept";
@@ -303,6 +304,21 @@ export async function adminRoutes(
     }
     await bot.db.run("UPDATE notifications SET delivered=? WHERE id=?", delivered, notifId);
     return json({ ok: true, count: rows.length, delivered });
+  }
+
+  // ---------- toplu ödeme işaretleme (yönetici) ----------
+  if (path === "/yonetim/odeme" && method === "POST") {
+    const body = await readBody(request);
+    const from = Number(body.from || 0) || undefined;
+    const to = Number(body.to || 0) || undefined;
+    const r = await topluOdeme(bot, {
+      owner: Number(body.owner || 0) || undefined,
+      courier: Number(body.courier || 0) || undefined,
+      ids: Array.isArray(body.ids) ? body.ids : undefined,
+      all: body.all === true,
+      from, to,
+    });
+    return r.ok ? json({ ok: true, count: r.count }) : fail(r.error || "Kaydedilemedi", 422, "invalid");
   }
 
   // ---------- Saha (canlı) — yönetici ana ekranı ----------

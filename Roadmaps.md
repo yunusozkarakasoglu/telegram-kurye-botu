@@ -4,8 +4,8 @@
 > `~/Masaüstü/Kurye-Flow-Mobil/Roadmaps.md` (PackOn Express, Faz 2-6).
 > Burada yalnız acil düzeltmeler yapılır.
 >
-> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `f8fdf0c8` / asset **v213**, e2e **289/289** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
-> **Sıradaki sıra (kullanıcı onayı):** (1) Roadmaps temizliği → (2) **toplu “ödendi” işaretleme** → (3) **kesintisiz saha (#16)** → (4) optimizasyon (#17).
+> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `485143a9` / asset **v214**, e2e **299/299** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
+> **Sıradaki sıra (kullanıcı onayı):** ~~(1) Roadmaps temizliği~~ ✅ → ~~(2) toplu “ödendi” işaretleme~~ ✅ (v214) → **(3) kesintisiz saha (#16)** → (4) optimizasyon (#17).
 > **Sıradaki odak:** PackOn Express Faz 2 (Süper Admin paneli).
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
