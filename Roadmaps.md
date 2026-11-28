@@ -4,7 +4,8 @@
 > `~/Masaüstü/Kurye-Flow-Mobil/Roadmaps.md` (PackOn Express, Faz 2-6).
 > Burada yalnız acil düzeltmeler yapılır.
 >
-> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre çubuğu/sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** kapandı; canlı `f8fdf0c8` / asset **v213**, e2e **289/289** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
+> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `f8fdf0c8` / asset **v213**, e2e **289/289** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
+> **Sıradaki sıra (kullanıcı onayı):** (1) Roadmaps temizliği → (2) **toplu “ödendi” işaretleme** → (3) **kesintisiz saha (#16)** → (4) optimizasyon (#17).
 > **Sıradaki odak:** PackOn Express Faz 2 (Süper Admin paneli).
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
@@ -15,9 +16,9 @@
 6. **Tamamlandı — QR/PIN ile kurye atama + iptal hakediş:** kurye seçimi kaldırıldı; restoranda **“QR ile Ekle”** (Bölge+Ödeme → QR) · kurye QR okutur / kodu girer → **atomik** sahiplenme · QR ekranında yeşil “kabul etti” + 5 sn geri sayım · iptalde kuryeye **TAMAM'a kadar sabit bildirim** (0–10 dk 0, 10+ taban, kurye iptali tam) · header'da SVG QR ikonu. Kanıt: `Test-Raporu.md` (v147–v163).
 7. **Tamamlandı — Arayüz turu:** restoran UX (Yemek Çeki · satır popup'ı · Paketlerim Tümü/Açık/Kapalı), header ikon düzeni, hamburger menü tasarımı, meşgul sebep akışı; kritik yoklama düzeltmesi (v141). Kanıt: `Test-Raporu.md`.
 8. **Tamamlandı — Sipariş kartı teması · konum & harita:** kurye/restoran/yönetici kartı tek tema (çerçeveli başlık + **ÖDEME/BÖLGE** çipleri + **MESAFE/ÜCRET/KURYE** kutuları) · restoran konumu mavi kesikli kutu + `📍 Haritada aç` (saf https) · admin konum alanı (`parseKonum`). Harita “aç” butonu kaldırıldı (`ERR_UNKNOWN_URL_SCHEME`). Kanıt: `Test-Raporu.md` (v163–v193).
-9. **Tamamlandı — Rapor:** üst sekme **Paket | Ödeme**; Paket içinde **Bugün | Genel** · **süre kartları kaldırıldı** (3 kart) · **bölge yatay çubuk grafiği** (1. sıra yeşil, 0 adet boş çubuk) · Genel = **Son 30 gün / Tüm zamanlar** (`range=30|all`) · **↻ ikon** (otomatik yenileme yok) · Ödeme: kurye bazlı gruplama + ödenmeyenler. Kanıt: `Test-Raporu.md` (v194–v203).
+9. **Tamamlandı — Rapor (v194–v203, v210–v211 ile yenilendi):** üst sekme **Paket | Ödeme** · **⚙ Filtre çubuğu** (seçili aralık + ✕ + ↻) · filtre sheet: **Bugün · Bu hafta · Bu ay · Tüm zamanlar · Aralık seç** (`range=today|week|month|all|custom&from&to`) · **süre kartları yok** (3 kart) · **bölge yatay çubuk grafiği** (1. sıra yeşil, 0 adet boş çubuk) · Ödeme: **Paket(=teslim) · Ödendi · Ödenmedi · Toplam · Kalan** + kurye kartları → **kurye ödeme dökümü** (Ödenmeyen/Tümü). Otomatik yenileme yok. Kanıt: `Test-Raporu.md`.
 10. **Tamamlandı — Bölgeler → Sistem · Destek:** yönetici **Sistem → Bölgeler** (ekle/sil/sırala otomatik kayıt + **silme onayı**), restoran/kurye **Sistem → Bölgeler** salt okunur senkron · yönetici **Profil → Yöneticiler/Şifre** (yönetici ekle: ad soyad + telefon, kart listesi) · restoran/kurye menüsünde **☎ Destek** sayfası (yönetici kartları + **Ara**). Kanıt: `Test-Raporu.md` (v195–v199).
-11. **Sürüyor — Yedekleme ve geri yükleme:** yerel (systemd) + CI artifact + GitHub Release yedekleri **çalışıyor**; ilk geri yükleme testi geçti. Sırada: `tools/geri-yukle.sh` otomatik tatbikat, yedek tazeliği uyarısı, şifreleme (age/gpg), VPS soğuk yedek (RTO ≤ 15 dk). Ayrıntı: `Tasks.md → Altyapı / yedek`.
+11. **Yedekleme (kısmen bitti; kalanı → 16. maddede):** yerel (systemd 03:00) + CI artifact (90 gün) + GitHub Release (son 30) **çalışıyor**; ilk geri yükleme testi geçti. Kalan işler (otomatik tatbikat, tazelik uyarısı, şifreleme, VPS soğuk yedek) **16. maddeye taşındı** → tek yerde takip.
 12. **Tamamlandı — Kapsamlı test turu · 1. blok (27.11):** cron testleri (`__scheduled`) · tutarlılık denetçisi (6 invaryant, canlı dahil) · gün sonu mutabakat senaryosu · **bulunan gerçek hata**: bayat `assign_codes` kodu işgal ediyordu → cron süpürmesi eklendi. Kanıt: `Test-Raporu.md`.
 13. **Tamamlandı — Kapsamlı test turu · 2. blok (27.11):** yoğun saat doğruluk testi (`yogun.py`) · **2 saha hatası** bulundu/düzeltildi: (a) 100+ paketli havuzda `too many SQL variables` 500, (b) toplu kabulde boş dönme. Kanıt: `Test-Raporu.md`.
 14. **Tamamlandı — Yayın prosedürü (28.11):** staging Worker+D1 · `tools/yayin.sh` tek komut · `--geri-al` rollback (staging'de prova: `21cffbec…` → `/saglik` 200) · `docs/Yayin-Proseduru.md` · `CHANGELOG.md`. Kanıt: `Test-Raporu.md`.
@@ -28,6 +29,7 @@
    - **Bakım/kesinti modu:** `MAINTENANCE=1` → API'ler 503 + Mini App'te "kısa bakım" ekranı · istemci eylem kuyruğu korunur, iş kaybı yok.
    - **İstemci dayanıklılığı:** başarısız eylem kaybolmaz; ekranda "gönderilemedi (N)" görünür + elle tekrar.
    - **`docs/Kesinti-Runbook.md`:** belirti → ilk 5 dk → karar ağacı (rollback / restore / bakım modu) → kullanıcıya mesaj şablonu.
+   - **Yedek katmanı (11. maddeden devralındı):** yerel systemd + CI artifact + Release **var**; eklenecek: tazelik uyarısı (yedek yaşı > 26 saat → Telegram), `age`/`gpg` şifreleme, **VPS soğuk yedek**.
    - **Alarm:** izleme 10 dk → kritik anda 1 dk (Telegram) · heartbeat + hata bütçesi.
    - **Karar (v1):** ikinci Worker ile yazma failover'ı **yapılmaz** (veri bölünmesi riski); hedef hızlı geri dönüş + kesintisiz istemci.
 
@@ -53,6 +55,7 @@
    - **Filtre çubuğu + sheet**: Bugün · Bu hafta · Bu ay · Tüm zamanlar · Aralık seç (`range=week|month|custom`).
    - **Kurye ödeme dökümü**: satıra dokun → kartlar + **Ödenmeyen/Tümü** + paket listesi (`/restoran/odemeler/kurye`).
    - **İptal hakedişi ödeme tabanına girdi (v212)**: iptal + hakediş paketleri restoran ödemesinde, kurye kazanç toplamında ve `rapor.ciro_tl`'de sayılır.
-   - Kanıt: `Test-Raporu.md` (e2e 285/285).
+   - **İptal hakediş kuralları metni (v213)**: Sistem → Kurallar → “İptal durumları” alanına 10 dk kuralı eklendi (alınmadı 0 · <10 dk 0 · 10+ dk taban · kapıda iptal tam).
+   - Kanıt: `Test-Raporu.md` (e2e **289/289**).
 
 20. **Planlanacak — Cloudflare tam parite:** gönderim kuyruğu/429, tek kart görünümü, transfer bildirimi düzeltmesi; medya ve kuyruk sözleşmesi korunarak taşıma.
