@@ -985,7 +985,9 @@
         '<h3 style="font-size:15px;margin:16px 0 8px">Metinler</h3>' +
         alan('r-mesafeler', 'Mesafeler', r.mesafeler) +
         alan('r-teslimat', 'Teslimat süresi', r.teslimat) +
-        alan('r-iptal', 'İptal durumları', r.iptal) +
+        alan('r-iptal', 'İptal durumları (paket iptali + 10 dk hakediş kuralı)', r.iptal) +
+        '<p class="note" style="margin:-4px 0 10px">Bu metin bilgilendirme amaçlıdır; <b>hakediş hesabı koddan</b> yapılır: ' +
+          'alınmadı → 0 · 0–10 dk → 0 · 10+ dk → <b>taban ücret ' + money((st.tariff || [0])[0] || 0) + '</b> · kurye iptali → tam ücret.</p>' +
         alan('r-cihaz', 'Cihaz (POS–Telefon)', r.cihaz) +
         alan('r-sabit', 'Sabit kurye', r.sabit) +
         '<button class="p" id="ksave" style="margin-top:6px">Kaydet</button>');

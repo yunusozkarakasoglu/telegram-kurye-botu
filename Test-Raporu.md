@@ -1122,3 +1122,15 @@ Bu yüzden ekran artık **iki tutarlı satır** gösteriyor: `34 = teslim 23 + i
 **e2e (6 yeni test):** iptal hakedişi oluşuyor · ödeme özetinde · tutar > 0 · ödenmeyenler listesinde (`tur=iptal`) · kurye kazancında adet/tutar.
 
 **Toplam:** e2e **285/285** · cron 9/9 · tutarlılık TEMİZ · deploy `fbc457dc` (v212)
+
+### İptal hakediş kuralları metni (28.11.2026, v213)
+
+| Kontrol | Sonuç |
+|---|---|
+| Yönetici **Sistem → Kurallar** | ✔ “İptal durumları (paket iptali + 10 dk hakediş kuralı)” alanı düzenlenebilir |
+| Metin içeriği | ✔ **alınmadı → 0** · **<10 dk → 0** · **10+ dk → taban** · **kapıda iptal → tam hakediş** |
+| Alt not | ✔ “hakediş koddan hesaplanır: … 10+ dk → taban ücret **120 TL**” (tarifeden okunur) |
+| Yeni kurulum | ✔ `RULE_DEFAULTS.rule_iptal` güncellendi |
+| Canlı mevcut kurulum | ✔ `settings.rule_iptal` migrate edildi (633 → 962 karakter, `changes: 1`) |
+| Kod uyumu | ✔ `ops.cancelEarning`: alınmadı 0 · <10 dk 0 · 10+ dk `tariff[0]` · kurye iptali tam |
+| e2e | ✔ 4 metin testi · **289/289 PASS** · deploy `f8fdf0c8` (v213) |

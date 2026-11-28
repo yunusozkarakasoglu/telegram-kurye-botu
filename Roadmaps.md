@@ -4,7 +4,7 @@
 > `~/Masaüstü/Kurye-Flow-Mobil/Roadmaps.md` (PackOn Express, Faz 2-6).
 > Burada yalnız acil düzeltmeler yapılır.
 >
-> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre çubuğu/sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** kapandı; canlı `fbc457dc` / asset **v212**, e2e **285/285** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
+> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre çubuğu/sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** kapandı; canlı `f8fdf0c8` / asset **v213**, e2e **289/289** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
 > **Sıradaki odak:** PackOn Express Faz 2 (Süper Admin paneli).
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.

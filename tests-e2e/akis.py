@@ -824,6 +824,11 @@ def senaryo_restoran_rapor(api: Api, o: dict[str, Oturum], baglam: dict) -> None
     odeme_tipleri = (sis.get("settings") or {}).get("payments") or []
     T.ok("ödeme tiplerinde Online var", "Online" in odeme_tipleri, str(odeme_tipleri))
     T.ok("ödeme tiplerinde Ödendi yok", "Ödendi" not in odeme_tipleri, str(odeme_tipleri))
+
+    # İptal durumları kuralı: paket iptali + 10 dk hakediş kuralları metinde olmalı
+    iptal_kural = (sis.get("settings") or {}).get("rules", {}).get("iptal") or ""
+    for parca in ("İPTAL HAKEDİŞİ", "10 dakikadan az", "10 dakika ve üzeri", "kapıda iptal"):
+        T.ok(f"kural metni: {parca}", parca in iptal_kural, iptal_kural[-160:].replace("\n", " | "))
     T.ok("ödenmeyen listesi var", isinstance(od.get("odenmeyenler"), list))
     yasak2 = api.cagir("GET", "/api/restoran/odemeler", token=o["k1"].token, bekle_hata=True)
     T.esit("kurye ödeme raporunu göremiyor", 403, yasak2.get("_status"))

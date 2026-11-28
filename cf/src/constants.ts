@@ -54,7 +54,13 @@ export const RULE_DEFAULTS: Record<string, string> = {
     "Yetersiz ve dayanıksız ambalajlar konusunda, patlama ve hasar hâllerinde iptal durumu karşılıklı değerlendirilir.\n" +
     "Kuryelerimiz zayıf ambalaj konusunda bilgi verir; düzeltilmeyen ambalaj durumlarında sorumluluk kuryemize yüklenemez.\n" +
     "30 dakika teslim süresini aşan siparişler için iptal ve iade, şartlara göre değerlendirilir.\n" +
-    "Restoranda bekleme süresi, hava koşulları ve arıza hâllerinde iptal/iade karşılıklı değerlendirilir.",
+    "Restoranda bekleme süresi, hava koşulları ve arıza hâllerinde iptal/iade karşılıklı değerlendirilir.\n" +
+    "\n" +
+    "İPTAL HAKEDİŞİ (paketin iptali)\n" +
+    "- Paket kurye tarafından hiç teslim alınmadıysa hakediş yoktur.\n" +
+    "- 10 dakikadan az sürede restoran iptali: kurye hakedişi yoktur (0 TL).\n" +
+    "- 10 dakika ve üzeri sürede restoran iptali: taban ücret ödenir.\n" +
+    "- Kurye paketi teslim aldıktan sonra müşteri isteğiyle kapıda iptal olursa tam hakediş ödenir.",
   rule_cihaz: "a: Cihaz koruması — İşletme POS’u ve cihazları ile yapılan teslimatlarda, işletme cihazları koruma kabı ile verilmelidir. " +
     "Koruma kabı olmayan cihazlarda oluşacak arızalar (su geçirme, kırılma vb.) hâlinde sorumluluk işletmeci firmadadır. " +
     "Kuryemizden kaynaklı hatalar sonucu oluşan arızalar duruma göre karşılıklı kararlaştırılır.\n" +

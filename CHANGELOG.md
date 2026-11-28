@@ -3,6 +3,9 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v213 — 28.11.2026
+- **Kurallar → İptal durumları** metnine **paket iptali + 10 dk hakediş** kuralları eklendi (alınmadı 0 · <10 dk 0 · 10+ dk taban ücret · kurye/müşteri kapıda iptali tam hakediş). Yönetici düzenleyebilir; hakediş yine koddan (`ops.cancelEarning`) hesaplanır.
+
 ## v212 — 28.11.2026
 - **İptal hakedişi ödeme tabanına girdi**: iptal olup hakedişi olan paketler restoran ödeme özetinde (`iptal_hakedis`, `iptal_hakedis_tl`), kurye ödeme dökümünde (`tur: iptal`) ve kurye kazanç toplamında (`iptal_adet`, `iptal_tl`) sayılıyor; `rapor.ciro_tl` aynı tabanı kullanıyor.
 - Kurye **“ödenmeyen”** listesi tüm restoranları kapsar; restoran raporu yalnız kendi paketlerini gösterir → döküm sayfasına bu not eklendi.
