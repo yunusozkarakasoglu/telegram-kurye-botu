@@ -1315,3 +1315,15 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | `Bot.drainOutbox` | `retry_after` öncelikli, yoksa üstel geri çekilme (1dk→…→12sa) |
 
 **Toplam:** e2e **333/333** · cron **15/15** · tutarlılık TEMİZ · deploy `731a01cd` (v227)
+
+### 🔴 v228 acil düzeltme — `yoklamaGecikme is not defined` (29.11.2026)
+
+| | |
+|---|---|
+| Belirti | Mini App: **“Bağlantı kurulamadı · yoklamaGecikme is not defined”** (canlı) |
+| Kök neden | Adaptif yoklama yardımcısı **`boot()` fonksiyonunun içine** yazılmıştı; `pinGate` ve PIN sonrası yoklama döngüsü aynı fonksiyonu çağırıyor → kapsam dışı |
+| Neden test yakalamadı | `node --check` yalnız sözdizimine bakar; kapsam hatası **runtime** |
+| Düzeltme | Fonksiyon **modül kapsamına** taşındı (`^  function yoklamaGecikme(`) |
+| Yeni test | e2e **statik kapsam testi**: tam 1 kez, 2 boşluk girintiyle tanımlı olmalı |
+| Canlı doğrulama | Kurye (`05074459257`) girişi → **Havuz** ekranı açıldı, hata yok, 20 sn yoklama sonrası hâlâ çalışıyor |
+| Sürüm | `257d7101` · asset **v228** · e2e **334/334** |

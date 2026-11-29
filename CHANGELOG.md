@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v228 — 29.11.2026 (acil)
+- **Kritik düzeltme:** `yoklamaGecikme()` `boot()` içinde tanımlıydı; `pinGate` çağırınca **“yoklamaGecikme is not defined”** → Mini App “Bağlantı kurulamadı”. Fonksiyon modül kapsamına alındı.
+- e2e'ye **statik kapsam testi**: `^  function yoklamaGecikme(` tam 1 kez bulunmalı.
+
 ## v227 — 29.11.2026
 - **Aktarım akışı (parite)**: hedef kuryeye **detaylı HTML teklif** (restoran, bölge, ödeme, sipariş no, geçerlilik süresi); kabul edilince **gönderene bildirim**; süresi geçen teklifler cron'da silinir ve gönderene “zaman aşımı” mesajı gider.
 - **Telegram 429**: `retry_after` değeri kuyrukta (`notify_outbox.next_at`) ve drain döngüsünde öncelikli — sabit üstel geri çekilme yerine sunucunun söylediği süre.

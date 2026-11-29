@@ -2646,15 +2646,6 @@
       return;
     }
   }
-  // Adaptif yoklama: iş varken sık (10 sn), boşta seyrek (30 sn). Sekme gizliyken durur.
-  function yoklamaGecikme() {
-    var isVar = 0;
-    if (S.mine && S.mine.packages) isVar += S.mine.packages.length;
-    if (S.pool && S.pool.packages) isVar += S.pool.packages.length;
-    var taban = isVar > 0 ? 10000 : 30000;
-    return (window.API && API.jitter) ? API.jitter(taban, 0.2) : taban;
-  }
-
   refresh(true);
   // Adaptif: 10 sn (iş var) / 30 sn (boş) ± %20 jitter; sekme gizliyken istek atılmaz
   (function dongu() {
@@ -2833,6 +2824,16 @@
         startSession(s);
       }).catch(function (e) { err.textContent = e.message || 'Hatalı PIN'; });
     };
+  }
+
+  // Adaptif yoklama gecikmesi: iş varken 10 sn, boşta 30 sn (±%20 jitter). Sekme gizliyken döngü durur.
+  // DİKKAT: bu fonksiyon MODÜL kapsamında olmalı — boot() ve pinGate() ikisi de kullanır.
+  function yoklamaGecikme() {
+    var isVar = 0;
+    if (S.mine && S.mine.packages) isVar += S.mine.packages.length;
+    if (S.pool && S.pool.packages) isVar += S.pool.packages.length;
+    var taban = isVar > 0 ? 10000 : 30000;
+    return (window.API && API.jitter) ? API.jitter(taban, 0.2) : taban;
   }
 
   function boot() {

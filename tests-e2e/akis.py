@@ -1349,6 +1349,9 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("kurye: aktarım teklif kartı", "aktarimKarar" in js and "data-oacc" in js and "data-orej" in js)
     T.ok("adaptif yoklama (10/30 sn)", "yoklamaGecikme" in js and "10000" in js and "30000" in js
          and js.count("15000") <= 2, f"yoklamaGecikme={js.count('yoklamaGecikme')}")
+    # REGRESYON (v228): fonksiyon boot() içine girerse pinGate'te "is not defined" verir.
+    modul_duzeyi = [ln for ln in js.split("\n") if ln.startswith("  function yoklamaGecikme(")]
+    T.esit("yoklamaGecikme modül kapsamında", 1, len(modul_duzeyi))
     T.ok("admin menü: sayfa ızgarası + alt aksiyonlar", "nav-foot" in admin_js and "adm-refresh" in admin_js)
     with urllib.request.urlopen(f"{api.base}/admin", timeout=30) as y:
         admin_html = y.read().decode()

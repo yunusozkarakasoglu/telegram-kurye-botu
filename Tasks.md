@@ -37,6 +37,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v228 — 🔴 canlı hata düzeltmesi**: `yoklamaGecikme` boot() içindeydi → diğer çağrılarda “is not defined” (Mini App açılmıyordu). Modül kapsamına taşındı + e2e **statik kapsam** testi eklendi (334/334).
 - [x] **v227 — parite 1-2**: aktarım teklifi HTML bildirimi + kabulde gönderene haber + **cron `expireTransfers`** (süresi geçen teklif silinir, gönderene mesaj) · **Telegram 429 `retry_after`** kuyruk/drain'de öncelikli · e2e **AKTARIM AKIŞI** senaryosu (10 test) + cron 2 test → **333/333 · 15/15**.
 - [x] **v225-226 — zamana dönüş (Time Travel)**: panel bloğu (1/3/5/10/15/30 dk + belirli an) · `zaman-yolculugu.yml` · uçlar + onay `ZAMANA-DON` · **gerçek prova run `46259889928` success** (TT öncesi yazılan `last_tt` satırı geri sarmada silindi = kanıt) · yedek saklama **5** (3–30, panelden ayar).
 - [x] **Gerçek geri yükleme provası (v224)**: panelden `kurye-20261129-1236.sql` geri yüklendi → Actions **success** (güvenlik yedeği → bakım → FK-güvenli DROP → import → bakım kapat → smoke → Telegram) · `/saglik` normal · sayımlar doğru · tutarlılık TEMİZ. Bakımda giriş/oturum + yedek uçları artık açık (kapatılabilir).

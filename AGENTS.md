@@ -35,6 +35,8 @@ Cron + tutarlılık + yoğun saat (yerel): `python3 tests-e2e/cron.py` (15/15) �
 
 Bakım modu: **panelden** (Yönetici → Bakım/Yedek) veya `wrangler secret put MAINTENANCE` (acil) → API'ler 503, arayüz açık. Kriz akışı: `docs/Kesinti-Runbook.md`. Geri yükleme tatbikatı: `./tools/geri-yukle.sh --tatbikat`.
 
+**Kapsam tuzağı:** yardımcı fonksiyonları `boot()`/`pinGate()` içine yazma — `node --check` geçer, sahada “is not defined” verir. e2e statik kapsam testi bunu yakalar.
+
 Asset değişikliğinde **sürüm sigortası zorunlu** (immutable cache): HTML'de `?v=` artır → `python3 tools/surum-kontrol.py --muhurle` → `python3 tools/surum-kontrol.py` (temiz olmalı). Ayrıntı: `docs/Cacheleme.md`.
 
 ```bash
