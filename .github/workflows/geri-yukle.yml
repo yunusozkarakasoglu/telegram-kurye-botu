@@ -86,7 +86,8 @@ jobs:
                   c.execute(s)
               except Exception:
                   pass
-          tabs = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+          tabs = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")
+                  if not r[0].startswith(("sqlite_", "_cf", "d1_"))]
           deps = {}
           for t in tabs:
               try:
@@ -107,6 +108,7 @@ jobs:
           order.reverse()   # cocuklar once
           for t in order:
               print(f'DROP TABLE IF EXISTS "{t}";')
+          print("DELETE FROM sqlite_sequence;")   # AUTOINCREMENT sayaclarini sifirla
           PYEOF
           echo "silinecek tablo sayisi: $(wc -l < /tmp/drop.sql)"
           head -5 /tmp/drop.sql
