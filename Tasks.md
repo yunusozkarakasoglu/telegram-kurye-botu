@@ -30,6 +30,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **Sistem raporu** (`docs/Sistem-Raporu.md`): rollerin yetenekleri, iş kuralları, mimari, dayanıklılık, ölçülen performans, kalite araçları, güvenlik, riskler, sıradaki adımlar.
 - [x] **v217 — optimizasyon**: indeks denetimi (`EXPLAIN QUERY PLAN`) + `packages_odeme`/`package_events_at` · cron **budama** (90 gün olay/log, 2 gün idempotency, 30 gün dead) · `GET /api/yonetim/kota` + `tools/kota-raporu.py` · **adaptif yoklama** 10/30 sn · minify ölçülüp **ertelendi**.
 - [x] **v215-216 — kesintisiz saha**: `tools/geri-yukle.sh` tatbikatı (**RTO ≈ 18 sn**, satırlar birebir) · Time Travel doğrulama · `docs/Kesinti-Runbook.md` · **`MAINTENANCE=1` bakım modu** (API 503 + Mini App bakım ekranı, kuyruk korunur) · izleme **5 dk** + **yedek tazeliği** uyarısı.
 - [x] **v214 — toplu “ödendi” işaretleme**: `odemeler.ts → topluOdeme()` · `POST /api/restoran/odeme` (kurye/aralık/seçim/all, owner izolasyonu) · `POST /api/yonetim/odeme` (global) · restoran kurye dökümünde ve yönetici Ödemeler'de tek dokunuş (onaylı) · e2e **TOPLU ÖDEME** 10 test · 299/299.

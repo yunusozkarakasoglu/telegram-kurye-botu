@@ -16,6 +16,7 @@
 
 - **Sır kuralı:** `files/` klasörü **gitignore'da** (ham ekran görüntüleri/token içerebilir); token'lar yalnız `~/.pi/packone-token` / `~/.pi/packone-d1-token`.
 - **Çalışma kuralı (26.11):** Faz bitimlerinde **commit + push zorunlu**; hafıza (index/Tasks/Roadmaps/Project_info/Test-Raporu) aynı commit'te güncellenir.
+- **Sistem raporu:** `docs/Sistem-Raporu.md` — yetenekler, iş kuralları, mimari, dayanıklılık, kalite, riskler.
 - Hedef: restoran → kurye Telegram operasyon botu; Python 3.11+ / SQLite, ek Python paketi yok.
 - Durum ve açık işler: `Tasks.md` → `Roadmaps.md`; kararlar `Mimari.md`; canlı pilot `Canli-Pilot-Raporu.md`.
 - **D1 parametre sınırı (tuzak):** sorgu başına **en fazla 100 bağlı değişken**. `IN (...)` listelerini **90'lık parçalara** böl (`apidto.STATE_CHUNK`). 100+ paketli havuzda `statesFor` 500 veriyordu (düzeltildi).
