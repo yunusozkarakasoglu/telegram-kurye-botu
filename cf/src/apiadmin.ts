@@ -306,6 +306,32 @@ export async function adminRoutes(
     return json({ ok: true, count: rows.length, delivered });
   }
 
+  // ---------- Kota / veri hacmi raporu ----------
+  if (path === "/yonetim/kota" && method === "GET") {
+    const say = async (sql: string) => Number((await bot.db.first<{ n: number }>(sql))?.n ?? 0);
+    const [paket, siparis, hesap, olay, log, kuyruk, olu, idem, atama] = await Promise.all([
+      say("SELECT count(*) AS n FROM packages"),
+      say("SELECT count(*) AS n FROM batches"),
+      say("SELECT count(*) AS n FROM accounts"),
+      say("SELECT count(*) AS n FROM package_events"),
+      say("SELECT count(*) AS n FROM app_logs"),
+      say("SELECT count(*) AS n FROM notify_outbox WHERE state='new'"),
+      say("SELECT count(*) AS n FROM notify_outbox WHERE state='dead'"),
+      say("SELECT count(*) AS n FROM idempotency"),
+      say("SELECT count(*) AS n FROM assign_codes WHERE state='pending'"),
+    ]);
+    const hafta = Number((await bot.db.first<{ n: number }>(
+      "SELECT count(*) AS n FROM packages p JOIN batches b ON b.id=p.batch WHERE b.created_at>=?",
+      bot.now() - 7 * 86400))?.n ?? 0);
+    return json({
+      tablolar: { paket, siparis, hesap, olay, log, kuyruk, olu, idem, atama },
+      hafta,
+      son_budama: (await bot.db.first<{ value: number }>("SELECT value FROM settings WHERE key='last_prune'"))?.value ?? 0,
+      at: bot.now(),
+      not: "Worker istek/CPU metrikleri Cloudflare panosundan okunur (bu uç yalnız D1 veri hacmi verir).",
+    });
+  }
+
   // ---------- toplu ödeme işaretleme (yönetici) ----------
   if (path === "/yonetim/odeme" && method === "POST") {
     const body = await readBody(request);

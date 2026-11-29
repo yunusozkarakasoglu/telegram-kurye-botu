@@ -58,6 +58,8 @@ CREATE TABLE IF NOT EXISTS pool_select (courier INTEGER NOT NULL, package INTEGE
 
 CREATE INDEX IF NOT EXISTS packages_by_courier ON packages(courier, delivered_at);
 CREATE INDEX IF NOT EXISTS packages_by_batch ON packages(batch, courier, id);
+-- Ödeme/tahsilat taramaları (Saha sayacı, Ödemeler listesi): tam tablo taramasını önler.
+CREATE INDEX IF NOT EXISTS packages_odeme ON packages(delivered_at, payment_received);
 CREATE INDEX IF NOT EXISTS batches_by_owner ON batches(owner, created_at);
 CREATE INDEX IF NOT EXISTS cards_by_package ON cards(package);
 CREATE INDEX IF NOT EXISTS reservations_by_courier ON reservations(courier, expires);
@@ -85,6 +87,8 @@ CREATE TABLE IF NOT EXISTS package_events (
   at REAL NOT NULL, account INTEGER, meta TEXT
 );
 CREATE INDEX IF NOT EXISTS package_events_pkg ON package_events(package, id);
+-- Budama (90 gün) ve zaman aralığı sorguları için.
+CREATE INDEX IF NOT EXISTS package_events_at ON package_events(at);
 
 CREATE TABLE IF NOT EXISTS notify_outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, payload TEXT NOT NULL,

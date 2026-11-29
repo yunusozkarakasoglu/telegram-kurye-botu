@@ -2646,14 +2646,22 @@
       return;
     }
   }
+  // Adaptif yoklama: iş varken sık (10 sn), boşta seyrek (30 sn). Sekme gizliyken durur.
+  function yoklamaGecikme() {
+    var isVar = 0;
+    if (S.mine && S.mine.packages) isVar += S.mine.packages.length;
+    if (S.pool && S.pool.packages) isVar += S.pool.packages.length;
+    var taban = isVar > 0 ? 10000 : 30000;
+    return (window.API && API.jitter) ? API.jitter(taban, 0.2) : taban;
+  }
+
   refresh(true);
-  // Faz A2: 15 sn ± %20 jitter; sekme gizliyken istek atılmaz
+  // Adaptif: 10 sn (iş var) / 30 sn (boş) ± %20 jitter; sekme gizliyken istek atılmaz
   (function dongu() {
-    var gecikme = (window.API && API.jitter) ? API.jitter(15000, 0.2) : 15000;
     setTimeout(function () {
       if (!document.hidden) refresh(false);
       dongu();
-    }, gecikme);
+    }, yoklamaGecikme());
   })();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', function () {
@@ -2868,13 +2876,12 @@
       };
       setInterval(tokenBekle, 1500);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) tokenBekle(); });
-      // Faz A2: 15 sn ± %20 jitter (senkron dalgayı kırar), sekme gizliyken durur
+      // Adaptif yoklama: iş varken 10 sn, boşta 30 sn (senkron dalgayı jitter kırar)
       (function dongu() {
-        var gecikme = (window.API && API.jitter) ? API.jitter(15000, 0.2) : 15000;
         setTimeout(function () {
           if (!document.hidden) refresh(false);
           dongu();
-        }, gecikme);
+        }, yoklamaGecikme());
       })();
       setInterval(tickElapsed, 30000);
       setInterval(tick, 1000);

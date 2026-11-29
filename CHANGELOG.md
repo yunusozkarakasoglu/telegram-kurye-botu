@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v217 — 29.11.2026
+- **İndeksler**: `packages_odeme(delivered_at, payment_received)` ve `package_events_at(at)` — ödeme/tahsilat taramaları ve budama artık indeksten.
+- **Budama (cron)**: 90 günden eski `package_events` + `app_logs`, 2 günden eski `idempotency`, 30 günden eski `dead` bildirim kuyruğu silinir (saatte 1).
+- **Kota raporu**: `GET /api/yonetim/kota` + `tools/kota-raporu.py` (tablo hacimleri, son 7 gün, kuyruk sağlığı, eşik uyarıları).
+- **Adaptif yoklama**: iş varken **10 sn**, boşta **30 sn** (jitter ±%20), sekme gizli → dur.
+- **Minify**: ölçüldü (153 → 109 KB, %29) ancak **uygulanmadı** — immutable cache + hata ayıklama dengesi.
+
 ## v216 — 29.11.2026
 - **Bakım modu**: `MAINTENANCE=1` → `/api/*` 503 (`code: maintenance`), HTML/asset açık, `/saglik` `{maintenance:true}`; Mini App “🛠 Kısa bakım” ekranı + “Tekrar dene”. İstemci eylem kuyruğu korunur (iş kaybı yok).
 - **İzleme**: 10 dk → **5 dk** · yeni **yedek tazeliği** job'u (son artifact > 26 saat → Telegram).

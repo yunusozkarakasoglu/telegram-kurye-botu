@@ -1045,7 +1045,12 @@ def senaryo_saha(api: Api, o: dict[str, Oturum]) -> None:
     T.ok("ödenen + ödenmeyen ≤ hakediş", float(oo.get("odenen_tl") or 0) + float(oo.get("odenmeyen_tl") or 0)
          <= float(oo.get("hakedis_tl") or 0) + 1, f"{oo.get('odenen_tl')}+{oo.get('odenmeyen_tl')} vs {oo.get('hakedis_tl')}")
 
-    for yol, kim in (("/api/yonetim/saha", rest), ("/api/yonetim/gun-sonu", k1)):
+    kota = api.cagir("GET", "/api/yonetim/kota", token=admin.token)
+    T.ok("kota: tablo sayaçları", isinstance(kota.get("tablolar"), dict) and "paket" in kota["tablolar"], str(kota.get("tablolar")))
+    T.ok("kota: son 7 gün hacmi", "hafta" in kota, str(kota.get("hafta")))
+    T.ok("kota: budama zamanı alanı", "son_budama" in kota, str(kota.get("son_budama")))
+
+    for yol, kim in (("/api/yonetim/saha", rest), ("/api/yonetim/gun-sonu", k1), ("/api/yonetim/kota", k1)):
         r = api.cagir("GET", yol, token=kim.token, bekle_hata=True)
         T.esit(f"{yol} yetkisiz → 403", 403, r.get("_status"))
 
@@ -1258,6 +1263,8 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("rapor: filtre çubuğu + sheet", "rp-filtre" in js and "rpFiltreSheet" in js and "rp-sh-grid" in js)
     T.ok("rapor: filtre aralıkları", all(x in js for x in ("Bu hafta", "Bu ay", "Aralık seç")))
     T.ok("ödeme: kurye döküm sayfası", "kuryeOdemeSheet" in js and "data-odf" in js and "restoranKuryeOdeme" in js)
+    T.ok("adaptif yoklama (10/30 sn)", "yoklamaGecikme" in js and "10000" in js and "30000" in js
+         and js.count("15000") <= 2, f"yoklamaGecikme={js.count('yoklamaGecikme')}")
     T.ok("admin menü: sayfa ızgarası + alt aksiyonlar", "nav-foot" in admin_js and "adm-refresh" in admin_js)
     with urllib.request.urlopen(f"{api.base}/admin", timeout=30) as y:
         admin_html = y.read().decode()

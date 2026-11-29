@@ -4,8 +4,8 @@
 > `~/Masaüstü/Kurye-Flow-Mobil/Roadmaps.md` (PackOn Express, Faz 2-6).
 > Burada yalnız acil düzeltmeler yapılır.
 >
-> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `104eed51` / asset **v216**, e2e **299/299** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
-> **Sıradaki sıra (kullanıcı onayı):** ~~(1) Roadmaps temizliği~~ ✅ → ~~(2) toplu “ödendi”~~ ✅ (v214) → ~~(3) kesintisiz saha~~ ✅ (v215-216, kalan: şifreleme + VPS) → **(4) optimizasyon (#17)**.
+> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `22dea231` / asset **v217**, e2e **304/304** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
+> **Sıradaki sıra (kullanıcı onayı):** ~~(1) Roadmaps temizliği~~ ✅ → ~~(2) toplu “ödendi”~~ ✅ (v214) → ~~(3) kesintisiz saha~~ ✅ (v215-216, kalan: şifreleme + VPS) → ~~(4) optimizasyon (#17)~~ ✅ (v217). **Plan tamamlandı.**
 > **Sıradaki odak:** PackOn Express Faz 2 (Süper Admin paneli).
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
@@ -34,13 +34,14 @@
    - **Alarm:** izleme 10 dk → kritik anda 1 dk (Telegram) · heartbeat + hata bütçesi.
    - **Karar (v1):** ikinci Worker ile yazma failover'ı **yapılmaz** (veri bölünmesi riski); hedef hızlı geri dönüş + kesintisiz istemci.</details>
 
-17. **Roadmap — Optimizasyonlar (en son; sistem şu an yükün çok altında):**
+17. **Tamamlandı — Optimizasyonlar (29.11, v217):** ✅ indeks denetimi + `packages_odeme`/`package_events_at` · ✅ cron **budama** (90 gün olay/log · 2 gün idempotency · 30 gün dead kuyruk) · ✅ `GET /api/yonetim/kota` + `tools/kota-raporu.py` · ✅ **adaptif yoklama** (10/30 sn) · ⏭ **minify ertelendi** (ölçüm: 153→109 KB; immutable cache'te kazanç küçük, hata ayıklama değerli).
+   <details><summary>özgün plan</summary>
    - **İndeks denetimi:** `batches(owner, created_at)` · `packages(batch)` · `packages(courier, delivered_at)` + `EXPLAIN QUERY PLAN` ile doğrulama (günlük 700–1000 paket, yıllık ~300 bin satır).
    - **Adaptif yoklama:** paket varken 10 sn · boşta 30 sn · sekme gizli → dur (şu an sabit 15 sn).
    - **Kota görünümü:** `tools/kota-raporu.py` — haftalık istek/CPU/rows_read özeti.
    - **Budama:** `package_events` ve `app_logs` için 90 gün saklama + cron temizliği.
    - **Kod boyutu:** `app.js` 145 KB → minify değerlendirmesi (build adımı) — önce kazanç ölçülür.
-   - **Cron bütçesi:** her dakika `tick` → erken çıkış (aktif teklif/kuyruk yoksa tek hafif sorgu) doğrulanır.
+   - **Cron bütçesi:** her dakika `tick` → erken çıkış (aktif teklif/kuyruk yoksa tek hafif sorgu) doğrulanır.</details>
 
 18. **Tamamlandı — Saha kontrol (28.11, v207):** **Anasayfa → Saha** · iki sekme: **Canlı saha** (kurye on/meşgul/off · havuzda bekleyen · geciken · ödenmeyen + günün paket/teslim/iptal/hakediş · geciken/havuz/kurye listeleri · satır → sipariş kartı) ve **Gün sonu** (manuel: tarih → **Özet al** · kartlar · kurye bazlı tablo · bölge dağılımı · **Telegram'a gönder**). Geciken paket **Telegram bildirimi bilinçli olarak yapılmadı** (yönetici sahada kendisi takip ediyor). Kanıt: `Test-Raporu.md` (e2e SAHA 20 test).
    <details><summary>eski plan notu</summary>

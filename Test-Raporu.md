@@ -1174,3 +1174,37 @@ Bu yüzden ekran artık **iki tutarlı satır** gösteriyor: `34 = teslim 23 + i
 **İzleme:** `izleme.yml` → `*/5` (5 dk) + `yedek-tazelik` job (son artifact > 26 saat → Telegram).
 
 **e2e:** 299/299 · deploy `104eed51` (v216)
+
+### Optimizasyonlar (29.11.2026, v217)
+
+**İndeks denetimi — `EXPLAIN QUERY PLAN` (canlı D1)**
+
+| Sorgu | Önce | Sonra |
+|---|---|---|
+| Ödeme/tahsilat sayacı (`delivered + payment_received`) | `SCAN packages` | `SEARCH packages USING INDEX packages_odeme` (50 satırda SQLite yine scan seçer; 300 bin satırda indeks) |
+| `package_events` budama (`at<?`) | `SCAN` | ✔ `SEARCH ... USING INDEX package_events_at` |
+| Rapor (owner + created_at) | ✔ `COVERING INDEX batches_by_owner` | aynı |
+| Havuz / aktif paketler | ✔ `packages_by_courier` | aynı |
+| Bildirim kuyruğu | ✔ `notify_outbox_durum` | aynı |
+
+**Budama (cron, saatte 1)** — `tests-e2e/cron.py` · 13/13
+
+| Test | Sonuç |
+|---|---|
+| 100 günlük `package_events` silindi | ✔ |
+| 100 günlük `app_logs` silindi | ✔ |
+| `last_prune` işareti yazıldı | ✔ |
+| **Canlıda çalıştı** | ✔ `last_prune = 2026-11-29 11:38:41` |
+
+**Kota raporu — `tools/kota-raporu.py --canli`**
+```
+paket 50 · sipariş 35 · hesap 11 · package_events 31 · idempotency 32
+Son 7 gün → paket 50 · teslim 39 · iptal 11
+Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
+```
+
+**Adaptif yoklama** — iş varken 10 sn / boşta 30 sn / sekme gizli → dur (e2e yüzey testi).
+
+**Minify kararı:** `npx esbuild app.js --minify` → 153.750 → 109.057 bayt (**%29**). Immutable cache + brotli sonrası gerçek kazanç ~%10, buna karşılık saha hata ayıklaması zorlaşır → **uygulanmadı** (ölçüm kayıtlı).
+
+**e2e:** 304/304 · cron 13/13 · tutarlılık TEMİZ · deploy `22dea231` (v217)

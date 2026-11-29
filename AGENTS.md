@@ -29,9 +29,9 @@ Global kurallar (`~/.pi/agent/AGENTS.md`) geçerlidir; burada yalnız bu projeye
 
 ## Kalite kapısı (commit öncesi)
 
-Cloudflare tarafı (canlı): **`./tools/yayin.sh`** (kalite kapısı → staging smoke → canlı smoke; `--staging` yalnız staging, `--geri-al <id>` rollback). Tek tek: `cd cf && ./node_modules/.bin/tsc --noEmit && npx wrangler deploy` + `python3 tests-e2e/akis.py` (299/299 beklenir). Ayrıntı: `docs/Yayin-Proseduru.md`.
+Cloudflare tarafı (canlı): **`./tools/yayin.sh`** (kalite kapısı → staging smoke → canlı smoke; `--staging` yalnız staging, `--geri-al <id>` rollback). Tek tek: `cd cf && ./node_modules/.bin/tsc --noEmit && npx wrangler deploy` + `python3 tests-e2e/akis.py` (304/304 beklenir). Ayrıntı: `docs/Yayin-Proseduru.md`.
 
-Cron + tutarlılık + yoğun saat (yerel): `python3 tests-e2e/cron.py` (9/9) · `python3 tests-e2e/yogun.py` (15/15) · `python3 tools/tutarlilik.py` (temiz). Dev sunucu **`--test-scheduled`** ile başlatılmalı, yoksa `/__scheduled` 404 döner.
+Cron + tutarlılık + yoğun saat (yerel): `python3 tests-e2e/cron.py` (13/13) · `python3 tests-e2e/yogun.py` (15/15) · `python3 tools/tutarlilik.py` (temiz). Dev sunucu **`--test-scheduled`** ile başlatılmalı, yoksa `/__scheduled` 404 döner.
 
 Bakım modu: `npx wrangler secret put MAINTENANCE` (değer `1`) → API'ler 503, arayüz açık. Kriz akışı: `docs/Kesinti-Runbook.md`. Geri yükleme tatbikatı: `./tools/geri-yukle.sh --tatbikat`.
 

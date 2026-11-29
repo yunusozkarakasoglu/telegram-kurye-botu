@@ -143,6 +143,23 @@ def main() -> int:
     ok("süresi geçen atama kodu 'expired' oldu", durum == "expired", str(durum))
     sql("DELETE FROM assign_codes WHERE code='9999'")
 
+    # --- 5b) Budama: 90 günden eski olay/log silinir
+    bolum("CRON · BUDAMA (90 GÜN)")
+    sql("DELETE FROM settings WHERE key='last_prune'")
+    sql("DELETE FROM package_events WHERE package=900030")
+    sql(f"""INSERT INTO package_events(package,kind,at,account,meta)
+            VALUES (900030,'test',{simdi - 100*86400},NULL,NULL)""")
+    sql(f"""INSERT INTO app_logs(at,level,source,account,message)
+            VALUES ({simdi - 100*86400},'info','test-cron',NULL,'eski kayit')""")
+    ok("eski olay eklendi", int(sql_tek("SELECT count(*) AS n FROM package_events WHERE package=900030").get("n") or 0) == 1)
+    cron()
+    kalan = sql_tek("SELECT count(*) AS n FROM package_events WHERE package=900030").get("n")
+    ok("90 günden eski olay silindi", int(kalan or 0) == 0, str(kalan))
+    eski_log = sql_tek("SELECT count(*) AS n FROM app_logs WHERE source='test-cron'").get("n")
+    ok("90 günden eski log silindi", int(eski_log or 0) == 0, str(eski_log))
+    ok("budama işareti yazıldı", bool(sql_tek("SELECT value FROM settings WHERE key='last_prune'").get("value")))
+    sql("DELETE FROM app_logs WHERE source='test-cron'")
+
     # --- 6) Cron idempotent: iki kez tetikleme çift kayıt üretmemeli
     bolum("CRON · TEKRAR TETİKLEME")
     once = sql_tek("SELECT count(*) AS n FROM notify_outbox").get("n")
