@@ -889,7 +889,8 @@ export async function adminRoutes(
       id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash, pin);
 
     const username = bot.env.BOT_USERNAME || "";
-    const loginUrl = `https://t.me/${username}?startapp=login`;
+    const chatUrl = `https://t.me/${username}`;                 // her yerde çalışır (sohbeti açar)
+    const loginUrl = `https://t.me/${username}?startapp=login`; // Telegram 6.4+ doğrudan uygulamayı açar
     const ANDROID = "https://play.google.com/store/apps/details?id=org.telegram.messenger&hl=tr";
     const IPHONE = "https://apps.apple.com/tr/app/telegram-messenger/id686449807?l=tr";
 
@@ -952,7 +953,9 @@ export async function adminRoutes(
       `• iPhone: ${IPHONE}`,
       "",
       "2) Botu açın ve “Başlat”a basın",
-      `• ${loginUrl}`,
+      `• ${chatUrl}`,
+      `• (Doğrudan uygulama: ${loginUrl})`,
+      "• Sohbet açıldıysa: alttaki **Başlat** düğmesine, sonra sağ alttaki **Kurye** menü düğmesine basın.",
       "",
       "3) Giriş yapın",
       `• Telefon: ${phone}`,
@@ -969,6 +972,7 @@ export async function adminRoutes(
       ok: true, id, role, name, phone,
       pin, pin_must_change: true,
       login_url: loginUrl,
+      chat_url: chatUrl,
       install: { android: ANDROID, iphone: IPHONE },
       mesaj,
     });

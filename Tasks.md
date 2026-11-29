@@ -37,6 +37,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v239-240 — link/UX**: tanıtım mesajına **düz sohbet linki + “Başlat → Kurye düğmesi” yedeği** (Web/Desktop'ta `?startapp=` açmıyor) · `/start` yanıtına **inline `web_app` düğmesi** (tek dokunuşla Mini App). e2e 362/362.
 - [x] **v237-238 — kayıt sonrası tanıtım mesajı**: rol bazlı hazır metin — Telegram kurulumu (Android `&hl=tr` / iPhone `?l=tr`) · botu aç/**Başlat** (`startapp=login`) · telefon+PIN (“Menü → Profil → PIN”) · **yetenek rehberli menü** (restoran: Sipariş Ekle/Paketlerim/Rapor + Menü alt kalemleri; kurye: Havuz/Açık Paketler aksiyonları/Geçmiş/Durum kuralı) · yöneticide **önizleme + Mesajı Kopyala** · e2e 361/361.
 - [x] **v235-236 — Sipariş Ekle kompakt**: bölge/ödeme satır 34 px, not tek satır dashed, + Paket Ekle 40 px; eklenen paketler **çip satırı** (bölge + renkli ödeme çipi + ✕ + ⚡not) → daha fazla satır görünür. e2e 353/353.
 - [x] **v232-234 — 🔴 restoran iptal kartı açılmıyordu**: izleyici `/api/durum` dalına bağlıydı (restoran sekmelerinde çalışmıyor) + `boot()` `startSession()` çağırmıyordu → **`startRestIptalWatch()` bağımsız 25 sn zamanlayıcı** + boot'ta başlatma. e2e 351/351.

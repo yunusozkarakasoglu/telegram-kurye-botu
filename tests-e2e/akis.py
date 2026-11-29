@@ -1211,6 +1211,9 @@ def senaryo_destek(api: Api, o: dict[str, Oturum]) -> None:
              all(x in mr for x in ("Sipariş Ekle", "Canlı saha", "QR veya PIN",
                                    "Hakediş", "Fiyatlandırma", "Kurallar", "Bölgeler")), mr[-260:])
         T.ok("restoran mesajı: giriş bağlantısı", (yeni_r.get("login_url") or "").endswith("startapp=login"))
+        T.ok("mesajda yedek sohbet bağlantısı var",
+             (yeni_r.get("chat_url") or "").startswith("https://t.me/")
+             and (yeni_r.get("chat_url") or "") in mr and "Başlat" in mr)
         api.cagir("POST", "/api/yonetim/hesap", {"id": yeni_r["id"], "action": "delete"}, token=admin.token, bekle_hata=True)
 
     yeni_k = api.cagir("POST", "/api/yonetim/kullanici",

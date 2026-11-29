@@ -122,8 +122,11 @@ export class Bot {
       const count = await this.incomingCount(user.id);
       if (count) text += `\n\n🔔 ${count} aktarım dikkatinizi bekliyor.`;
     }
-    text += "\n\nTüm işlemler Mini App üzerinden yapılır: aşağıdaki “Kurye Paket” düğmesine dokunun.";
-    await this.send(user.id, text, { remove_keyboard: true });
+    text += "\n\nTüm işlemler Mini App üzerinden yapılır: aşağıdaki düğmeye dokunun.";
+    // Tek dokunuşla Mini App: mobil + Telegram Web/Desktop'ta da çalışır
+    // (Web/Desktop'ta t.me?startapp= doğrudan açmaz; bu düğme açıyor.)
+    const url = (this.env as any).APP_URL || "https://kurye.packonexpress.com/";
+    await this.send(user.id, text, { inline_keyboard: [[{ text: "Kurye Paket · Uygulamayı Aç", web_app: { url } }]] });
   }
 
   async account(id: number) {

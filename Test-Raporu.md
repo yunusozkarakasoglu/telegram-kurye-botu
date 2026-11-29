@@ -1456,3 +1456,19 @@ Sorularınız için: Menü → Destek
 | Kurye yetenek açıklamaları (Havuz · Açık Paketler · haritada · Meşgul · hakediş) | ✔ |
 | Başlıklar Title Case (görsellerle uyumlu) | ✔ |
 | **Toplam** | e2e **361/361** · deploy `43244a0c` (v238) |
+
+### Link davranışı: mobil vs Telegram Web/Desktop (29.11.2026, v239–v240)
+
+| Ortam | `t.me/<bot>?startapp=login` | Sonuç |
+|---|---|---|
+| **Mobil Telegram** (6.4+) | Mini App **doğrudan** açılır | ✔ (kullanıcı doğruladı: login ekranı geldi) |
+| **Telegram Web / Desktop** | Yalnız **sohbet** açılır (Telegram `startapp` desteği yok) | ⚠ platform sınırı → çözüm aşağıda |
+| Düz link `t.me/<bot>` | Sohbet açılır → **Başlat** | her yerde çalışır |
+
+**Yapılan iyileştirmeler**
+| Değişiklik | Etki |
+|---|---|
+| Tanıtım mesajı: düz sohbet linki (ilk) + `?startapp=login` (parantez içinde) + “Başlat → sağ alttaki **Kurye** düğmesi” yönlendirmesi | Web/Desktop'ta da net yol |
+| `/start` yanıtına **inline `web_app` düğmesi** (“Kurye Paket · Uygulamayı Aç”, `APP_URL` yoksa `https://kurye.packonexpress.com/`) | tek dokunuşla Mini App (tüm istemciler) |
+
+**Doğrulama:** `t.me` sayfası `tg://resolve?domain=YunusKuryePilot_4862_bot&startapp=login` üretiyor · bot menü düğmesi `web_app → https://kurye.packonexpress.com/` (getChatMenuButton) · e2e **362/362** · deploy `cb081f44` (v240)

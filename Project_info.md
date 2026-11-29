@@ -17,7 +17,7 @@
 |---|---|
 | Durum | **Legacy / frozen** — yeni özellik eklenmez |
 | Plan | **Workers Paid $5/ay** (26.11.2026) |
-| Aktif sürüm | Cloudflare `43244a0c` · asset `v238` · e2e **361/361** · cron **15/15** · yoğun 15/15 · staging var |
+| Aktif sürüm | Cloudflare `cb081f44` · asset `v240` · e2e **362/362** · cron **15/15** · yoğun 15/15 · staging var |
 | Yayın | `https://kurye.packonexpress.com/` (yönetici `/admin`) |
 | Yeni proje | `~/Masaüstü/Kurye-Flow-Mobil` — **PackOn Express** (çok bölgeli SaaS + Android) |
 | Geri alma | tenant fazı `28c9837` → `8c55b6c` ile çıkarıldı; `cf/` = `676f01d` |

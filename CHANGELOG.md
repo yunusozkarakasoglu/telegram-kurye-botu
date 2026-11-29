@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v240 — 29.11.2026
+- Tanıtım mesajına **düz sohbet linki** (`t.me/<bot>`) + “Başlat → sağ alttaki Kurye düğmesi” yedeği (Telegram Web/Desktop `?startapp=` ile Mini App açmıyor — platform sınırı).
+- `/start` yanıtı artık **inline `web_app` düğmesi** (“Kurye Paket · Uygulamayı Aç”) gönderiyor → mobil + Web/Desktop'ta tek dokunuşla açılır.
+
 ## v238 — 29.11.2026
 - Tanıtım mesajına **yetenek rehberi** eklendi: her menü maddesi kısa açıklamayla (restoran: Sipariş Ekle / Paketlerim / Rapor + Menü alt kalemleri; kurye: Havuz / Açık Paketler kart aksiyonları / Geçmiş / Durum kuralı). Başlıklar görsellerdeki gibi Title Case.
 
