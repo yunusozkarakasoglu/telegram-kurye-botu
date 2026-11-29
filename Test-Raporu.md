@@ -1415,3 +1415,31 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Sipariş Ekle kompakt | ✔ 34 px satırlar, tek satır not, çip satırları + ✕ sil |
 | **Toplam** | e2e **353/353** · cron **15/15** · yoğun 15/15 · tutarlılık TEMİZ |
 | Canlı | `d195b9c0` · asset **v236** · staging + canlı smoke ✔ |
+
+### Kayıt sonrası tanıtım mesajı (29.11.2026, v237)
+
+**Restoran mesajı** — canlı doğrulandı:
+```
+🍽️ <Restoran> — Kurye Paket kurulumu
+1) Telegram'ı yükleyin (yoksa)
+   • Android: https://play.google.com/store/apps/details?id=org.telegram.messenger&hl=tr
+   • iPhone: https://apps.apple.com/tr/app/telegram-messenger/id686449807?l=tr
+2) Botu açın ve “Başlat”a basın
+   • https://t.me/YunusKuryePilot_4862_bot?startapp=login
+3) Giriş yapın  • Telefon: …  • PIN: …  (“Menü → Profil → PIN”)
+📋 MENÜ: Sipariş Ekle · Paketlerim · Rapor · Menü (Sistem/Profil/Destek/Yenile)
+Sorularınız için: Menü → Destek
+```
+
+**Kurye mesajı** — canlı doğrulandı: aynı kurulum adımları + menü: **Havuz** · **Açık Paketler** (Mesafe · Sipariş notu · Restoran konumu · Restoranı ara · Aktar · Paketi iptal et) · **Geçmiş** · **Menü → Durum/Sistem/Profil/Destek/Yenile**.
+
+| Test (e2e) | Sonuç |
+|---|---|
+| Restoran: kurulum adımları (Telegram/Botu açın/Telefon/PIN) | ✔ |
+| Restoran: mağaza linkleri (`&hl=tr`, `?l=tr`) | ✔ |
+| Restoran: menü özeti | ✔ |
+| Restoran: `login_url` → `startapp=login` | ✔ |
+| Kurye: menü özeti (Havuz/Açık Paketler/Geçmiş/Durum) | ✔ |
+| Kurye: kart aksiyonları (Mesafe/Sipariş notu/Aktar/iptal) | ✔ |
+
+**Toplam:** e2e **359/359** · deploy `1bc672e2` (v237) · canlıda test hesabı oluşturulup **silindi**

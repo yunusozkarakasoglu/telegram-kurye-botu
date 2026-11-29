@@ -1716,16 +1716,20 @@
       btn.disabled = true;
       API.yonetim('kullanici', body).then(function (d) {
         var link = d.login_url || '';
-        var mesaj = (isRest ? 'Restoran' : 'Kurye') + ' giriş bilgileri\n' +
-          'Ad: ' + d.name + '\nTelefon: ' + d.phone + '\nPIN: ' + d.pin + '\n\n' +
-          'Uygulama: ' + link + '\n\nİlk girişte PIN değiştirmeniz istenir.';
+        var mesaj = d.mesaj || ((isRest ? 'Restoran' : 'Kurye') + ' giriş bilgileri\n' +
+          'Telefon: ' + d.phone + '\nPIN: ' + d.pin + '\n\nUygulama: ' + link);
         host.querySelector('#ku-out').innerHTML =
           '<div class="card" style="padding:12px"><b>' + esc(d.name) + '</b>' +
           '<div style="font-size:12px;color:var(--t2);margin:4px 0 8px">ID: ' + d.id + ' · ' + esc(d.phone) + ' · PIN ' + esc(d.pin) + '</div>' +
           '<div class="fld"><label>Giriş bağlantısı</label><input id="ku-link" readonly value="' + esc(link) + '"></div>' +
+          '<div class="fld"><label>Gönderilecek mesaj (önizleme)</label>' +
+            '<textarea id="ku-prev" rows="14" readonly style="font-size:12px;line-height:1.45;white-space:pre">' +
+              esc(mesaj) + '</textarea></div>' +
           '<div class="acts" style="gap:8px;flex-wrap:nowrap">' +
-            '<button class="p" id="ku-copy" style="flex:1">Bağlantıyı Kopyala</button>' +
-            '<button class="p" id="ku-msg" style="flex:1">Bilgileri Kopyala</button></div></div>';
+            '<button class="p" id="ku-msg" style="flex:2">Mesajı Kopyala</button>' +
+            '<button class="sm" id="ku-copy" style="flex:1">Bağlantı</button></div>' +
+          '<p class="note" style="margin-top:8px">WhatsApp/SMS ile gönderin. Kişi bağlantıya dokunup <b>Başlat</b>’a basmalı, ' +
+            'sonra telefon + PIN ile giriş yapmalı.</p></div>';
         host.querySelector('#ku-copy').onclick = function () { kopyala(link); };
         host.querySelector('#ku-msg').onclick = function () { kopyala(mesaj); };
         host.querySelector('#ku-name').value = '';

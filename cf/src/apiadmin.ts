@@ -889,10 +889,55 @@ export async function adminRoutes(
       id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash, pin);
 
     const username = bot.env.BOT_USERNAME || "";
+    const loginUrl = `https://t.me/${username}?startapp=login`;
+    const ANDROID = "https://play.google.com/store/apps/details?id=org.telegram.messenger&hl=tr";
+    const IPHONE = "https://apps.apple.com/tr/app/telegram-messenger/id686449807?l=tr";
+
+    const menuler = role === "restoran"
+      ? [
+          "• Sipariş Ekle — tekli/çoklu sipariş oluşturun; isterseniz QR veya PIN kod ile",
+          "  kuryeye doğrudan gönderin (paket havuza düşer).",
+          "• Paketlerim — açık paketleriniz + canlı saha/geçmiş; zaman ve bölgeye göre filtre.",
+          "• Rapor — paket ve ödeme analizi: bölge grafiği, kurye bazlı hakediş, ödenmeyenler.",
+          "• Menü → Sistem (Fiyatlandırma · Kurallar · Bölgeler) · Profil · Destek · Yenile.",
+        ]
+      : [
+          "• Havuz — restoranların havuza eklediği paketler (bölge/restoran/süreye göre gruplu).",
+          "• Açık Paketler — üzerinizdeki paketler; karta dokunun:",
+          "  › Mesafe (km) · Sipariş notu · Restoran konumu (haritada aç) · Restoranı ara",
+          "  › Aktar (havuza veya başka kuryeye) · Paketi iptal et",
+          "• Geçmiş — teslim geçmişi; tarih filtresi, bölge/restoran gruplama, hakediş ödemeleri.",
+          "• Menü → Durum (Online/Meşgul/Offline) · Sistem · Profil · Destek · Yenile.",
+        ];
+
+    const baslik = role === "restoran" ? `🍽️ ${name} — Kurye Paket kurulumu` : `🛵 ${name} — Kurye Paket kurulumu`;
+    const mesaj = [
+      baslik,
+      "",
+      "1) Telegram'ı yükleyin (yoksa)",
+      `• Android: ${ANDROID}`,
+      `• iPhone: ${IPHONE}`,
+      "",
+      "2) Botu açın ve “Başlat”a basın",
+      `• ${loginUrl}`,
+      "",
+      "3) Giriş yapın",
+      `• Telefon: ${phone}`,
+      `• PIN: ${pin}`,
+      "• PIN'i ilk girişte değiştirmeniz istenir. Sonra: Menü → Profil → PIN",
+      "",
+      "📋 MENÜ",
+      ...menuler,
+      "",
+      "Sorularınız için: Menü → Destek (yönetici telefonları)",
+    ].join("\n");
+
     return json({
       ok: true, id, role, name, phone,
       pin, pin_must_change: true,
-      login_url: `https://t.me/${username}?startapp=login`,
+      login_url: loginUrl,
+      install: { android: ANDROID, iphone: IPHONE },
+      mesaj,
     });
   }
 

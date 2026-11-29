@@ -1194,6 +1194,33 @@ def senaryo_destek(api: Api, o: dict[str, Oturum]) -> None:
     dubl = api.cagir("POST", "/api/yonetim/yonetici", {"name": "Kopya", "phone": tel}, token=admin.token, bekle_hata=True)
     T.esit("aynı telefonla ikinci yönetici yok", 409, dubl.get("_status"))
 
+    # Tanıtım mesajı (rol bazlı) — kurulum + menü özeti
+    yeni_r = api.cagir("POST", "/api/yonetim/kullanici",
+                       {"role": "restoran", "name": "Mesaj Test", "phone": "05554440061", "pin": "1234",
+                        "contact_name": "Yetkili"}, token=admin.token, bekle_hata=True)
+    if yeni_r.get("ok"):
+        mr = yeni_r.get("mesaj") or ""
+        T.ok("restoran mesajı: kurulum adımları",
+             all(x in mr for x in ("Telegram", "Botu açın", "Telefon:", "PIN:")), mr[:80])
+        T.ok("restoran mesajı: mağaza linkleri",
+             "play.google.com/store/apps/details?id=org.telegram.messenger&hl=tr" in mr
+             and "apps.apple.com/tr/app/telegram-messenger/id686449807?l=tr" in mr)
+        T.ok("restoran mesajı: menü özeti",
+             all(x in mr for x in ("Sipariş Ekle", "Paketlerim", "Rapor", "Destek")), mr[-120:])
+        T.ok("restoran mesajı: giriş bağlantısı", (yeni_r.get("login_url") or "").endswith("startapp=login"))
+        api.cagir("POST", "/api/yonetim/hesap", {"id": yeni_r["id"], "action": "delete"}, token=admin.token, bekle_hata=True)
+
+    yeni_k = api.cagir("POST", "/api/yonetim/kullanici",
+                       {"role": "kurye", "name": "Mesaj Kurye", "phone": "05554440062", "pin": "1234"},
+                       token=admin.token, bekle_hata=True)
+    if yeni_k.get("ok"):
+        mk = yeni_k.get("mesaj") or ""
+        T.ok("kurye mesajı: menü özeti",
+             all(x in mk for x in ("Havuz", "Açık Paketler", "Geçmiş", "Durum")), mk[-120:])
+        T.ok("kurye mesajı: kart aksiyonları",
+             all(x in mk for x in ("Mesafe", "Sipariş notu", "Aktar", "iptal")), mk[-200:])
+        api.cagir("POST", "/api/yonetim/hesap", {"id": yeni_k["id"], "action": "delete"}, token=admin.token, bekle_hata=True)
+
     yasak = api.cagir("POST", "/api/yonetim/yonetici", {"name": "X Y", "phone": "05554440099"}, token=rest.token, bekle_hata=True)
     T.esit("restoran yönetici ekleyemiyor", 403, yasak.get("_status"))
 

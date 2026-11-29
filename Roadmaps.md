@@ -5,7 +5,7 @@
 > Burada yalnız acil düzeltmeler yapılır.
 >
 > **Durum (29.11 akşam):** Performans (A–E) · arayüz turları · **QR/PIN ile atama** · **Rapor** (filtre sheet + kurye ödeme dökümü + toplu “ödendi”) · **Saha** ekranı · **Destek/Bölgeler** · **sipariş kartı tek tema** · **hesap tutarlılığı** · **iptal hakediş kuralları** · **kesintisiz saha** (Time Travel + GitHub yedeği + geri yükleme **provalı**) · **optimizasyon** · **parite 1-3** (transfer bildirimi, 429 retry_after, tek kart) · **kurye iptali → restoran kartı** · **Sipariş Ekle kompakt** kapandı.
-> **Ölçüm:** canlı `d195b9c0` / asset **v236** · e2e **353/353** · cron **15/15** · yoğun **15/15** · tutarlılık temiz · staging + rollback + restore **provalı**.
+> **Ölçüm:** canlı `1bc672e2` / asset **v237** · e2e **359/359** · cron **15/15** · yoğun **15/15** · tutarlılık temiz · staging + rollback + restore **provalı**.
 > **Sıradaki:** (a) **sahada 2–3 gün gerçek kullanım** (kullanıcı) → geri bildirim; (b) `pin_plain` + test giriş ucunun kaldırılması (**en son aşama** — kullanıcı kararı); (c) PackOn Express Faz 2 (Süper Admin paneli) ayrı depoda.
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
