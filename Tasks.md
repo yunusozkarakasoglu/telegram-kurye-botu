@@ -10,8 +10,10 @@
 - [ ] D1'de kalan tenant artıkları (`tenant_id`, `tenants/tenant_*`) — zararsız; yeni projeye geçişte kullanılacak.
 
 ### Altyapı / yedek
+- [x] **Geri yükleme tatbikatı** (`tools/geri-yukle.sh --tatbikat`): export 4 sn + import 6 sn → **RTO ≈ 18 sn**, satırlar birebir aynı (29.11).
+- [x] **Time Travel doğrulandı** (30 gün, bookmark/timestamp) + `docs/Kesinti-Runbook.md`.
 - [ ] VPS soğuk yedek: sunucu kurulumu → `Db` SQLite adaptörü → senkron timer → tatbikat (`docs/VPS-Yedek-Plani.md`).
-- [ ] Otomatik geri yükleme tatbikatı (`tools/geri-yukle.sh`, test D1) + yedek tazeliği uyarısı + şifreleme (age/gpg).
+- [ ] Yedek tazeliği uyarısı (yaş > 26 saat → Telegram) + şifreleme (age/gpg).
 
 ### Legacy parite
 - [ ] Cloudflare tam parite: gönderim kuyruğu/429 kalanları, transfer bildirimi.
