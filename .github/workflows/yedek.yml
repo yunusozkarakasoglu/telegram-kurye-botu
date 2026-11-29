@@ -20,6 +20,28 @@ jobs:
         run: cd cf && npm install --no-audit --no-fund --legacy-peer-deps
       # NOT: CLOUDFLARE_API_TOKEN, D1'in bulunduğu hesaba (6d2d9040…) yetkili olmalı.
       # Hesap kapsamı farklıysa: "Authentication error [code: 10000]" görülür.
+      - name: Saklama sayısını oku (D1 settings.yedek_sakla, varsayılan 5)
+        id: sakla
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          cat > /tmp/sakla.py <<'PY'
+          import json, sys
+          try:
+              print(int(json.load(sys.stdin)[0]["results"][0]["value"]))
+          except Exception:
+              print(5)
+          PY
+          N=$(npx --yes wrangler@4 d1 execute kurye-db --remote --json \
+              --command "SELECT value FROM settings WHERE key='yedek_sakla'" 2>/dev/null \
+              | python3 /tmp/sakla.py || echo 5)
+          case "$N" in ''|*[!0-9]*) N=5 ;; esac
+          [ "$N" -lt 3 ] && N=3
+          [ "$N" -gt 30 ] && N=30
+          echo "sakla=$N" >> "$GITHUB_OUTPUT"
+          echo "saklama sayisi: $N"
+
       - name: Yedek al (+ ikinci depoya yükle)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -28,6 +50,7 @@ jobs:
           GH_YEDEK_REPO: ${{ github.repository }}
           YEDEK_REPO: ${{ secrets.YEDEK_REPO }}
           YEDEK_REPO_TOKEN: ${{ secrets.YEDEK_REPO_TOKEN }}
+          YEDEK_SAKLA: ${{ steps.sakla.outputs.sakla }}
         run: tools/yedek.sh
       - name: Yedegi sakla (90 gun)
         uses: actions/upload-artifact@v4

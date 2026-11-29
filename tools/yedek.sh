@@ -23,8 +23,10 @@ if ! grep -q "CREATE TABLE" "$DOSYA"; then
   exit 1
 fi
 
-# son 30 yedeği tut
-ls -1t "$KLASOR"/kurye-*.sql 2>/dev/null | tail -n +31 | xargs -r rm -f
+# yerel klasörde son N yedeği tut (varsayılan 5)
+SAKLA="${YEDEK_SAKLA:-5}"
+case "$SAKLA" in ''|*[!0-9]*) SAKLA=5 ;; esac
+ls -1t "$KLASOR"/kurye-*.sql 2>/dev/null | tail -n +$((SAKLA + 1)) | xargs -r rm -f
 
 # isteğe bağlı: rclone ile uzak kopya
 if [ "${R2_UZAK:-0}" = "1" ] && [ -n "${RCLONE_HEDEF:-}" ]; then
@@ -41,8 +43,10 @@ if [ "${GH_UZAK:-1}" = "1" ] && command -v gh >/dev/null 2>&1 && gh auth status 
   else
     echo "⚠ GitHub Releases yüklemesi başarısız (devam ediliyor)" >&2
   fi
-  # son 30 yedek sürümünü tut
-  gh release list --repo "$REPO" --limit 100 --json tagName -q '.[].tagName' 2>/dev/null     | grep '^yedek-' | tail -n +31     | while read -r eski; do gh release delete "$eski" --repo "$REPO" --yes --cleanup-tag >/dev/null 2>&1 || true; done
+  # son N yedek sürümünü tut
+  gh release list --repo "$REPO" --limit 100 --json tagName -q '.[].tagName' 2>/dev/null \
+    | grep '^yedek-' | tail -n +$((SAKLA + 1)) \
+    | while read -r eski; do gh release delete "$eski" --repo "$REPO" --yes --cleanup-tag >/dev/null 2>&1 || true; done
 fi
 
 # ---------------------------------------------------------------------------
@@ -50,10 +54,15 @@ fi
 # Amaç: Cloudflare hesabından ve bu depodan BAĞIMSIZ bir kopya.
 # Token yalnız o depoya yazabilir (YEDEK_REPO_TOKEN). Dosya düz metin SQL'dir.
 if [ -n "${YEDEK_REPO:-}" ] && [ -n "${YEDEK_REPO_TOKEN:-}" ]; then
-  python3 - "$DOSYA" "$YEDEK_REPO" "$YEDEK_REPO_TOKEN" <<'PYEOF'
+  YEDEK_SAKLA="$SAKLA" python3 - "$DOSYA" "$YEDEK_REPO" "$YEDEK_REPO_TOKEN" <<'PYEOF'
 import base64, json, sys, urllib.error, urllib.parse, urllib.request
 
 dosya, repo, token = sys.argv[1], sys.argv[2], sys.argv[3]
+import os as _os
+try:
+    SAKLA = max(3, min(30, int(_os.environ.get("YEDEK_SAKLA", "5"))))
+except ValueError:
+    SAKLA = 5
 ad = dosya.split("/")[-1]
 taban = f"https://api.github.com/repos/{repo}/contents"
 
@@ -82,11 +91,11 @@ if istek(f"/{ad}", "PUT", govde):
 else:
     print("⚠ ikinci depo yüklemesi başarısız", file=sys.stderr)
 
-# Bu depoda son 30 yedeği tut
+# Bu depoda son SAKLA yedeği tut
 liste = istek("") or []
 adlar = sorted([x["name"] for x in liste
                 if isinstance(x, dict) and x.get("type") == "file" and x.get("name", "").startswith("kurye-")])
-for eski in adlar[:-30]:
+for eski in adlar[:-SAKLA]:
     kayit = istek(f"/{eski}")
     if isinstance(kayit, dict) and kayit.get("sha"):
         if istek(f"/{eski}", "DELETE",
