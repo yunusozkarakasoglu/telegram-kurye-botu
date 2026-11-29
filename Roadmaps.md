@@ -4,9 +4,9 @@
 > `~/Masaüstü/Kurye-Flow-Mobil/Roadmaps.md` (PackOn Express, Faz 2-6).
 > Burada yalnız acil düzeltmeler yapılır.
 >
-> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `0943c380` / asset **v220**, e2e **317/317** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
-> **Sıradaki sıra (kullanıcı onayı):** ~~(1) Roadmaps temizliği~~ ✅ → ~~(2) toplu “ödendi”~~ ✅ (v214) → ~~(3) kesintisiz saha~~ ✅ (v215-216, kalan: şifreleme + VPS) → ~~(4) optimizasyon (#17)~~ ✅ (v217). **Plan tamamlandı.**
-> **Sıradaki odak:** PackOn Express Faz 2 (Süper Admin paneli).
+> **Durum (29.11 akşam):** Performans (A–E) · arayüz turları · **QR/PIN ile atama** · **Rapor** (filtre sheet + kurye ödeme dökümü + toplu “ödendi”) · **Saha** ekranı · **Destek/Bölgeler** · **sipariş kartı tek tema** · **hesap tutarlılığı** · **iptal hakediş kuralları** · **kesintisiz saha** (Time Travel + GitHub yedeği + geri yükleme **provalı**) · **optimizasyon** · **parite 1-3** (transfer bildirimi, 429 retry_after, tek kart) · **kurye iptali → restoran kartı** · **Sipariş Ekle kompakt** kapandı.
+> **Ölçüm:** canlı `d195b9c0` / asset **v236** · e2e **353/353** · cron **15/15** · yoğun **15/15** · tutarlılık temiz · staging + rollback + restore **provalı**.
+> **Sıradaki:** (a) **sahada 2–3 gün gerçek kullanım** (kullanıcı) → geri bildirim; (b) `pin_plain` + test giriş ucunun kaldırılması (**en son aşama** — kullanıcı kararı); (c) PackOn Express Faz 2 (Süper Admin paneli) ayrı depoda.
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
 2. **Sürüyor — Canlı pilot (phase-5):** phase-1/2 tamam; phase-3 sipariş→kabul→km→teslim→kilit doğrulandı; phase-5'te yönetici ekranları ve 10 paketlik bölge grubu hazır. Ayrıntı: `Canli-Pilot-Raporu.md`.

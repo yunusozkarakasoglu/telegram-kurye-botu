@@ -1404,3 +1404,14 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Satır silme | yok | ✔ **✕** (dokununca silinir) |
 
 **e2e:** 353/353 (2 yeni statik test) · cron 15/15 · deploy v236
+
+### Tur kapanışı — 29.11.2026 akşam (v230–v236)
+
+| Konu | Kanıt |
+|---|---|
+| Kurye iptali → restoran kartı | ✔ uçlar + kart (canlı/yerel), TAMAM'a kadar kalır |
+| İptal eden kimliği | ✔ DTO savunması (`cancelled_by == courier → kurye`) + rozet |
+| Restoran kartı açılmama hatası | ✔ bağımsız 25 sn izleyici + `boot()` başlatma (regresyon testi) |
+| Sipariş Ekle kompakt | ✔ 34 px satırlar, tek satır not, çip satırları + ✕ sil |
+| **Toplam** | e2e **353/353** · cron **15/15** · yoğun 15/15 · tutarlılık TEMİZ |
+| Canlı | `d195b9c0` · asset **v236** · staging + canlı smoke ✔ |

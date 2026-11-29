@@ -33,7 +33,7 @@
 - [x] ~~Saha kontrol~~ → **v207'de yapıldı** (geciken paket **bildirimi** bilinçli olarak yok; ekran + manuel gün sonu var).
 
 ### Yeni proje
-- [ ] **Saha gözlemi (2–3 gün)** — **kullanıcı yapacak**: havuuz max, kabul süresi, iptal oranı, ödenmeyen, hata logları → `docs/Saha-Gozlem-1.md`.
+- [ ] **Saha gözlemi (2–3 gün)** — **kullanıcı yapacak**: havuz max, kabul süresi, iptal oranı, ödenmeyen, hata logları → `docs/Saha-Gozlem-1.md`.
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
