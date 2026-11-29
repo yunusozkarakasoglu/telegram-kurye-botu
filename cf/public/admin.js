@@ -191,6 +191,7 @@
         '</div>' +
         '<h3 style="font-size:15px;margin:12px 0 6px">Son yedekler</h3>' +
         '<div id="bk-list"><div class="empty">Yükleniyor…</div></div>' +
+        '<div id="bk-durum" style="margin-top:6px"></div>' +
         '<p class="note">Yedekler <b>packonexpress/Telegram-App--kurye-yedek</b> deposunda, günde 3 kez alınır.</p>';
       var tgl = document.getElementById('bk-toggle');
       tgl.onclick = function () {
@@ -200,10 +201,78 @@
           setTimeout(viewBakim, 300);
         }).catch(function (e) { tgl.disabled = false; UI.toast(e.message || 'Değiştirilemedi', 'error'); });
       };
-      document.getElementById('bk-list').innerHTML =
-        '<div class="empty">Yedek listesi + geri yükleme bir sonraki adımda bağlanacak.<br>' +
-        '<small>Şimdilik: <code>./tools/geri-yukle.sh</code> · ayrıntı: <b>Bilgi</b> sekmesi</small></div>';
+      yedekListesi();
     }).catch(showError);
+  }
+
+  /** Son 6 yedek + seçip geri yükleme (GitHub Actions). */
+  function yedekListesi() {
+    var host = document.getElementById('bk-list');
+    if (!host) return;
+    API.yonetim('yedekler').then(function (d) {
+      var items = d.items || [];
+      if (d.uyari) {
+        host.innerHTML = '<div class="empty"><b>Yedek deposu bağlı değil</b>' + esc(d.uyari) + '</div>';
+        return;
+      }
+      if (!items.length) {
+        host.innerHTML = '<div class="empty">Henüz yedek yok</div>';
+        return;
+      }
+      host.innerHTML = items.map(function (y, i) {
+        return '<div class="yrow">' +
+          '<div class="yrow-l"><b>' + esc(y.tarih) + '</b>' +
+            '<small>' + esc(y.ad) + ' · ' + y.boyut_kb + ' KB' + (i === 0 ? ' · <em class="yte">en yeni</em>' : '') + '</small></div>' +
+          '<button class="sm" data-geri="' + esc(y.ad) + '">Geri yükle</button></div>';
+      }).join('') +
+        '<p class="note">Geri yükleme önce <b>bakım modunu</b> gerektirir; süre ~1 dk, bitince Telegram bildirimi gelir.</p>';
+
+      Array.prototype.forEach.call(host.querySelectorAll('[data-geri]'), function (b) {
+        b.onclick = function () { yedekGeriYukle(b.getAttribute('data-geri')); };
+      });
+      yedekDurum();
+    }).catch(function (e) {
+      host.innerHTML = '<div class="empty"><b>Liste alınamadı</b>' + esc(e.message || '') + '</div>';
+    });
+  }
+
+  function yedekDurum() {
+    API.yonetim('yedekDurum').then(function (d) {
+      var c = d.calisma, s = d.son;
+      var kutu = document.getElementById('bk-durum');
+      if (!kutu) return;
+      var html = '';
+      if (s) html += '<div class="note">Son istek: <b>' + esc(s.dosya) + '</b> · ' +
+        new Date(s.at * 1000).toLocaleString('tr-TR') + '</div>';
+      if (c) {
+        var etiket = c.durum === 'completed' ? (c.sonuc === 'success' ? '✔ başarılı' : '✘ başarısız') : '⏳ çalışıyor';
+        html += '<div class="note">Actions: <b>' + etiket + '</b>' +
+          (c.url ? ' · <a href="' + esc(c.url) + '" target="_blank" rel="noopener">loglar</a>' : '') + '</div>';
+      }
+      kutu.innerHTML = html;
+    }).catch(function () {});
+  }
+
+  function yedekGeriYukle(dosya) {
+    var sh = UI.openSheet(
+      '<h2>Geri yükle</h2>' +
+      '<p><b>' + esc(dosya) + '</b> yedeği veritabanına yazılacak.</p>' +
+      '<p class="note"><b>Dikkat:</b> Mevcut veriler bu yedeğin alındığı ana döner; ' +
+        'o saatten sonraki işler kaybolur. Sistem önce otomatik güvenlik yedeği alır.</p>' +
+      '<div class="fld"><label>Onay için <b>GERI-YUKLE</b> yazın</label>' +
+      '<input id="gy-onay" placeholder="GERI-YUKLE" autocomplete="off"></div>' +
+      '<div class="acts" style="gap:8px;flex-wrap:nowrap">' +
+        '<button class="g" id="gy-no" style="flex:1">Vazgeç</button>' +
+        '<button class="d" id="gy-yes" style="flex:1">Geri yükle</button></div>');
+    sh.querySelector('#gy-no').onclick = function () { UI.closeSheet(); };
+    sh.querySelector('#gy-yes').onclick = function () {
+      var onay = (sh.querySelector('#gy-onay').value || '').trim();
+      if (onay !== 'GERI-YUKLE') { UI.toast('Onay metni hatalı', 'error'); return; }
+      UI.closeSheet();
+      API.yonetim('yedegeDon', { dosya: dosya })
+        .then(function (r) { UI.toast(r.mesaj || 'Başlatıldı', 'success'); setTimeout(yedekListesi, 1500); })
+        .catch(function (e) { UI.toast(e.message || 'Başlatılamadı', 'error'); });
+    };
   }
 
   /** BİLGİ — sistem haritası: ne nerede, kime bağlı, nasıl geri dönülür. */

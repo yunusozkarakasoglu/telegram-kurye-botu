@@ -306,6 +306,86 @@ export async function adminRoutes(
     return json({ ok: true, count: rows.length, delivered });
   }
 
+  // ---------- Yedekler: listeleme + geri yükleme (GitHub) ----------
+  // GH_YEDEK_TOKEN : yedek deposunu OKUMA (packonexpress PAT)
+  // GH_DISPATCH_TOKEN / GH_DISPATCH_REPO : ana repoda `geri-yukle.yml` tetikleme
+  if (path === "/yonetim/yedekler" && method === "GET") {
+    const repo = String((bot.env as any).GH_YEDEK_REPO || "");
+    const token = String((bot.env as any).GH_YEDEK_TOKEN || "");
+    if (!repo || !token) {
+      return json({ items: [], uyari: "Yedek deposu bağlı değil (GH_YEDEK_REPO / GH_YEDEK_TOKEN secret yok)." });
+    }
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/`, {
+      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "kurye-paket" },
+    });
+    if (!r.ok) return json({ items: [], uyari: `GitHub: ${r.status}` });
+    const liste: any[] = await r.json();
+    const dosyalar = (Array.isArray(liste) ? liste : [])
+      .filter((x) => x.type === "file" && /^kurye-.*\.sql$/.test(String(x.name)))
+      .sort((a, b) => String(b.name).localeCompare(String(a.name)))
+      .slice(0, 6)
+      .map((x) => ({
+        ad: x.name,
+        boyut_kb: Math.round((Number(x.size) || 0) / 1024),
+        // ad: kurye-YYYYMMDD-HHMM.sql → tarih (UTC)
+        tarih: `${x.name.slice(6, 10)}-${x.name.slice(10, 12)}-${x.name.slice(12, 14)} ${x.name.slice(15, 17)}:${x.name.slice(17, 19)}`,
+      }));
+    return json({ items: dosyalar, repo, uyari: null });
+  }
+
+  if (path === "/yonetim/yedek/geri-yukle" && method === "POST") {
+    const body = await readBody(request);
+    const dosya = String(body.dosya || "");
+    if (!/^kurye-\d{8}-\d{4}\.sql$/.test(dosya)) return fail("Geçersiz yedek adı.", 422, "invalid");
+    const repo = String((bot.env as any).GH_DISPATCH_REPO || "");
+    const token = String((bot.env as any).GH_DISPATCH_TOKEN || "");
+    if (!repo || !token) return fail("Geri yükleme tetiklenemiyor (GH_DISPATCH_* secret yok).", 503, "not_configured");
+
+    const bakim = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='maintenance'");
+    if (String(bakim?.value || "") !== "1") {
+      return fail("Önce bakım modunu açın (yazma durdurulmalı).", 409, "maintenance_required");
+    }
+
+    // Kayıt: son geri yükleme bilgisi
+    await bot.db.run(
+      "INSERT INTO settings(key,value) VALUES ('last_restore',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      JSON.stringify({ dosya, at: bot.now(), by: user.id }));
+
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/geri-yukle.yml/dispatches`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`, accept: "application/vnd.github+json",
+        "content-type": "application/json", "user-agent": "kurye-paket",
+      },
+      body: JSON.stringify({ ref: "main", inputs: { dosya, onay: "GERI-YUKLE" } }),
+    });
+    if (!r.ok) {
+      const hata = await r.text();
+      return fail(`GitHub tetikleme hatası (${r.status}): ${hata.slice(0, 160)}`, 502, "github");
+    }
+    return json({ ok: true, dosya, mesaj: "Geri yükleme başlatıldı (~1 dk). Bitince Telegram bildirimi gelir." });
+  }
+
+  if (path === "/yonetim/yedek/durum" && method === "GET") {
+    const repo = String((bot.env as any).GH_DISPATCH_REPO || "");
+    const token = String((bot.env as any).GH_DISPATCH_TOKEN || "");
+    const kayit = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='last_restore'");
+    const son = kayit?.value ? JSON.parse(kayit.value) : null;
+    if (!repo || !token) return json({ son, calisma: null });
+    const r = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/geri-yukle.yml/runs?per_page=1`,
+      { headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "kurye-paket" } });
+    if (!r.ok) return json({ son, calisma: null });
+    const d: any = await r.json();
+    const calisma = (d.workflow_runs || [])[0];
+    return json({
+      son,
+      calisma: calisma ? {
+        durum: calisma.status, sonuc: calisma.conclusion, at: calisma.created_at, url: calisma.html_url,
+      } : null,
+    });
+  }
+
   // ---------- Bakım modu (panelden aç/kapa) ----------
   if (path === "/yonetim/bakim" && method === "GET") {
     const satir = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='maintenance'");

@@ -486,6 +486,9 @@
         return req('GET', '/api/yonetim/siparisler' + (q.length ? '?' + q.join('&') : ''));
       }
       if (what === 'rapor') return req('GET', '/api/yonetim/rapor' + (arg && arg.date ? '?date=' + encodeURIComponent(arg.date) : ''));
+      if (what === 'yedekler') return req('GET', '/api/yonetim/yedekler');
+      if (what === 'yedekDurum') return req('GET', '/api/yonetim/yedek/durum');
+      if (what === 'yedegeDon') return req('POST', '/api/yonetim/yedek/geri-yukle', arg || {});
       if (what === 'bakim') {
         return (arg && arg.acik !== undefined)
           ? req('POST', '/api/yonetim/bakim', arg)
