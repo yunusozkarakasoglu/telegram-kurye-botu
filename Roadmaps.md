@@ -27,7 +27,8 @@
    **Yedek (29.11, tamamlandı):** ~~VPS~~ ve ~~şifreleme~~ iptal → **`packonexpress/Telegram-App--kurye-yedek`** (ayrı private hesap, günde **3** otomatik, son 30 dosya). `docs/Yedek-ve-Geri-Yukleme.md` · Actions yeşil.
    **Panel tarafı (v218-219):** **Bakım/Yedek** sayfası — bakım modu aç/kapa + **Bilgi** sekmesi · ayrıca hamburger menüde **Bilgi** (sistem haritası: alan adı/D1/Worker/depolar/secret adları/bağımlılıklar/geri dönüş yolları).
    **Geri yükleme (v220):** panelden **son 6 yedek → seç → onay (`GERI-YUKLE`) → Actions** (güvenlik yedeği → bakım modu → DROP/import → smoke → Telegram). Liste/409/403 canlıda doğrulandı.
-   **Gerçek prova (29.11):** panelden geri yükleme → Actions `46255203179` **success** · `/saglik` normal · tutarlılık TEMİZ. Yedek/geri yükleme **kapandı**.
+   **Gerçek prova (29.11):** panelden geri yükleme → Actions `46255203179` **success** · `/saglik` normal · tutarlılık TEMİZ.
+   **Zamana dönüş (v225-226):** panelde **⚡ Cloudflare** bloğu (1/3/5/10/15/30 dk + belirli an) → `zaman-yolculugu.yml` → **gerçek prova `46259889928` success**. Saklama **5** (3–30, panelden). Yedek/geri yükleme **kapandı**.
    <details><summary>özgün plan</summary>
    - **RPO ≈ 0:** D1 **Time Travel** doğrula (Paid planda ~30 gün, saniye hassasiyeti) · günlük export + Time Travel iki katman.
    - **RTO ≤ 15 dk:** `tools/geri-yukle.sh` ile **restore tatbikatı** (ayrı test D1'e) · süre ölçülür, runbook'a yazılır.

@@ -1274,3 +1274,16 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Panel durumu | ✔ `Actions: completed/success` + log bağlantısı |
 
 **Yol boyunca düzeltilen 3 tuzak:** (1) `FOREIGN KEY constraint failed` → DROP sırası çocuktan ebeveyne (otomatik topolojik sıra), (2) `table sqlite_sequence may not be dropped` → DROP yerine `DELETE FROM sqlite_sequence`, (3) bakım modu kilitlenmesi → `giris/oturum/bakim/yedek*` istisnaları.
+
+### Zamana dönüş (Time Travel) + saklama ayarı (29.11.2026, v225–v226)
+
+| Kontrol | Sonuç |
+|---|---|
+| Panel bloğu | ✔ ⚡ Cloudflare · zamana dönüş · **1 / 3 / 5 / 10 / 15 / 30 dk** + “Belirli an” (datetime) |
+| Onay | ✔ metin `ZAMANA-DON` yazılmadan buton pasif · bakım kapalıysa “Önce bakım modu açılmalı” |
+| Uçlar | ✔ `POST /api/yonetim/zaman/geri`, `GET /api/yonetim/zaman/durum` (bakımda da erişilebilir) |
+| **Gerçek prova** | ✔ hedef `-5 dk` → run `46259889928` **12/12 success** |
+| Kanıt (geri sarma) | ✔ TT öncesi yazılan `settings.last_tt` satırı restore sonrası **yok** = DB gerçekten o ana döndü |
+| Sonrası | ✔ `/saglik` `{"ok":true,"maintenance":false}` · `11 hesap · 50 paket · 35 sipariş` |
+| Saklama ayarı | ✔ `settings.yedek_sakla` · GET/POST `/api/yonetim/yedek/ayar` · **5** (3–30) · yedek workflow'u D1'den okuyor · depoda 4 dosya (5'i geçince silinir) |
+| e2e | **322/322** · cron 13/13 · deploy `f4aaa60f` (v226) |

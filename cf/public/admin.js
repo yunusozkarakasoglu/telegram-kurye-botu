@@ -205,6 +205,7 @@
         }).catch(function (e) { tgl.disabled = false; UI.toast(e.message || 'Değiştirilemedi', 'error'); });
       };
       zamanBlogu();
+      yedekAyarKutusu();
       yedekListesi();
     }).catch(showError);
   }

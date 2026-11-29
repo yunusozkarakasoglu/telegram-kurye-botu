@@ -37,6 +37,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v225-226 — zamana dönüş (Time Travel)**: panel bloğu (1/3/5/10/15/30 dk + belirli an) · `zaman-yolculugu.yml` · uçlar + onay `ZAMANA-DON` · **gerçek prova run `46259889928` success** (TT öncesi yazılan `last_tt` satırı geri sarmada silindi = kanıt) · yedek saklama **5** (3–30, panelden ayar).
 - [x] **Gerçek geri yükleme provası (v224)**: panelden `kurye-20261129-1236.sql` geri yüklendi → Actions **success** (güvenlik yedeği → bakım → FK-güvenli DROP → import → bakım kapat → smoke → Telegram) · `/saglik` normal · sayımlar doğru · tutarlılık TEMİZ. Bakımda giriş/oturum + yedek uçları artık açık (kapatılabilir).
 - [x] **v221 — geri yükleme UX düzeltmesi**: bakım **kapalıyken** “Geri yükle”ye basınca artık **“Önce bakım modu açılmalı”** popup'ı (Vazgeç / **Bakımı aç ve devam et**) · onay penceresinde buton, `GERI-YUKLE` yazılana kadar **kapalı** + canlı ipucu (“onay metni hatalı” toast'ı kaldırıldı).
 - [x] **v220 — yedekten geri yükleme**: panelden son 6 yedek listesi + seçip geri yükleme (onay metni `GERI-YUKLE`) · `.github/workflows/geri-yukle.yml` (güvenlik yedeği → bakım modu → DROP → import → smoke → Telegram) · Worker uçları + 4 GitHub secret · list/409/403 testleri canlıda doğrulandı.

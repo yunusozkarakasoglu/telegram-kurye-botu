@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v226 — 29.11.2026
+- **Zamana dönüş (Time Travel) panelde**: 1/3/5/10/15/30 dk + belirli an → `zaman-yolculugu.yml` (güvenlik yedeği → bakım → `d1 time-travel restore` → smoke → Telegram). Onay: `ZAMANA-DON`. **Gerçek prova başarılı** (TT öncesi yazılan satır geri sarmada silindi).
+- **Yedek saklama sayısı**: `settings.yedek_sakla` (3–30, varsayılan **5**) — panelden ayarlanır, yedek workflow'u her çalışmada okur.
+
 ## v224 — 29.11.2026
 - **Gerçek geri yükleme provası başarılı** (panelden, ~1 dk): güvenlik yedeği → bakım modu → **FK-güvenli DROP sırası** → import → bakım kapat → smoke → Telegram.
 - Bakım modunda `/api/giris`, `/api/oturum`, `/api/yonetim/bakim`, `/api/yonetim/yedek*` açık (yönetici kapatabilsin / ilerlemeyi görebilsin).

@@ -1,32 +1,32 @@
 {
-  "surum": 225,
+  "surum": 226,
   "dosyalar": {
     "app.js": {
-      "v": 225,
+      "v": 226,
       "sha256": "60532c397920a278bb16a92283bb5708922b38eec40b3581216c64c8ac69fbaa"
     },
     "admin.js": {
-      "v": 225,
-      "sha256": "27ac65aff2d7d75e07d5dd59f78db73812197570166430048aa2279f88b15110"
+      "v": 226,
+      "sha256": "a3d08156f5e04ff51bf9d3af8478d0ef89a7571b74eedacf97e7c52489413094"
     },
     "api.js": {
-      "v": 225,
+      "v": 226,
       "sha256": "427b6fc65e5299d97f6e0105a60be15291c857c0bd9cb723da0b5ad1ceef49ac"
     },
     "ui.js": {
-      "v": 225,
+      "v": 226,
       "sha256": "9fdf950060406d7a35ed70b290d9181f0117c1da834b9fb3b7f4d6b1831a92bd"
     },
     "theme.js": {
-      "v": 225,
+      "v": 226,
       "sha256": "199843e5a619e09cf7bda4f433dff7118219b904a38948b92d7689ee3b229f26"
     },
     "kurallar.js": {
-      "v": 225,
+      "v": 226,
       "sha256": "fe1a3b8c015216c77d40e2b945619b648e6c0677ed638ca462f5df965ee294a5"
     },
     "styles.css": {
-      "v": 225,
+      "v": 226,
       "sha256": "fd62044fa9778815f9424d9942f07cc6f3701c3a1cb47765b6ed24c91a0bbb0b"
     },
     "vendor/qrcode.min.js": {
