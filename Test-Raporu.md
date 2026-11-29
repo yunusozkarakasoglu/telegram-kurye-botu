@@ -1443,3 +1443,16 @@ Sorularınız için: Menü → Destek
 | Kurye: kart aksiyonları (Mesafe/Sipariş notu/Aktar/iptal) | ✔ |
 
 **Toplam:** e2e **359/359** · deploy `1bc672e2` (v237) · canlıda test hesabı oluşturulup **silindi**
+
+### Tanıtım mesajı — yetenek rehberi (29.11.2026, v238)
+
+**Restoran** (canlı doğrulandı): Sipariş Ekle (tekli/çoklu + QR/PIN ile kuryeye gönderim) · Paketlerim (canlı saha + geçmiş, zaman/bölge filtresi) · Rapor (hakediş ödenen/ödenmeyen, bölge grafiği, km, paket/km) · Menü (Fiyatlandırma · Kurallar · Bölgeler · Profil · Destek · Yenile).
+
+**Kurye** (canlı doğrulandı): Havuz (bölge/restoran/süreye göre gruplu, kapasite kadar alım) · Açık Paketler (Mesafe · Sipariş notu · Restoran konumu · Restoranı ara · Aktar · Paketi iptal et) · Geçmiş (tarih filtresi, bölge/restoran gruplama, hakediş ödemeleri) · Menü (Durum kuralı: paket varken meşgul/offline seçilemez · Sistem · Profil · Destek · Yenile).
+
+| Test | Sonuç |
+|---|---|
+| Restoran yetenek açıklamaları (Sipariş Ekle · Canlı saha · QR veya PIN · Hakediş · Fiyatlandırma · Kurallar · Bölgeler) | ✔ |
+| Kurye yetenek açıklamaları (Havuz · Açık Paketler · haritada · Meşgul · hakediş) | ✔ |
+| Başlıklar Title Case (görsellerle uyumlu) | ✔ |
+| **Toplam** | e2e **361/361** · deploy `43244a0c` (v238) |

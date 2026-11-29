@@ -3,6 +3,9 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v238 — 29.11.2026
+- Tanıtım mesajına **yetenek rehberi** eklendi: her menü maddesi kısa açıklamayla (restoran: Sipariş Ekle / Paketlerim / Rapor + Menü alt kalemleri; kurye: Havuz / Açık Paketler kart aksiyonları / Geçmiş / Durum kuralı). Başlıklar görsellerdeki gibi Title Case.
+
 ## v237 — 29.11.2026
 - **Kayıt sonrası tanıtım mesajı**: `POST /yonetim/kullanici` rol bazlı hazır metin döner — 1) Telegram kurulumu (Android `…&hl=tr` / iPhone `…?l=tr`), 2) botu aç + **Başlat** (`t.me/<bot>?startapp=login`), 3) telefon + PIN (“Menü → Profil → PIN”), ardından rolün menü özeti.
 - Yönetici panelinde kayıt sonrası **mesaj önizlemesi + “Mesajı Kopyala”** ve bağlantı kopyalama.

@@ -1207,6 +1207,9 @@ def senaryo_destek(api: Api, o: dict[str, Oturum]) -> None:
              and "apps.apple.com/tr/app/telegram-messenger/id686449807?l=tr" in mr)
         T.ok("restoran mesajı: menü özeti",
              all(x in mr for x in ("Sipariş Ekle", "Paketlerim", "Rapor", "Destek")), mr[-120:])
+        T.ok("restoran mesajı: yetenek açıklamaları",
+             all(x in mr for x in ("Sipariş Ekle", "Canlı saha", "QR veya PIN",
+                                   "Hakediş", "Fiyatlandırma", "Kurallar", "Bölgeler")), mr[-260:])
         T.ok("restoran mesajı: giriş bağlantısı", (yeni_r.get("login_url") or "").endswith("startapp=login"))
         api.cagir("POST", "/api/yonetim/hesap", {"id": yeni_r["id"], "action": "delete"}, token=admin.token, bekle_hata=True)
 
@@ -1219,6 +1222,8 @@ def senaryo_destek(api: Api, o: dict[str, Oturum]) -> None:
              all(x in mk for x in ("Havuz", "Açık Paketler", "Geçmiş", "Durum")), mk[-120:])
         T.ok("kurye mesajı: kart aksiyonları",
              all(x in mk for x in ("Mesafe", "Sipariş notu", "Aktar", "iptal")), mk[-200:])
+        T.ok("kurye mesajı: yetenek açıklamaları",
+             all(x in mk for x in ("Havuz", "Açık Paketler", "haritada", "Meşgul", "hakediş")), mk[-260:])
         api.cagir("POST", "/api/yonetim/hesap", {"id": yeni_k["id"], "action": "delete"}, token=admin.token, bekle_hata=True)
 
     yasak = api.cagir("POST", "/api/yonetim/yonetici", {"name": "X Y", "phone": "05554440099"}, token=rest.token, bekle_hata=True)
