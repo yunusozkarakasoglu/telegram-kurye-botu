@@ -3,6 +3,9 @@ import type { Account, PackageRow } from "./types";
 import * as accept from "./accept";
 import * as ops from "./ops";
 import { logEvent } from "./events";
+import { TRANSFER_OFFER_SECONDS } from "./constants";
+import { details } from "./views";
+import { escapeHtml } from "./util";
 
 /**
  * Mini App için kurye işlemleri.
@@ -159,9 +162,17 @@ export async function transferToCourier(bot: Bot, user: Account, packageId: numb
   if (await bot.activeCount(courierId)) return { ok: false, error: "Kuryenin üzerinde paket var." };
   const token = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
   await bot.db.run("INSERT OR REPLACE INTO transfer_offers VALUES (?,?,?,?,?)",
-    packageId, user.id, courierId, token, bot.nowF() + 300);
+    packageId, user.id, courierId, token, bot.nowF() + TRANSFER_OFFER_SECONDS);
   const pkg = rows[0];
-  await bot.send(courierId, `${user.name} size paket aktarmak istiyor.\nTalep #${pkg.batch}-${pkg.number} · ${pkg.restaurant}\n\nUygulamadan kabul veya reddedin.`);
+  const dk = Math.round(TRANSFER_OFFER_SECONDS / 60);
+  await bot.send(courierId, [
+    "<b>🔁 AKTARIM TEKLİFİ</b>",
+    `<b>${escapeHtml(user.name)}</b> size paket aktarmak istiyor.`,
+    "",
+    await details(bot.db, pkg, true),
+    "",
+    `<i>Uygulamadan kabul veya reddet · ${dk} dk geçerli.</i>`,
+  ].join("\n"), undefined, "HTML");
   return { ok: true, message: `${target.name} kuryesine teklif gönderildi.` };
 }
 

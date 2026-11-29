@@ -2,7 +2,7 @@ import type { Bot } from "./core";
 import type { Account, PackageRow } from "./types";
 import { PRIORITY_SECONDS, TRANSFER_OFFER_SECONDS, TRANSFER_SCOPE_SECONDS, INCOMING_HOLD_SECONDS } from "./constants";
 import { details, keyboard } from "./views";
-import { fmtTime } from "./util";
+import { fmtTime, escapeHtml } from "./util";
 import { logEvent } from "./events";
 
 async function eligible(bot: Bot, courier: number): Promise<[Account | null, string | null]> {
@@ -277,6 +277,9 @@ export async function transferOfferStep(bot: Bot, user: Account, action: string,
   await bot.finishAssignment([pkg.id], user.id, account!, false, pkg.batch);
   await bot.send(user.id, [`<b>🔔 AKTARILAN SİPARİŞ</b>`, `<b>Gönderen kurye : ${sender?.name || "—"}</b>`,
     await details(bot.db, fresh, true)].join("\n"), undefined, "HTML");
+  // Gönderene de haber ver (parite: paket sessizce el değiştirmesin)
+  await bot.send(offer.from_courier, `✅ <b>${escapeHtml(user.name)}</b> aktarımı kabul etti.\n` +
+    `Talep #${pkg.batch}-${pkg.number} · ${escapeHtml(pkg.restaurant)} artık onda.`, undefined, "HTML");
   return "Aktarım kabul edildi.";
 }
 

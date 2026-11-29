@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v227 — 29.11.2026
+- **Aktarım akışı (parite)**: hedef kuryeye **detaylı HTML teklif** (restoran, bölge, ödeme, sipariş no, geçerlilik süresi); kabul edilince **gönderene bildirim**; süresi geçen teklifler cron'da silinir ve gönderene “zaman aşımı” mesajı gider.
+- **Telegram 429**: `retry_after` değeri kuyrukta (`notify_outbox.next_at`) ve drain döngüsünde öncelikli — sabit üstel geri çekilme yerine sunucunun söylediği süre.
+
 ## v226 — 29.11.2026
 - **Zamana dönüş (Time Travel) panelde**: 1/3/5/10/15/30 dk + belirli an → `zaman-yolculugu.yml` (güvenlik yedeği → bakım → `d1 time-travel restore` → smoke → Telegram). Onay: `ZAMANA-DON`. **Gerçek prova başarılı** (TT öncesi yazılan satır geri sarmada silindi).
 - **Yedek saklama sayısı**: `settings.yedek_sakla` (3–30, varsayılan **5**) — panelden ayarlanır, yedek workflow'u her çalışmada okur.

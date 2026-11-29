@@ -968,6 +968,54 @@ def senaryo_toplu_odeme(api: Api, o: dict[str, Oturum]) -> None:
     T.esit("restoran yönetici ödeme ucunu kullanamaz", 403, y2.get("_status"))
 
 
+def senaryo_aktarim_akisi(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
+    """Kurye↔kurye aktarım: teklif → kabul/ret → süre dolumu (parite)."""
+    T.bolum("AKTARIM AKIŞI · TEKLİF / KABUL / RET")
+    rest, k1, k2 = o["rest"], o["k1"], o["k2"]
+
+    for k in (k1, k2):   # ikisini de boşalt
+        for p_ in paketlerim(api, k):
+            if not p_.get("picked_up_at"):
+                api.cagir("POST", f"/api/paket/{p_['id']}/km", {"km": "2"}, token=k.token)
+            api.cagir("POST", f"/api/paket/{p_['id']}/teslim", {"paid": False}, token=k.token)
+    sql(f"UPDATE accounts SET locked=0, online=1 WHERE id IN ({K1},{K2})")
+
+    # 1) Teklif: k1 → k2
+    talep = siparis_ver(api, rest, baglam["bolge"], adet=1)
+    pk = [p_ for p_ in restoran_paketleri(api, rest) if p_["batch"] == talep["req_no"]][0]
+    api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token)
+
+    hedefler = api.cagir("GET", "/api/aktarim/kuryeler", token=k1.token).get("couriers") or []
+    T.ok("aktarım hedefi listeleniyor", any(c["id"] == K2 for c in hedefler), str(hedefler[:3]))
+    teklif = api.cagir("POST", f"/api/paket/{pk['id']}/aktar", {"hedef": "kurye", "courier_id": K2}, token=k1.token)
+    T.ok("aktarım teklifi gönderildi", teklif.get("ok") is True, str(teklif.get("message") or teklif))
+
+    teklifler = api.cagir("GET", "/api/aktarim/teklifler", token=k2.token).get("offers") or []
+    T.ok("hedef kurye teklifi görüyor", len(teklifler) == 1, str(len(teklifler)))
+    token = (teklifler[0] or {}).get("token")
+    T.ok("teklifte gönderen adı var", bool((teklifler[0] or {}).get("from_name")), str((teklifler[0] or {}).get("from_name")))
+
+    # 2) Reddet → paket havuza döner
+    red = api.cagir("POST", f"/api/aktarim/{token}/reddet", token=k2.token)
+    T.ok("teklif reddedildi", red.get("ok") is True)
+    sonra = [p_ for p_ in restoran_paketleri(api, rest) if p_["id"] == pk["id"]][0]
+    T.ok("ret sonrası paket havuza döndü", sonra.get("courier") in (None, 0), str(sonra.get("courier")))
+
+    # 3) Yeni teklif → kabul → paket k2'ye geçer
+    api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token)
+    api.cagir("POST", f"/api/paket/{pk['id']}/aktar", {"hedef": "kurye", "courier_id": K2}, token=k1.token)
+    token2 = ((api.cagir("GET", "/api/aktarim/teklifler", token=k2.token).get("offers") or [{}])[0] or {}).get("token")
+    kabul = api.cagir("POST", f"/api/aktarim/{token2}/kabul", token=k2.token)
+    T.ok("teklif kabul edildi", kabul.get("ok") is True, str(kabul))
+    k2_pk = [p_ for p_ in paketlerim(api, k2) if p_["id"] == pk["id"]]
+    T.ok("paket hedef kuryeye geçti", bool(k2_pk), f"k2 paketleri: {[x['id'] for x in paketlerim(api, k2)]}")
+    T.ok("paket gönderende kalmadı", not [p_ for p_ in paketlerim(api, k1) if p_["id"] == pk["id"]])
+
+    # 4) Yetki: başkasının teklifini kabul edemez
+    yabanci = api.cagir("POST", f"/api/aktarim/{token2}/kabul", token=k1.token, bekle_hata=True)
+    T.ok("geçersiz/başkasının teklifi reddedilir", yabanci.get("_status") in (409, 422), str(yabanci.get("_status")))
+
+
 def senaryo_rapor_filtre(api: Api, o: dict[str, Oturum]) -> None:
     """Rapor filtre aralıkları (Bugün/Bu hafta/Bu ay/Tüm/Aralık) + kurye ödeme dökümü."""
     T.bolum("RAPOR · FİLTRE ARALIKLARI + KURYE ÖDEME DÖKÜMÜ")
@@ -1298,6 +1346,7 @@ def senaryo_on_yuz(api: Api) -> None:
          and "GERI-YUKLE" in admin_js2)
     T.ok("admin: zamana dönüş bloğu", "zamanBlogu" in admin_js2 and "ZAMANA-DON" in admin_js2 and "zamanaDon" in admin_js2)
     T.ok("admin: yedek saklama ayarı", "yedekAyarKutusu" in admin_js2 and "yedekAyar" in admin_js2)
+    T.ok("kurye: aktarım teklif kartı", "aktarimKarar" in js and "data-oacc" in js and "data-orej" in js)
     T.ok("adaptif yoklama (10/30 sn)", "yoklamaGecikme" in js and "10000" in js and "30000" in js
          and js.count("15000") <= 2, f"yoklamaGecikme={js.count('yoklamaGecikme')}")
     T.ok("admin menü: sayfa ızgarası + alt aksiyonlar", "nav-foot" in admin_js and "adm-refresh" in admin_js)
@@ -1329,6 +1378,7 @@ def main() -> int:
     senaryo_destek(api, oturumlar)
     senaryo_iptal_hakedis(api, oturumlar, baglam)
     senaryo_toplu_odeme(api, oturumlar)
+    senaryo_aktarim_akisi(api, oturumlar, baglam)
     senaryo_rapor_filtre(api, oturumlar)
     senaryo_saha(api, oturumlar)
     senaryo_restoran_konum(api, oturumlar, baglam)

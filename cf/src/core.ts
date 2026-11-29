@@ -56,14 +56,17 @@ export class Bot {
     }
   }
 
-  /** Faz D: gönderilemeyen bildirimi kalıcı kuyruğa yaz. */
+  /** Faz D: gönderilemeyen bildirimi kalıcı kuyruğa yaz.
+   *  429 gelirse Telegram'ın söylediği `retry_after` süresine uyulur (parite: legacy davranışı). */
   async kuyrugaAl(chat: number, payload: unknown, e: unknown) {
     try {
       const now = Math.floor(Date.now() / 1000);
+      const ra = Number((e as any)?.retryAfter || 0);
+      const bekle = ra > 0 ? ra + 2 : 60;
       await this.db.run(
         `INSERT INTO notify_outbox(account,payload,tries,next_at,state,last_error,created_at)
          VALUES (?,?,0,?,'new',?,?)`,
-        chat, JSON.stringify(payload), now + 60, String((e as any)?.message || e).slice(0, 300), now);
+        chat, JSON.stringify(payload), now + bekle, String((e as any)?.message || e).slice(0, 300), now);
     } catch {
       /* kuyruk yazımı asla çağıranı bozmaz */
     }
@@ -88,8 +91,11 @@ export class Bot {
           continue;
         }
         const olu = tries >= BEKLEME.length;
+        // 429 → Telegram'ın söylediği süre (retry_after) öncelikli; yoksa üstel geri çekilme.
+        const ra = Number(e?.retryAfter || 0);
+        const bekle = ra > 0 ? ra + 2 : BEKLEME[Math.min(tries, BEKLEME.length - 1)];
         await this.db.run("UPDATE notify_outbox SET tries=?,next_at=?,state=?,last_error=? WHERE id=?",
-          tries, now + (BEKLEME[Math.min(tries, BEKLEME.length - 1)]), olu ? "dead" : "new",
+          tries, now + bekle, olu ? "dead" : "new",
           String(e?.message || e).slice(0, 300), r.id);
         if (olu) await this.oluUyar(r.id);
       }

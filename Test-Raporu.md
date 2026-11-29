@@ -1287,3 +1287,31 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Sonrası | ✔ `/saglik` `{"ok":true,"maintenance":false}` · `11 hesap · 50 paket · 35 sipariş` |
 | Saklama ayarı | ✔ `settings.yedek_sakla` · GET/POST `/api/yonetim/yedek/ayar` · **5** (3–30) · yedek workflow'u D1'den okuyor · depoda 4 dosya (5'i geçince silinir) |
 | e2e | **322/322** · cron 13/13 · deploy `f4aaa60f` (v226) |
+
+### Parite 1–2: Aktarım akışı + 429 (29.11.2026, v227)
+
+**Aktarım akışı — `akis.py → AKTARIM AKIŞI` (10 test)**
+
+| Test | Sonuç |
+|---|---|
+| Hedef kurye listesi | ✔ |
+| Teklif gönderildi | ✔ |
+| Hedef teklifi görüyor (gönderen adı ile) | ✔ |
+| **Reddet** → paket havuza döndü | ✔ |
+| **Kabul** → paket hedef kuryeye geçti, gönderende kalmadı | ✔ |
+| Başkasının/geçersiz teklifi kabul → 409 | ✔ |
+
+**Bildirim paritesi**
+| Değişiklik | Kanıt |
+|---|---|
+| Teklif mesajı artık HTML + detay (restoran/bölge/ödeme/sipariş no + süre) | `apicourier.transferToCourier` → `details()` |
+| Kabul edilince **gönderene** bildirim | `accept.transferOfferStep` |
+| Süre dolumu: cron `expireTransfers` (satır silinir + gönderene mesaj) | `cron.py → AKTARIM TEKLİFİ SÜRESİ` (2 test) ✔ |
+
+**429 / `retry_after`**
+| Yer | Davranış |
+|---|---|
+| `Bot.kuyrugaAl` | `retry_after + 2 sn` (yoksa 60 sn) |
+| `Bot.drainOutbox` | `retry_after` öncelikli, yoksa üstel geri çekilme (1dk→…→12sa) |
+
+**Toplam:** e2e **333/333** · cron **15/15** · tutarlılık TEMİZ · deploy `731a01cd` (v227)

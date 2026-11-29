@@ -7,6 +7,7 @@ export async function tick(bot: Bot) {
   const { expireClaims } = await import("./assign");
   await expireClaims(bot);           // süresi geçen atama kodları (partial UNIQUE index temizliği)
   await prune(bot);                  // 90 gün budama (saatte en fazla bir kez)
+  await expireTransfers(bot);        // süresi geçen aktarım teklifleri (sessiz kalmasın)
   await expire(bot);
   await warnWaiting(bot);
   await createOffers(bot);
@@ -122,4 +123,30 @@ export async function prune(bot: Bot): Promise<{ events: number; logs: number; i
     /* budama hatası akışı bozmaz */
   }
   return sonuc;
+}
+
+/**
+ * Süresi geçen aktarım teklifleri: satırı sil + gönderene tek sefer haber ver.
+ * (Parite: legacy'de teklif zaman aşımına düşünce gönderen bilgilendirilir.)
+ */
+export async function expireTransfers(bot: Bot): Promise<number> {
+  try {
+    const rows = await bot.db.all<any>(
+      `SELECT o.token, o.package, o.from_courier, o.to_courier, p.batch, p.number, r.name AS restaurant
+       FROM transfer_offers o
+       LEFT JOIN packages p ON p.id=o.package
+       LEFT JOIN batches b ON b.id=p.batch
+       LEFT JOIN accounts r ON r.id=b.owner
+       WHERE o.expires<=? LIMIT 20`, bot.nowF());
+    if (!rows.length) return 0;
+    const { escapeHtml } = await import("./util");
+    for (const r of rows) {
+      await bot.db.run("DELETE FROM transfer_offers WHERE token=?", r.token);
+      await bot.send(r.from_courier,
+        `⌛ Aktarım teklifi zaman aşımına düştü: #${r.batch}-${r.number} · ${escapeHtml(r.restaurant || "")}. Paket sizde kaldı.`);
+    }
+    return rows.length;
+  } catch {
+    return 0;
+  }
 }

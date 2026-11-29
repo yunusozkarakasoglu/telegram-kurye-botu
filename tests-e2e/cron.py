@@ -160,6 +160,16 @@ def main() -> int:
     ok("budama işareti yazıldı", bool(sql_tek("SELECT value FROM settings WHERE key='last_prune'").get("value")))
     sql("DELETE FROM app_logs WHERE source='test-cron'")
 
+    # --- 5c) Süresi geçen aktarım teklifi temizlenir (parite)
+    bolum("CRON · AKTARIM TEKLİFİ SÜRESİ")
+    sql("DELETE FROM transfer_offers WHERE token='eskimis1'")
+    sql(f"""INSERT INTO transfer_offers(package,from_courier,to_courier,token,expires)
+            VALUES (0,{K1},{K1},'eskimis1',{simdi - 60})""")
+    ok("eski teklif eklendi", int(sql_tek("SELECT count(*) AS n FROM transfer_offers WHERE token='eskimis1'").get("n") or 0) == 1)
+    cron()
+    kalan = sql_tek("SELECT count(*) AS n FROM transfer_offers WHERE token='eskimis1'").get("n")
+    ok("süresi geçen teklif silindi", int(kalan or 0) == 0, str(kalan))
+
     # --- 6) Cron idempotent: iki kez tetikleme çift kayıt üretmemeli
     bolum("CRON · TEKRAR TETİKLEME")
     once = sql_tek("SELECT count(*) AS n FROM notify_outbox").get("n")
