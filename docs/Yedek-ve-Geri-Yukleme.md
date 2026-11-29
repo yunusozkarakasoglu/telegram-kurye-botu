@@ -37,7 +37,21 @@ GitHub Actions (günde 3)
 
 Yerel makinede aynı token: **`~/.pi/packone-yedek-token`** (600). Yenilenirse GitHub → Settings → Developer settings → Tokens.
 
-## 3. Panelden geri yükleme (önerilen)
+## 3a. Panelden **zamana dönüş** (Time Travel — en taze)
+
+**Yönetici → Bakım/Yedek → Yedekler → ⚡ Cloudflare · zamana dönüş**
+
+| Seçenek | Anlamı |
+|---|---|
+| `1 / 3 / 5 / 10 / 15 / 30 dk` | "Az önce yanlış işlem oldu" — saniye hassasiyeti |
+| **Belirli an** | Tarih + saat seç (son 30 gün içinde) |
+
+Akış: bakım modu zorunlu → **önce güvenlik yedeği** → `d1 time-travel restore --timestamp` → bakım kapat → smoke → Telegram. Onay metni: **`ZAMANA-DON`** (~1 dk).
+**Gerçek prova:** run `46259889928` success · TT öncesi yazılan `settings.last_tt` satırı restore sonrası yok = DB gerçekten geri sardı.
+
+> TT **kopya üretmez** — aynı veritabanını geri sarar. 30 günden eskisi için GitHub yedeği kullanılır.
+
+## 3b. Panelden yedekten geri yükleme (önerilen)
 
 **Yönetici → hamburger → Bakım/Yedek → Yedekler**
 
@@ -52,7 +66,12 @@ Yerel makinede aynı token: **`~/.pi/packone-yedek-token`** (600). Yenilenirse G
 
 **Gerçek prova (29.11.2026):** `kurye-20261129-1236.sql` → run `46255203179` **success** · tüm adımlar yeşil · `/saglik` → `maintenance:false` · sayımlar `11 hesap · 50 paket · 35 sipariş` · `tutarlilik --canli` **TEMİZ**.
 
-## 3b. Elle yedek / geri yükleme
+## 3c. Saklama sayısı ayarı
+**Bakım/Yedek → GitHub yedekleri → “Saklama: [5] dosya”** · aralık **3–30**, varsayılan **5**.
+Değer `settings.yedek_sakla`'da tutulur; yedek workflow'u her çalışmada okur → deploy gerekmez.
+Depo, yerel klasör ve GitHub Release temizliği aynı sayıyı kullanır.
+
+## 3d. Elle yedek / geri yükleme
 
 ```bash
 # Hemen yedek al (ikinci depoya da yükler)
