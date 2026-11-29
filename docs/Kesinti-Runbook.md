@@ -78,8 +78,8 @@ npx wrangler d1 execute kurye-db --remote --file=backups/son-yedek.sql
 
 ## 4. Bakım modu — `MAINTENANCE=1`
 ```bash
-cd cf && npx wrangler secret put MAINTENANCE     # değer: 1
-# bitince:  npx wrangler secret delete MAINTENANCE
+# Panelden: Yönetici → Bakım/Yedek → "Bakım modu" Aç
+# CLI: cd cf && npx wrangler secret put MAINTENANCE   (değer 1) · kapat: secret delete MAINTENANCE
 ```
 - Tüm `/api/*` → **503** `{code:"maintenance"}` · Mini App "kısa bakım" ekranı gösterir.
 - **İstemci eylem kuyruğu korunur** → bakım bitince bekleyen km/teslim/not otomatik gönderilir (iş kaybı yok).

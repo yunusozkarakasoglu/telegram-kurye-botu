@@ -91,10 +91,9 @@ python3 tools/tutarlilik.py --canli
 
 ## 5. Bakım modu (restore sırasında yazmayı durdur)
 
-```bash
-cd cf && npx wrangler secret put MAINTENANCE     # değer: 1
-npx wrangler secret delete MAINTENANCE           # kapat
-```
+**Panelden (önerilen):** Yönetici → hamburger → **Bakım/Yedek → “Bakım modu” Aç/Kapat** (5 sn içinde etkili, deploy gerekmez).
+
+**Acil/CLI:** `cd cf && npx wrangler secret put MAINTENANCE` (değer `1`) · kapatmak için `wrangler secret delete MAINTENANCE`.
 API 503 döner, Mini App “🛠 Kısa bakım” gösterir, **istemci kuyruğu korunur**.
 
 ## 6. Doğrulama ve sorumluluk

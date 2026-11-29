@@ -37,6 +37,8 @@
         }).join('') +
       '</div>' +
       '<div class="nav-foot">' +
+        '<button class="' + (S.tab === 'bakim' ? 'on' : '') + '" data-t="bakim"><i>🛠</i><span>Bakım/Yedek</span></button>' +
+        '<button class="' + (S.tab === 'bilgi' ? 'on' : '') + '" data-t="bilgi"><i>ℹ</i><span>Bilgi</span></button>' +
         '<button class="' + (S.tab === 'ayarlar' ? 'on' : '') + '" data-t="ayarlar"><i>⚙</i><span>Sistem</span></button>' +
         '<button class="' + (S.tab === 'profil' ? 'on' : '') + '" data-t="profil"><i>👤</i><span>Profil</span></button>' +
         '<button id="adm-refresh"><i>↻</i><span>Yenile</span></button>' +
@@ -156,6 +158,138 @@
     var el = document.getElementById('saha-body') || document.getElementById('adm-body');
     el.innerHTML = html;
     return el;
+  }
+
+  /** BAKIM/YEDEK — iki sekme: Yedekler · Bilgi. */
+  function viewBakim() {
+    var alt = S.bakimTab === 'bilgi' ? 'bilgi' : 'yedek';
+    head('Bakım / Yedek', alt === 'bilgi' ? 'Yedekleme mimarisi' : 'Bakım modu · son yedekler');
+    panel('<div class="seg two" id="bk-seg">' +
+      '<button data-bk="yedek" class="' + (alt === 'yedek' ? 'on' : '') + '">Yedekler</button>' +
+      '<button data-bk="bilgi" class="' + (alt === 'bilgi' ? 'on' : '') + '">Bilgi</button>' +
+      '</div><div id="bk-body"></div>');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bk]'), function (b) {
+      b.onclick = function () { S.bakimTab = b.getAttribute('data-bk'); viewBakim(); };
+    });
+    if (alt === 'bilgi') bilgiIcerik(document.getElementById('bk-body'), true);
+    else bakimYedekler();
+  }
+
+  function bakimYedekler() {
+    API.yonetim('bakim').then(function (b) {
+      var host = document.getElementById('bk-body');
+      host.innerHTML =
+        '<div class="card" style="padding:14px;margin-bottom:12px">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+            '<div><b>Bakım modu</b><div class="note" style="margin-top:2px">' +
+              (b.acik ? 'AÇIK — kurye/restoran işlem yapamaz, kuyruk korunur.'
+                      : 'Kapalı — sistem normal çalışıyor.') +
+              (b.kaynak === 'env' ? ' <b>(env ile sabitlenmiş)</b>' : '') + '</div></div>' +
+            '<button class="' + (b.acik ? 'd' : 'p') + '" id="bk-toggle" style="min-width:110px">' +
+              (b.acik ? 'Kapat' : 'Aç') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<h3 style="font-size:15px;margin:12px 0 6px">Son yedekler</h3>' +
+        '<div id="bk-list"><div class="empty">Yükleniyor…</div></div>' +
+        '<p class="note">Yedekler <b>packonexpress/Telegram-App--kurye-yedek</b> deposunda, günde 3 kez alınır.</p>';
+      var tgl = document.getElementById('bk-toggle');
+      tgl.onclick = function () {
+        tgl.disabled = true;
+        API.yonetim('bakim', { acik: !b.acik }).then(function (r) {
+          UI.toast(r.acik ? 'Bakım modu AÇILDI' : 'Bakım modu kapatıldı', 'success');
+          setTimeout(viewBakim, 300);
+        }).catch(function (e) { tgl.disabled = false; UI.toast(e.message || 'Değiştirilemedi', 'error'); });
+      };
+      document.getElementById('bk-list').innerHTML =
+        '<div class="empty">Yedek listesi + geri yükleme bir sonraki adımda bağlanacak.<br>' +
+        '<small>Şimdilik: <code>./tools/geri-yukle.sh</code> · ayrıntı: <b>Bilgi</b> sekmesi</small></div>';
+    }).catch(showError);
+  }
+
+  /** BİLGİ — sistem haritası: ne nerede, kime bağlı, nasıl geri dönülür. */
+  function viewBilgi() {
+    head('Bilgi', 'Sistem haritası · nerede ne var');
+    panel('<div id="bg-body"><div class="empty">Yükleniyor…</div></div>');
+    bilgiIcerik(document.getElementById('bg-body'), false);
+  }
+
+  function bilgiIcerik(host, yedekOdak) {
+    if (!host) return;
+    API.yonetim('bilgi').then(function (d) {
+      var kart = function (baslik, satirlar) {
+        return '<div class="card" style="padding:14px;margin-bottom:10px">' +
+          '<b style="display:block;margin-bottom:8px">' + esc(baslik) + '</b>' +
+          satirlar.map(function (x) {
+            return '<div class="brow"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>';
+          }).join('') + '</div>';
+      };
+      var v = d.veri || {}, w = d.worker || {}, vb = d.veritabani || {}, yd = d.yedek || {}, b = d.bot || {};
+      var sistem = kart('Sistem', [
+        ['Ürün', esc((d.sistem || {}).ad || '')],
+        ['Arayüz', esc((d.sistem || {}).arayuz || '')],
+        ['Roller', esc(((d.sistem || {}).rol || []).join(' · '))],
+        ['Saat dilimi', esc((d.sistem || {}).zaman_dilimi || '')],
+      ]);
+      var alan = kart('Alan adları (nerede yayında)', [
+        ['Canlı', '<a href="https://' + esc((d.alan_adi || {}).canli || '') + '" target="_blank" rel="noopener">' + esc((d.alan_adi || {}).canli || '') + '</a>'],
+        ['Yönetici paneli', esc((d.alan_adi || {}).canli || '') + '/admin'],
+        ['Sağlık', esc((d.alan_adi || {}).saglik || '')],
+        ['Staging', esc((d.alan_adi || {}).staging || '')],
+        ['Zone sahibi', esc((d.alan_adi || {}).zone_sahibi || '')],
+      ]);
+      var uyg = kart('Uygulama (Cloudflare Worker)', [
+        ['Worker', esc(w.ad || '') + ' · ' + esc(w.hesap || '')],
+        ['Staging worker', esc(w.staging || '')],
+        ['Plan', esc(w.plan || '')],
+        ['Cron', esc(w.cron || '')],
+        ['Runtime', esc(w.runtime || '')],
+      ]);
+      var veri = kart('Veritabanı (D1 / SQLite)', [
+        ['D1', esc(vb.ad || '') + ' · <code>' + esc(vb.id || '') + '</code>'],
+        ['Staging D1', esc(vb.staging || '')],
+        ['Time Travel', esc(vb.time_travel || '')],
+        ['İçerik', v.paket + ' paket · ' + v.siparis + ' sipariş · ' + v.hesap + ' hesap (' + v.kurye + ' kurye · ' + v.restoran + ' restoran)'],
+      ]);
+      var yedek = kart('Yedekleme', [
+        ['Otomatik', esc(yd.zamanlama || '')],
+        ['İkinci depo', esc(yd.ikinci_depo || '')],
+        ['Saklama', esc(yd.saklama || '')],
+        ['Biçim', esc(yd.bicim || '')],
+        ['Tatbikat', esc(yd.tatbikat || '')],
+      ]);
+      var bot = kart('Telegram botu', [
+        ['Bot', esc(b.ad || '')],
+        ['Görev', esc(b.gorev || '')],
+      ]);
+      var depo = kart('Kod ve yedek nerede?', [
+        ['Kod', esc((d.depolar || {}).kod || '')],
+        ['Yedek dosyaları', esc((d.depolar || {}).yedek || '')],
+        ['Secret adları', esc((d.secretlar || []).join(' · '))],
+      ]);
+      var lim = d.limitler || {};
+      var limit = kart('Limitler ve kurallar', [
+        ['Kurye başına paket', esc(String(lim.kurye_basina_paket || ''))],
+        ['Yazma hızı', esc(lim.yazma_hizi || '')],
+        ['Atama kodu', esc(lim.atama_kodu || '')],
+        ['Yoklama', esc(lim.yoklama || '')],
+      ]);
+      var bagim = kart('Bağımlılıklar (biri düşerse ne olur?)', [
+        ['Telegram', 'Mini App açılmaz + bildirim gitmez (istemci kuyruğu korunur)'],
+        ['Cloudflare Workers/D1', 'Uygulama durur → yedekten geri dönüş (RTO ~1 dk)'],
+        ['GitHub', 'Yedek/izleme durur; canlı sistem çalışmaya devam eder'],
+        ['Cloudflare API token', 'Deploy ve yedek export durur; sistem çalışır'],
+        ['packonexpress.com zone', 'Alan adı çözümlenmez → workers.dev adresi yedek yol'],
+      ]);
+      var geri = kart('Geri dönüş yolları', [
+        ['Kod hatası', 'npx wrangler rollback / ./tools/yayin.sh --geri-al &lt;id&gt;'],
+        ['Veri hatası (son 30 gün)', 'D1 Time Travel: restore --timestamp/--bookmark'],
+        ['Cloudflare hesabı gitti', 'Yedek deposundan SQL → yeni D1 → deploy'],
+        ['Acil durdurma', 'Bakım/Yedek → Bakım modu AÇ'],
+      ]);
+      host.innerHTML =
+        '<p class="note" style="margin:0 0 10px">Bu sayfa <b>sistem haritasıdır</b>: hangi veri nerede duruyor, neye bağlı, arıza anında hangi kapı kullanılır.</p>' +
+        (yedekOdak ? yedek + geri + bagim : sistem + alan + uyg + veri + yedek + bot + depo + limit + bagim + geri);
+    }).catch(showError);
   }
 
   /** SAHA — ana ekran. İki sekme: Canlı Saha · Gün sonu. */
@@ -1375,7 +1509,7 @@
     nav();
     var view = (S.tab === 'saha' || S.tab === 'anasayfa') ? 'saha' : S.tab;
     ({
-      saha: viewSaha, ozet: viewOzet, havuz: viewHavuz, kuryeler: viewKuryeler, restoranlar: viewRestoranlar,
+      saha: viewSaha, bakim: viewBakim, bilgi: viewBilgi, ozet: viewOzet, havuz: viewHavuz, kuryeler: viewKuryeler, restoranlar: viewRestoranlar,
       bolgeler: viewBolgeler, rapor: viewRapor, iptaller: viewIptaller, ayarlar: viewAyarlar, profil: viewProfil,
       sontalepler: viewSonTalepler, kuryedurum: viewKuryeDurum, mesaj: viewMesaj, odemeler: viewOdemeler
     })[view]();

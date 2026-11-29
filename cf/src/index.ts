@@ -26,8 +26,25 @@ export default {
   },
 };
 
+let bakimOnbellek = { deger: false, at: 0 };
+
+/** Bakım modu: `MAINTENANCE` env'i öncelikli; değilse D1 `settings.maintenance` (5 sn önbellek). */
+async function bakimModu(env: Env, db: Db): Promise<boolean> {
+  if (String((env as any).MAINTENANCE || "") === "1") return true;
+  const simdi = Date.now();
+  if (simdi - bakimOnbellek.at < 5_000) return bakimOnbellek.deger;   // 5 sn: panelden açınca hemen etkili
+  try {
+    const satir = await db.first<{ value: string }>("SELECT value FROM settings WHERE key='maintenance'");
+    bakimOnbellek = { deger: String(satir?.value || "") === "1", at: simdi };
+  } catch {
+    bakimOnbellek = { deger: false, at: simdi };
+  }
+  return bakimOnbellek.deger;
+}
+
 async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Response> {
-  const bakim = String((env as any).MAINTENANCE || "") === "1";
+  // Bakım modu: env (acil) veya D1 settings (panelden aç/kapa). 5 sn önbellek → ekstra sorgu yükü yok.
+  const bakim = await bakimModu(env, db);
 
   if (url.pathname === "/saglik") {
     const row = await db.first<{ n: number }>("SELECT count(*) AS n FROM accounts");
@@ -38,7 +55,9 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
   }
 
   // Bakım modu: yazma/okuma API'leri kapalı, arayüz açık (istemci kuyruğu korunur).
-  if (bakim && url.pathname.startsWith("/api/")) {
+  // İSTİSNA: yönetici bakım anahtarını kapatabilsin (/api/yonetim/bakim — oturum kontrolü içeride).
+  const bakimIstisna = url.pathname === "/api/yonetim/bakim";
+  if (bakim && url.pathname.startsWith("/api/") && !bakimIstisna) {
     return Response.json(
       { error: "Kısa bakım yapılıyor. İşlemleriniz kaydedildi, bağlantı gelince otomatik gönderilecek.", code: "maintenance" },
       { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } },

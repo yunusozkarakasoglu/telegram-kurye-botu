@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v219 — 29.11.2026
+- **Bilgi sayfası** (hamburger menü): sistem haritası — alan adları, Worker/D1 kimlikleri, staging, bot, depolar, secret **adları**, limitler, bağımlılıklar, geri dönüş yolları.
+- **Bakım/Yedek sayfası**: iki sekme (Yedekler · Bilgi) + **bakım modu aç/kapa** (D1 `settings.maintenance`, 5 sn önbellek; anahtar ucu bakımda erişilebilir).
+
 ## yedek altyapısı — 29.11.2026 (kod sürümü değişmedi)
 - **Otomatik yedek günde 3** (03:00 · 11:00 · 19:00 TR): D1 export → **`packonexpress/Telegram-App--kurye-yedek`** (ayrı private GitHub hesabı, son 30 dosya) + artifact (90 gün) + Release.
 - `tools/yedek.sh`: ikinci depoya Contents API ile yükleme + saklama temizliği · `docs/Yedek-ve-Geri-Yukleme.md`.

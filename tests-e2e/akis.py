@@ -1045,10 +1045,34 @@ def senaryo_saha(api: Api, o: dict[str, Oturum]) -> None:
     T.ok("ödenen + ödenmeyen ≤ hakediş", float(oo.get("odenen_tl") or 0) + float(oo.get("odenmeyen_tl") or 0)
          <= float(oo.get("hakedis_tl") or 0) + 1, f"{oo.get('odenen_tl')}+{oo.get('odenmeyen_tl')} vs {oo.get('hakedis_tl')}")
 
+    # Bakım modu anahtarı (D1 settings) — aç/kapa, istisna uç çalışıyor mu
+    b0 = api.cagir("GET", "/api/yonetim/bakim", token=admin.token)
+    T.ok("bakım durumu okunuyor", "acik" in b0 and "kaynak" in b0, str(b0))
+    b1 = api.cagir("POST", "/api/yonetim/bakim", {"acik": True}, token=admin.token)
+    T.esit("bakım açıldı", True, b1.get("acik"))
+    time.sleep(6)   # bakım bayrağı 5 sn önbellekli
+    T.esit("bakım açıkken normal API 503", 503,
+           api.cagir("GET", "/api/oturum", token=admin.token, bekle_hata=True).get("_status"))
+    T.ok("bakım istisnası (anahtar ucu) erişilebilir",
+         api.cagir("GET", "/api/yonetim/bakim", token=admin.token).get("acik") is True)
+    api.cagir("POST", "/api/yonetim/bakim", {"acik": False}, token=admin.token)
+    time.sleep(6)
+    T.esit("bakım kapatıldı", False, api.cagir("GET", "/api/yonetim/bakim", token=admin.token).get("acik"))
+
+    bilgi = api.cagir("GET", "/api/yonetim/bilgi", token=admin.token)
+    T.ok("bilgi: alan adı haritası", bool((bilgi.get("alan_adi") or {}).get("canli")), str((bilgi.get("alan_adi") or {}).get("canli")))
+    T.ok("bilgi: D1 kimliği", bool((bilgi.get("veritabani") or {}).get("id")), str((bilgi.get("veritabani") or {}).get("id")))
+    T.ok("bilgi: yedek mimarisi", bool((bilgi.get("yedek") or {}).get("ikinci_depo")), str((bilgi.get("yedek") or {}).get("ikinci_depo")))
+    T.ok("bilgi: depolar + secret adları", bool((bilgi.get("depolar") or {}).get("yedek")) and len(bilgi.get("secretlar") or []) >= 4)
+    T.ok("bilgi: veri sayaçları", isinstance((bilgi.get("veri") or {}).get("paket"), int), str(bilgi.get("veri")))
+
     kota = api.cagir("GET", "/api/yonetim/kota", token=admin.token)
     T.ok("kota: tablo sayaçları", isinstance(kota.get("tablolar"), dict) and "paket" in kota["tablolar"], str(kota.get("tablolar")))
     T.ok("kota: son 7 gün hacmi", "hafta" in kota, str(kota.get("hafta")))
     T.ok("kota: budama zamanı alanı", "son_budama" in kota, str(kota.get("son_budama")))
+
+    yasak_bilgi = api.cagir("GET", "/api/yonetim/bilgi", token=rest.token, bekle_hata=True)
+    T.esit("bilgi yetkisiz → 403", 403, yasak_bilgi.get("_status"))
 
     for yol, kim in (("/api/yonetim/saha", rest), ("/api/yonetim/gun-sonu", k1), ("/api/yonetim/kota", k1)):
         r = api.cagir("GET", yol, token=kim.token, bekle_hata=True)
@@ -1263,6 +1287,9 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("rapor: filtre çubuğu + sheet", "rp-filtre" in js and "rpFiltreSheet" in js and "rp-sh-grid" in js)
     T.ok("rapor: filtre aralıkları", all(x in js for x in ("Bu hafta", "Bu ay", "Aralık seç")))
     T.ok("ödeme: kurye döküm sayfası", "kuryeOdemeSheet" in js and "data-odf" in js and "restoranKuryeOdeme" in js)
+    admin_js2 = admin_js
+    T.ok("admin: Bakım/Yedek + Bilgi sayfaları", "viewBakim" in admin_js2 and "viewBilgi" in admin_js2 and "bilgiIcerik" in admin_js2)
+    T.ok("admin: bakım anahtarı", 'data-bk="yedek"' in admin_js2 and "bk-toggle" in admin_js2)
     T.ok("adaptif yoklama (10/30 sn)", "yoklamaGecikme" in js and "10000" in js and "30000" in js
          and js.count("15000") <= 2, f"yoklamaGecikme={js.count('yoklamaGecikme')}")
     T.ok("admin menü: sayfa ızgarası + alt aksiyonlar", "nav-foot" in admin_js and "adm-refresh" in admin_js)

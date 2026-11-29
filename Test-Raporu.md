@@ -1222,3 +1222,17 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Saklama | ✔ son 30 dosya (eskiler API ile silinir) |
 | Geri yükleme | ✔ `wrangler d1 execute --file` (tatbikat RTO ≈ 18 sn) |
 | Doküman | ✔ `docs/Yedek-ve-Geri-Yukleme.md` |
+
+### Bilgi + Bakım/Yedek sayfası (29.11.2026, v218–v219)
+
+| Kontrol | Sonuç |
+|---|---|
+| Menü | ✔ **Bakım/Yedek** (🛠) · **Bilgi** (ℹ) · Sistem · Profil |
+| Bakım/Yedek sekmeleri | ✔ **Yedekler** · **Bilgi** |
+| Bakım anahtarı | ✔ “Kapalı — sistem normal çalışıyor” + **Aç** → açılınca “AÇIK … kuyruk korunur” + **Kapat** |
+| Bakım etkisi | ✔ `/api/oturum` **503** `code:maintenance` · `/saglik` `maintenance:true` · HTML 200 |
+| Anahtar istisnası | ✔ bakım açıkken `GET/POST /api/yonetim/bakim` çalışır (panelden kapatılabiliyor) |
+| Bilgi sayfası | ✔ 10 kart · 41 satır: Sistem · Alan adları · Worker · D1 · Yedekleme · Bot · Depolar · Limitler · Bağımlılıklar · Geri dönüş |
+| Veri | ✔ `205 paket · 72 sipariş · 38 hesap (23 kurye · 10 restoran)` |
+| Yetki | ✔ restoran/kurye → `/api/yonetim/bilgi` **403** |
+| e2e | **317/317** · cron 13/13 · tutarlılık TEMİZ · deploy `74904ac0` (v219) |

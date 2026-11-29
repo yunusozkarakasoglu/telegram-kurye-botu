@@ -306,6 +306,104 @@ export async function adminRoutes(
     return json({ ok: true, count: rows.length, delivered });
   }
 
+  // ---------- Bakım modu (panelden aç/kapa) ----------
+  if (path === "/yonetim/bakim" && method === "GET") {
+    const satir = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='maintenance'");
+    const envAcik = String((bot.env as any).MAINTENANCE || "") === "1";
+    return json({
+      acik: envAcik || String(satir?.value || "") === "1",
+      kaynak: envAcik ? "env" : "db",
+      db_acik: String(satir?.value || "") === "1",
+    });
+  }
+
+  if (path === "/yonetim/bakim" && method === "POST") {
+    const body = await readBody(request);
+    const acik = body.acik === true;
+    await bot.db.run(
+      "INSERT INTO settings(key,value) VALUES ('maintenance',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      acik ? "1" : "0");
+    return json({ ok: true, acik, kaynak: "db" });
+  }
+
+  // ---------- Sistem bilgisi / harita (panel "Bilgi" sayfası) ----------
+  if (path === "/yonetim/bilgi" && method === "GET") {
+    const say = async (sql: string) => Number((await bot.db.first<{ n: number }>(sql))?.n ?? 0);
+    const [paket, siparis, hesap, kurye, restoran, olay] = await Promise.all([
+      say("SELECT count(*) AS n FROM packages"),
+      say("SELECT count(*) AS n FROM batches"),
+      say("SELECT count(*) AS n FROM accounts"),
+      say("SELECT count(*) AS n FROM accounts WHERE role='kurye' AND deleted=0"),
+      say("SELECT count(*) AS n FROM accounts WHERE role='restoran' AND deleted=0"),
+      say("SELECT count(*) AS n FROM package_events"),
+    ]);
+    const env: any = bot.env;
+    return json({
+      sistem: {
+        ad: "Kurye Paket",
+        arayuz: "Telegram Mini App",
+        rol: ["kurye", "restoran", "yonetici"],
+        zaman_dilimi: "Europe/Istanbul (TR sabit +03:00)",
+      },
+      alan_adi: {
+        canli: "kurye.packonexpress.com",
+        yonetici: "kurye.packonexpress.com/admin",
+        saglik: "kurye.packonexpress.com/saglik",
+        staging: "telegram-kurye-botu-staging.packonexpress.workers.dev",
+        zone_sahibi: "Yunusozkarakasoglu@gmail.com (packonexpress.com)",
+      },
+      worker: {
+        ad: "telegram-kurye-botu",
+        staging: "telegram-kurye-botu-staging",
+        hesap: "Packonexpress@gmail.com (Cloudflare)",
+        plan: "Workers Paid ($5/ay)",
+        cron: "*/1 * * * * (dakikada bir)",
+        runtime: "TypeScript · nodejs_compat · observability açık",
+      },
+      veritabani: {
+        ad: "kurye-db",
+        id: "10d3a231-84d0-48e6-9ac1-50791afc55ab",
+        staging: "kurye-db-staging (824a5a25-…)",
+        tur: "Cloudflare D1 (SQLite)",
+        time_travel: "30 gün · saniye hassasiyeti",
+      },
+      yedek: {
+        zamanlama: "günde 3 (03:00 · 11:00 · 19:00 TR) · GitHub Actions",
+        ikinci_depo: "packonexpress/Telegram-App--kurye-yedek (private, ayrı hesap)",
+        saklama: "depoda son 30 dosya · artifact 90 gün · Release son 30",
+        bicim: "düz metin SQL (kullanıcı kararı) · şifreleme yok",
+        tatbikat: "RTO ≈ 18 sn (export 4 sn + import 6 sn)",
+      },
+      bot: {
+        ad: "@YunusKuryePilot_4862_bot",
+        gorev: "yalnız bildirim + Mini App girişi",
+        username_env: env.BOT_USERNAME || null,
+      },
+      depolar: {
+        kod: "yunusozkarakasoglu/telegram-kurye-botu",
+        yedek: "packonexpress/Telegram-App--kurye-yedek",
+      },
+      secretlar: [
+        "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_ADMIN_ID", "YEDEK_REPO", "YEDEK_REPO_TOKEN",
+      ],
+      limitler: {
+        kurye_basina_paket: await bot.activeLimit(),
+        yazma_hizi: "30 yazma/dk (kurye başına)",
+        atama_kodu: "4 hane · 30 dk · 3 hatalı denemede 30 dk kilit",
+        yoklama: "10 sn (iş var) / 30 sn (boş) · sekme gizli → dur",
+      },
+      veri: { paket, siparis, hesap, kurye, restoran, olay },
+      bagimliliklar: [
+        "Telegram Bot API + Mini App (giriş ve bildirim)",
+        "Cloudflare Workers + D1 (uygulama ve veri)",
+        "Cloudflare API token (deploy + yedek export)",
+        "GitHub Actions (yedek, izleme) + GitHub depoları",
+        "packonexpress.com zone (DNS/proxy)",
+      ],
+    });
+  }
+
   // ---------- Kota / veri hacmi raporu ----------
   if (path === "/yonetim/kota" && method === "GET") {
     const say = async (sql: string) => Number((await bot.db.first<{ n: number }>(sql))?.n ?? 0);

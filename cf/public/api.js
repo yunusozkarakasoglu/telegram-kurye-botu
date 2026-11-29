@@ -486,6 +486,12 @@
         return req('GET', '/api/yonetim/siparisler' + (q.length ? '?' + q.join('&') : ''));
       }
       if (what === 'rapor') return req('GET', '/api/yonetim/rapor' + (arg && arg.date ? '?date=' + encodeURIComponent(arg.date) : ''));
+      if (what === 'bakim') {
+        return (arg && arg.acik !== undefined)
+          ? req('POST', '/api/yonetim/bakim', arg)
+          : req('GET', '/api/yonetim/bakim');
+      }
+      if (what === 'bilgi') return req('GET', '/api/yonetim/bilgi');
       if (what === 'odemeToplu') return req('POST', '/api/yonetim/odeme', arg || {});
       if (what === 'gunSonu') return req('GET', '/api/yonetim/gun-sonu' + (arg && arg.date ? '?date=' + encodeURIComponent(arg.date) : ''));
       if (what === 'gunSonuGonder') return req('POST', '/api/yonetim/gun-sonu/gonder', arg || {});
