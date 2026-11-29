@@ -33,6 +33,8 @@ Cloudflare tarafı (canlı): **`./tools/yayin.sh`** (kalite kapısı → staging
 
 Cron + tutarlılık + yoğun saat (yerel): `python3 tests-e2e/cron.py` (9/9) · `python3 tests-e2e/yogun.py` (15/15) · `python3 tools/tutarlilik.py` (temiz). Dev sunucu **`--test-scheduled`** ile başlatılmalı, yoksa `/__scheduled` 404 döner.
 
+Bakım modu: `npx wrangler secret put MAINTENANCE` (değer `1`) → API'ler 503, arayüz açık. Kriz akışı: `docs/Kesinti-Runbook.md`. Geri yükleme tatbikatı: `./tools/geri-yukle.sh --tatbikat`.
+
 Asset değişikliğinde **sürüm sigortası zorunlu** (immutable cache): HTML'de `?v=` artır → `python3 tools/surum-kontrol.py --muhurle` → `python3 tools/surum-kontrol.py` (temiz olmalı). Ayrıntı: `docs/Cacheleme.md`.
 
 ```bash

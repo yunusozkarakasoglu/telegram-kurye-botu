@@ -4,8 +4,8 @@
 > `~/Masaüstü/Kurye-Flow-Mobil/Roadmaps.md` (PackOn Express, Faz 2-6).
 > Burada yalnız acil düzeltmeler yapılır.
 >
-> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `485143a9` / asset **v214**, e2e **299/299** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
-> **Sıradaki sıra (kullanıcı onayı):** ~~(1) Roadmaps temizliği~~ ✅ → ~~(2) toplu “ödendi” işaretleme~~ ✅ (v214) → **(3) kesintisiz saha (#16)** → (4) optimizasyon (#17).
+> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `104eed51` / asset **v216**, e2e **299/299** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
+> **Sıradaki sıra (kullanıcı onayı):** ~~(1) Roadmaps temizliği~~ ✅ → ~~(2) toplu “ödendi”~~ ✅ (v214) → ~~(3) kesintisiz saha~~ ✅ (v215-216, kalan: şifreleme + VPS) → **(4) optimizasyon (#17)**.
 > **Sıradaki odak:** PackOn Express Faz 2 (Süper Admin paneli).
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
@@ -23,7 +23,8 @@
 13. **Tamamlandı — Kapsamlı test turu · 2. blok (27.11):** yoğun saat doğruluk testi (`yogun.py`) · **2 saha hatası** bulundu/düzeltildi: (a) 100+ paketli havuzda `too many SQL variables` 500, (b) toplu kabulde boş dönme. Kanıt: `Test-Raporu.md`.
 14. **Tamamlandı — Yayın prosedürü (28.11):** staging Worker+D1 · `tools/yayin.sh` tek komut · `--geri-al` rollback (staging'de prova: `21cffbec…` → `/saglik` 200) · `docs/Yayin-Proseduru.md` · `CHANGELOG.md`. Kanıt: `Test-Raporu.md`.
 15. **Tamamlandı — Cacheleme prosedürü (27.11):** sürümlü asset `immutable` (`_headers`), HTML `no-store`, API `no-store`; **sürüm sigortası** (`tools/surum-kontrol.py` — içerik değişti/sürüm artmadı ise deploy blokajı) · `docs/Cacheleme.md`. Kanıt: `Test-Raporu.md` (v204).
-16. **Roadmap — Yedek sunucu / kesintisiz saha (proje sonu; kapsamlı iş):**
+16. **Kısmen tamamlandı — Kesintisiz saha (29.11, v215-216):** ✅ `tools/geri-yukle.sh` tatbikatı (**RTO ≈ 18 sn**, satır birebir) · ✅ Time Travel doğrulama (30 gün) · ✅ `docs/Kesinti-Runbook.md` · ✅ **`MAINTENANCE=1` bakım modu** (API 503 + Mini App ekranı, kuyruk korunur) · ✅ izleme **5 dk** + **yedek tazeliği** uyarısı. **Kalan:** yedek şifreleme (age/gpg) · VPS soğuk yedek.
+   <details><summary>özgün plan</summary>
    - **RPO ≈ 0:** D1 **Time Travel** doğrula (Paid planda ~30 gün, saniye hassasiyeti) · günlük export + Time Travel iki katman.
    - **RTO ≤ 15 dk:** `tools/geri-yukle.sh` ile **restore tatbikatı** (ayrı test D1'e) · süre ölçülür, runbook'a yazılır.
    - **Bakım/kesinti modu:** `MAINTENANCE=1` → API'ler 503 + Mini App'te "kısa bakım" ekranı · istemci eylem kuyruğu korunur, iş kaybı yok.
@@ -31,7 +32,7 @@
    - **`docs/Kesinti-Runbook.md`:** belirti → ilk 5 dk → karar ağacı (rollback / restore / bakım modu) → kullanıcıya mesaj şablonu.
    - **Yedek katmanı (11. maddeden devralındı):** yerel systemd + CI artifact + Release **var**; eklenecek: tazelik uyarısı (yedek yaşı > 26 saat → Telegram), `age`/`gpg` şifreleme, **VPS soğuk yedek**.
    - **Alarm:** izleme 10 dk → kritik anda 1 dk (Telegram) · heartbeat + hata bütçesi.
-   - **Karar (v1):** ikinci Worker ile yazma failover'ı **yapılmaz** (veri bölünmesi riski); hedef hızlı geri dönüş + kesintisiz istemci.
+   - **Karar (v1):** ikinci Worker ile yazma failover'ı **yapılmaz** (veri bölünmesi riski); hedef hızlı geri dönüş + kesintisiz istemci.</details>
 
 17. **Roadmap — Optimizasyonlar (en son; sistem şu an yükün çok altında):**
    - **İndeks denetimi:** `batches(owner, created_at)` · `packages(batch)` · `packages(courier, delivered_at)` + `EXPLAIN QUERY PLAN` ile doğrulama (günlük 700–1000 paket, yıllık ~300 bin satır).

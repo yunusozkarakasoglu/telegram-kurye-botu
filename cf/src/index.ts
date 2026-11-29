@@ -27,12 +27,22 @@ export default {
 };
 
 async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Response> {
+  const bakim = String((env as any).MAINTENANCE || "") === "1";
+
   if (url.pathname === "/saglik") {
     const row = await db.first<{ n: number }>("SELECT count(*) AS n FROM accounts");
     // Boş veritabanı koruması: tohumlar yoksa burada (seyrek uç) bir kez yazılır.
     const tohum = await db.first<{ x: number }>("SELECT 1 AS x FROM settings WHERE key='active_limit'");
     if (!tohum) await db.ensureSeeds((env.REGIONS || "Kadıköy,Üsküdar,Ataşehir").split(",").map((s) => s.trim()).filter(Boolean));
-    return Response.json({ ok: true, accounts: row?.n ?? 0 });
+    return Response.json({ ok: true, accounts: row?.n ?? 0, maintenance: bakim });
+  }
+
+  // Bakım modu: yazma/okuma API'leri kapalı, arayüz açık (istemci kuyruğu korunur).
+  if (bakim && url.pathname.startsWith("/api/")) {
+    return Response.json(
+      { error: "Kısa bakım yapılıyor. İşlemleriniz kaydedildi, bağlantı gelince otomatik gönderilecek.", code: "maintenance" },
+      { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } },
+    );
   }
   if (url.pathname.startsWith("/api/")) {
     // Faz E: tek istekte birden çok sorgu → oturum birincil kopyaya sabitlenir (replica beklemesi yok)

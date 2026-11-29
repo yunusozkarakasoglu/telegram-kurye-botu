@@ -1148,3 +1148,29 @@ Bu yüzden ekran artık **iki tutarlı satır** gösteriyor: `34 = teslim 23 + i
 | Yetki | ✔ kurye → restoran ucu **403** · restoran → yönetici ucu **403** |
 
 **e2e:** 299/299 PASS (TOPLU ÖDEME senaryosu: 10 test) · cron 9/9 · tutarlılık TEMİZ · deploy `485143a9` (v214)
+
+### Kesintisiz saha + bakım modu (29.11.2026, v215–v216)
+
+**Geri yükleme tatbikatı — `tools/geri-yukle.sh --tatbikat`**
+
+| Adım | Sonuç |
+|---|---|
+| Export (canlı D1) | ✔ 4 sn · 80 KB |
+| Import (geçici D1) | ✔ 6 sn |
+| Doğrulama | ✔ `hesap 11 · paket 50 · sipariş 35` **birebir aynı** |
+| **RTO** | ✔ **≈ 18 sn** (hedef ≤ 900 sn) |
+| Time Travel | ✔ `d1 time-travel info` bookmark · 30 gün · `restore --bookmark/--timestamp` |
+
+**Bakım modu (`MAINTENANCE=1`)**
+
+| Kontrol | Sonuç |
+|---|---|
+| `/saglik` | ✔ 200 `{"ok":true,"maintenance":true}` |
+| `/api/oturum` | ✔ **503** `{"code":"maintenance"}` + `retry-after: 60` |
+| `/` (HTML) | ✔ **200** (arayüz açık) |
+| Mini App | ✔ “🛠 Kısa bakım” ekranı + “Bekleyen işlemleriniz kaybolmaz” + **Tekrar dene** |
+| Normal mod | ✔ `maintenance:false` (e2e kontrolü) |
+
+**İzleme:** `izleme.yml` → `*/5` (5 dk) + `yedek-tazelik` job (son artifact > 26 saat → Telegram).
+
+**e2e:** 299/299 · deploy `104eed51` (v216)

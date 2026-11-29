@@ -2,7 +2,7 @@ name: Sistem izleme
 
 on:
   schedule:
-    - cron: '*/10 * * * *'   # 10 dakikada bir
+    - cron: '*/5 * * * *'   # 5 dakikada bir (kritik kesintide 5 dk içinde haber)
   workflow_dispatch:
 
 jobs:
@@ -15,6 +15,15 @@ jobs:
           KOD=$(curl -s -o /tmp/saglik.json -w '%{http_code}' --max-time 15 https://kurye.packonexpress.com/saglik || echo 000)
           echo "kod=$KOD"
           cat /tmp/saglik.json || true
+          BAKIM=$(python3 - <<'PY' || echo "0"
+          import json
+          try:
+              print(1 if json.load(open("/tmp/saglik.json")).get("maintenance") else 0)
+          except Exception:
+              print(0)
+          PY
+          )
+          echo "bakim=$BAKIM" >> "$GITHUB_OUTPUT"
           if [ "$KOD" != "200" ]; then
             echo "basarisiz=1" >> "$GITHUB_OUTPUT"
           fi
@@ -27,4 +36,42 @@ jobs:
           [ -z "$BOT_TOKEN" ] && echo "BOT_TOKEN yok, uyari atlandi" && exit 0
           curl -s -X POST "https://api.telegram.org/bot$BOT_TOKEN/sendMessage" \
             -d chat_id="$ADMIN_ID" \
-            -d text="🔴 Kurye Paket sistemi erişilemiyor (saglik != 200). Zaman: $(date -u '+%d.%m %H:%M UTC')" >/dev/null
+            -d text="🔴 Kurye Paket sistemi erişilemiyor (saglik != 200). Zaman: $(date -u '+%d.%m %H:%M UTC')
+          İlk komut: curl -s https://kurye.packonexpress.com/saglik
+          Runbook: docs/Kesinti-Runbook.md" >/dev/null
+
+  yedek-tazelik:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Son yedek yaşı (GitHub artifact)
+        id: yas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SAAT=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts?per_page=30" \
+            | python3 -c "
+          import json,sys,datetime
+          try:
+              items=[a for a in json.load(sys.stdin).get('artifacts',[]) if a.get('name','').startswith('d1-yedek')]
+              items.sort(key=lambda a: a['created_at'], reverse=True)
+              t=datetime.datetime.strptime(items[0]['created_at'], '%Y-%m-%dT%H:%M:%SZ')
+              now=datetime.datetime.utcnow()
+              print(int((now-t).total_seconds()//3600))
+          except Exception:
+              print(-1)
+          ")
+          echo "saat=$SAAT"
+          echo "saat=$SAAT" >> "$GITHUB_OUTPUT"
+      - name: Yedek eskiyse haber ver
+        if: steps.yas.outputs.saat != '-1' && steps.yas.outputs.saat > 26
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+        run: |
+          [ -z "$BOT_TOKEN" ] && echo "BOT_TOKEN yok, uyari atlandi" && exit 0
+          curl -s -X POST "https://api.telegram.org/bot$BOT_TOKEN/sendMessage" \
+            -d chat_id="$ADMIN_ID" \
+            -d text="🟡 D1 yedeği eski: son başarılı yedek ${{ steps.yas.outputs.saat }} saat önce (>26 saat).
+          Kontrol: GitHub → Actions → Gunluk D1 yedegi" >/dev/null

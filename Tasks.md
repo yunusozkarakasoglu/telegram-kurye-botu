@@ -13,7 +13,8 @@
 - [x] **Geri yükleme tatbikatı** (`tools/geri-yukle.sh --tatbikat`): export 4 sn + import 6 sn → **RTO ≈ 18 sn**, satırlar birebir aynı (29.11).
 - [x] **Time Travel doğrulandı** (30 gün, bookmark/timestamp) + `docs/Kesinti-Runbook.md`.
 - [ ] VPS soğuk yedek: sunucu kurulumu → `Db` SQLite adaptörü → senkron timer → tatbikat (`docs/VPS-Yedek-Plani.md`).
-- [ ] Yedek tazeliği uyarısı (yaş > 26 saat → Telegram) + şifreleme (age/gpg).
+- [x] **Yedek tazeliği uyarısı** (`izleme.yml → yedek-tazelik`, >26 saat → Telegram).
+- [ ] Yedek şifreleme (age/gpg) + VPS soğuk yedek.
 
 ### Legacy parite
 - [ ] Cloudflare tam parite: gönderim kuyruğu/429 kalanları, transfer bildirimi.
@@ -29,6 +30,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v215-216 — kesintisiz saha**: `tools/geri-yukle.sh` tatbikatı (**RTO ≈ 18 sn**, satırlar birebir) · Time Travel doğrulama · `docs/Kesinti-Runbook.md` · **`MAINTENANCE=1` bakım modu** (API 503 + Mini App bakım ekranı, kuyruk korunur) · izleme **5 dk** + **yedek tazeliği** uyarısı.
 - [x] **v214 — toplu “ödendi” işaretleme**: `odemeler.ts → topluOdeme()` · `POST /api/restoran/odeme` (kurye/aralık/seçim/all, owner izolasyonu) · `POST /api/yonetim/odeme` (global) · restoran kurye dökümünde ve yönetici Ödemeler'de tek dokunuş (onaylı) · e2e **TOPLU ÖDEME** 10 test · 299/299.
 - [x] **v213 — İptal hakediş kuralları metni**: **Sistem → Kurallar → İptal durumları** alanına paket iptali + 10 dk kuralları (alınmadı 0 · <10 dk 0 · 10+ dk taban · kapıda iptal tam) · `RULE_DEFAULTS` + canlı `settings` migrate · altında “hesap koddan” notu · e2e 4 metin testi (289/289).
 - [x] **v212 — iptal hakedişi ödeme tabanı**: iptal olup hakedişi olan paketler restoran ödeme özetine/dökümüne, kurye kazanç toplamına ve `rapor.ciro_tl`'ye dahil · kurye “ödenmeyen” (tüm restoranlar) ile restoran (kendi paketleri) farkı **not olarak eklendi** · e2e **İPTAL HAKEDİŞİ** senaryosu (6 test) · 285/285.

@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v216 — 29.11.2026
+- **Bakım modu**: `MAINTENANCE=1` → `/api/*` 503 (`code: maintenance`), HTML/asset açık, `/saglik` `{maintenance:true}`; Mini App “🛠 Kısa bakım” ekranı + “Tekrar dene”. İstemci eylem kuyruğu korunur (iş kaybı yok).
+- **İzleme**: 10 dk → **5 dk** · yeni **yedek tazeliği** job'u (son artifact > 26 saat → Telegram).
+- **Kesintisiz saha (v215)**: `tools/geri-yukle.sh` (export/import tatbikatı, **RTO ≈ 18 sn**) · Time Travel doğrulama · `docs/Kesinti-Runbook.md`.
+
 ## v214 — 28.11.2026
 - **Toplu “ödendi” işaretleme**: restoran kurye ödeme dökümünde ve yönetici Ödemeler sayfasında tek dokunuş (onay pencereli). `POST /api/restoran/odeme` (kendi paketleri; kurye/aralık/seçim) · `POST /api/yonetim/odeme` (global). Yalnız ödenmemiş + ödeme konusu (teslim + iptal hakedişi) işaretlenir; tekrar çağrı zararsız.
 

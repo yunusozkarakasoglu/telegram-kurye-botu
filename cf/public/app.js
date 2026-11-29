@@ -1814,6 +1814,25 @@
     });
   }
 
+  // Bakım modu: paneli kilitlemeden bilgi kartı göster, yoklamayı durdur.
+  function bakimEkrani(mesaj) {
+    if (S.bakimAcik) return;
+    S.bakimAcik = true;
+    var sh = UI.openSheet(
+      '<h2 style="text-align:center">🛠 Kısa bakım</h2>' +
+      '<p style="text-align:center;color:var(--t2)">' +
+        esc(mesaj || 'Sistem birkaç dakika içinde normale dönecek.') + '</p>' +
+      '<p class="note" style="text-align:center">Bekleyen işlemleriniz <b>kaybolmaz</b>; bağlantı gelince ' +
+        'otomatik gönderilir.</p>' +
+      '<button class="p" id="bk-tekrar" style="width:100%;margin-top:6px">Tekrar dene</button>'
+    );
+    var btn = sh.querySelector('#bk-tekrar');
+    if (btn) btn.onclick = function () {
+      btn.disabled = true; btn.textContent = 'Deneniyor…';
+      setTimeout(function () { S.bakimAcik = false; UI.closeSheet(); hardReload(); }, 400);
+    };
+  }
+
   function bilgiSheet(baslik, metin) {
     var sh = UI.openSheet('<h2>' + esc(baslik) + '</h2><p style="white-space:pre-wrap">' + esc(metin) + '</p>' +
       '<button class="p" id="bi-kapat" style="width:100%">Tamam</button>');
@@ -2592,6 +2611,7 @@
     }).catch(function (e) {
       // Sessiz yutma ekranı "Bağlanıyor…"da bırakıyordu → artık loglanır ve ekrana yazılır.
       try { API.log('REFRESH HATA: ' + ((e && e.message) || e)); } catch (x) {}
+      if (e && e.maintenance) { bakimEkrani(e.message); return; }
       var m = $('mn');
       if (m && /Bağlanıyor/.test(m.textContent || '')) {
         m.innerHTML = '<div class="empty"><b>Bağlantı kurulamadı</b>' + esc((e && e.message) || 'Bilinmeyen hata') +
@@ -2809,7 +2829,11 @@
 
   function boot() {
     sessionStorage.removeItem('actAs');
-    API.init().then(function (s) {
+    API.init().catch(function (e) {
+      if (e && e.code === 'maintenance') { bakimEkrani(e.message); return null; }
+      throw e;
+    }).then(function (s) {
+      if (!s) return;
       if (API.mode === 'real' && !localStorage.getItem('loginToken')) { renderLogin(); return; }
       if (s && s.role === 'yonetici') { location.replace('/admin' + location.hash); return; }
       if (s && s.need_login) { renderLogin(); return; }

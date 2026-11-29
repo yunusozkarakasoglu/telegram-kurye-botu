@@ -375,7 +375,8 @@
       if (window.__kuryeLogs.length > 100) window.__kuryeLogs.shift();
     } catch (e) {}
   }
-  function req(method, path, body, _idem) {
+  function req(method, path, body, _idem, deneme) {
+    deneme = deneme || 0;
     var idem = (body && body.__idem) || _idem || '';
     var veri = body ? JSON.stringify(body) : undefined;
     var h = headers();
@@ -390,6 +391,8 @@
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) {
           var e = new Error(j.error || ('Hata ' + r.status)); e.status = r.status; e.code = j.code;
+          // Bakım modu: tekrar denemeyi UI'ya bırak (kuyruk korunur)
+          if (e.code === 'maintenance') { e.maintenance = true; throw e; }
           // Faz A3: geçici sunucu hatasında bir kez sessiz tekrar
           if ((r.status === 500 || r.status === 503 || r.status === 429) && deneme < 1) {
             return new Promise(function (res) { setTimeout(res, 1200); })
@@ -546,6 +549,8 @@
           mode = 'real';   // sunucu ayakta, kimlik yok → gerçek modda giriş ekranı
           throw e;
         }
+        // Bakım modu: mock'a düşme, uyarıyı yukarı taşı (UI bakım ekranı gösterir)
+        if (e && e.code === 'maintenance') { mode = 'real'; throw e; }
         Api.lastError = (e && e.message) || 'kimlik doğrulanamadı';
         var mockSession = setMockRole();
         mockSession.then(function (s) { s.mock_reason = Api.lastError; });
