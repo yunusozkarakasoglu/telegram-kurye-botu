@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v220 — 29.11.2026
+- **Yedekten geri yükleme (panel)**: Bakım/Yedek → son **6** yedek → **Geri yükle** → onay metni → GitHub Actions (`geri-yukle.yml`): güvenlik yedeği → bakım modu → tabloları DROP → `d1 execute --file` → smoke → Telegram bildirimi.
+- Worker uçları: `GET /api/yonetim/yedekler` · `GET /api/yonetim/yedek/durum` · `POST /api/yonetim/yedek/geri-yukle` (bakım modu zorunlu).
+
 ## v219 — 29.11.2026
 - **Bilgi sayfası** (hamburger menü): sistem haritası — alan adları, Worker/D1 kimlikleri, staging, bot, depolar, secret **adları**, limitler, bağımlılıklar, geri dönüş yolları.
 - **Bakım/Yedek sayfası**: iki sekme (Yedekler · Bilgi) + **bakım modu aç/kapa** (D1 `settings.maintenance`, 5 sn önbellek; anahtar ucu bakımda erişilebilir).

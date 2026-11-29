@@ -1236,3 +1236,14 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Veri | ✔ `205 paket · 72 sipariş · 38 hesap (23 kurye · 10 restoran)` |
 | Yetki | ✔ restoran/kurye → `/api/yonetim/bilgi` **403** |
 | e2e | **317/317** · cron 13/13 · tutarlılık TEMİZ · deploy `74904ac0` (v219) |
+
+### Yedekten geri yükleme (29.11.2026, v220)
+
+| Kontrol | Sonuç |
+|---|---|
+| Canlı `GET /api/yonetim/yedekler` | ✔ 3 yedek listelendi (76 KB · 12:36 / 09:47 / 09:37) |
+| `POST .../geri-yukle` bakım **kapalı** | ✔ **409** `maintenance_required` (“Önce bakım modunu açın”) |
+| Yetki | ✔ yönetici dışı erişim engelli |
+| Workflow tetikleme (geçersiz dosya testi) | ✔ GitHub Actions **çalıştı**, “Yedek indirilemedi (404)” ile durdu → **veriye dokunmadı** |
+| Workflow adımları | güvenlik yedeği → bakım modu → DROP → import → bakım kapat → smoke → Telegram |
+| Not | Bu test bilinçli başarısızdı; GitHub “başarısız” e-postası bundan/26.11 kurulum denemesinden gelir. **Yedek workflow'unun son 8 çalışması başarılı.** |

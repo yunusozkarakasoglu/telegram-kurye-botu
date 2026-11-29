@@ -4,7 +4,7 @@
 > `~/Masaüstü/Kurye-Flow-Mobil/Roadmaps.md` (PackOn Express, Faz 2-6).
 > Burada yalnız acil düzeltmeler yapılır.
 >
-> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `74904ac0` / asset **v219**, e2e **317/317** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
+> **Durum (28.11 gece):** Performans (A–E) + arayüz turu + **QR/PIN ile atama** + Rapor (**filtre sheet** + **kurye ödeme dökümü**) + **Saha** ekranı + **Destek/Bölgeler** + **sipariş kartı teması** + **hesap tutarlılığı** + **iptal hakediş kuralları metni** kapandı; canlı `0943c380` / asset **v220**, e2e **317/317** · cron 9/9 · yoğun 15/15 · tutarlılık temiz · staging + rollback provalı.
 > **Sıradaki sıra (kullanıcı onayı):** ~~(1) Roadmaps temizliği~~ ✅ → ~~(2) toplu “ödendi”~~ ✅ (v214) → ~~(3) kesintisiz saha~~ ✅ (v215-216, kalan: şifreleme + VPS) → ~~(4) optimizasyon (#17)~~ ✅ (v217). **Plan tamamlandı.**
 > **Sıradaki odak:** PackOn Express Faz 2 (Süper Admin paneli).
 
@@ -26,7 +26,8 @@
 16. **Kısmen tamamlandı — Kesintisiz saha (29.11, v215-216):** ✅ `tools/geri-yukle.sh` tatbikatı (**RTO ≈ 18 sn**, satır birebir) · ✅ Time Travel doğrulama (30 gün) · ✅ `docs/Kesinti-Runbook.md` · ✅ **`MAINTENANCE=1` bakım modu** (API 503 + Mini App ekranı, kuyruk korunur) · ✅ izleme **5 dk** + **yedek tazeliği** uyarısı.
    **Yedek (29.11, tamamlandı):** ~~VPS~~ ve ~~şifreleme~~ iptal → **`packonexpress/Telegram-App--kurye-yedek`** (ayrı private hesap, günde **3** otomatik, son 30 dosya). `docs/Yedek-ve-Geri-Yukleme.md` · Actions yeşil.
    **Panel tarafı (v218-219):** **Bakım/Yedek** sayfası — bakım modu aç/kapa + **Bilgi** sekmesi · ayrıca hamburger menüde **Bilgi** (sistem haritası: alan adı/D1/Worker/depolar/secret adları/bağımlılıklar/geri dönüş yolları).
-   **Kalan:** son 6 yedeği listele + seçip geri yükle (yedek deposunda `geri-yukle.yml`).
+   **Geri yükleme (v220):** panelden **son 6 yedek → seç → onay (`GERI-YUKLE`) → Actions** (güvenlik yedeği → bakım modu → DROP/import → smoke → Telegram). Liste/409/403 canlıda doğrulandı.
+   **Kalan:** gerçek geri yükleme provası (kullanıcı onayı).
    <details><summary>özgün plan</summary>
    - **RPO ≈ 0:** D1 **Time Travel** doğrula (Paid planda ~30 gün, saniye hassasiyeti) · günlük export + Time Travel iki katman.
    - **RTO ≤ 15 dk:** `tools/geri-yukle.sh` ile **restore tatbikatı** (ayrı test D1'e) · süre ölçülür, runbook'a yazılır.
