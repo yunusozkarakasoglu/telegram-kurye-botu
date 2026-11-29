@@ -26,6 +26,10 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
     ["courier_note", "TEXT"],
   ],
   batches: [["tenant_id", "INTEGER NOT NULL DEFAULT 1"]],
+  cancel_notices: [
+    ["target", "INTEGER"],
+    ["target_role", "TEXT"],
+  ],
   invites: [["tenant_id", "INTEGER NOT NULL DEFAULT 1"]],
 };
 

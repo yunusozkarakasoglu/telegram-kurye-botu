@@ -440,6 +440,8 @@
     restoranRapor: function (aralik) { return req('GET', '/api/restoran/rapor' + aralikQs(aralik)); },
     destek: function () { return req('GET', '/api/destek'); },
     restoranOdemeToplu: function (arg) { return req('POST', '/api/restoran/odeme', arg || {}); },
+    restoranIptaller: function () { return req('GET', '/api/restoran/iptaller'); },
+    restoranIptalTamam: function (id) { return req('POST', '/api/restoran/iptal-tamam', { notice_id: id }); },
     restoranOdemeler: function (aralik) { return req('GET', '/api/restoran/odemeler' + aralikQs(aralik)); },
     restoranKuryeOdeme: function (courier, aralik) {
       return req('GET', '/api/restoran/odemeler/kurye?courier=' + encodeURIComponent(courier) + aralikQs(aralik).replace('?', '&'));
@@ -575,7 +577,7 @@
     }
   };
   ['oturum', 'havuz', 'kabul', 'atamaKarar', 'notEkle', 'kmGir', 'teslim', 'iptal', 'aktar', 'paketlerim', 'gecmis',
-    'kazanc', 'talepVer', 'kuryeTalep', 'restoranKuryeler', 'atamalar', 'atamaAc', 'atamaDurum', 'atamaIptal', 'atamaTeklif', 'atamaAl', 'iptaller', 'iptalTamam', 'iptalOnizleme', 'restoranRapor', 'restoranOdemeler', 'restoranKuryeOdeme', 'restoranOdemeToplu', 'destek', 'paketlerimRestoran', 'profil', 'durum', 'durumOzet', 'kayit', 'sistem', 'aktarimKuryeler', 'aktarimTeklifler', 'aktarimKarar', 'aktarTumu', 'bildirimler', 'bildirimOkundu', 'bildirimTemizle', 'odeme', 'giris', 'girisKullanicilar', 'pinDurum', 'pinOlustur', 'pinDogrula', 'pinDegistir', 'yonetim'].forEach(function (m) {
+    'kazanc', 'talepVer', 'kuryeTalep', 'restoranKuryeler', 'atamalar', 'atamaAc', 'atamaDurum', 'atamaIptal', 'atamaTeklif', 'atamaAl', 'iptaller', 'iptalTamam', 'iptalOnizleme', 'restoranRapor', 'restoranOdemeler', 'restoranKuryeOdeme', 'restoranOdemeToplu', 'restoranIptaller', 'restoranIptalTamam', 'destek', 'paketlerimRestoran', 'profil', 'durum', 'durumOzet', 'kayit', 'sistem', 'aktarimKuryeler', 'aktarimTeklifler', 'aktarimKarar', 'aktarTumu', 'bildirimler', 'bildirimOkundu', 'bildirimTemizle', 'odeme', 'giris', 'girisKullanicilar', 'pinDurum', 'pinOlustur', 'pinDogrula', 'pinDegistir', 'yonetim'].forEach(function (m) {
       Api[m] = function () {
         var a = Array.prototype.slice.call(arguments);
         var target = mode === 'real' ? real : mock;

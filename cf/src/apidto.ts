@@ -43,8 +43,14 @@ export function pkgDto(pkg: PackageRow, state: string) {
     payment_received: pkg.payment_received == null ? null : !!pkg.payment_received,
     cancel_reason: pkg.cancel_reason || null,
     cancelled_by: pkg.cancelled_by ?? null,
-    cancelled_by_name: pkg.cancelled_by_name || null,
-    cancelled_by_role: pkg.cancelled_by_role || null,
+    // Savunma: kurye kendi paketini iptal ettiyse rol HER ZAMAN 'kurye' olmalı.
+    // (Geçmiş/veri karışıklığında restoran adı görünmesin.)
+    cancelled_by_role: pkg.cancelled_by == null
+      ? (pkg.cancelled_by_role || null)
+      : (pkg.courier != null && Number(pkg.cancelled_by) === Number(pkg.courier) ? "kurye" : (pkg.cancelled_by_role || null)),
+    cancelled_by_name: pkg.cancelled_by_name
+      || (pkg.cancelled_by != null && pkg.courier != null && Number(pkg.cancelled_by) === Number(pkg.courier)
+        ? (pkg.courier_name || null) : null),
     created_at: pkg.created_at ?? null,
     accepted_at: pkg.accepted_at ?? null,
     picked_up_at: pkg.picked_up_at ?? null,

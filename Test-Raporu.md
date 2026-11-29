@@ -1360,3 +1360,19 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Yönetici kartında mükerrer alan yok | ✔ |
 
 **Toplam:** e2e **338/338** · cron 15/15 · canlı `eabe7fde` (v229) · kurye girişi canlıda doğrulandı (Havuz, hata yok)
+
+### Kurye iptali → restoran bildirimi + kimlik düzeltmesi (29.11.2026, v230–v231)
+
+| Test | Sonuç |
+|---|---|
+| Kurye iptal eder | ✔ `cancelled_by = kurye`, `courier_fee` tam ücret |
+| Restoran `GET /api/restoran/iptaller` | ✔ 1 bildirim · `by_role = kurye` · kurye adı · `fee = 150` |
+| Restoran kartı (TAMAM) | ✔ `POST /api/restoran/iptal-tamam` → bildirim düşer |
+| **Liste DTO** | ✔ `cancelled_by_role = kurye`, ad kurye adı (**restoran adı yazmıyor**) |
+| Yetki | ✔ kurye → restoran uçları **403** |
+| Canlı DTO (geçmiş kayıt) | ✔ `#900045-1 → kurye / Erkan Dursun`; gerçekten restoranın iptal ettiği `#900045-2/3 → restoran / Burger House` |
+| Sunum | ✔ kartta **rozet**: `KURYE` / `RESTORAN` / `YÖNETİCİ` + ad + neden |
+
+**Not (veri kanıtı):** Üretimde “Gecikme” ile iptal edilen `#900045-2` ve `#900045-3` kayıtlarında `cancelled_by = 7002` (restoran) görünüyor — yani o iptaller **restoran hesabından** yapılmış. Kuryenin kendi iptali (`#900045-1`) doğru şekilde `kurye` olarak kayıtlı. Yine de karışıklığı bitirmek için DTO savunması + rozet eklendi.
+
+**Toplam:** e2e **348/348** · cron 15/15 · deploy `7a9e6e57` (v231)

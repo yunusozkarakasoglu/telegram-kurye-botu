@@ -968,6 +968,53 @@ def senaryo_toplu_odeme(api: Api, o: dict[str, Oturum]) -> None:
     T.esit("restoran yönetici ödeme ucunu kullanamaz", 403, y2.get("_status"))
 
 
+def senaryo_kurye_iptal_bildirim(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
+    """Kurye paketi iptal ederse RESTORAN kart görür (parite)."""
+    T.bolum("KURYE İPTALİ · RESTORAN BİLDİRİMİ")
+    rest, k1 = o["rest"], o["k1"]
+
+    for p_ in paketlerim(api, k1):
+        if not p_.get("picked_up_at"):
+            api.cagir("POST", f"/api/paket/{p_['id']}/km", {"km": "2"}, token=k1.token)
+        api.cagir("POST", f"/api/paket/{p_['id']}/teslim", {"paid": False}, token=k1.token)
+    sql(f"UPDATE accounts SET locked=0 WHERE id={K1}")
+
+    # Restoranın bekleyen bildirimlerini temizle
+    for it in (api.cagir("GET", "/api/restoran/iptaller", token=rest.token).get("items") or []):
+        api.cagir("POST", "/api/restoran/iptal-tamam", {"notice_id": it["id"]}, token=rest.token)
+    T.esit("başlangıçta restoran bildirimi yok", 0,
+           len(api.cagir("GET", "/api/restoran/iptaller", token=rest.token).get("items") or []))
+
+    talep = siparis_ver(api, rest, baglam["bolge"], adet=1)
+    pk = [p_ for p_ in restoran_paketleri(api, rest) if p_["batch"] == talep["req_no"]][0]
+    api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token)
+    api.cagir("POST", f"/api/paket/{pk['id']}/km", {"km": "4"}, token=k1.token)
+    api.cagir("POST", f"/api/paket/{pk['id']}/iptal", {"reason": "Müşteri iptal etti"}, token=k1.token)
+
+    items = api.cagir("GET", "/api/restoran/iptaller", token=rest.token).get("items") or []
+    it = (items or [{}])[0]
+    T.esit("restoran kurye iptalini görüyor", 1, len(items))
+    T.esit("bildirimde iptal eden rolü kurye", "kurye", it.get("by_role"))
+    T.ok("bildirimde kurye adı var", bool(it.get("courier_name")), str(it.get("courier_name")))
+    T.ok("kurye hakedişi bildirildi (tam ücret)", int(it.get("fee") or 0) > 0, str(it.get("fee")))
+
+    # Restoran paket listesinde de doğru kişi görünmeli (DTO savunması)
+    kartlar = api.cagir("GET", "/api/restoran/paketlerim?filter=closed", token=rest.token).get("items") or []
+    kendi = next((k for k in kartlar if k["id"] == pk["id"]), {})
+    T.esit("liste DTO: iptal eden rolü kurye", "kurye", kendi.get("cancelled_by_role"))
+    T.ok("liste DTO: iptal eden adı kurye", (kendi.get("cancelled_by_name") or "") != "", str(kendi.get("cancelled_by_name")))
+    T.ok("liste DTO: restoran adı yazmıyor", (kendi.get("cancelled_by_name") or "") != "Lezzet Döner",
+         str(kendi.get("cancelled_by_name")))
+
+    api.cagir("POST", "/api/restoran/iptal-tamam", {"notice_id": it["id"]}, token=rest.token)
+    T.esit("tamam denince bildirim düştü", 0,
+           len(api.cagir("GET", "/api/restoran/iptaller", token=rest.token).get("items") or []))
+
+    # Kurye bu uçları kullanamaz
+    yasak = api.cagir("GET", "/api/restoran/iptaller", token=k1.token, bekle_hata=True)
+    T.esit("kurye restoran iptal ucunu göremez", 403, yasak.get("_status"))
+
+
 def senaryo_aktarim_akisi(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
     """Kurye↔kurye aktarım: teklif → kabul/ret → süre dolumu (parite)."""
     T.bolum("AKTARIM AKIŞI · TEKLİF / KABUL / RET")
@@ -1392,6 +1439,7 @@ def main() -> int:
     senaryo_destek(api, oturumlar)
     senaryo_iptal_hakedis(api, oturumlar, baglam)
     senaryo_toplu_odeme(api, oturumlar)
+    senaryo_kurye_iptal_bildirim(api, oturumlar, baglam)
     senaryo_aktarim_akisi(api, oturumlar, baglam)
     senaryo_rapor_filtre(api, oturumlar)
     senaryo_saha(api, oturumlar)

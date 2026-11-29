@@ -256,10 +256,19 @@ export async function confirmCancel(bot: Bot, user: Account): Promise<any> {
     // Kurye ekranında TAMAM'a basılana kadar duran iptal bildirimi
     if (user.id !== pkg.courier) {
       await bot.db.run(
-        `INSERT INTO cancel_notices(courier,package,by_role,by_name,reason,minutes,fee,at,seen)
-         VALUES (?,?,?,?,?,?,?,?,0)`,
-        pkg.courier, pkg.id, user.role, user.name, flow.reason, hesap.minutes, hesap.fee, bot.now());
+        `INSERT INTO cancel_notices(courier,package,by_role,by_name,reason,minutes,fee,at,seen,target,target_role)
+         VALUES (?,?,?,?,?,?,?,?,0,?,?)`,
+        pkg.courier, pkg.id, user.role, user.name, flow.reason, hesap.minutes, hesap.fee, bot.now(),
+        pkg.courier, "kurye");
     }
+  }
+  // KURYE iptal ettiyse RESTORAN da kart görsün (parite: paket sessizce kaybolmasın)
+  if (user.role === "kurye" && pkg.owner) {
+    await bot.db.run(
+      `INSERT INTO cancel_notices(courier,package,by_role,by_name,reason,minutes,fee,at,seen,target,target_role)
+       VALUES (?,?,?,?,?,?,?,?,0,?,?)`,
+      pkg.owner, pkg.id, "kurye", user.name, flow.reason, hesap.minutes, hesap.fee, bot.now(),
+      pkg.owner, "restoran");
   }
   return "Sipariş iptal edildi.";
 }

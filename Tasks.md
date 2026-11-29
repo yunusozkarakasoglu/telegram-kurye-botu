@@ -37,6 +37,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v230-231 — kurye iptali restorana bildirilir + iptal eden kimliği**: `cancel_notices` hedef kolonları · restoran “Kurye siparişi iptal etti” kartı (uçlar `restoran/iptaller`, `restoran/iptal-tamam`) · DTO'da **savunmalı rol** (kurye kendi iptal ettiyse `kurye`) + kartta **rozet** · e2e 348/348.
 - [x] **v229 — parite 3 (tek kart)**: ortak `pkFields()` — kurye/restoran/yönetici aynı alan seti (Sipariş no · Yetkili · Oluşturma · Kabul · Alım · Teslim · İptal · İptal eden · Durum · Hakediş · Konum · iki not). Yönetici kartındaki mükerrer alanlar kaldırıldı. e2e 338/338.
 - [x] **v228 — 🔴 canlı hata düzeltmesi**: `yoklamaGecikme` boot() içindeydi → diğer çağrılarda “is not defined” (Mini App açılmıyordu). Modül kapsamına taşındı + e2e **statik kapsam** testi eklendi (334/334).
 - [x] **v227 — parite 1-2**: aktarım teklifi HTML bildirimi + kabulde gönderene haber + **cron `expireTransfers`** (süresi geçen teklif silinir, gönderene mesaj) · **Telegram 429 `retry_after`** kuyruk/drain'de öncelikli · e2e **AKTARIM AKIŞI** senaryosu (10 test) + cron 2 test → **333/333 · 15/15**.

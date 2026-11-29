@@ -910,6 +910,29 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       return r.ok ? json({ ok: true, count: r.count }) : fail(r.error || "Kaydedilemedi", 422, "invalid");
     }
 
+    // Restoran: kurye iptal bildirimleri (kart) — kurye ekranındaki ile aynı mantık
+    if (path === "/restoran/iptaller" && method === "GET") {
+      if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const rows = await bot.db.all<any>(
+        `SELECT n.id, n.package, n.by_role, n.by_name, n.reason, n.minutes, n.fee, n.at,
+                p.batch, p.number, p.region, p.payment, c.name AS courier_name
+         FROM cancel_notices n
+         JOIN packages p ON p.id=n.package
+         LEFT JOIN accounts c ON c.id=p.courier
+         WHERE coalesce(n.target, n.courier)=? AND coalesce(n.target_role,'kurye')='restoran'
+           AND n.seen=0 ORDER BY n.id LIMIT 5`, user.id);
+      return json({ items: rows });
+    }
+
+    if (path === "/restoran/iptal-tamam" && method === "POST") {
+      if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const body = await readBody(request);
+      const id = Number(body.notice_id || 0);
+      if (!id) return fail("Bildirim belirtilmedi.", 422, "invalid");
+      await bot.db.run("UPDATE cancel_notices SET seen=1 WHERE id=? AND coalesce(target, courier)=?", id, user.id);
+      return json({ ok: true });
+    }
+
     // Restoran: claim'i iptal et
     if (path === "/restoran/atama-iptal" && method === "POST") {
       if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
@@ -950,7 +973,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
          JOIN packages p ON p.id=n.package
          LEFT JOIN batches b ON b.id=p.batch
          LEFT JOIN accounts r ON r.id=b.owner
-         WHERE n.courier=? AND n.seen=0 ORDER BY n.id LIMIT 5`, user.id);
+         WHERE coalesce(n.target, n.courier)=? AND coalesce(n.target_role,'kurye')='kurye'
+           AND n.seen=0 ORDER BY n.id LIMIT 5`, user.id);
       return json({ items: rows });
     }
 
@@ -959,7 +983,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       const body = await readBody(request);
       const id = Number(body.notice_id || 0);
       if (!id) return fail("Bildirim belirtilmedi.", 422, "invalid");
-      await bot.db.run("UPDATE cancel_notices SET seen=1 WHERE id=? AND courier=?", id, user.id);
+      await bot.db.run("UPDATE cancel_notices SET seen=1 WHERE id=? AND coalesce(target, courier)=?", id, user.id);
       return json({ ok: true });
     }
 

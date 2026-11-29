@@ -116,9 +116,11 @@ CREATE TABLE IF NOT EXISTS notif_read (account INTEGER PRIMARY KEY, last_id INTE
 CREATE TABLE IF NOT EXISTS cancel_notices (
   id INTEGER PRIMARY KEY AUTOINCREMENT, courier INTEGER NOT NULL, package INTEGER NOT NULL,
   by_role TEXT, by_name TEXT, reason TEXT, minutes INTEGER, fee INTEGER,
-  at REAL NOT NULL, seen INTEGER NOT NULL DEFAULT 0
+  at REAL NOT NULL, seen INTEGER NOT NULL DEFAULT 0,
+  target INTEGER, target_role TEXT
 );
 CREATE INDEX IF NOT EXISTS cancel_notices_courier ON cancel_notices(courier, seen);
+CREATE INDEX IF NOT EXISTS cancel_notices_target ON cancel_notices(target, target_role, seen);
 
 -- Bekleyen (state='pending') claim'lerde 4 haneli kod BENZERSİZ olmalı:
 -- aksi halde kurye kodu girdiğinde hangi paketi alacağı belirsiz kalır.

@@ -1085,3 +1085,10 @@ a.pk-map:active{filter:brightness(.94)}
 .yrow-l small{font-size:11px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .yte{font-style:normal;color:#34d399;font-weight:700}
 .yrow .sm{flex:none;min-height:34px}
+
+/* İptal eden rozeti (kurye / restoran / yönetici) */
+.cbadge{font-style:normal;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;
+  padding:2px 7px;border-radius:6px;margin-right:5px;background:rgba(148,163,184,.18);color:var(--t2)}
+.cbadge.kurye{background:rgba(59,130,246,.18);color:#7cb2ff}
+.cbadge.restoran{background:rgba(245,158,11,.18);color:#fbbf24}
+.cbadge.yonetici{background:rgba(52,211,153,.16);color:#34d399}

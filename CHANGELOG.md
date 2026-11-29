@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v231 — 29.11.2026
+- **Kurye iptali → restoran bildirimi**: kurye paketi iptal ettiğinde restoran panelinde kart çıkar (“Kurye siparişi iptal etti · geçen süre · kurye hakedişi · neden”), TAMAM'a basılana kadar kalır. `cancel_notices` hedef kolonları (`target`, `target_role`) + `GET /api/restoran/iptaller`, `POST /api/restoran/iptal-tamam`.
+- **İptal eden kimliği düzeltmesi**: DTO'da savunmalı türetme — `cancelled_by == courier` ise rol **her zaman `kurye`**, ad kurye adı. Kartta **rozet** (KURYE/RESTORAN/YÖNETİCİ) ile gösterilir.
+
 ## v229 — 29.11.2026
 - **Tek kart görünümü (parite):** ortak `pkFields()` üreticisi — kurye, restoran ve yönetici aynı alan setini görür: *Sipariş no · Yetkili · Oluşturma · Kabul · Alım · Teslim · İptal · İptal eden · Durum · Hakediş · Restoran konumu · Restoran notu · Kurye notu*.
 - Yönetici kartındaki mükerrer alanlar (Restoran · Bölge · Ödeme · Mesafe · Paket ücreti) kaldırıldı — bunlar header'da zaten var.

@@ -333,8 +333,9 @@
       '<dt>Teslim</dt><dd>' + dt(p.delivered_at) + '</dd>' +
       '<dt>İptal</dt><dd>' + dt(p.cancelled_at) + '</dd>' +
       (p.cancelled_at
-        ? '<dt>İptal eden</dt><dd>' + esc(rol(p.cancelled_by_role) + ' · ' + (p.cancelled_by_name || '—')) +
-          (p.cancel_reason ? ' · ' + esc(p.cancel_reason) : '') + '</dd>'
+        ? '<dt>İptal eden</dt><dd><em class="cbadge ' + esc(p.cancelled_by_role || 'diger') + '">' +
+            esc(rol(p.cancelled_by_role)) + '</em> ' + esc(p.cancelled_by_name || '—') +
+            (p.cancel_reason ? ' · ' + esc(p.cancel_reason) : '') + '</dd>'
         : '') +
       '<dt>Durum</dt><dd>' + esc(p.status || '—') + '</dd>' +
       '<dt>Hakediş</dt><dd>' + hakedis + '</dd>' +
@@ -2438,6 +2439,45 @@
     }).catch(function () {});
   }
 
+  /** RESTORAN: kurye paketi iptal ettiğinde kart (kurye ekranındaki ile aynı dil). */
+  function restIptalBildirim() {
+    if (S.riptalAcik) return;
+    API.restoranIptaller().then(function (r) {
+      var it = (r && r.items && r.items[0]) || null;
+      if (!it || S.riptalAcik) return;
+      S.riptalAcik = it.id;
+      var dk = it.minutes == null ? '—' : (it.minutes + ' dk');
+      var ucret = it.fee ? money(it.fee) : 'ücret yok';
+      var sh = UI.openSheet(
+        '<div class="iptalpop">' +
+          '<div class="atampop-ic">🔴</div>' +
+          '<h2>Kurye siparişi iptal etti</h2>' +
+          '<p><b>' + esc(it.courier_name || 'Kurye') + '</b> paketi teslim etmeden iptal etti. ' +
+            'Paket artık açık değil; siparişi yeniden oluşturabilirsiniz.</p>' +
+          '<div class="card" style="padding:12px;margin-bottom:10px;text-align:left">' +
+            '<div class="atam-l"><span>Talep</span><b>#' + it.batch + '-' + it.number + '</b></div>' +
+            '<div class="atam-l"><span>Bölge</span><b>' + esc(it.region || '—') + '</b></div>' +
+            '<div class="atam-l"><span>Ödeme</span><b>' + esc(it.payment || '—') + '</b></div>' +
+            '<div class="atam-l"><span>Geçen süre</span><b>' + dk + '</b></div>' +
+            '<div class="atam-l"><span>Kurye hakedişi</span><b class="hakedis">' + ucret + '</b></div>' +
+            '<div class="atam-l"><span>İptal eden</span><b>' + esc(it.by_name || '—') + ' (Kurye)</b></div>' +
+            (it.reason ? '<div class="atam-l"><span>Neden</span><b>' + esc(it.reason) + '</b></div>' : '') +
+          '</div>' +
+          '<button class="p" id="rip-tamam">Tamam</button>' +
+        '</div>');
+      var ovl = document.getElementById('ovl');
+      if (ovl) ovl.onclick = null;   // sabit ekran: dışına dokununca kapanmasın
+      sh.querySelector('#rip-tamam').onclick = function () {
+        API.restoranIptalTamam(it.id).catch(function () {}).then(function () {
+          S.riptalAcik = null;
+          UI.closeSheet();
+          S.damga = '';
+          refresh(true);
+        });
+      };
+    }).catch(function () {});
+  }
+
   function renderDrawer() {
     var d = $('drawer-nav');
     if (!d) return;
@@ -2607,6 +2647,7 @@
       var assigns = ((S.notifs && S.notifs.items) || []).filter(function (n) { return n.kind === 'assign' && n.id > ((S.notifs && S.notifs.last_read) || 0); });
       if (curRole() === 'kurye' && assigns.length && !UI.sheetOpen()) assignmentPopup(assigns);
       if (curRole() === 'kurye' && !S.iptalAcik) iptalBildirim();
+      if (curRole() === 'restoran' && !S.riptalAcik) restIptalBildirim();
     }).catch(function (e) {
       // Sessiz yutma ekranı "Bağlanıyor…"da bırakıyordu → artık loglanır ve ekrana yazılır.
       try { API.log('REFRESH HATA: ' + ((e && e.message) || e)); } catch (x) {}
