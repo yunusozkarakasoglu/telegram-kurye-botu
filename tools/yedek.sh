@@ -44,3 +44,53 @@ if [ "${GH_UZAK:-1}" = "1" ] && command -v gh >/dev/null 2>&1 && gh auth status 
   # son 30 yedek sürümünü tut
   gh release list --repo "$REPO" --limit 100 --json tagName -q '.[].tagName' 2>/dev/null     | grep '^yedek-' | tail -n +31     | while read -r eski; do gh release delete "$eski" --repo "$REPO" --yes --cleanup-tag >/dev/null 2>&1 || true; done
 fi
+
+# ---------------------------------------------------------------------------
+# İkinci depo (ör. packonexpress/kurye-yedek) — Contents API ile yükleme.
+# Amaç: Cloudflare hesabından ve bu depodan BAĞIMSIZ bir kopya.
+# Token yalnız o depoya yazabilir (YEDEK_REPO_TOKEN). Dosya düz metin SQL'dir.
+if [ -n "${YEDEK_REPO:-}" ] && [ -n "${YEDEK_REPO_TOKEN:-}" ]; then
+  python3 - "$DOSYA" "$YEDEK_REPO" "$YEDEK_REPO_TOKEN" <<'PYEOF'
+import base64, json, sys, urllib.error, urllib.parse, urllib.request
+
+dosya, repo, token = sys.argv[1], sys.argv[2], sys.argv[3]
+ad = dosya.split("/")[-1]
+taban = f"https://api.github.com/repos/{repo}/contents"
+
+def istek(yol="", yontem="GET", govde=None):
+    veri = json.dumps(govde).encode() if govde is not None else None
+    r = urllib.request.Request(taban + yol, data=veri, method=yontem)
+    r.add_header("Authorization", f"Bearer {token}")
+    r.add_header("Accept", "application/vnd.github+json")
+    if veri:
+        r.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(r, timeout=60) as y:
+            return json.loads(y.read().decode() or "[]")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:            # 404 = dosya henüz yok (ilk yedek)
+            print(f"  api hata {e.code}: {e.read().decode()[:160]}", file=sys.stderr)
+        return None
+
+icerik = base64.b64encode(open(dosya, "rb").read()).decode()
+mevcut = istek(f"/{ad}")
+govde = {"message": f"yedek {ad}", "content": icerik}
+if isinstance(mevcut, dict) and mevcut.get("sha"):
+    govde["sha"] = mevcut["sha"]
+if istek(f"/{ad}", "PUT", govde):
+    print(f"✔ ikinci depo: {repo}/{ad}")
+else:
+    print("⚠ ikinci depo yüklemesi başarısız", file=sys.stderr)
+
+# Bu depoda son 30 yedeği tut
+liste = istek("") or []
+adlar = sorted([x["name"] for x in liste
+                if isinstance(x, dict) and x.get("type") == "file" and x.get("name", "").startswith("kurye-")])
+for eski in adlar[:-30]:
+    kayit = istek(f"/{eski}")
+    if isinstance(kayit, dict) and kayit.get("sha"):
+        if istek(f"/{eski}", "DELETE",
+                 {"message": f"eski yedek silindi: {eski}", "sha": kayit["sha"]}) is not None:
+            print(f"  eski yedek silindi: {eski}")
+PYEOF
+fi
