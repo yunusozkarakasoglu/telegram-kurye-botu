@@ -13,8 +13,10 @@
 - [x] **Geri yükleme tatbikatı** (`tools/geri-yukle.sh --tatbikat`): export 4 sn + import 6 sn → **RTO ≈ 18 sn**, satırlar birebir aynı (29.11).
 - [x] **Time Travel doğrulandı** (30 gün, bookmark/timestamp) + `docs/Kesinti-Runbook.md`.
 - [x] **Yedek tazeliği uyarısı** (`izleme.yml → yedek-tazelik`, >26 saat → Telegram).
-- [ ] **Yedek şifreleme + ikinci GitHub deposu** — **KARAR (29.11): VPS İPTAL.** Sunucusuz model: `age` ile şifreli günlük dump → **ayrı private repo** (`kurye-yedek`, tercihen farklı GitHub hesabı) + istenirse yerel PC'ye `tools/yedek-indir.sh` ile indirme. Geri yükleme: `tools/geri-yukle.sh --coz` → yeni D1'e import.
-- [ ] ~~VPS soğuk yedek~~ → **iptal** (sunucu bakım yükü istemiyoruz; ikinci repo + yerel kopya aynı sigortayı verir).
+- [x] **İkinci GitHub deposu yedeği** (29.11): `packonexpress/kurye-yedek` (private, ayrı hesap) · **günde 3** (03/11/19 TR) otomatik · Contents API ile yükleme + son 30 dosya saklama · Actions run **yeşil** (dosya yüklendi) · `docs/Yedek-ve-Geri-Yukleme.md`.
+- [ ] **Admin panel “Bakım & Geri Yükleme” sayfası** — son 6 yedeği listele + seçip geri yükle (tasarım onayı bekliyor).
+- [x] ~~VPS soğuk yedek~~ → **iptal** (ikinci repo aynı sigortayı veriyor).
+- [x] ~~Yedek şifreleme~~ → **kullanıcı kararı: gerek yok** (private depo yeterli).
 
 ### Legacy parite (onaylandı 29.11 — sıradaki iş)
 - [ ] **Transfer bildirimi**: kurye↔kurye aktarımda hedef kuryeye bildirim + kabul/ret akışı legacy ile birebir (e2e senaryosu eklenecek).

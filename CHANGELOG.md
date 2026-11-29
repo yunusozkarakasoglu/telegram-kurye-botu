@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## yedek altyapısı — 29.11.2026 (kod sürümü değişmedi)
+- **Otomatik yedek günde 3** (03:00 · 11:00 · 19:00 TR): D1 export → **`packonexpress/kurye-yedek`** (ayrı private GitHub hesabı, son 30 dosya) + artifact (90 gün) + Release.
+- `tools/yedek.sh`: ikinci depoya Contents API ile yükleme + saklama temizliği · `docs/Yedek-ve-Geri-Yukleme.md`.
+- VPS ve şifreleme **iptal** (kullanıcı kararı).
+
 ## v217 — 29.11.2026
 - **İndeksler**: `packages_odeme(delivered_at, payment_received)` ve `package_events_at(at)` — ödeme/tahsilat taramaları ve budama artık indeksten.
 - **Budama (cron)**: 90 günden eski `package_events` + `app_logs`, 2 günden eski `idempotency`, 30 günden eski `dead` bildirim kuyruğu silinir (saatte 1).

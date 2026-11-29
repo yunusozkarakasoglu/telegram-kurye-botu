@@ -1208,3 +1208,17 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 **Minify kararı:** `npx esbuild app.js --minify` → 153.750 → 109.057 bayt (**%29**). Immutable cache + brotli sonrası gerçek kazanç ~%10, buna karşılık saha hata ayıklaması zorlaşır → **uygulanmadı** (ölçüm kayıtlı).
 
 **e2e:** 304/304 · cron 13/13 · tutarlılık TEMİZ · deploy `22dea231` (v217)
+
+### Otomatik yedek — ikinci depo (29.11.2026)
+
+| Kontrol | Sonuç |
+|---|---|
+| Yeni hesap/depo | ✔ `packonexpress/kurye-yedek` · **private** |
+| Token | ✔ classic PAT (`repo`) · yalnız bu depoya yazma · `~/.pi/packone-yedek-token` (600) |
+| Secret'lar | ✔ `YEDEK_REPO`, `YEDEK_REPO_TOKEN` bu depoya eklendi |
+| Zamanlama | ✔ `0 0,8,16 * * *` → **03:00 · 11:00 · 19:00 TR** |
+| Workflow | ✔ `D1 yedegi (gunde 3)` — run `46248336606` **success** (26 sn) |
+| Yükleme | ✔ depoda `kurye-20261129-0937.sql` (77.925 bayt) + elle alınan `…-1236.sql` |
+| Saklama | ✔ son 30 dosya (eskiler API ile silinir) |
+| Geri yükleme | ✔ `wrangler d1 execute --file` (tatbikat RTO ≈ 18 sn) |
+| Doküman | ✔ `docs/Yedek-ve-Geri-Yukleme.md` |

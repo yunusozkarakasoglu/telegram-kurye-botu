@@ -24,7 +24,8 @@
 14. **Tamamlandı — Yayın prosedürü (28.11):** staging Worker+D1 · `tools/yayin.sh` tek komut · `--geri-al` rollback (staging'de prova: `21cffbec…` → `/saglik` 200) · `docs/Yayin-Proseduru.md` · `CHANGELOG.md`. Kanıt: `Test-Raporu.md`.
 15. **Tamamlandı — Cacheleme prosedürü (27.11):** sürümlü asset `immutable` (`_headers`), HTML `no-store`, API `no-store`; **sürüm sigortası** (`tools/surum-kontrol.py` — içerik değişti/sürüm artmadı ise deploy blokajı) · `docs/Cacheleme.md`. Kanıt: `Test-Raporu.md` (v204).
 16. **Kısmen tamamlandı — Kesintisiz saha (29.11, v215-216):** ✅ `tools/geri-yukle.sh` tatbikatı (**RTO ≈ 18 sn**, satır birebir) · ✅ Time Travel doğrulama (30 gün) · ✅ `docs/Kesinti-Runbook.md` · ✅ **`MAINTENANCE=1` bakım modu** (API 503 + Mini App ekranı, kuyruk korunur) · ✅ izleme **5 dk** + **yedek tazeliği** uyarısı.
-   **Kalan (karar 29.11):** ~~VPS soğuk yedek~~ **iptal** → yerine **`age` şifreli günlük dump + ayrı private repo** (+ isteğe bağlı yerel PC kopyası). Sunucusuz, bakım yükü yok; geri yükleme `--coz` ile yeni D1'e import.
+   **Yedek (29.11, tamamlandı):** ~~VPS~~ ve ~~şifreleme~~ iptal → **`packonexpress/kurye-yedek`** (ayrı private hesap, günde **3** otomatik, son 30 dosya). `docs/Yedek-ve-Geri-Yukleme.md` · Actions yeşil.
+   **Kalan:** admin panelde **“Bakım & Geri Yükleme”** sayfası (son 6 yedek + seçip geri yükle).
    <details><summary>özgün plan</summary>
    - **RPO ≈ 0:** D1 **Time Travel** doğrula (Paid planda ~30 gün, saniye hassasiyeti) · günlük export + Time Travel iki katman.
    - **RTO ≤ 15 dk:** `tools/geri-yukle.sh` ile **restore tatbikatı** (ayrı test D1'e) · süre ölçülür, runbook'a yazılır.
