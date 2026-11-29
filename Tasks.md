@@ -16,7 +16,7 @@
 - [x] **İkinci GitHub deposu yedeği** (29.11): `packonexpress/Telegram-App--kurye-yedek` (private, ayrı hesap) · **günde 3** (03/11/19 TR) otomatik · Contents API ile yükleme + son 30 dosya saklama · Actions run **yeşil** (dosya yüklendi) · `docs/Yedek-ve-Geri-Yukleme.md`.
 - [x] **Admin “Bakım/Yedek” sayfası** (v219): bakım anahtarı + Bilgi sekmesi.
 - [x] **Yedek listesi + geri yükleme** (v220) — canlıda listeleme + onay/409/403 doğrulandı.
-- [ ] **Gerçek geri yükleme provası** (canlı D1'i son yedekten geri al, ~1 dk) — kullanıcı onayı bekliyor.
+- [x] **Gerçek geri yükleme provası** — 29.11, run `46255203179` success.
 - [x] ~~VPS soğuk yedek~~ → **iptal** (ikinci repo aynı sigortayı veriyor).
 - [x] ~~Yedek şifreleme~~ → **kullanıcı kararı: gerek yok** (private depo yeterli).
 
@@ -37,6 +37,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **Gerçek geri yükleme provası (v224)**: panelden `kurye-20261129-1236.sql` geri yüklendi → Actions **success** (güvenlik yedeği → bakım → FK-güvenli DROP → import → bakım kapat → smoke → Telegram) · `/saglik` normal · sayımlar doğru · tutarlılık TEMİZ. Bakımda giriş/oturum + yedek uçları artık açık (kapatılabilir).
 - [x] **v221 — geri yükleme UX düzeltmesi**: bakım **kapalıyken** “Geri yükle”ye basınca artık **“Önce bakım modu açılmalı”** popup'ı (Vazgeç / **Bakımı aç ve devam et**) · onay penceresinde buton, `GERI-YUKLE` yazılana kadar **kapalı** + canlı ipucu (“onay metni hatalı” toast'ı kaldırıldı).
 - [x] **v220 — yedekten geri yükleme**: panelden son 6 yedek listesi + seçip geri yükleme (onay metni `GERI-YUKLE`) · `.github/workflows/geri-yukle.yml` (güvenlik yedeği → bakım modu → DROP → import → smoke → Telegram) · Worker uçları + 4 GitHub secret · list/409/403 testleri canlıda doğrulandı.
 - [x] **v218-219 — Bilgi + Bakım sayfası**: hamburger menüde **Bakım/Yedek** (Yedekler · Bilgi) ve **Bilgi** (sistem haritası: alan adı, Worker, D1 kimliği, staging, bot, depolar, secret adları, limitler, bağımlılıklar, geri dönüş yolları) · **bakım modu panelden** aç/kapa (D1 `settings.maintenance`, 5 sn önbellek, anahtar ucu istisna) · e2e **317/317**.

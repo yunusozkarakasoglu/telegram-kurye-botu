@@ -1051,8 +1051,10 @@ def senaryo_saha(api: Api, o: dict[str, Oturum]) -> None:
     b1 = api.cagir("POST", "/api/yonetim/bakim", {"acik": True}, token=admin.token)
     T.esit("bakım açıldı", True, b1.get("acik"))
     time.sleep(6)   # bakım bayrağı 5 sn önbellekli
+    # NOT: /api/giris ve /api/oturum bakımda da açık (yönetici giriş yapıp kapatabilsin).
     T.esit("bakım açıkken normal API 503", 503,
-           api.cagir("GET", "/api/oturum", token=admin.token, bekle_hata=True).get("_status"))
+           api.cagir("GET", "/api/sistem", token=admin.token, bekle_hata=True).get("_status"))
+    T.ok("bakım açıkken giriş/oturum açık", api.cagir("GET", "/api/oturum", token=admin.token).get("role") == "yonetici")
     T.ok("bakım istisnası (anahtar ucu) erişilebilir",
          api.cagir("GET", "/api/yonetim/bakim", token=admin.token).get("acik") is True)
     api.cagir("POST", "/api/yonetim/bakim", {"acik": False}, token=admin.token)

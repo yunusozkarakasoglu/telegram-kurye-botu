@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v224 — 29.11.2026
+- **Gerçek geri yükleme provası başarılı** (panelden, ~1 dk): güvenlik yedeği → bakım modu → **FK-güvenli DROP sırası** → import → bakım kapat → smoke → Telegram.
+- Bakım modunda `/api/giris`, `/api/oturum`, `/api/yonetim/bakim`, `/api/yonetim/yedek*` açık (yönetici kapatabilsin / ilerlemeyi görebilsin).
+- `sqlite_sequence` DROP edilmez, `DELETE` ile sıfırlanır.
+
 ## v221 — 29.11.2026
 - Geri yükleme UX: bakım kapalıyken **“Önce bakım modu açılmalı”** açıklaması + tek dokunuşla bakımı açıp devam etme. Onay butonu, `GERI-YUKLE` yazılana kadar pasif (hatalı onay toast'ı kaldırıldı).
 

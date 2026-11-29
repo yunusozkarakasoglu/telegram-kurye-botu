@@ -37,7 +37,22 @@ GitHub Actions (günde 3)
 
 Yerel makinede aynı token: **`~/.pi/packone-yedek-token`** (600). Yenilenirse GitHub → Settings → Developer settings → Tokens.
 
-## 3. Elle yedek / geri yükleme
+## 3. Panelden geri yükleme (önerilen)
+
+**Yönetici → hamburger → Bakım/Yedek → Yedekler**
+
+1. **Bakım modu**'nu aç (geri yükleme yazmayı durdurur; kuyruk korunur) — kapalıyken “Geri yükle”ye basarsan panel *“Önce bakım modu açılmalı”* der ve tek dokunuşla açar.
+2. Son **6 yedek** listesinden birini seç → **Geri yükle**.
+3. Onay penceresine `GERI-YUKLE` yaz (buton o zaman etkinleşir).
+4. GitHub Actions çalışır (~1 dk):
+   `güvenlik yedeği → bakım modu → tabloları FK-güvenli sırada DROP → import → bakım kapat → smoke → Telegram`
+5. Panelde **Actions: ✔ başarılı** + log bağlantısı görünür.
+
+> **FK tuzağı:** D1 yabancı anahtar kısıtını uygular; tablolar **çocuktan ebeveyne** sırada silinir (sıra, yedek dosyasındaki `REFERENCES` ifadelerinden otomatik çıkarılır). `sqlite_sequence` DROP edilmez, `DELETE` ile sıfırlanır.
+
+**Gerçek prova (29.11.2026):** `kurye-20261129-1236.sql` → run `46255203179` **success** · tüm adımlar yeşil · `/saglik` → `maintenance:false` · sayımlar `11 hesap · 50 paket · 35 sipariş` · `tutarlilik --canli` **TEMİZ**.
+
+## 3b. Elle yedek / geri yükleme
 
 ```bash
 # Hemen yedek al (ikinci depoya da yükler)

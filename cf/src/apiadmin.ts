@@ -370,7 +370,7 @@ export async function adminRoutes(
     const repo = String((bot.env as any).GH_DISPATCH_REPO || "");
     const token = String((bot.env as any).GH_DISPATCH_TOKEN || "");
     const kayit = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='last_restore'");
-    const son = kayit?.value ? JSON.parse(kayit.value) : null;
+    let son = kayit?.value ? JSON.parse(kayit.value) : null;
     if (!repo || !token) return json({ son, calisma: null });
     const r = await fetch(
       `https://api.github.com/repos/${repo}/actions/workflows/geri-yukle.yml/runs?per_page=1`,
@@ -378,6 +378,8 @@ export async function adminRoutes(
     if (!r.ok) return json({ son, calisma: null });
     const d: any = await r.json();
     const calisma = (d.workflow_runs || [])[0];
+    // Geri yükleme `settings.last_restore` satırını da silebilir → GitHub çalışmasından türet.
+    if (!son && calisma) son = { dosya: "(son çalışma)", at: Math.floor(Date.parse(calisma.created_at) / 1000) };
     return json({
       son,
       calisma: calisma ? {

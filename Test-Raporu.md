@@ -1258,3 +1258,19 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | `GERI-YUKLE` yazılınca | buton etkin, ipucu yeşil “Onay alındı” | ✔ |
 | Eski davranış | “onay metni hatalı” toast'ı | **kaldırıldı** |
 | e2e | 319/319 · cron 13/13 · deploy `5a53a4f1` (v221) | ✔ |
+
+### GERÇEK geri yükleme provası (29.11.2026, v221–v224)
+
+| Adım | Sonuç |
+|---|---|
+| Panel → Bakım/Yedek → bakım aç | ✔ `/api/oturum` 503 · `/saglik` `maintenance:true` |
+| Yedek seçimi | ✔ `kurye-20261129-1236.sql` (en yeni) |
+| Tetikleme (`POST /api/yonetim/yedek/geri-yukle`) | ✔ `{"ok":true}` → Actions run `46255203179` |
+| Workflow adımları | ✔ 12/12 success: yedek indir → **güvenlik yedeği** → bakım aç → **FK-güvenli DROP (47 tablo)** → import → bakım kapat → smoke → Telegram |
+| Süre | ✔ ~1 dk (11:01:59 → success) |
+| `/saglik` sonrası | ✔ `{"ok":true,"accounts":11,"maintenance":false}` |
+| Sayımlar | ✔ `11 hesap · 50 paket · 35 sipariş · 49 tablo` |
+| Tutarlılık | ✔ 6/6 invaryant TEMİZ |
+| Panel durumu | ✔ `Actions: completed/success` + log bağlantısı |
+
+**Yol boyunca düzeltilen 3 tuzak:** (1) `FOREIGN KEY constraint failed` → DROP sırası çocuktan ebeveyne (otomatik topolojik sıra), (2) `table sqlite_sequence may not be dropped` → DROP yerine `DELETE FROM sqlite_sequence`, (3) bakım modu kilitlenmesi → `giris/oturum/bakim/yedek*` istisnaları.
