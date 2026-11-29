@@ -1007,6 +1007,16 @@
   }
 
   /* ---------------- RESTORAN ---------------- */
+  /** Ödeme tipi → çip sınıfı (renk kodu tek yerde). */
+  function odemeSinif(payment) {
+    var p = String(payment || '').toLocaleLowerCase('tr');
+    if (p.indexOf('nakit') >= 0) return 'nakit';
+    if (p.indexOf('kart') >= 0) return 'kart';
+    if (p.indexOf('online') >= 0) return 'online';
+    if (p.indexOf('çek') >= 0 || p.indexOf('cek') >= 0) return 'cek';
+    return 'diger';
+  }
+
   function renderTalep() {
     setHeader('Sipariş Ekle', '');
     var main = $('mn');
@@ -1025,19 +1035,25 @@
 
     var d = S.reqDraft;
     var rows = S.reqItems.map(function (it, i) {
-      return '<button class="reqrow" data-row="' + i + '">' +
-        '<span class="rq-l"><b>#' + (i + 1) + '</b>' +
-          '<small>' + esc(it.region || 'Bölge yok') + ' · ' + esc(it.payment || 'Ödeme yok') + (it.note ? ' · 📝' : '') + '</small></span>' +
-        '<span class="rq-r"><i class="chev">›</i></span>' +
-      '</button>';
+      return '<div class="rqrow" data-row="' + i + '">' +
+        '<div class="rq-main">' +
+          '<span class="rq-chip bol">' + esc(it.region || 'Bölge yok') + '</span>' +
+          '<span class="rq-chip od ' + odemeSinif(it.payment) + '">' + esc(it.payment || 'Ödeme yok') + '</span>' +
+          '<button class="rq-del" data-del="' + i + '" title="Kaldır" aria-label="Kaldır">✕</button>' +
+        '</div>' +
+        (it.note ? '<div class="rq-note">⚡ ' + esc(it.note) + '</div>' : '') +
+      '</div>';
     }).join('');
     main.innerHTML = sekme +
       '<div class="card addcard">' +
-        '<div class="prow"><label>Bölge</label>' +
-          '<button class="pbtn" id="ar">' + esc(d.region || '— seçin —') + '<i>▾</i></button></div>' +
-        '<div class="prow"><label>Ödeme tipi</label>' +
-          '<button class="pbtn" id="ap">' + esc(d.payment || '— seçin —') + '<i>▾</i></button></div>' +
-        '<div class="fld"><label>Not (opsiyonel)</label><textarea id="an" rows="2" placeholder="Siparişe özel not (kurye görür)">' + esc(d.note || '') + '</textarea></div>' +
+        '<div class="cform">' +
+          '<div class="crow"><label>Bölge</label>' +
+            '<button class="csel" id="ar">' + esc(d.region || '— seçin —') + '<i>▾</i></button></div>' +
+          '<div class="crow"><label>Ödeme tipi</label>' +
+            '<button class="csel" id="ap">' + esc(d.payment || '— seçin —') + '<i>▾</i></button></div>' +
+          '<div class="cnote"><label>Not (opsiyonel)</label>' +
+            '<input id="an" placeholder="Siparişe özel not (kurye görür)" value="' + esc(d.note || '') + '"></div>' +
+        '</div>' +
         '<button class="p addbtn" id="addbtn">＋ Paket Ekle</button>' +
       '</div>' +
       '<div class="reqlist">' + (rows || '<p class="note" style="margin:4px 0">Listeniz boş. Bölge ve ödeme seçip “Paket Ekle”ye basın.</p>') + '</div>' +
@@ -1059,6 +1075,13 @@
       S.reqDraft = { region: '', payment: '', note: '' };
       render();
     };
+    Array.prototype.forEach.call(main.querySelectorAll('[data-del]'), function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        S.reqItems.splice(Number(b.getAttribute('data-del')), 1);
+        render();
+      };
+    });
     Array.prototype.forEach.call(main.querySelectorAll('[data-row]'), function (b) {
       b.onclick = function () { reqItemSheet(Number(b.getAttribute('data-row')), regions, payments); };
     });

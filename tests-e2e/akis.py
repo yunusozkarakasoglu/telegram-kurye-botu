@@ -1394,6 +1394,9 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("admin: zamana dönüş bloğu", "zamanBlogu" in admin_js2 and "ZAMANA-DON" in admin_js2 and "zamanaDon" in admin_js2)
     T.ok("admin: yedek saklama ayarı", "yedekAyarKutusu" in admin_js2 and "yedekAyar" in admin_js2)
     T.ok("kurye: aktarım teklif kartı", "aktarimKarar" in js and "data-oacc" in js and "data-orej" in js)
+    T.ok("sipariş ekle: kompakt form + çip satırları",
+         "csel" in js and "rq-chip" in js and "rq-del" in js and "odemeSinif" in js)
+    T.ok("sipariş ekle: satır silme (✕) kablolu", "data-del" in js)
     T.ok("restoran: kurye iptal kartı + bağımsız izleyici",
          "function restIptalBildirim" in js and "startRestIptalWatch" in js and "restoranIptaller" in js)
     # REGRESYON: izleyici durum yoklamasına bağlanmamalı (restoran sekmelerinde /api/durum çalışmıyor)

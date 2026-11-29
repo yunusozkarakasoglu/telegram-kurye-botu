@@ -1391,3 +1391,16 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Paketlerim/Rapor açılışında erken kontrol | ✔ |
 | Açık pencere varsa bölmez (`UI.sheetOpen()`), TAMAM'a kadar kapanmaz | ✔ |
 | e2e | 3 yeni statik test · **351/351** · deploy `ba118887` (v234) |
+
+### Sipariş Ekle kompakt düzen (29.11.2026, v235–v236)
+
+| Öğe | Önce | Sonra |
+|---|---|---|
+| Bölge / Ödeme satırı | `.prow` 12 px padding (~48 px) | **34 px** (etiket solda 88 px, seçici sağda) |
+| Not | 2 satır textarea | **tek satır dashed input** |
+| + Paket Ekle | 46 px | **40 px** |
+| Eklenen paket satırı | “#1 · bölge · ödeme” + chevron (~44 px) | **çip düzeni**: bölge çipi + renkli ödeme çipi + **✕** + altında ⚡not (~56 px’e kadar) |
+| Ödeme renkleri | yok | Nakit amber · Kart mavi · Online yeşil · Yemek Çeki mor · diğer gri |
+| Satır silme | yok | ✔ **✕** (dokununca silinir) |
+
+**e2e:** 353/353 (2 yeni statik test) · cron 15/15 · deploy v236

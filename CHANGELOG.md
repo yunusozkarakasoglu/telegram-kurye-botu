@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v236 — 29.11.2026
+- **Sipariş Ekle kompakt düzen**: bölge/ödeme satırları **34 px** (etiket solda, seçici sağda), not alanı **tek satır dashed** input, **+ Paket Ekle** 40 px.
+- Eklenen paketler **çip satırı**: bölge çipi + **renkli ödeme çipi** (Nakit amber · Kart mavi · Online yeşil · Yemek Çeki mor · diğer gri) + **✕ sil** + altında ⚡not → tek ekranda daha çok satır görünür.
+
 ## v234 — 29.11.2026
 - **Kritik düzeltme:** restoran “Kurye siparişi iptal etti” kartı hiç açılmıyordu — izleyici `/api/durum` yoklamasına bağlıydı (restoran sekmelerinde çalışmaz) ve `boot()` yolu `startSession()` çağırmıyordu. Artık **bağımsız 25 sn izleyici** + boot'ta başlatma; kart Paketlerim/Rapor açılışında ve görünürlük değişiminde de kontrol edilir.
 

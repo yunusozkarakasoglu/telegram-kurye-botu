@@ -1092,3 +1092,41 @@ a.pk-map:active{filter:brightness(.94)}
 .cbadge.kurye{background:rgba(59,130,246,.18);color:#7cb2ff}
 .cbadge.restoran{background:rgba(245,158,11,.18);color:#fbbf24}
 .cbadge.yonetici{background:rgba(52,211,153,.16);color:#34d399}
+
+/* ---------- Sipariş Ekle: kompakt form + çip satırları (v235) ---------- */
+.card.addcard{padding:10px 12px 12px}
+.cform{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.crow{display:flex;align-items:center;gap:10px;min-height:34px}
+.crow label{font-size:12.5px;color:var(--t2);flex:none;width:88px}
+.csel{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:34px;padding:5px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--card);
+  color:var(--tx);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.csel i{font-style:normal;color:var(--t2);font-size:11px}
+.csel:active{background:var(--el)}
+.cnote{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:2px}
+.cnote label{font-size:12px;color:var(--t2)}
+.cnote input{width:100%;min-height:32px;padding:5px 10px;border-radius:8px;border:1px dashed var(--ln);
+  background:var(--card);color:var(--tx);font:inherit;font-size:12.5px}
+.cnote input::placeholder{color:var(--t2)}
+.addbtn{width:100%;min-height:40px;margin-top:6px;font-size:14px}
+
+/* Eklenen paket satırları: çipler (daha fazla satır görünür) */
+.reqlist .rqrow{background:var(--card);border:1px solid var(--ln);border-radius:11px;margin-bottom:7px;
+  padding:8px 10px;cursor:pointer}
+.rq-main{display:flex;align-items:center;gap:7px;min-height:30px}
+.rq-chip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:58%}
+.rq-chip.bol{border:1px solid var(--ln);color:var(--tx);background:transparent}
+.rq-chip.od{border:0}
+.rq-chip.od.nakit{background:rgba(245,158,11,.18);color:#fbbf24}
+.rq-chip.od.kart{background:rgba(59,130,246,.18);color:#7cb2ff}
+.rq-chip.od.online{background:rgba(52,211,153,.16);color:#34d399}
+.rq-chip.od.cek{background:rgba(168,85,247,.18);color:#c084fc}
+.rq-chip.od.diger{background:rgba(148,163,184,.18);color:var(--t2)}
+.rq-del{margin-left:auto;flex:none;width:30px;height:30px;min-height:30px;border-radius:8px;padding:0;
+  border:1px solid var(--ln);background:var(--el);color:#ff8a8e;font-size:13px;cursor:pointer}
+.rq-note{font-size:11.5px;color:var(--t2);margin-top:3px;padding-left:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Sipariş Ekle ipucu: daha küçük ve sönük */
+main .hint{font-size:12px !important;color:var(--t2) !important;line-height:1.45}
