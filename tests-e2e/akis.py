@@ -1290,6 +1290,10 @@ def senaryo_on_yuz(api: Api) -> None:
     admin_js2 = admin_js
     T.ok("admin: Bakım/Yedek + Bilgi sayfaları", "viewBakim" in admin_js2 and "viewBilgi" in admin_js2 and "bilgiIcerik" in admin_js2)
     T.ok("admin: bakım anahtarı", 'data-bk="yedek"' in admin_js2 and "bk-toggle" in admin_js2)
+    T.ok("admin: bakım kapalıyken geri yükleme engeli", "bakimGerekliSheet" in admin_js2
+         and "Önce bakım modu açılmalı" in admin_js2)
+    T.ok("admin: yedek listesi + onay", "yedekListesi" in admin_js2 and "geriYukleOnaySheet" in admin_js2
+         and "GERI-YUKLE" in admin_js2)
     T.ok("adaptif yoklama (10/30 sn)", "yoklamaGecikme" in js and "10000" in js and "30000" in js
          and js.count("15000") <= 2, f"yoklamaGecikme={js.count('yoklamaGecikme')}")
     T.ok("admin menü: sayfa ızgarası + alt aksiyonlar", "nav-foot" in admin_js and "adm-refresh" in admin_js)

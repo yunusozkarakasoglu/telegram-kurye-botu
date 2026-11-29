@@ -3,6 +3,9 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v221 — 29.11.2026
+- Geri yükleme UX: bakım kapalıyken **“Önce bakım modu açılmalı”** açıklaması + tek dokunuşla bakımı açıp devam etme. Onay butonu, `GERI-YUKLE` yazılana kadar pasif (hatalı onay toast'ı kaldırıldı).
+
 ## v220 — 29.11.2026
 - **Yedekten geri yükleme (panel)**: Bakım/Yedek → son **6** yedek → **Geri yükle** → onay metni → GitHub Actions (`geri-yukle.yml`): güvenlik yedeği → bakım modu → tabloları DROP → `d1 execute --file` → smoke → Telegram bildirimi.
 - Worker uçları: `GET /api/yonetim/yedekler` · `GET /api/yonetim/yedek/durum` · `POST /api/yonetim/yedek/geri-yukle` (bakım modu zorunlu).

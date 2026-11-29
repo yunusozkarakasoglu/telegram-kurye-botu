@@ -37,6 +37,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v221 — geri yükleme UX düzeltmesi**: bakım **kapalıyken** “Geri yükle”ye basınca artık **“Önce bakım modu açılmalı”** popup'ı (Vazgeç / **Bakımı aç ve devam et**) · onay penceresinde buton, `GERI-YUKLE` yazılana kadar **kapalı** + canlı ipucu (“onay metni hatalı” toast'ı kaldırıldı).
 - [x] **v220 — yedekten geri yükleme**: panelden son 6 yedek listesi + seçip geri yükleme (onay metni `GERI-YUKLE`) · `.github/workflows/geri-yukle.yml` (güvenlik yedeği → bakım modu → DROP → import → smoke → Telegram) · Worker uçları + 4 GitHub secret · list/409/403 testleri canlıda doğrulandı.
 - [x] **v218-219 — Bilgi + Bakım sayfası**: hamburger menüde **Bakım/Yedek** (Yedekler · Bilgi) ve **Bilgi** (sistem haritası: alan adı, Worker, D1 kimliği, staging, bot, depolar, secret adları, limitler, bağımlılıklar, geri dönüş yolları) · **bakım modu panelden** aç/kapa (D1 `settings.maintenance`, 5 sn önbellek, anahtar ucu istisna) · e2e **317/317**.
 - [x] **Sistem raporu** (`docs/Sistem-Raporu.md`): rollerin yetenekleri, iş kuralları, mimari, dayanıklılık, ölçülen performans, kalite araçları, güvenlik, riskler, sıradaki adımlar.

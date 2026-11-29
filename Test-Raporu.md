@@ -1247,3 +1247,14 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Workflow tetikleme (geçersiz dosya testi) | ✔ GitHub Actions **çalıştı**, “Yedek indirilemedi (404)” ile durdu → **veriye dokunmadı** |
 | Workflow adımları | güvenlik yedeği → bakım modu → DROP → import → bakım kapat → smoke → Telegram |
 | Not | Bu test bilinçli başarısızdı; GitHub “başarısız” e-postası bundan/26.11 kurulum denemesinden gelir. **Yedek workflow'unun son 8 çalışması başarılı.** |
+
+### Geri yükleme UX (29.11.2026, v221)
+
+| Senaryo | Beklenen | Sonuç |
+|---|---|---|
+| Bakım **kapalı** + “Geri yükle” | “Önce bakım modu açılmalı” açıklaması + [Vazgeç] [Bakımı aç ve devam et] | ✔ |
+| “Bakımı aç ve devam et” | bakım açılır, onay penceresi gelir, liste tazelenir | ✔ |
+| Onay penceresi (boş) | “Geri yükle” **pasif**, ipucu: “buton, onay metni yazılınca etkinleşir” | ✔ |
+| `GERI-YUKLE` yazılınca | buton etkin, ipucu yeşil “Onay alındı” | ✔ |
+| Eski davranış | “onay metni hatalı” toast'ı | **kaldırıldı** |
+| e2e | 319/319 · cron 13/13 · deploy `5a53a4f1` (v221) | ✔ |

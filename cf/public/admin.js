@@ -225,7 +225,8 @@
             '<small>' + esc(y.ad) + ' · ' + y.boyut_kb + ' KB' + (i === 0 ? ' · <em class="yte">en yeni</em>' : '') + '</small></div>' +
           '<button class="sm" data-geri="' + esc(y.ad) + '">Geri yükle</button></div>';
       }).join('') +
-        '<p class="note">Geri yükleme önce <b>bakım modunu</b> gerektirir; süre ~1 dk, bitince Telegram bildirimi gelir.</p>';
+        '<p class="note">Geri yükleme için <b>bakım modu açık</b> olmalı (yukarıdaki anahtar). ' +
+          'Süre ~1 dk; bitince Telegram bildirimi gelir, sayfa otomatik yenilenmez.</p>';
 
       Array.prototype.forEach.call(host.querySelectorAll('[data-geri]'), function (b) {
         b.onclick = function () { yedekGeriYukle(b.getAttribute('data-geri')); };
@@ -254,20 +255,65 @@
   }
 
   function yedekGeriYukle(dosya) {
+    // ÖNEMLİ: geri yükleme yalnız bakım modu açıkken yapılabilir (yazma durmalı).
+    API.yonetim('bakim').then(function (b) {
+      if (!b.acik) { bakimGerekliSheet(dosya); return; }
+      geriYukleOnaySheet(dosya);
+    }).catch(function (e) { UI.toast(e.message || 'Durum okunamadı', 'error'); });
+  }
+
+  /** Bakım kapalıyken: net mesaj + tek dokunuşla açıp devam etme. */
+  function bakimGerekliSheet(dosya) {
+    var sh = UI.openSheet(
+      '<h2>Önce bakım modu açılmalı</h2>' +
+      '<p>Geri yükleme sırasında <b>veritabanına yazma durdurulmalı</b>. ' +
+        'Aksi hâlde yarıda kalan işler karışabilir.</p>' +
+      '<p class="note">Bakım modu açıkken kurye/restoran işlem yapamaz; ' +
+        'bekleyen işlemler <b>kaybolmaz</b>, bağlantı gelince gönderilir.</p>' +
+      '<div class="acts" style="gap:8px;flex-wrap:nowrap">' +
+        '<button class="g" id="bg-no" style="flex:1">Vazgeç</button>' +
+        '<button class="p" id="bg-ac" style="flex:1">Bakımı aç ve devam et</button></div>');
+    sh.querySelector('#bg-no').onclick = function () { UI.closeSheet(); };
+    sh.querySelector('#bg-ac').onclick = function () {
+      var btn = sh.querySelector('#bg-ac');
+      btn.disabled = true; btn.textContent = 'Açılıyor…';
+      API.yonetim('bakim', { acik: true }).then(function () {
+        UI.closeSheet();
+        UI.toast('Bakım modu açıldı', 'success');
+        setTimeout(function () { viewBakim(); geriYukleOnaySheet(dosya); }, 400);
+      }).catch(function (e) { btn.disabled = false; btn.textContent = 'Bakımı aç ve devam et'; UI.toast(e.message || 'Açılamadı', 'error'); });
+    };
+  }
+
+  /** Onay: yazma doğrulaması canlı (buton ancak metin eşleşince açılır). */
+  function geriYukleOnaySheet(dosya) {
     var sh = UI.openSheet(
       '<h2>Geri yükle</h2>' +
       '<p><b>' + esc(dosya) + '</b> yedeği veritabanına yazılacak.</p>' +
       '<p class="note"><b>Dikkat:</b> Mevcut veriler bu yedeğin alındığı ana döner; ' +
         'o saatten sonraki işler kaybolur. Sistem önce otomatik güvenlik yedeği alır.</p>' +
       '<div class="fld"><label>Onay için <b>GERI-YUKLE</b> yazın</label>' +
-      '<input id="gy-onay" placeholder="GERI-YUKLE" autocomplete="off"></div>' +
+        '<input id="gy-onay" placeholder="GERI-YUKLE" autocomplete="off" autocapitalize="characters"></div>' +
+      '<div class="note" id="gy-ipucu" style="min-height:16px;margin:-4px 0 8px">Bakım modu: <b>açık</b></div>' +
       '<div class="acts" style="gap:8px;flex-wrap:nowrap">' +
         '<button class="g" id="gy-no" style="flex:1">Vazgeç</button>' +
-        '<button class="d" id="gy-yes" style="flex:1">Geri yükle</button></div>');
+        '<button class="d" id="gy-yes" style="flex:1" disabled>Geri yükle</button></div>');
+    var girdi = sh.querySelector('#gy-onay');
+    var evet = sh.querySelector('#gy-yes');
+    var ipucu = sh.querySelector('#gy-ipucu');
+    function tazele() {
+      var dogru = (girdi.value || '').trim() === 'GERI-YUKLE';
+      evet.disabled = !dogru;
+      ipucu.innerHTML = dogru ? 'Onay alındı — geri yükleme başlatılabilir.'
+        : 'Bakım modu: <b>açık</b> · buton, onay metni yazılınca etkinleşir.';
+      ipucu.style.color = dogru ? '#34d399' : '';
+    }
+    girdi.oninput = tazele;
+    tazele();
+    girdi.focus();
     sh.querySelector('#gy-no').onclick = function () { UI.closeSheet(); };
-    sh.querySelector('#gy-yes').onclick = function () {
-      var onay = (sh.querySelector('#gy-onay').value || '').trim();
-      if (onay !== 'GERI-YUKLE') { UI.toast('Onay metni hatalı', 'error'); return; }
+    evet.onclick = function () {
+      if (evet.disabled) return;
       UI.closeSheet();
       API.yonetim('yedegeDon', { dosya: dosya })
         .then(function (r) { UI.toast(r.mesaj || 'Başlatıldı', 'success'); setTimeout(yedekListesi, 1500); })
