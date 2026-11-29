@@ -16,6 +16,8 @@
 
 - **Sır kuralı:** `files/` klasörü **gitignore'da** (ham ekran görüntüleri/token içerebilir); token'lar yalnız `~/.pi/packone-token` / `~/.pi/packone-d1-token`.
 - **Çalışma kuralı (26.11):** Faz bitimlerinde **commit + push zorunlu**; hafıza (index/Tasks/Roadmaps/Project_info/Test-Raporu) aynı commit'te güncellenir.
+- **Yedek kararı (29.11):** VPS **iptal**; `age` ile şifreli günlük dump → **ayrı private repo** (+ isteğe bağlı yerel PC kopyası). Geri yükleme: `tools/geri-yukle.sh --coz` → yeni D1'e import. Sunucusuz model.
+- **Güvenlik ertelendi (29.11):** `pin_plain` + test giriş ucu **en son aşamada** kaldırılacak (kullanıcı kararı).
 - **Sistem raporu:** `docs/Sistem-Raporu.md` — yetenekler, iş kuralları, mimari, dayanıklılık, kalite, riskler.
 - Hedef: restoran → kurye Telegram operasyon botu; Python 3.11+ / SQLite, ek Python paketi yok.
 - Durum ve açık işler: `Tasks.md` → `Roadmaps.md`; kararlar `Mimari.md`; canlı pilot `Canli-Pilot-Raporu.md`.

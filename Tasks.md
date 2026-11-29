@@ -4,20 +4,22 @@
 
 - **Kural:** her faz sonunda hafıza + **commit + push**.
 
-### Güvenlik / temizlik (PackOn Faz 4'te kalkacak)
-- [ ] **GEÇİCİ TEST GİRİŞİ canlıda açık**: `GET /api/giris/kullanicilar` tüm hesapların PIN'ini **1234** yapar ve listeyi döner. Kaldırılmalı.
-- [ ] `pin_plain` (düz metin PIN) canlıda duruyor; yalnız maske/göz gösterimi için. Kaldırılmalı.
+### Güvenlik / temizlik (en son aşama — kullanıcı kararı 29.11)
+- [ ] **GEÇİCİ TEST GİRİŞİ canlıda açık**: `GET /api/giris/kullanicilar` tüm hesapların PIN'ini **1234** yapar ve listeyi döner. **Ertelendi (son aşama).**
+- [ ] `pin_plain` (düz metin PIN) canlıda duruyor; yalnız maske/göz gösterimi için. **Ertelendi (son aşama).**
 - [ ] D1'de kalan tenant artıkları (`tenant_id`, `tenants/tenant_*`) — zararsız; yeni projeye geçişte kullanılacak.
 
 ### Altyapı / yedek
 - [x] **Geri yükleme tatbikatı** (`tools/geri-yukle.sh --tatbikat`): export 4 sn + import 6 sn → **RTO ≈ 18 sn**, satırlar birebir aynı (29.11).
 - [x] **Time Travel doğrulandı** (30 gün, bookmark/timestamp) + `docs/Kesinti-Runbook.md`.
-- [ ] VPS soğuk yedek: sunucu kurulumu → `Db` SQLite adaptörü → senkron timer → tatbikat (`docs/VPS-Yedek-Plani.md`).
 - [x] **Yedek tazeliği uyarısı** (`izleme.yml → yedek-tazelik`, >26 saat → Telegram).
-- [ ] Yedek şifreleme (age/gpg) + VPS soğuk yedek.
+- [ ] **Yedek şifreleme + ikinci GitHub deposu** — **KARAR (29.11): VPS İPTAL.** Sunucusuz model: `age` ile şifreli günlük dump → **ayrı private repo** (`kurye-yedek`, tercihen farklı GitHub hesabı) + istenirse yerel PC'ye `tools/yedek-indir.sh` ile indirme. Geri yükleme: `tools/geri-yukle.sh --coz` → yeni D1'e import.
+- [ ] ~~VPS soğuk yedek~~ → **iptal** (sunucu bakım yükü istemiyoruz; ikinci repo + yerel kopya aynı sigortayı verir).
 
-### Legacy parite
-- [ ] Cloudflare tam parite: gönderim kuyruğu/429 kalanları, transfer bildirimi.
+### Legacy parite (onaylandı 29.11 — sıradaki iş)
+- [ ] **Transfer bildirimi**: kurye↔kurye aktarımda hedef kuryeye bildirim + kabul/ret akışı legacy ile birebir (e2e senaryosu eklenecek).
+- [ ] **429 / gönderim kuyruğu**: Telegram `retry_after`'a uyma (sabit üstel yerine sunucunun söylediği süre) + test.
+- [ ] **Tek kart görünümü**: kurye/restoran/yönetici kart alanları birebir aynı.
 - [ ] Gerçek Telegram hesaplarıyla **restoran tarafı** canlı doğrulama (kurye tarafı tamam).
 - [ ] Phase-4: iki kurye + 10 paket/limit 6 ile kurye–kurye aktarım ve 10/6/4 havuz senaryosu.
 
@@ -27,6 +29,7 @@
 - [x] ~~Saha kontrol~~ → **v207'de yapıldı** (geciken paket **bildirimi** bilinçli olarak yok; ekran + manuel gün sonu var).
 
 ### Yeni proje
+- [ ] **Saha gözlemi (2–3 gün)** — **kullanıcı yapacak**: havuuz max, kabul süresi, iptal oranı, ödenmeyen, hata logları → `docs/Saha-Gozlem-1.md`.
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
