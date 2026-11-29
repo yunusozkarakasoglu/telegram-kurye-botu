@@ -64,7 +64,8 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
     url.pathname === "/api/oturum" ||
     url.pathname === "/api/yonetim/bakim" ||
     url.pathname === "/api/yonetim/yedekler" ||
-    url.pathname.startsWith("/api/yonetim/yedek/");
+    url.pathname.startsWith("/api/yonetim/yedek/") ||
+    url.pathname.startsWith("/api/yonetim/zaman/");
   if (bakim && url.pathname.startsWith("/api/") && !bakimIstisna) {
     return Response.json(
       { error: "Kısa bakım yapılıyor. İşlemleriniz kaydedildi, bağlantı gelince otomatik gönderilecek.", code: "maintenance" },

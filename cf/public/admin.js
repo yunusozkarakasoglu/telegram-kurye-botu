@@ -189,7 +189,10 @@
               (b.acik ? 'Kapat' : 'Aç') + '</button>' +
           '</div>' +
         '</div>' +
-        '<h3 style="font-size:15px;margin:12px 0 6px">Son yedekler</h3>' +
+        '<h3 style="font-size:15px;margin:14px 0 6px">⚡ Cloudflare · zamana dönüş <span class="note">(son 30 gün)</span></h3>' +
+        '<div id="bk-zaman"></div>' +
+        '<h3 style="font-size:15px;margin:16px 0 6px">🗂️ GitHub yedekleri</h3>' +
+        '<div id="bk-ayar" class="note" style="margin:0 0 8px"></div>' +
         '<div id="bk-list"><div class="empty">Yükleniyor…</div></div>' +
         '<div id="bk-durum" style="margin-top:6px"></div>' +
         '<p class="note">Yedekler <b>packonexpress/Telegram-App--kurye-yedek</b> deposunda, günde 3 kez alınır.</p>';
@@ -201,8 +204,134 @@
           setTimeout(viewBakim, 300);
         }).catch(function (e) { tgl.disabled = false; UI.toast(e.message || 'Değiştirilemedi', 'error'); });
       };
+      zamanBlogu();
       yedekListesi();
     }).catch(showError);
+  }
+
+  /** Yedek saklama sayısı (3-30) — D1 settings.yedek_sakla */
+  function yedekAyarKutusu() {
+    var host = document.getElementById('bk-ayar');
+    if (!host) return;
+    API.yonetim('yedekAyar').then(function (d) {
+      host.innerHTML = 'Saklama: <input id="ys-n" type="number" min="3" max="30" value="' + (d.sakla || 5) +
+        '" style="width:64px;display:inline-block;padding:4px 8px;margin:0 6px"> dosya ' +
+        '<button class="sm" id="ys-kaydet" style="min-height:30px">Kaydet</button>';
+      var b = document.getElementById('ys-kaydet');
+      if (b) b.onclick = function () {
+        var n = Number(document.getElementById('ys-n').value);
+        API.yonetim('yedekAyar', { sakla: n }).then(function (r) {
+          UI.toast('Saklama sayısı: ' + r.sakla, 'success');
+        }).catch(function (e) { UI.toast(e.message || 'Kaydedilemedi', 'error'); });
+      };
+    }).catch(function () { host.textContent = ''; });
+  }
+
+  /** Cloudflare Time Travel bloğu: 1/3/5/10/15/30 dk + özel tarih-saat. */
+  function zamanBlogu() {
+    var host = document.getElementById('bk-zaman');
+    if (!host) return;
+    var onaylar = [1, 3, 5, 10, 15, 30];
+    host.innerHTML =
+      '<div class="card" style="padding:12px">' +
+        '<div class="note" style="margin:0 0 8px">Aynı veritabanı seçilen ana <b>geri sarılır</b> ' +
+          '(kopya oluşmaz). GitHub yedeğinden daha tazedir; sonrasındaki işler kaybolur.</div>' +
+        '<div class="rp-sh-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+          onaylar.map(function (dk) {
+            return '<button data-tt="' + dk + '">' + dk + ' dk</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="acts" style="gap:8px;margin-top:8px;align-items:flex-end">' +
+          '<div class="fld" style="flex:1;margin:0"><label>Belirli an</label>' +
+            '<input type="datetime-local" id="tt-nezaman"></div>' +
+          '<button class="sm" id="tt-sec">Seç</button>' +
+        '</div>' +
+        '<div id="tt-durum" class="note" style="margin-top:8px"></div>' +
+      '</div>';
+    Array.prototype.forEach.call(host.querySelectorAll('[data-tt]'), function (b) {
+      b.onclick = function () { zamanOnay(Number(b.getAttribute('data-tt'))); };
+    });
+    host.querySelector('#tt-sec').onclick = function () {
+      var v = host.querySelector('#tt-nezaman').value;
+      if (!v) { UI.toast('Tarih ve saat seçin', 'error'); return; }
+      var hedef = new Date(v);
+      var dk = Math.round((Date.now() - hedef.getTime()) / 60000);
+      if (dk < 1) { UI.toast('Geçmiş bir an seçin', 'error'); return; }
+      zamanOnay(dk, hedef.toISOString());
+    };
+    zamanDurum();
+  }
+
+  function zamanDurum() {
+    API.yonetim('zamanDurum').then(function (d) {
+      var kutu = document.getElementById('tt-durum');
+      if (!kutu) return;
+      var c = d.calisma, s = d.son, html = '';
+      if (s) html += 'Son istek: <b>' + esc(s.timestamp || '') + '</b> · ' +
+        new Date(s.at * 1000).toLocaleString('tr-TR') + '<br>';
+      if (c) {
+        var et = c.durum === 'completed' ? (c.sonuc === 'success' ? '✔ başarılı' : '✘ başarısız') : '⏳ çalışıyor';
+        html += 'Actions: <b>' + et + '</b>' + (c.url ? ' · <a href="' + esc(c.url) + '" target="_blank" rel="noopener">loglar</a>' : '');
+      }
+      kutu.innerHTML = html;
+    }).catch(function () {});
+  }
+
+  function zamanOnay(dakika, iso) {
+    var hedefIso = iso || new Date(Date.now() - dakika * 60000).toISOString();
+    var tr = new Date(hedefIso).toLocaleString('tr-TR');
+    API.yonetim('bakim').then(function (b) {
+      if (!b.acik) { bakimGerekliSheetTT(hedefIso, tr, dakika); return; }
+      zamanOnaySheet(hedefIso, tr, dakika);
+    }).catch(function (e) { UI.toast(e.message || 'Durum okunamadı', 'error'); });
+  }
+
+  function bakimGerekliSheetTT(iso, tr, dakika) {
+    var sh = UI.openSheet(
+      '<h2>Önce bakım modu açılmalı</h2>' +
+      '<p>Zamana dönüş sırasında <b>yazma durdurulmalı</b>.</p>' +
+      '<div class="acts" style="gap:8px;flex-wrap:nowrap">' +
+        '<button class="g" id="tg-no" style="flex:1">Vazgeç</button>' +
+        '<button class="p" id="tg-ac" style="flex:1">Bakımı aç ve devam et</button></div>');
+    sh.querySelector('#tg-no').onclick = function () { UI.closeSheet(); };
+    sh.querySelector('#tg-ac').onclick = function () {
+      var btn = sh.querySelector('#tg-ac'); btn.disabled = true; btn.textContent = 'Açılıyor…';
+      API.yonetim('bakim', { acik: true }).then(function () {
+        UI.closeSheet();
+        setTimeout(function () { viewBakim(); zamanOnaySheet(iso, tr, dakika); }, 400);
+      }).catch(function (e) { btn.disabled = false; btn.textContent = 'Bakımı aç ve devam et'; UI.toast(e.message || 'Açılamadı', 'error'); });
+    };
+  }
+
+  function zamanOnaySheet(iso, tr, dakika) {
+    var sh = UI.openSheet(
+      '<h2>Zamana dön</h2>' +
+      '<p><b>' + esc(tr) + '</b> (' + (dakika >= 1 ? dakika + ' dk önce' : 'seçilen an') + ') anına geri sarılacak.</p>' +
+      '<p class="note"><b>Dikkat:</b> Bu andan sonraki tüm işler kaybolur. Sistem önce güvenlik yedeği alır. ' +
+        'Time Travel yalnız son 30 günü kapsar.</p>' +
+      '<div class="fld"><label>Onay için <b>ZAMANA-DON</b> yazın</label>' +
+        '<input id="tt-onay" placeholder="ZAMANA-DON" autocomplete="off" autocapitalize="characters"></div>' +
+      '<div class="note" id="tt-ipucu" style="min-height:16px;margin:-4px 0 8px">Bakım modu: <b>açık</b></div>' +
+      '<div class="acts" style="gap:8px;flex-wrap:nowrap">' +
+        '<button class="g" id="tt-no" style="flex:1">Vazgeç</button>' +
+        '<button class="d" id="tt-yes" style="flex:1" disabled>Zamana dön</button></div>');
+    var girdi = sh.querySelector('#tt-onay'), evet = sh.querySelector('#tt-yes'), ipucu = sh.querySelector('#tt-ipucu');
+    function tazele() {
+      var ok = (girdi.value || '').trim() === 'ZAMANA-DON';
+      evet.disabled = !ok;
+      ipucu.innerHTML = ok ? 'Onay alındı — geri sarma başlatılabilir.'
+        : 'Bakım modu: <b>açık</b> · buton, onay metni yazılınca etkinleşir.';
+      ipucu.style.color = ok ? '#34d399' : '';
+    }
+    girdi.oninput = tazele; tazele(); girdi.focus();
+    sh.querySelector('#tt-no').onclick = function () { UI.closeSheet(); };
+    evet.onclick = function () {
+      if (evet.disabled) return;
+      UI.closeSheet();
+      API.yonetim('zamanaDon', { timestamp: iso })
+        .then(function (r) { UI.toast(r.mesaj || 'Başlatıldı', 'success'); setTimeout(zamanDurum, 2000); })
+        .catch(function (e) { UI.toast(e.message || 'Başlatılamadı', 'error'); });
+    };
   }
 
   /** Son 6 yedek + seçip geri yükleme (GitHub Actions). */

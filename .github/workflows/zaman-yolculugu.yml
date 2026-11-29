@@ -1,0 +1,104 @@
+name: Zamana don (Time Travel)
+
+# D1 Time Travel ile veritabanini secilen ana geri sarar (kopya olusturmaz).
+# Panelden tetiklenir (yonetici → Bakim/Yedek). Onay metni: ZAMANA-DON
+on:
+  workflow_dispatch:
+    inputs:
+      timestamp:
+        description: "Hedef an (ISO, UTC). Orn: 2026-11-29T11:45:00Z"
+        required: true
+      onay:
+        description: "Onay icin tam olarak ZAMANA-DON yazin"
+        required: true
+
+jobs:
+  zamana-don:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Onay kontrolu
+        run: |
+          if [ "${{ inputs.onay }}" != "ZAMANA-DON" ]; then
+            echo "::error::Onay metni hatali (ZAMANA-DON bekleniyordu)"; exit 1
+          fi
+          echo "hedef: ${{ inputs.timestamp }}"
+
+      - name: wrangler hazirla
+        run: npm i -g wrangler@4 >/dev/null 2>&1 && wrangler --version
+
+      - name: Guvenlik yedegi (mevcut hali)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          wrangler d1 export kurye-db --remote --output=once-$(date -u +%Y%m%d-%H%M%S).sql
+          ls -lh once-*.sql
+
+      - name: Yedegi sakla (guvenlik kopyasi)
+        uses: actions/upload-artifact@v4
+        with:
+          name: once-tt-${{ github.run_id }}
+          path: once-*.sql
+          retention-days: 90
+
+      - name: Bakim modu AC
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          wrangler d1 execute kurye-db --remote --yes \
+            --command "INSERT INTO settings(key,value) VALUES ('maintenance','1') ON CONFLICT(key) DO UPDATE SET value='1'" || true
+
+      - name: Zamana don (Time Travel restore)
+        id: tt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CI: "true"
+        run: |
+          wrangler d1 time-travel restore kurye-db --timestamp "${{ inputs.timestamp }}" --json | tee /tmp/tt.json
+          grep -qi "bookmark" /tmp/tt.json || echo "not: bookmark alani yok"
+
+      - name: Bakim modu KAPAT
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          wrangler d1 execute kurye-db --remote --yes \
+            --command "INSERT INTO settings(key,value) VALUES ('maintenance','0') ON CONFLICT(key) DO UPDATE SET value='0'" || true
+
+      - name: Smoke + ozet
+        id: smoke
+        run: |
+          for i in 1 2 3 4; do
+            KOD=$(curl -s -o /tmp/saglik.json -w '%{http_code}' --max-time 20 https://kurye.packonexpress.com/saglik || echo 000)
+            echo "deneme $i: $KOD $(cat /tmp/saglik.json 2>/dev/null)"
+            [ "$KOD" = "200" ] && break
+            sleep 10
+          done
+          echo "kod=$KOD" >> "$GITHUB_OUTPUT"
+
+      - name: Telegram bildirimi
+        if: always()
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          DURUM: ${{ job.status }}
+          HEDEF: ${{ inputs.timestamp }}
+          KOD: ${{ steps.smoke.outputs.kod }}
+        run: |
+          [ -z "$BOT_TOKEN" ] && exit 0
+          if [ "$DURUM" = "success" ]; then
+            METIN="⏪ Zamana dönüş TAMAM · $HEDEF · /saglik $KOD"
+          else
+            METIN="🔴 Zamana dönüş BAŞARISIZ · $HEDEF · Actions loglarına bak"
+          fi
+          curl -s -X POST "https://api.telegram.org/bot$BOT_TOKEN/sendMessage" \
+            -d chat_id="$ADMIN_ID" -d text="$METIN" >/dev/null

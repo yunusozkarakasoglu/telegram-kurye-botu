@@ -306,6 +306,78 @@ export async function adminRoutes(
     return json({ ok: true, count: rows.length, delivered });
   }
 
+  // ---------- Cloudflare Time Travel (zamana dönüş) ----------
+  if (path === "/yonetim/zaman/geri" && method === "POST") {
+    const body = await readBody(request);
+    const ts = String(body.timestamp || "");
+    // ISO 8601 (UTC) beklenir: 2026-11-29T11:45:00Z
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(ts)) {
+      return fail("Geçersiz zaman damgası (ISO 8601 bekleniyor).", 422, "invalid");
+    }
+    const hedef = Math.floor(Date.parse(ts) / 1000);
+    if (!Number.isFinite(hedef)) return fail("Zaman damgası okunamadı.", 422, "invalid");
+    if (hedef > bot.now() - 30) return fail("Gelecek/çok yeni bir an seçilemez.", 422, "invalid");
+    if (hedef < bot.now() - 30 * 86400) return fail("Time Travel yalnız son 30 günü kapsar.", 422, "too_old");
+
+    const repo = String((bot.env as any).GH_DISPATCH_REPO || "");
+    const token = String((bot.env as any).GH_DISPATCH_TOKEN || "");
+    if (!repo || !token) return fail("Zamana dönüş tetiklenemiyor (GH_DISPATCH_* secret yok).", 503, "not_configured");
+
+    const bakim = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='maintenance'");
+    if (String(bakim?.value || "") !== "1") {
+      return fail("Önce bakım modunu açın (yazma durdurulmalı).", 409, "maintenance_required");
+    }
+
+    await bot.db.run(
+      "INSERT INTO settings(key,value) VALUES ('last_tt',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      JSON.stringify({ timestamp: ts, at: bot.now(), by: user.id }));
+
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/zaman-yolculugu.yml/dispatches`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`, accept: "application/vnd.github+json",
+        "content-type": "application/json", "user-agent": "kurye-paket",
+      },
+      body: JSON.stringify({ ref: "main", inputs: { timestamp: ts, onay: "ZAMANA-DON" } }),
+    });
+    if (!r.ok) return fail(`GitHub tetikleme hatası (${r.status})`, 502, "github");
+    return json({ ok: true, timestamp: ts, mesaj: "Zamana dönüş başlatıldı (~1 dk). Bitince Telegram bildirimi gelir." });
+  }
+
+  if (path === "/yonetim/zaman/durum" && method === "GET") {
+    const repo = String((bot.env as any).GH_DISPATCH_REPO || "");
+    const token = String((bot.env as any).GH_DISPATCH_TOKEN || "");
+    const kayit = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='last_tt'");
+    const son = kayit?.value ? JSON.parse(kayit.value) : null;
+    if (!repo || !token) return json({ son, calisma: null, simdi: bot.now() });
+    const r = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/zaman-yolculugu.yml/runs?per_page=1`,
+      { headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "kurye-paket" } });
+    const d: any = r.ok ? await r.json() : {};
+    const c = (d.workflow_runs || [])[0];
+    return json({
+      son, simdi: bot.now(),
+      calisma: c ? { durum: c.status, sonuc: c.conclusion, at: c.created_at, url: c.html_url } : null,
+    });
+  }
+
+  // ---------- Yedek saklama sayısı ayarı (3-30) ----------
+  if (path === "/yonetim/yedek/ayar" && method === "GET") {
+    const r = await bot.db.first<{ value: string }>("SELECT value FROM settings WHERE key='yedek_sakla'");
+    const n = Number(r?.value || 5);
+    return json({ sakla: Number.isFinite(n) && n >= 3 && n <= 30 ? n : 5 });
+  }
+
+  if (path === "/yonetim/yedek/ayar" && method === "POST") {
+    const body = await readBody(request);
+    const n = Number(body.sakla);
+    if (!Number.isInteger(n) || n < 3 || n > 30) return fail("Saklama sayısı 3–30 arasında olmalı.", 422, "invalid");
+    await bot.db.run(
+      "INSERT INTO settings(key,value) VALUES ('yedek_sakla',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      String(n));
+    return json({ ok: true, sakla: n });
+  }
+
   // ---------- Yedekler: listeleme + geri yükleme (GitHub) ----------
   // GH_YEDEK_TOKEN : yedek deposunu OKUMA (packonexpress PAT)
   // GH_DISPATCH_TOKEN / GH_DISPATCH_REPO : ana repoda `geri-yukle.yml` tetikleme
