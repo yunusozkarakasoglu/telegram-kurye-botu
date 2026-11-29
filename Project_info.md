@@ -9,7 +9,7 @@
 - **Cloudflare sürümü (canlı):** `cf/` — Worker + D1 + Mini App. Yeni modüller: `cf/src/assign.ts` (QR/PIN ile kurye atama claim'i), `apiadmin.parseKonum()` (Maps linki/`lat,lng` → koordinat), `cf/src/events.ts` (`package_events` denetim izi), `cf/src/autooffer.ts` (cron + `notify_outbox` kuyruğu).
 - Destek: yöneticiler **Profil → Yöneticiler**'de eklenir; restoran/kurye **Destek** sayfasında görür (Ara).
 - Sonraki hedef: PackOn Express Faz 2 (Süper Admin paneli).
-- Bot görünen adı: **Kurye Paket** · kullanıcı adı: `@YunusKuryePilot_4862_bot` (değiştirilemiyor).
+- Bot görünen adı: **Kurye Paket Servis** · kullanıcı adı: `@YunusKuryePilot_4862_bot` (Telegram bot username değişimini BotFather'dan kaldırdı → değiştirilemiyor).
 
 ## Proje durumu (27.11.2026)
 

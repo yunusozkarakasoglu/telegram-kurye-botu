@@ -1472,3 +1472,14 @@ Sorularınız için: Menü → Destek
 | `/start` yanıtına **inline `web_app` düğmesi** (“Kurye Paket · Uygulamayı Aç”, `APP_URL` yoksa `https://kurye.packonexpress.com/`) | tek dokunuşla Mini App (tüm istemciler) |
 
 **Doğrulama:** `t.me` sayfası `tg://resolve?domain=YunusKuryePilot_4862_bot&startapp=login` üretiyor · bot menü düğmesi `web_app → https://kurye.packonexpress.com/` (getChatMenuButton) · e2e **362/362** · deploy `cb081f44` (v240)
+
+### Bot kimliği doğrulaması (29.11.2026)
+
+| Alan | Değer | Kaynak |
+|---|---|---|
+| Görünen ad | **Kurye Paket Servis** | `getMe` → `first_name` |
+| Username | `@YunusKuryePilot_4862_bot` (değişmedi) | `getMe` → `username` |
+| Link | `https://t.me/YunusKuryePilot_4862_bot` | — |
+| Menü düğmesi | `web_app · "Kurye" · https://kurye.packonexpress.com/` | `getChatMenuButton` |
+| Username değiştirme | **BotFather'da yok** (Edit Bot: Name · About · Description · Botpic · Commands · Privacy) | ekran görüntüsü |
+| Etki | Kod/secret değişikliği **gerekmedi** (ad yalnız kozmetik; link aynı) | — |

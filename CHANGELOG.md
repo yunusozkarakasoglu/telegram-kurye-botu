@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## Bot kimliği — 29.11.2026 (kod sürümü değişmedi)
+- Bot **görünen adı**: “Kurye Paket” → **“Kurye Paket Servis”** (BotFather `/setname`).
+- **Username değişmedi**: `@YunusKuryePilot_4862_bot`. Telegram bot username düzenlemesini BotFather'dan kaldırdı (`Edit Bot` menüsünde yalnız Name/About/Description/Botpic/Commands/Privacy var) → değişiklik için @BotSupport ya da yeni bot + kullanıcı geçişi gerekir. Linkler bu yüzden aynı kaldı.
+
 ## v240 — 29.11.2026
 - Tanıtım mesajına **düz sohbet linki** (`t.me/<bot>`) + “Başlat → sağ alttaki Kurye düğmesi” yedeği (Telegram Web/Desktop `?startapp=` ile Mini App açmıyor — platform sınırı).
 - `/start` yanıtı artık **inline `web_app` düğmesi** (“Kurye Paket · Uygulamayı Aç”) gönderiyor → mobil + Web/Desktop'ta tek dokunuşla açılır.
