@@ -4,7 +4,7 @@ Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
 ## yedek altyapısı — 29.11.2026 (kod sürümü değişmedi)
-- **Otomatik yedek günde 3** (03:00 · 11:00 · 19:00 TR): D1 export → **`packonexpress/kurye-yedek`** (ayrı private GitHub hesabı, son 30 dosya) + artifact (90 gün) + Release.
+- **Otomatik yedek günde 3** (03:00 · 11:00 · 19:00 TR): D1 export → **`packonexpress/Telegram-App--kurye-yedek`** (ayrı private GitHub hesabı, son 30 dosya) + artifact (90 gün) + Release.
 - `tools/yedek.sh`: ikinci depoya Contents API ile yükleme + saklama temizliği · `docs/Yedek-ve-Geri-Yukleme.md`.
 - VPS ve şifreleme **iptal** (kullanıcı kararı).
 

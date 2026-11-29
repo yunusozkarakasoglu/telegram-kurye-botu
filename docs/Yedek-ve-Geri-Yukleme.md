@@ -8,7 +8,7 @@
 | Katman | Nerede | Sıklık | Saklama | Kime bağlı |
 |---|---|---|---|---|
 | **Anlık (Time Travel)** | Cloudflare D1 | sürekli | **30 gün** (bookmark/timestamp) | Cloudflare |
-| **İkinci depo** ⭐ | `packonexpress/kurye-yedek` (private) | **günde 3** (03:00 · 11:00 · 19:00 TR) | son **30 dosya** | Bu depodan **bağımsız** (ayrı GitHub hesabı) |
+| **İkinci depo** ⭐ | `packonexpress/Telegram-App--kurye-yedek` (private) | **günde 3** (03:00 · 11:00 · 19:00 TR) | son **30 dosya** | Bu depodan **bağımsız** (ayrı GitHub hesabı) |
 | CI artifact | Bu depo → Actions | günde 3 | 90 gün | Bu depo |
 | GitHub Release | Bu depo | günde 3 | son 30 | Bu depo |
 | Yerel (elle) | `backups/` | istenirse | son 30 | PC |
@@ -23,7 +23,7 @@ GitHub Actions (günde 3)
         1) wrangler d1 export ─────────► backups/kurye-YYYYMMDD-HHMM.sql  (80-500 KB)
         2) bütünlük kontrolü (CREATE TABLE var mı)
         3) artifact + Release (bu depo)
-        4) Contents API ile PUT ──────► packonexpress/kurye-yedek
+        4) Contents API ile PUT ──────► packonexpress/Telegram-App--kurye-yedek
         5) orada son 30 dosyayı tut (eskileri sil)
    └─ hata olursa Telegram uyarısı
 ```
@@ -32,7 +32,7 @@ GitHub Actions (günde 3)
 | Secret | Nerede | Ne yapar |
 |---|---|---|
 | `CLOUDFLARE_API_TOKEN` | bu depo → Secrets | D1 export |
-| `YEDEK_REPO` | bu depo → Secrets | `packonexpress/kurye-yedek` |
+| `YEDEK_REPO` | bu depo → Secrets | `packonexpress/Telegram-App--kurye-yedek` |
 | `YEDEK_REPO_TOKEN` | bu depo → Secrets | yalnız o depoya yazma (classic PAT, `repo`) |
 
 Yerel makinede aynı token: **`~/.pi/packone-yedek-token`** (600). Yenilenirse GitHub → Settings → Developer settings → Tokens.
@@ -42,19 +42,19 @@ Yerel makinede aynı token: **`~/.pi/packone-yedek-token`** (600). Yenilenirse G
 ```bash
 # Hemen yedek al (ikinci depoya da yükler)
 export CLOUDFLARE_API_TOKEN=$(cat ~/.pi/packone-d1-token)
-export YEDEK_REPO=packonexpress/kurye-yedek
+export YEDEK_REPO=packonexpress/Telegram-App--kurye-yedek
 export YEDEK_REPO_TOKEN=$(cat ~/.pi/packone-yedek-token)
 ./tools/yedek.sh
 
 # Son yedekleri listele (depoda)
 curl -s -H "Authorization: Bearer $YEDEK_REPO_TOKEN" \
-  https://api.github.com/repos/packonexpress/kurye-yedek/contents/ \
+  https://api.github.com/repos/packonexpress/Telegram-App--kurye-yedek/contents/ \
   | python3 -c "import json,sys;[print(x['name'], x['size']) for x in json.load(sys.stdin)]"
 
 # Bir yedeği indir
 curl -sL -H "Authorization: Bearer $YEDEK_REPO_TOKEN" \
   -H "Accept: application/vnd.github.raw" \
-  https://api.github.com/repos/packonexpress/kurye-yedek/contents/kurye-20261129-0937.sql \
+  https://api.github.com/repos/packonexpress/Telegram-App--kurye-yedek/contents/kurye-20261129-0937.sql \
   -o yedek.sql
 ```
 

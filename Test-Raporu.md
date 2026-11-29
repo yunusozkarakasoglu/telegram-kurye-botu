@@ -1213,7 +1213,7 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 
 | Kontrol | Sonuç |
 |---|---|
-| Yeni hesap/depo | ✔ `packonexpress/kurye-yedek` · **private** |
+| Yeni hesap/depo | ✔ `packonexpress/Telegram-App--kurye-yedek` · **private** |
 | Token | ✔ classic PAT (`repo`) · yalnız bu depoya yazma · `~/.pi/packone-yedek-token` (600) |
 | Secret'lar | ✔ `YEDEK_REPO`, `YEDEK_REPO_TOKEN` bu depoya eklendi |
 | Zamanlama | ✔ `0 0,8,16 * * *` → **03:00 · 11:00 · 19:00 TR** |
