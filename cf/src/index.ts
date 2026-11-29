@@ -56,7 +56,15 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
 
   // Bakım modu: yazma/okuma API'leri kapalı, arayüz açık (istemci kuyruğu korunur).
   // İSTİSNA: yönetici bakım anahtarını kapatabilsin (/api/yonetim/bakim — oturum kontrolü içeride).
-  const bakimIstisna = url.pathname === "/api/yonetim/bakim";
+  // İstisna: bakım anahtarı + yedek uçları (panel bakım sırasında da çalışabilsin;
+  // geri yükleme zaten "bakım açık" şartını kendi içinde denetler).
+  // Giriş/oturum da açık kalmalı: aksi hâlde bakım modunu kapatacak yönetici giriş yapamaz.
+  const bakimIstisna =
+    url.pathname === "/api/giris" ||
+    url.pathname === "/api/oturum" ||
+    url.pathname === "/api/yonetim/bakim" ||
+    url.pathname === "/api/yonetim/yedekler" ||
+    url.pathname.startsWith("/api/yonetim/yedek/");
   if (bakim && url.pathname.startsWith("/api/") && !bakimIstisna) {
     return Response.json(
       { error: "Kısa bakım yapılıyor. İşlemleriniz kaydedildi, bağlantı gelince otomatik gönderilecek.", code: "maintenance" },

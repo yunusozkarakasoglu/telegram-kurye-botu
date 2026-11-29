@@ -69,17 +69,49 @@ jobs:
           wrangler d1 execute kurye-db --remote --yes \
             --command "INSERT INTO settings(key,value) VALUES ('maintenance','1') ON CONFLICT(key) DO UPDATE SET value='1'" || true
 
-      - name: Tablolari temizle (tam geri yukleme)
+      - name: Tablolari temizle (FK guvenli sira)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          TABLOLAR=$(wrangler d1 execute kurye-db --remote --json --command \
-            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf%' AND name NOT LIKE 'd1_%'" \
-            | python3 -c "import json,sys; print(' '.join(r['name'] for r in json.load(sys.stdin)[0]['results']))")
-          echo "silinecek: $TABLOLAR"
-          SQL=$(for t in $TABLOLAR; do echo "DROP TABLE IF EXISTS \"$t\";"; done)
-          wrangler d1 execute kurye-db --remote --yes --command "$SQL"
+          # D1 yabanci anahtar kisitini uygular → cocuk tablolar once silinmeli.
+          # Sira, yedek dosyasindaki CREATE TABLE ... REFERENCES ifadelerinden otomatik cikarilir.
+          python3 - <<'PYEOF' > /tmp/drop.sql
+          import re, sqlite3
+          sql = open("/tmp/yedek.sql", encoding="utf-8", errors="ignore").read()
+          creates = re.findall(r"CREATE TABLE[^;]+;", sql, re.S)
+          c = sqlite3.connect(":memory:")
+          for s in creates:
+              try:
+                  c.execute(s)
+              except Exception:
+                  pass
+          tabs = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+          deps = {}
+          for t in tabs:
+              try:
+                  deps[t] = [r[2] for r in c.execute(f'PRAGMA foreign_key_list("{t}")')]
+              except Exception:
+                  deps[t] = []
+          order, seen = [], set()
+          def visit(t):
+              if t in seen:
+                  return
+              seen.add(t)
+              for d in deps.get(t, []):
+                  if d in deps:
+                      visit(d)
+              order.append(t)
+          for t in tabs:
+              visit(t)
+          order.reverse()   # cocuklar once
+          for t in order:
+              print(f'DROP TABLE IF EXISTS "{t}";')
+          PYEOF
+          echo "silinecek tablo sayisi: $(wc -l < /tmp/drop.sql)"
+          head -5 /tmp/drop.sql
+          wrangler d1 execute kurye-db --remote --yes --file=/tmp/drop.sql
+          echo "temizlik tamam"
 
       - name: Yedegi yukle
         env:
