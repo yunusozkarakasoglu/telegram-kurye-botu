@@ -1394,6 +1394,14 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("admin: zamana dönüş bloğu", "zamanBlogu" in admin_js2 and "ZAMANA-DON" in admin_js2 and "zamanaDon" in admin_js2)
     T.ok("admin: yedek saklama ayarı", "yedekAyarKutusu" in admin_js2 and "yedekAyar" in admin_js2)
     T.ok("kurye: aktarım teklif kartı", "aktarimKarar" in js and "data-oacc" in js and "data-orej" in js)
+    T.ok("restoran: kurye iptal kartı + bağımsız izleyici",
+         "function restIptalBildirim" in js and "startRestIptalWatch" in js and "restoranIptaller" in js)
+    # REGRESYON: izleyici durum yoklamasına bağlanmamalı (restoran sekmelerinde /api/durum çalışmıyor)
+    T.ok("restoran iptal izleyicisi kendi zamanlayıcısını kuruyor",
+         "setInterval(dongu, 25000)" in js)
+    # REGRESYON (v234): boot() yolu startSession()'ı çağırmıyor → izleyici boot'ta da başlatılmalı
+    T.ok("izleyici boot() yolunda başlatılıyor",
+         "if (S.role === 'restoran') startRestIptalWatch();" in js)
     # PARİTE 3: tek kart görünümü — ortak alan üreticisi + aynı alan seti üç rolde
     T.ok("kart: ortak alan üreticisi (pkFields)", "function pkFields" in js and js.count("pkFields(p") >= 2)
     ortak = ["Sipariş no", "Yetkili", "Oluşturma", "Kabul", "Alım", "Teslim", "İptal", "Durum", "Hakediş",

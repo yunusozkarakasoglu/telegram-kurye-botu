@@ -37,6 +37,7 @@
 - [ ] **PackOn Express Faz 2 — Süper Admin paneli** (`~/Masaüstü/Kurye-Flow-Mobil`; `~/.pi/packone-d1-token` hazır).
 
 ## Son tamamlananlar
+- [x] **v232-234 — 🔴 restoran iptal kartı açılmıyordu**: izleyici `/api/durum` dalına bağlıydı (restoran sekmelerinde çalışmıyor) + `boot()` `startSession()` çağırmıyordu → **`startRestIptalWatch()` bağımsız 25 sn zamanlayıcı** + boot'ta başlatma. e2e 351/351.
 - [x] **v230-231 — kurye iptali restorana bildirilir + iptal eden kimliği**: `cancel_notices` hedef kolonları · restoran “Kurye siparişi iptal etti” kartı (uçlar `restoran/iptaller`, `restoran/iptal-tamam`) · DTO'da **savunmalı rol** (kurye kendi iptal ettiyse `kurye`) + kartta **rozet** · e2e 348/348.
 - [x] **v229 — parite 3 (tek kart)**: ortak `pkFields()` — kurye/restoran/yönetici aynı alan seti (Sipariş no · Yetkili · Oluşturma · Kabul · Alım · Teslim · İptal · İptal eden · Durum · Hakediş · Konum · iki not). Yönetici kartındaki mükerrer alanlar kaldırıldı. e2e 338/338.
 - [x] **v228 — 🔴 canlı hata düzeltmesi**: `yoklamaGecikme` boot() içindeydi → diğer çağrılarda “is not defined” (Mini App açılmıyordu). Modül kapsamına taşındı + e2e **statik kapsam** testi eklendi (334/334).

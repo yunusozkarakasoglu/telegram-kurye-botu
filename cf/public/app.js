@@ -1483,6 +1483,7 @@
   }
 
   function renderRestPaketlerim() {
+    if (curRole() === 'restoran' && !UI.sheetOpen() && !S.riptalAcik) setTimeout(restIptalBildirim, 400);
     setHeader('Paketlerim', '');
     var filters = [['all', 'Tümü'], ['open', 'Açık'], ['closed', 'Kapalı']];
     var main = $('mn');
@@ -2439,6 +2440,25 @@
     }).catch(function () {});
   }
 
+  /**
+   * RESTORAN: kurye iptal bildirimlerini kendi zamanlayıcısıyla izle.
+   * Neden ayrı: restoran "Sipariş Ekle"/"Paketlerim"/"Rapor" sekmelerinde
+   * /api/durum yoklaması çalışmıyor → bildirim kartı hiç açılmıyordu.
+   */
+  function startRestIptalWatch() {
+    if (S.riptalWatch) return;
+    S.riptalWatch = true;
+    var dongu = function () {
+      if (curRole() !== 'restoran' || document.hidden) return;
+      if (UI.sheetOpen()) return;          // açık pencereyi bölme
+      if (S.riptalAcik) return;
+      restIptalBildirim();
+    };
+    setTimeout(dongu, 1500);
+    setInterval(dongu, 25000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) dongu(); });
+  }
+
   /** RESTORAN: kurye paketi iptal ettiğinde kart (kurye ekranındaki ile aynı dil). */
   function restIptalBildirim() {
     if (S.riptalAcik) return;
@@ -2687,6 +2707,7 @@
     }
   }
   refresh(true);
+  if (curRole() === 'restoran') startRestIptalWatch();
   // Adaptif: 10 sn (iş var) / 30 sn (boş) ± %20 jitter; sekme gizliyken istek atılmaz
   (function dongu() {
     setTimeout(function () {
@@ -2904,6 +2925,7 @@
         }
       }
       refresh(true);
+      if (S.role === 'restoran') startRestIptalWatch();   // kurye iptal bildirimleri (bağımsız zamanlayıcı)
       // QR ile gelen atama isteği (kurye onayı)
       S.sonAtamaToken = atamaToken();
       if (S.sonAtamaToken) setTimeout(function () { atamaTeklifSheet(S.sonAtamaToken); }, 500);

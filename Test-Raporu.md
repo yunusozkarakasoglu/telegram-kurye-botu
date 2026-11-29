@@ -1376,3 +1376,18 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 **Not (veri kanıtı):** Üretimde “Gecikme” ile iptal edilen `#900045-2` ve `#900045-3` kayıtlarında `cancelled_by = 7002` (restoran) görünüyor — yani o iptaller **restoran hesabından** yapılmış. Kuryenin kendi iptali (`#900045-1`) doğru şekilde `kurye` olarak kayıtlı. Yine de karışıklığı bitirmek için DTO savunması + rozet eklendi.
 
 **Toplam:** e2e **348/348** · cron 15/15 · deploy `7a9e6e57` (v231)
+
+### Restoran iptal kartı — neden açılmıyordu (29.11.2026, v232–v234)
+
+| Kök neden | Ayrıntı |
+|---|---|
+| 1 | `restIptalBildirim()` yalnız `/api/durum` yoklamasının `.then`'i içinde çağrılıyordu — restoran **Sipariş Ekle / Paketlerim / Rapor** sekmelerinde bu yoklama hiç çalışmıyor |
+| 2 | `boot()` kendi oturum kurulumunu yapıyor, `startSession()`'ı çağırmıyor → izleyici hiç başlamıyordu (`__riptalWatch` = false ile kanıtlandı) |
+
+| Düzeltme | Sonuç |
+|---|---|
+| **`startRestIptalWatch()`** bağımsız zamanlayıcı (ilk 1,5 sn + her 25 sn + görünürlük) | ✔ |
+| `boot()` içinde de başlatma | ✔ |
+| Paketlerim/Rapor açılışında erken kontrol | ✔ |
+| Açık pencere varsa bölmez (`UI.sheetOpen()`), TAMAM'a kadar kapanmaz | ✔ |
+| e2e | 3 yeni statik test · **351/351** · deploy `ba118887` (v234) |
