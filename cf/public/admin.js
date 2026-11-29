@@ -788,22 +788,20 @@
           UI.statusTag(p.status) + '</div>' +
         '<div class="pk-bd"><dl class="pk-fields">' +
           '<dt>Sipariş no</dt><dd>Talep #' + p.batch + '-' + p.number + '</dd>' +
-          '<dt>Restoran</dt><dd>' + esc(p.restaurant || '—') + '</dd>' +
-          '<dt>Bölge</dt><dd>' + esc(p.region || '—') + '</dd>' +
-          '<dt>Ödeme</dt><dd>' + esc(p.payment || '—') + '</dd>' +
           '<dt>Yetkili</dt><dd>' + esc(p.restaurant_contact || '—') + '</dd>' +
           '<dt>Oluşturma</dt><dd>' + ts(p.created_at) + '</dd>' +
           '<dt>Kabul</dt><dd>' + ts(p.accepted_at) + '</dd>' +
           '<dt>Alım</dt><dd>' + ts(p.picked_up_at) + '</dd>' +
           '<dt>Teslim</dt><dd>' + ts(p.delivered_at) + '</dd>' +
-          '<dt>Kurye</dt><dd>' + esc(p.courier_name || '—') + '</dd>' +
-          '<dt>Mesafe</dt><dd>' + (p.distance_km == null ? '—' : kmf(p.distance_km)) + '</dd>' +
-          '<dt>Paket ücreti</dt><dd>' + (p.fee_tl == null ? '—' : money(p.fee_tl)) + '</dd>' +
-          '<dt>Ödeme (hakediş)</dt><dd>' + (p.payment_received === true ? 'Alındı' : p.payment_received === false ? 'Alınmadı' : '—') + '</dd>' +
+          '<dt>İptal</dt><dd>' + ts(p.cancelled_at) + '</dd>' +
+          (p.cancelled_at
+            ? '<dt>İptal eden</dt><dd>' + esc(rol(p.cancelled_by_role) + ' · ' + (p.cancelled_by_name || '—')) +
+              (p.cancel_reason ? ' · ' + esc(p.cancel_reason) : '') + '</dd>'
+            : '') +
+          '<dt>Durum</dt><dd>' + esc(p.status || '—') + '</dd>' +
+          '<dt>Hakediş</dt><dd>' + (p.payment_received === true ? 'Alındı' : p.payment_received === false ? 'Alınmadı' : '—') + '</dd>' +
           '<dt>Restoran notu</dt><dd>' + esc(p.note || '—') + '</dd>' +
           '<dt>Kurye notu</dt><dd>' + esc(p.courier_note || '—') + '</dd>' +
-          (p.cancelled_at ? '<dt>İptal</dt><dd>' + ts(p.cancelled_at) + '</dd>' +
-            '<dt>İptal eden</dt><dd>' + esc(rol(p.cancelled_by_role) + ' · ' + (p.cancelled_by_name || '—')) + '</dd>' : '') +
         '</dl></div>' +
         '<div class="pk-ft">' +
           (kapali ? '' : '<button class="p w" id="sp-ata">Kuryeye Ata</button>') +

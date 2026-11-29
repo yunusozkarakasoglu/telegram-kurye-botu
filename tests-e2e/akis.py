@@ -1347,6 +1347,17 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("admin: zamana dönüş bloğu", "zamanBlogu" in admin_js2 and "ZAMANA-DON" in admin_js2 and "zamanaDon" in admin_js2)
     T.ok("admin: yedek saklama ayarı", "yedekAyarKutusu" in admin_js2 and "yedekAyar" in admin_js2)
     T.ok("kurye: aktarım teklif kartı", "aktarimKarar" in js and "data-oacc" in js and "data-orej" in js)
+    # PARİTE 3: tek kart görünümü — ortak alan üreticisi + aynı alan seti üç rolde
+    T.ok("kart: ortak alan üreticisi (pkFields)", "function pkFields" in js and js.count("pkFields(p") >= 2)
+    ortak = ["Sipariş no", "Yetkili", "Oluşturma", "Kabul", "Alım", "Teslim", "İptal", "Durum", "Hakediş",
+             "Restoran notu", "Kurye notu"]
+    eksik_js = [x for x in ortak if ("'<dt>" + x + "</dt>") not in js]
+    T.esit("kurye/restoran kartında ortak alanlar", [], eksik_js)
+    eksik_admin = [x for x in ortak if ("'<dt>" + x + "</dt>") not in admin_js2]
+    T.esit("yönetici kartında ortak alanlar", [], eksik_admin)
+    T.ok("yönetici kartında mükerrer alan yok",
+         "'<dt>Restoran</dt>" not in admin_js2 and "'<dt>Bölge</dt>" not in admin_js2
+         and "'<dt>Ödeme</dt>" not in admin_js2 and "'<dt>Paket ücreti</dt>" not in admin_js2)
     T.ok("adaptif yoklama (10/30 sn)", "yoklamaGecikme" in js and "10000" in js and "30000" in js
          and js.count("15000") <= 2, f"yoklamaGecikme={js.count('yoklamaGecikme')}")
     # REGRESYON (v228): fonksiyon boot() içine girerse pinGate'te "is not defined" verir.

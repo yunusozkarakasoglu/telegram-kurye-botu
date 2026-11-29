@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v229 — 29.11.2026
+- **Tek kart görünümü (parite):** ortak `pkFields()` üreticisi — kurye, restoran ve yönetici aynı alan setini görür: *Sipariş no · Yetkili · Oluşturma · Kabul · Alım · Teslim · İptal · İptal eden · Durum · Hakediş · Restoran konumu · Restoran notu · Kurye notu*.
+- Yönetici kartındaki mükerrer alanlar (Restoran · Bölge · Ödeme · Mesafe · Paket ücreti) kaldırıldı — bunlar header'da zaten var.
+
 ## v228 — 29.11.2026 (acil)
 - **Kritik düzeltme:** `yoklamaGecikme()` `boot()` içinde tanımlıydı; `pinGate` çağırınca **“yoklamaGecikme is not defined”** → Mini App “Bağlantı kurulamadı”. Fonksiyon modül kapsamına alındı.
 - e2e'ye **statik kapsam testi**: `^  function yoklamaGecikme(` tam 1 kez bulunmalı.

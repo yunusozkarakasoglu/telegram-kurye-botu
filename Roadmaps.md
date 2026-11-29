@@ -65,5 +65,5 @@
    - **İptal hakediş kuralları metni (v213)**: Sistem → Kurallar → “İptal durumları” alanına 10 dk kuralı eklendi (alınmadı 0 · <10 dk 0 · 10+ dk taban · kapıda iptal tam).
    - Kanıt: `Test-Raporu.md` (e2e **289/289**).
 
-20. **Tamamlandı (1-2/3) — Cloudflare parite (29.11, v227):** ✅ **transfer bildirimi** (HTML detay + kabulde gönderene haber + cron süre dolumu) · ✅ **429 `retry_after`** · ⏳ **tek kart görünümü** (kalan). Kanıt: `Test-Raporu.md`.
+20. **Tamamlandı — Cloudflare parite (29.11, v227–v229):** ✅ **transfer bildirimi** (HTML detay + kabulde gönderene haber + cron süre dolumu) · ✅ **429 `retry_after`** · ✅ **tek kart görünümü** (ortak `pkFields`, üç rolde aynı alan seti). Kanıt: `Test-Raporu.md`.
 21. **Planlanacak — Cloudflare tam parite (kalan):** gönderim kuyruğu/429, tek kart görünümü, transfer bildirimi düzeltmesi; medya ve kuyruk sözleşmesi korunarak taşıma.

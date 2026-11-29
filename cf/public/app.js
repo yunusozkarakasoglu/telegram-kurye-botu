@@ -311,9 +311,44 @@
       '</div>';
   }
 
+  /**
+   * ORTAK KART ALANLARI — kurye/restoran/yönetici aynı alan setini görür (parite).
+   * Sıra: Sipariş no · Yetkili · Oluşturma · Kabul · Alım · Teslim · İptal · İptal eden ·
+   *      Durum · Hakediş · [Konum] · Restoran notu · Kurye notu
+   */
+  function pkFields(p, o) {
+    o = o || {};
+    var rol = function (r) { return r === 'restoran' ? 'Restoran' : r === 'kurye' ? 'Kurye' : 'Yönetici'; };
+    var hakedis = p.payment_received === true ? 'Alındı' : p.payment_received === false ? 'Alınmadı' : '—';
+    var kuryeNotu = o.notDuzenle
+      ? '<dt>Kurye notu</dt><dd><span class="pk-edit pk-edit-note"><span>' + esc(p.courier_note || '—') + '</span>' +
+        '<button class="mini-edit" data-a="not" data-i="' + p.id + '">Düzenle</button></span></dd>'
+      : '<dt>Kurye notu</dt><dd>' + esc(p.courier_note || '—') + '</dd>';
+    return '<dl class="pk-fields">' +
+      '<dt>Sipariş no</dt><dd>Talep #' + p.batch + '-' + p.number + '</dd>' +
+      '<dt>Yetkili</dt><dd>' + esc(p.restaurant_contact || '—') + '</dd>' +
+      '<dt>Oluşturma</dt><dd>' + dt(p.created_at) + '</dd>' +
+      '<dt>Kabul</dt><dd>' + dt(p.accepted_at) + '</dd>' +
+      '<dt>Alım</dt><dd>' + dt(p.picked_up_at) + '</dd>' +
+      '<dt>Teslim</dt><dd>' + dt(p.delivered_at) + '</dd>' +
+      '<dt>İptal</dt><dd>' + dt(p.cancelled_at) + '</dd>' +
+      (p.cancelled_at
+        ? '<dt>İptal eden</dt><dd>' + esc(rol(p.cancelled_by_role) + ' · ' + (p.cancelled_by_name || '—')) +
+          (p.cancel_reason ? ' · ' + esc(p.cancel_reason) : '') + '</dd>'
+        : '') +
+      '<dt>Durum</dt><dd>' + esc(p.status || '—') + '</dd>' +
+      '<dt>Hakediş</dt><dd>' + hakedis + '</dd>' +
+      (o.konum
+        ? '<dt>Restoran konumu</dt><dd><span class="pk-loc"><a class="maplink" href="' + esc(haritaUrl(p)) +
+          '" target="_blank" rel="noopener">📍 Haritada aç</a></span></dd>'
+        : '') +
+      '<dt>Restoran notu</dt><dd>' + esc(p.note || '—') + '</dd>' +
+      kuryeNotu +
+    '</dl>';
+  }
+
   function pkgCard(p, opts) {
     opts = opts || {};
-    var st = { t: p.status };
     // Eylemler durum etiketine değil kayıt alanlarına göre belirlenir (etiket sunucudan gelir).
     var cancelled = !!p.cancelled_at, delivered = !!p.delivered_at, picked = !!p.picked_up_at;
     var duzenlenebilir = opts.own && !cancelled && !delivered;
@@ -339,29 +374,11 @@
     if (opts.closable) actions += '<button class="w pkexit" data-a="kapat" data-i="' + p.id + '">Çıkış</button>';
 
     var warn = (S.kmPending && opts.own) ? '<div class="pk-warn">Km girişi bekleniyor. Önce km girişini tamamlayın.</div>' : '';
-    var kuryeNotuSatir = duzenlenebilir
-      ? '<dt>Kurye notu</dt><dd><span class="pk-edit pk-edit-note"><span>' + esc(p.courier_note || '—') + '</span>' +
-        '<button class="mini-edit" data-a="not" data-i="' + p.id + '">Düzenle</button></span></dd>'
-      : '<dt>Kurye notu</dt><dd>' + esc(p.courier_note || '—') + '</dd>';
 
     return '<div class="pk">' +
       '<div class="pk-title">SİPARİŞ KARTI</div>' +
       pkHeader(p, { kmDuzenle: picked && duzenlenebilir, kuryeAdi: false }) +
-      '<div class="pk-bd"><dl class="pk-fields">' +
-        '<dt>Sipariş no</dt><dd>Talep #' + p.batch + '-' + p.number + '</dd>' +
-        '<dt>Yetkili</dt><dd>' + esc(p.restaurant_contact || '—') + '</dd>' +
-        '<dt>Kabul</dt><dd>' + dt(p.accepted_at) + '</dd>' +
-        '<dt>Alım</dt><dd>' + dt(p.picked_up_at) + '</dd>' +
-        '<dt>Teslim</dt><dd>' + dt(p.delivered_at) + '</dd>' +
-        '<dt>Ödeme (hakediş)</dt><dd>' + (p.payment_received === true ? 'Alındı' : p.payment_received === false ? 'Alınmadı' : '—') + '</dd>' +
-        '<dt>Durum</dt><dd>' + esc(st.t) + '</dd>' +
-        (p.cancelled_at ? '<dt>İptal eden</dt><dd>' + esc((p.cancelled_by_role === 'restoran' ? 'Restoran' : p.cancelled_by_role === 'kurye' ? 'Kurye' : 'Yönetici') + ' · ' + (p.cancelled_by_name || '—')) + '</dd>' : '') +
-        (duzenlenebilir
-          ? '<dt>Restoran konumu</dt><dd><span class="pk-loc"><a class="maplink" href="' + esc(haritaUrl(p)) + '" target="_blank" rel="noopener">📍 Haritada aç</a></span></dd>'
-          : '') +
-        '<dt>Restoran notu</dt><dd>' + esc(p.note || '—') + '</dd>' +
-        kuryeNotuSatir +
-      '</dl>' +
+      '<div class="pk-bd">' + pkFields(p, { notDuzenle: duzenlenebilir, konum: duzenlenebilir }) +
       (p.transfer_from ? '<p class="note">Aktarma bilgisi: önceki kurye ' + esc(p.transfer_from) + '</p>' : '') + warn + '</div>' +
       (actions ? '<div class="pk-ft">' + actions + '</div>' : '') +
     '</div>';
@@ -1641,30 +1658,12 @@
   var CANCEL_REASONS = ['Müşteri iptal etti', 'Adres yanlış', 'Restoran kapandı', 'Gecikme', 'Paket hasarlı', 'Müşteriye ulaşılamadı', 'Diğer'];
 
   function restPkgSheet(p) {
-    var roleName = function (r) { return r === 'restoran' ? 'Restoran' : r === 'kurye' ? 'Kurye' : 'Yönetici'; };
     var kapali = !!p.cancelled_at || !!p.delivered_at;
     var sh = UI.openSheet(
       '<div class="pk">' +
         '<div class="pk-title">SİPARİŞ KARTI</div>' +
         pkHeader(p, { ara: true }) +
-        '<div class="pk-bd"><dl class="pk-fields">' +
-          '<dt>Sipariş no</dt><dd>Talep #' + p.batch + '-' + p.number + '</dd>' +
-          '<dt>Yetkili</dt><dd>' + esc(p.restaurant_contact || '—') + '</dd>' +
-          '<dt>Oluşturma</dt><dd>' + dt(p.created_at) + '</dd>' +
-          '<dt>Kabul</dt><dd>' + dt(p.accepted_at) + '</dd>' +
-          '<dt>Alım</dt><dd>' + dt(p.picked_up_at) + '</dd>' +
-          '<dt>Teslim</dt><dd>' + dt(p.delivered_at) + '</dd>' +
-          '<dt>İptal</dt><dd>' + dt(p.cancelled_at) + '</dd>' +
-          (!p.cancelled_at && !p.delivered_at
-            ? '<dt>Restoran konumu</dt><dd><span class="pk-loc"><a class="maplink" href="' + esc(haritaUrl(p)) + '" target="_blank" rel="noopener">📍 Haritada aç</a></span></dd>'
-            : '') +
-          '<dt>Hakediş</dt><dd>' + (p.payment_received === true ? 'Alındı' : p.payment_received === false ? 'Alınmadı' : '—') + '</dd>' +
-          '<dt>Restoran notu</dt><dd>' + esc(p.note || '—') + '</dd>' +
-          '<dt>Kurye notu</dt><dd>' + esc(p.courier_note || '—') + '</dd>' +
-        '</dl>' +
-        (p.cancelled_at ? '<p class="note">İptal: ' + esc(p.cancel_reason || '—') + ' · İptal eden: ' +
-          esc(roleName(p.cancelled_by_role)) + ' · ' + esc(p.cancelled_by_name || '—') + '</p>' : '') +
-        '</div>' +
+        '<div class="pk-bd">' + pkFields(p, { konum: !p.cancelled_at && !p.delivered_at }) + '</div>' +
         '<div class="pk-ft">' +
           (kapali ? '' : '<button class="d w" id="rp-cancel">İptal Et</button>') +
           '<button class="w pkexit" id="rp-close">Çıkış</button>' +

@@ -1327,3 +1327,36 @@ Bildirim kuyruğu: yeni 0 · ölü 0 · Tüm eşikler normal
 | Yeni test | e2e **statik kapsam testi**: tam 1 kez, 2 boşluk girintiyle tanımlı olmalı |
 | Canlı doğrulama | Kurye (`05074459257`) girişi → **Havuz** ekranı açıldı, hata yok, 20 sn yoklama sonrası hâlâ çalışıyor |
 | Sürüm | `257d7101` · asset **v228** · e2e **334/334** |
+
+### Parite 3: tek kart görünümü (29.11.2026, v229)
+
+**Ortak alan seti** — `pkFields(p, opts)` · üç rol de aynı sırayı görür:
+
+| # | Alan | Kurye | Restoran | Yönetici |
+|---|---|---|---|---|
+| 1 | Sipariş no | ✔ | ✔ | ✔ |
+| 2 | Yetkili | ✔ | ✔ | ✔ |
+| 3 | Oluşturma | ✔ *(yeni)* | ✔ | ✔ |
+| 4 | Kabul | ✔ | ✔ | ✔ |
+| 5 | Alım | ✔ | ✔ | ✔ |
+| 6 | Teslim | ✔ | ✔ | ✔ |
+| 7 | İptal | ✔ *(yeni)* | ✔ | ✔ |
+| 8 | İptal eden (+gerekçe) | ✔ | ✔ *(yeni)* | ✔ |
+| 9 | Durum | ✔ | ✔ *(yeni)* | ✔ *(yeni)* |
+| 10 | Hakediş | ✔ | ✔ | ✔ |
+| 11 | Restoran konumu | ✔ (açıkken) | ✔ (açıkken) | ✔ |
+| 12 | Restoran notu | ✔ | ✔ | ✔ |
+| 13 | Kurye notu | ✔ (düzenlenebilir) | ✔ | ✔ |
+
+**Temizlik:** yönetici kartında header'da bulunan **Restoran · Bölge · Ödeme · Mesafe · Paket ücreti** tekrarı kaldırıldı.
+
+**e2e (4 statik test)**
+
+| Test | Sonuç |
+|---|---|
+| Ortak üretici var ve iki yerde kullanılıyor | ✔ |
+| Kurye/restoran kartında 11 ortak alanın tamamı | ✔ |
+| Yönetici kartında aynı alanlar | ✔ |
+| Yönetici kartında mükerrer alan yok | ✔ |
+
+**Toplam:** e2e **338/338** · cron 15/15 · canlı `eabe7fde` (v229) · kurye girişi canlıda doğrulandı (Havuz, hata yok)
