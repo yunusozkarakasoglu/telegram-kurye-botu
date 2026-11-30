@@ -194,7 +194,7 @@
 
 ### Yönetim Paneli (web) — P1
 - [x] **P1-A tema + kabuk + giriş** (v245): `adm.css` (koyu tema token'ları), `admin.html` kabuk (gruplu sol menü + sticky üst bar + hamburger + scrim), `adm-login.js` (telefon+PIN, yalnız yönetici), üst bar sayaçları, arama süzgeci, mobil çekmece.
-- [ ] **P1-B tablolar**: Kuryeler/Restoranlar/Ödemeler masaüstünde **tablo** (mobilde kart kalır), sıralama + toplu seçim + satır içi hızlı işlem (☎ / Düzenle / Pasifleştir).
+- [x] **P1-B tablolar** (v247): Kuryeler/Restoranlar/Ödemeler masaüstünde **tablo** (mobilde kart kalır), sıralama + toplu seçim + satır içi hızlı işlem (☎ / Düzenle / Pasifleştir).
 - [ ] **P1-C Saha 3 kolon**: Geciken / Havuzda bekleyen / Kurye durumu yan yana (geniş ekran), satıra tıkla → sağ **drawer** sipariş kartı.
 - [ ] **P1-D Raporlar**: tarih aralığı + bölge grafiği + kurye tablosu + **CSV dışa aktarma**.
 - [ ] **P1-E** `panel.packonexpress.com` alias (opsiyonel) + klavye kısayolları (`/`, `g s`, `g k`, `Esc`).

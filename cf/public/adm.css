@@ -252,3 +252,46 @@ body.adm2 ::-webkit-scrollbar-track{background:transparent}
 @media (max-width:700px){
   body.adm2 .p-search{display:none}
 }
+
+/* ---------- masaüstü tablo düzeni (P1-B) ---------- */
+body.adm2 .d-desk{display:none}
+@media (min-width:901px){
+  body.adm2 .d-desk{display:block}
+  body.adm2 .d-mob{display:none}
+  body.adm2 p.note.d-desk{display:block;margin-top:10px}
+}
+body.adm2 .tw{border:1px solid var(--p-line2);border-radius:8px;background:var(--p-card);overflow:auto}
+body.adm2 .tw-empty{text-align:center;color:var(--p-t2);padding:22px 12px}
+body.adm2 .p-tbl th.sel,body.adm2 .p-tbl td.sel{width:34px;padding-right:0}
+body.adm2 .p-tbl input[type="checkbox"]{width:15px;height:15px;accent-color:var(--p-ac)}
+body.adm2 .p-tbl th .th-sort{
+  background:transparent;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;
+  min-height:0;letter-spacing:.2px
+}
+body.adm2 .p-tbl th .th-sort:hover{color:var(--p-tx)}
+body.adm2 .p-tbl .acts-th{text-align:right}
+body.adm2 .p-tbl .acts-cell{white-space:nowrap;text-align:right}
+body.adm2 .p-tbl .acts-cell .p-btn{height:28px;min-height:28px;padding:0 8px;font-size:12px;margin-left:4px}
+body.adm2 a.p-btn{text-decoration:none;line-height:1}
+body.adm2 .bulkbar{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;
+  border:1px solid var(--p-acl);background:var(--p-acb);border-radius:8px;font-size:12px;color:var(--p-tx)
+}
+body.adm2 .bulkbar[hidden]{display:none}
+body.adm2 .bulkbar .sp{flex:1}
+body.adm2 .filters .sp{flex:1}
+body.adm2 .filters input,body.adm2 .filters select{
+  background:var(--p-in);border:1px solid var(--p-line2);border-radius:6px;color:var(--p-tx);height:32px;padding:0 9px
+}
+body.adm2 .filters button.sm{height:32px;min-height:32px}
+body.adm2 .filters button.sm.p{background:var(--p-acb);border-color:var(--p-acl);color:var(--p-tx)}
+body.adm2 .muted{color:var(--p-t2)}
+body.adm2 .tbl{border:1px solid var(--p-line2);border-radius:8px;overflow:hidden;background:var(--p-card)}
+body.adm2 .tbl th{color:var(--p-t2);font-weight:500;border-bottom:1px solid var(--p-line2)}
+body.adm2 .tbl td{border-bottom:1px solid var(--p-line)}
+body.adm2 .tbl tr:last-child td{border-bottom:0}
+body.adm2 .acard{border-radius:8px;box-shadow:none;background:var(--p-card)}
+
+/* Ödemeler: toplu işaretleme butonu (tema) */
+body.adm2 .filters button.odok{background:var(--p-acb);border:1px solid var(--p-acl);color:var(--p-ac)}
+body.adm2 #adm-body .filters button.p,body.adm2 .filters button.#{color:var(--p-tx)}

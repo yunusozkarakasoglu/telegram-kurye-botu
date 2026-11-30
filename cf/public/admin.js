@@ -137,6 +137,95 @@
     inp.addEventListener('search', function () { filtrele(inp.value); });
   }
 
+  /* ---------- masaüstü tablo yardımcıları ---------- */
+  /** Tablo başlığı aç (kapanışı tblEnd yapar). */
+  function tbl(heads) {
+    return '<div class="tw"><table class="p-tbl"><thead><tr>' + heads.join('') + '</tr></thead><tbody>';
+  }
+  /** Boş tablo satırı. */
+  function tblEmpty(cols, mesaj) {
+    return '<tr><td colspan="' + cols + '" class="tw-empty">' + esc(mesaj || 'Kayıt yok') + '</td></tr>';
+  }
+  /** Sıralanabilir başlık hücresi. */
+  function thSort(state, key, ad, sayi) {
+    var ok = state.k === key ? (state.d > 0 ? ' ▲' : ' ▼') : '';
+    return '<th' + (sayi ? ' class="num"' : '') + '><button class="th-sort" data-sort="' + key + '">' + esc(ad) + ok + '</button></th>';
+  }
+  /** Toplu işlem çubuğu (seçim yokken gizli). */
+  function bulkBar(etiket) {
+    return '<div class="bulkbar" id="bulkbar" hidden><b id="bulk-n">0</b> seçili' +
+      '<span class="sp"></span><button class="p-btn" data-bulk="toggle">' + (etiket || 'Durumu değiştir') + '</button></div>';
+  }
+  /** Seçim kutuları + toplu işlem bağlama. */
+  function bindBulk() {
+    var wrap = $('adm-body');
+    if (!wrap) return;
+    var allBox = wrap.querySelector('#sel-all');
+    var bar = wrap.querySelector('#bulkbar');
+    function kutular() { return Array.prototype.slice.call(wrap.querySelectorAll('[data-sel]')); }
+    function secilen() {
+      return kutular().filter(function (b) { return b.checked; }).map(function (b) { return Number(b.getAttribute('data-sel')); });
+    }
+    function guncelle() {
+      var n = secilen().length;
+      if (!bar) return;
+      bar.hidden = n === 0;
+      var c = bar.querySelector('#bulk-n');
+      if (c) c.textContent = n;
+    }
+    if (allBox) allBox.onchange = function () {
+      kutular().forEach(function (b) { b.checked = allBox.checked; });
+      guncelle();
+    };
+    kutular().forEach(function (b) { b.onchange = guncelle; });
+    if (bar) {
+      Array.prototype.forEach.call(bar.querySelectorAll('[data-bulk]'), function (btn) {
+        btn.onclick = function () {
+          var ids = secilen();
+          if (!ids.length) return;
+          if (!confirm(ids.length + ' hesap için durum değiştirilsin mi?')) return;
+          btn.disabled = true;
+          var sira = Promise.resolve(), n = 0;
+          ids.forEach(function (id) {
+            sira = sira.then(function () {
+              return API.yonetim('hesap', { id: id, action: 'toggle' }).then(function () { n++; });
+            });
+          });
+          sira.then(function () { UI.toast(n + ' hesap güncellendi', 'success'); render(); })
+            .catch(function (e) { UI.toast(e.message || 'İşlem başarısız', 'error'); btn.disabled = false; });
+        };
+      });
+    }
+    guncelle();
+  }
+  /** Sıralama başlıklarına tıklama. */
+  function bindSort(state, yeniden) {
+    Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-sort]'), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-sort');
+        if (state.k === k) state.d = -state.d;
+        else { state.k = k; state.d = 1; }
+        yeniden();
+      };
+    });
+  }
+  /** CSV indir (Excel uyumlu: BOM + noktalı virgül). */
+  function csvIndir(ad, satirlar) {
+    var govde = satirlar.map(function (r) {
+      return r.map(function (c) {
+        var t = String(c == null ? '' : c).replace(/"/g, '""');
+        return '"' + t + '"';
+      }).join(';');
+    }).join('\r\n');
+    var blob = new Blob(['\ufeff' + govde], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = ad;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    UI.toast('CSV indirildi', 'success');
+  }
+
   function panel(html) { var el = $('adm-body'); el.innerHTML = html; return el; }
   /** Ayarlar sekmeleri: içerik #ay-body'ye yazılır, sekme çubuğu korunur. */
   function panelAy(html) {
@@ -997,35 +1086,90 @@
     API.yonetim('kuryeler').then(function (d) {
       var all = d.couriers || [];
       var filter = 'all', q = '';
+      if (!S.kSort) S.kSort = { k: 'name', d: 1 };
+      function durumCip(c) {
+        if (c.busy) return '<span class="p-badge a">Meşgul</span>';
+        if (c.online) return '<span class="p-badge g">Online</span>';
+        return '<span class="p-badge">Offline</span>';
+      }
+      function sirali(list) {
+        var st = S.kSort;
+        return list.slice().sort(function (a, b) {
+          var x, y;
+          if (st.k === 'online') { x = a.busy ? 2 : a.online ? 1 : 0; y = b.busy ? 2 : b.online ? 1 : 0; }
+          else if (st.k === 'active') { x = a.active ? 1 : 0; y = b.active ? 1 : 0; }
+          else { x = a[st.k]; y = b[st.k]; }
+          var r = (typeof x === 'string' || typeof y === 'string')
+            ? String(x || '').localeCompare(String(y || ''), 'tr')
+            : (Number(x || 0) - Number(y || 0));
+          return r * st.d;
+        });
+      }
+      function hesapCip(aktif) {
+        return aktif ? '<span class="p-badge g">Aktif</span>' : '<span class="p-badge r">Pasif</span>';
+      }
       function draw() {
-        var rows = all.filter(function (c) {
+        var liste = sirali(all.filter(function (c) {
           if (filter === 'online' && !c.online) return false;
           if (filter === 'offline' && c.online) return false;
           if (filter === 'active' && !c.active) return false;
           if (filter === 'passive' && c.active) return false;
           if (q && (c.name || '').toLocaleLowerCase('tr').indexOf(q) < 0 && (c.phone || '').indexOf(q) < 0) return false;
           return true;
-        }).map(function (c) {
-          return '<div class="acard"><div class="ahd"><b>' + esc(c.name) + '</b>' +
-            (c.active ? '<span class="tag ok">Aktif</span>' : '<span class="tag er">Pasif</span>') + '</div>' +
-            '<div class="ameta">' + (c.busy ? '🟡 Meşgul' + (c.busy_reason ? ' · ' + esc(c.busy_reason) : '') : (c.online ? '🟢 Online' : '⚪ Offline')) + ' · Aktif paket: ' + (c.active_packages || 0) + '</div>' +
+        }));
+        function kart(c) {
+          return '<div class="acard"><div class="ahd"><b>' + esc(c.name) + '</b>' + hesapCip(c.active) + '</div>' +
+            '<div class="ameta">' + durumCip(c) + ' · Aktif paket: ' + (c.active_packages || 0) + '</div>' +
             '<div class="ameta">' + (c.phone ? '☎ ' + esc(c.phone) : 'Telefon yok') + '</div>' +
             '<div class="acts"><button class="sm" data-edit="' + c.id + '">Düzenle</button>' +
             '<button class="sm" data-acc="' + c.id + '" data-act="toggle">' + (c.active ? 'Pasif Yap' : 'Aktif Yap') + '</button>' +
             '<button class="sm" data-pk="' + c.id + '">Paketler</button>' +
             '<button class="sm d" data-acc="' + c.id + '" data-act="delete">Sil</button>' +
             (c.phone ? '<a class="tel big" href="tel:' + esc(c.phone) + '" title="Ara">📞</a>' : '') + '</div></div>';
-        }).join('');
-        panel(kseg + '<div class="filters"><input id="q" placeholder="İsim veya telefon ara…"><select id="f">' +
-          '<option value="all">Tümü</option><option value="online">Online</option><option value="offline">Offline</option>' +
-          '<option value="active">Aktif</option><option value="passive">Pasif</option></select></div>' +
-          '<div class="acards">' + (rows || '<div class="empty">Kayıt yok</div>') + '</div>');
+        }
+        function tr(c) {
+          return '<tr>' +
+            '<td class="sel"><input type="checkbox" data-sel="' + c.id + '" aria-label="Seç"></td>' +
+            '<td><b>' + esc(c.name) + '</b>' + (c.is_admin ? ' <span class="p-badge b">Yönetici</span>' : '') + '</td>' +
+            '<td>' + (c.phone ? esc(c.phone) : '<span class="muted">—</span>') + '</td>' +
+            '<td>' + durumCip(c) + '</td>' +
+            '<td class="num">' + (c.active_packages || 0) + '</td>' +
+            '<td>' + hesapCip(c.active) + '</td>' +
+            '<td class="acts-cell">' +
+              '<button class="p-btn" data-edit="' + c.id + '">Düzenle</button>' +
+              '<button class="p-btn" data-acc="' + c.id + '" data-act="toggle">' + (c.active ? 'Pasif' : 'Aktif') + '</button>' +
+              '<button class="p-btn" data-pk="' + c.id + '">Paketler</button>' +
+              (c.phone ? '<a class="p-btn" href="tel:' + esc(c.phone) + '" title="Ara">☎</a>' : '') +
+            '</td></tr>';
+        }
+        panel(kseg +
+          '<div class="filters"><input id="q" placeholder="İsim veya telefon ara…"><select id="f">' +
+            '<option value="all">Tümü</option><option value="online">Online</option><option value="offline">Offline</option>' +
+            '<option value="active">Aktif</option><option value="passive">Pasif</option></select>' +
+            '<span class="sp"></span>' +
+            '<button class="p-btn" id="k-csv">CSV indir</button></div>' +
+          '<div class="d-mob"><div class="acards">' + (liste.map(kart).join('') || '<div class="empty">Kayıt yok</div>') + '</div></div>' +
+          '<div class="d-desk">' + bulkBar('Aktif / Pasif yap') +
+            tbl(['<th class="sel"><input type="checkbox" id="sel-all" aria-label="Tümünü seç"></th>',
+              thSort(S.kSort, 'name', 'Kurye'), thSort(S.kSort, 'phone', 'Telefon'),
+              thSort(S.kSort, 'online', 'Durum'), thSort(S.kSort, 'active_packages', 'Aktif paket', 1),
+              thSort(S.kSort, 'active', 'Hesap'), '<th class="acts-th">İşlem</th>']) +
+            (liste.map(tr).join('') || tblEmpty(7)) + '</tbody></table></div></div>' +
+          '<p class="note d-desk">Pasif hesap giriş yapamaz; kayıtlar korunur (soft delete). Toplu işlem için satırları seçin.</p>');
         Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-kt]'), function (bb) {
           bb.onclick = function () { S.kuryeTab = bb.getAttribute('data-kt'); render(); };
         });
         $('f').value = filter; $('q').value = q;
         $('f').onchange = function () { filter = $('f').value; draw(); };
         $('q').oninput = function () { q = ($('q').value || '').toLocaleLowerCase('tr'); draw(); };
+        var csvBtn = $('k-csv');
+        if (csvBtn) csvBtn.onclick = function () {
+          csvIndir('kuryeler.csv', [['Ad', 'Telefon', 'Durum', 'Aktif paket', 'Hesap']].concat(liste.map(function (c) {
+            return [c.name, c.phone || '', c.busy ? 'Meşgul' : c.online ? 'Online' : 'Offline', c.active_packages || 0, c.active ? 'Aktif' : 'Pasif'];
+          })));
+        };
+        bindSort(S.kSort, draw);
+        bindBulk();
         bindAccountActions(all);
       }
       draw();
@@ -1048,36 +1192,88 @@
     API.yonetim('restoranlar').then(function (d) {
       var all = d.restaurants || [];
       var filter = 'all', q = '';
+      if (!S.rSort) S.rSort = { k: 'name', d: 1 };
+      function hesapCip(aktif) {
+        return aktif ? '<span class="p-badge g">Aktif</span>' : '<span class="p-badge r">Pasif</span>';
+      }
+      function konumMetni(r) {
+        if (r.map_url) return 'Harita';
+        if (r.latitude != null && r.longitude != null) return Number(r.latitude).toFixed(4) + ', ' + Number(r.longitude).toFixed(4);
+        return '—';
+      }
+      function sirali(list) {
+        var st = S.rSort;
+        return list.slice().sort(function (a, b) {
+          var x = a[st.k], y = b[st.k];
+          if (st.k === 'active') { x = a.active ? 1 : 0; y = b.active ? 1 : 0; }
+          if (st.k === 'konum') { x = konumMetni(a); y = konumMetni(b); }
+          var r = (typeof x === 'string' || typeof y === 'string')
+            ? String(x || '').localeCompare(String(y || ''), 'tr')
+            : (Number(x || 0) - Number(y || 0));
+          return r * st.d;
+        });
+      }
       function draw() {
-        var rows = all.filter(function (r) {
+        var liste = sirali(all.filter(function (r) {
           if (filter === 'active' && !r.active) return false;
           if (filter === 'passive' && r.active) return false;
           if (q && (r.name || '').toLocaleLowerCase('tr').indexOf(q) < 0 &&
               (r.contact_name || '').toLocaleLowerCase('tr').indexOf(q) < 0 && (r.phone || '').indexOf(q) < 0) return false;
           return true;
-        }).map(function (r) {
-          return '<div class="acard"><div class="ahd"><b>' + esc(r.name) + '</b>' +
-            (r.active ? '<span class="tag ok">Aktif</span>' : '<span class="tag er">Pasif</span>') + '</div>' +
+        }));
+        function kart(r) {
+          return '<div class="acard"><div class="ahd"><b>' + esc(r.name) + '</b>' + hesapCip(r.active) + '</div>' +
             '<div class="ameta">Yetkili: ' + esc(r.contact_name || '—') + '</div>' +
             '<div class="ameta">' + (r.phone ? '☎ ' + esc(r.phone) + ' <a class="tel" href="tel:' + esc(r.phone) + '">📞</a>' : 'Telefon yok') + '</div>' +
             '<div class="acts"><button class="sm" data-edit="' + r.id + '">Düzenle</button>' +
             '<button class="sm" data-acc="' + r.id + '" data-act="toggle">' + (r.active ? 'Pasif Yap' : 'Aktif Yap') + '</button>' +
             '<button class="sm d" data-acc="' + r.id + '" data-act="delete">Sil</button></div></div>';
-        }).join('');
-        panel(rseg + '<div class="filters"><input id="rq" placeholder="Restoran / yetkili / telefon ara…">' +
-          '<button class="sm ' + (filter === 'all' ? 'p' : '') + '" data-f="all">Tümü</button>' +
-          '<button class="sm ' + (filter === 'active' ? 'p' : '') + '" data-f="active">Aktif</button>' +
-          '<button class="sm ' + (filter === 'passive' ? 'p' : '') + '" data-f="passive">Pasif</button></div>' +
-          '<div class="acards">' + (rows || '<div class="empty">Kayıt yok</div>') + '</div>' +
-          '<p class="note">Pasif yapılan hesap giriş yapamaz; raporlar korunur (soft delete).</p>');
+        }
+        function tr(r) {
+          return '<tr>' +
+            '<td class="sel"><input type="checkbox" data-sel="' + r.id + '" aria-label="Seç"></td>' +
+            '<td><b>' + esc(r.name) + '</b></td>' +
+            '<td>' + (r.contact_name ? esc(r.contact_name) : '<span class="muted">—</span>') + '</td>' +
+            '<td>' + (r.phone ? esc(r.phone) : '<span class="muted">—</span>') + '</td>' +
+            '<td>' + esc(konumMetni(r)) + '</td>' +
+            '<td>' + hesapCip(r.active) + '</td>' +
+            '<td class="acts-cell">' +
+              '<button class="p-btn" data-edit="' + r.id + '">Düzenle</button>' +
+              '<button class="p-btn" data-acc="' + r.id + '" data-act="toggle">' + (r.active ? 'Pasif' : 'Aktif') + '</button>' +
+              (r.phone ? '<a class="p-btn" href="tel:' + esc(r.phone) + '" title="Ara">☎</a>' : '') +
+            '</td></tr>';
+        }
+        panel(rseg +
+          '<div class="filters"><input id="rq" placeholder="Restoran / yetkili / telefon ara…">' +
+            '<button class="sm " data-f="all">Tümü</button>' +
+            '<button class="sm " data-f="active">Aktif</button>' +
+            '<button class="sm " data-f="passive">Pasif</button>' +
+            '<span class="sp"></span><button class="p-btn" id="r-csv">CSV indir</button></div>' +
+          '<div class="d-mob"><div class="acards">' + (liste.map(kart).join('') || '<div class="empty">Kayıt yok</div>') + '</div></div>' +
+          '<div class="d-desk">' + bulkBar('Aktif / Pasif yap') +
+            tbl(['<th class="sel"><input type="checkbox" id="sel-all" aria-label="Tümünü seç"></th>',
+              thSort(S.rSort, 'name', 'Restoran'), thSort(S.rSort, 'contact_name', 'Yetkili'),
+              thSort(S.rSort, 'phone', 'Telefon'), thSort(S.rSort, 'konum', 'Konum'),
+              thSort(S.rSort, 'active', 'Hesap'), '<th class="acts-th">İşlem</th>']) +
+            (liste.map(tr).join('') || tblEmpty(7)) + '</tbody></table></div></div>' +
+          '<p class="note d-desk">Pasif yapılan hesap giriş yapamaz; raporlar korunur (soft delete).</p>');
         Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-rt2]'), function (bb) {
           bb.onclick = function () { S.restTab = bb.getAttribute('data-rt2'); render(); };
         });
         $('rq').value = q;
         $('rq').oninput = function () { q = ($('rq').value || '').toLocaleLowerCase('tr'); draw(); };
         Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-f]'), function (b) {
+          b.classList.toggle('p', filter === b.getAttribute('data-f'));
           b.onclick = function () { filter = b.getAttribute('data-f'); draw(); };
         });
+        var csvBtn = $('r-csv');
+        if (csvBtn) csvBtn.onclick = function () {
+          csvIndir('restoranlar.csv', [['Restoran', 'Yetkili', 'Telefon', 'Konum', 'Hesap']].concat(liste.map(function (r) {
+            return [r.name, r.contact_name || '', r.phone || '', konumMetni(r), r.active ? 'Aktif' : 'Pasif'];
+          })));
+        };
+        bindSort(S.rSort, draw);
+        bindBulk();
         bindAccountActions(all);
       }
       draw();
@@ -1676,9 +1872,10 @@
           panel('<div class="filters" style="margin-bottom:8px"><input id="oq" placeholder="Restoran veya kurye ara…">' +
             '<button class="sm ' + (group === 'restaurant' ? 'p' : '') + '" data-og2="restaurant">Restorana göre</button>' +
             '<button class="sm ' + (group === 'courier' ? 'p' : '') + '" data-og2="courier">Kuryeye göre</button>' +
+            '<button class="p-btn" id="od-csv">CSV indir</button>' +
             '<button class="p" id="od-ref" style="padding:10px 16px">↻ Yenile</button></div>' +
             (rows.length ? '<div class="filters" style="margin-bottom:8px">' +
-              '<button class="sm" id="od-hepsi" style="border-color:rgba(52,211,153,.5);color:#34d399">✔ Tümünü ödendi işaretle (' + rows.length + ')</button>' +
+              '<button class="sm odok" id="od-hepsi">✔ Tümünü ödendi işaretle (' + rows.length + ')</button>' +
               '</div>' : '') +
             '<p class="note">Toplam tahsil edilmemiş: <b>' + money(sum) + '</b> · ' + rows.length + ' paket</p>' + table);
           var hepsiBtn = $('od-hepsi');
@@ -1702,6 +1899,13 @@
           $('oq').value = q;
           $('oq').oninput = function () { q = ($('oq').value || '').toLocaleLowerCase('tr'); draw(); };
           $('od-ref').onclick = function () { this.disabled = true; this.textContent = 'Yükleniyor…'; load(true); };
+          var csvBtn = $('od-csv');
+          if (csvBtn) csvBtn.onclick = function () {
+            csvIndir('odemeler.csv', [['Tarih', 'Restoran', 'Kurye', 'Tutar (TL)']].concat(rows.map(function (x) {
+              return [new Date(x.delivered_at * 1000).toISOString().slice(0, 16).replace('T', ' '),
+                x.restaurant || '', x.courier_name || '', (x.courier_fee || 0)];
+            })));
+          };
           Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-og2]'), function (b) {
             b.onclick = function () {
               var gk = b.getAttribute('data-og2');

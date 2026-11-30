@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v247 — 30.11.2026 (Yönetim Paneli · P1-B: masaüstü tablolar + toplu işlem + CSV)
+- **Kuryeler** ve **Restoranlar** masaüstünde **tablo** (mobilde kart görünümü korunur, `d-desk`/`d-mob` + 900 px eşiği): sıralanabilir başlıklar (▲▼), durum/haplı rozetler, satır içi işlem (Düzenle · Aktif/Pasif · Paketler · ☎).
+- **Toplu işlem**: satır seçimi + `Tümünü seç` → `N seçili` çubuğu → tek onayla Aktif/Pasif (her hesap için `POST /yonetim/hesap`).
+- **CSV dışa aktarma** (Excel uyumlu: BOM + noktalı virgül): Kuryeler, Restoranlar, Ödemeler.
+- **Ödemeler**: koyu temalı tablo, gruplama (Restorana/Kuryeye göre), “Tümünü ödendi işaretle” butonu tema sınıfına alındı.
+- Filtre çubuğu tema dili: 32 px input/select, sağa yaslı CSV, seçili filtre düğmesi vurgulu.
+- **Test**: e2e **362/362** · cron **15/15** · tutarlılık temiz · `tsc` temiz · sürüm sigortası `v247`.
+
 ## v245 — 30.11.2026 (Yönetim Paneli · P1-A: tema + kabuk + giriş)
 - **Yeni tema** `cf/public/adm.css`: koyu palet (`#0f1113` zemin · `#17191c` kart · `#23272b/#2a2f34` kenarlık · vurgu `#8fc79a`), 13 px gövde, **kalın yazı yok (≤500)**, 8 px kart / 6 px buton köşesi, gölge yok. Kaynak: `files/Saha-Paneli-Tema-Ozellikleri.md` + `files/Saha-Yonetim-Paneli.html`.
 - **Kabuk**: kalıcı sol menü (220 px / daralt 56 px, gruplu **SAHA · OPERASYON · SİSTEM**), **sticky üst bar** (hamburger · marka · arama · `18 online` · `Havuz N` · mod · kullanıcı). Mobilde menü çekmece + scrim.
