@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v258 — 30.11.2026 (Vardiya · V1a: şema + domain)
+- **Yeni tablolar**: `shift_hours` (gün bazlı açılış/kapanış), `shift_slots` (hafta + gün + **1 saatlik hücre** + kapasite + yayın), `shift_picks` (kurye ataması; `UNIQUE(slot,courier)`), `shift_transfers` (teklif/karar/süre), `shift_pool` (havuza bırakma kaydı).
+- **`src/vardiya.ts`**: TR (+03:00) zaman, Pazartesi hafta başı, ISO hafta no, `gg.aa.yy`, çalışma saatleri oku/kaydet, **gece penceresi** (kapanış ≤ açılış), hücre üretimi (`07:00–10:00` → 3 hücre).
+- **`src/vardiyaatama.ts`**: hafta ızgarası (dolu + kurye adları), slot ekle/düzenle/sil, gün ve hafta kopyalama, hafta temizleme, yayınla, seçim penceresi (bu hafta + gelecek hafta Cmt–Paz), **atomik seçim** (`INSERT … SELECT … WHERE dolu < kapasite`), bırakma (iptal/havuz).
+- **`src/vardiyaaktarim.ts`**: aktarım teklifi (1 saat kuralı, hedef dolu kontrolü, tek bekleyen teklif), kabul/red (önce bırak → sonra yaz, hata olursa geri al), geri çekme, süre dolumu, **`vardiyaDurumu`** (yumuşak blok için ±tolerans) ve hafta devri.
+- **`db.ts`**: `vardiya_aktif=0` (kural kapalı başlar) · `vardiya_tolerans_dk=30` · `vardiya_secim_gunleri=5,6` · `vardiya_aktarim_dk=60` · `vardiya_onay_dk=15` + `shift_hours` tohumu (hafta içi 07–23, hafta sonu 10–23).
+- **Durum**: yalnız şema + domain (API/UI V1b–V3'te). `tsc` temiz.
+
 ## v257 — 30.11.2026 (Yönetim Paneli · P1-F: Sistem/Profil/Bakım düzeni)
 - **Sistem → Fiyatlandırma** iki kolon: solda taban ücret + 10 km ek ücreti + Kaydet, sağda **km aralıkları 3 kolonluk ızgara** (geniş ekranda satır kaybı bitti).
 - **Sistem/Kurallar/Bölgeler/Tanılama/Logs** form alanları 34 px, etiket 11 px, odak kenarlığı tema rengi.

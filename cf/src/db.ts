@@ -109,6 +109,23 @@ export class Db {
     for (let i = 0; i < DEFAULT_TARIFF.length; i++) {
       await this.run("INSERT OR IGNORE INTO tariff VALUES (?,?)", i, DEFAULT_TARIFF[i]);
     }
+    // Vardiya: ayarlar (kural varsayılan KAPALI — plan yayınlanınca açılır)
+    for (const [k, v] of [
+      ["vardiya_aktif", "0"], ["vardiya_tolerans_dk", "30"],
+      ["vardiya_secim_gunleri", "5,6"], ["vardiya_aktarim_dk", "60"], ["vardiya_onay_dk", "15"],
+    ] as [string, string][]) {
+      await this.run("INSERT OR IGNORE INTO settings(key,value) VALUES (?,?)", k, v);
+    }
+    // Çalışma saatleri tohumu (tablo yoksa sessizce geç — şema uygulanınca dolar)
+    try {
+      const saatVar = await this.first("SELECT 1 AS x FROM shift_hours LIMIT 1");
+      if (!saatVar) {
+        for (let d = 0; d < 7; d++) {
+          await this.run("INSERT OR IGNORE INTO shift_hours(day,open,close) VALUES (?,?,?)",
+            d, d >= 5 ? "10:00" : "07:00", "23:00");
+        }
+      }
+    } catch { /* shift_hours henüz yok */ }
     const exists = await this.first("SELECT 1 FROM regions LIMIT 1");
     if (!exists) {
       for (let i = 0; i < regions.length && i < 50; i++) {

@@ -125,3 +125,58 @@ CREATE INDEX IF NOT EXISTS cancel_notices_target ON cancel_notices(target, targe
 -- Bekleyen (state='pending') claim'lerde 4 haneli kod BENZERSİZ olmalı:
 -- aksi halde kurye kodu girdiğinde hangi paketi alacağı belirsiz kalır.
 CREATE UNIQUE INDEX IF NOT EXISTS assign_codes_pending_code ON assign_codes(code) WHERE state='pending';
+
+-- ============================ VARDİYA ============================
+-- Slot modeli: 1 saatlik hücre (07:00–08:00 gibi) + saat başına kapasite.
+-- Çalışma saatleri gün bazında yöneticiden gelir; kapanış <= açılış ise gece penceresi.
+CREATE TABLE IF NOT EXISTS shift_hours (
+  day INTEGER PRIMARY KEY,               -- 0=Pazartesi … 6=Pazar
+  open TEXT NOT NULL,                    -- "07:00"
+  close TEXT NOT NULL                    -- "23:00"
+);
+
+CREATE TABLE IF NOT EXISTS shift_slots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  week_start TEXT NOT NULL,              -- 'YYYY-MM-DD' (Pazartesi)
+  day INTEGER NOT NULL,
+  start TEXT NOT NULL,                   -- 'HH:MM' (hücre başlangıcı, bitiş = +1 saat)
+  kapasite INTEGER NOT NULL DEFAULT 1,
+  yayin INTEGER NOT NULL DEFAULT 0,
+  created_at REAL NOT NULL,
+  UNIQUE(week_start, day, start)
+);
+CREATE INDEX IF NOT EXISTS shift_slots_week ON shift_slots(week_start, day, start);
+
+CREATE TABLE IF NOT EXISTS shift_picks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slot INTEGER NOT NULL,
+  courier INTEGER NOT NULL,
+  at REAL NOT NULL,
+  state TEXT NOT NULL DEFAULT 'aktif',   -- aktif | iptal | havuza | aktarildi
+  UNIQUE(slot, courier)
+);
+CREATE INDEX IF NOT EXISTS shift_picks_slot ON shift_picks(slot, state);
+CREATE INDEX IF NOT EXISTS shift_picks_courier ON shift_picks(courier, state);
+
+CREATE TABLE IF NOT EXISTS shift_transfers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slot INTEGER NOT NULL,
+  from_courier INTEGER NOT NULL,
+  to_courier INTEGER NOT NULL,
+  at REAL NOT NULL,
+  expires REAL NOT NULL,
+  state TEXT NOT NULL DEFAULT 'bekliyor', -- bekliyor | kabul | red | suresi_doldu | iptal | doldu
+  decided_at REAL,
+  note TEXT
+);
+CREATE INDEX IF NOT EXISTS shift_transfers_to ON shift_transfers(to_courier, state);
+CREATE INDEX IF NOT EXISTS shift_transfers_from ON shift_transfers(from_courier, state);
+CREATE INDEX IF NOT EXISTS shift_transfers_slot ON shift_transfers(slot, state);
+
+CREATE TABLE IF NOT EXISTS shift_pool (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slot INTEGER NOT NULL,
+  from_courier INTEGER NOT NULL,
+  at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS shift_pool_at ON shift_pool(at);

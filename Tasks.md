@@ -200,3 +200,7 @@
 - [x] **P1-E klavye kısayolları + panel host yönlendirmesi** (v253): `/`, `g`+harf, `Esc`; `panel.*` → `/admin` 302; `docs/Yonetim-Paneli.md`.
 - [ ] **P1-E-2 `panel.` DNS + route**: `AAAA panel 100::` (proxied) + Worker route `panel.packonexpress.com/*` → `kurye-proxy` (yayın adımında).
 - [x] **P1-F Sistem/Profil/Bakım düzeni** (v257): tarife 2 kolon, form 34 px, yönetici kartları tema, `.g` butonları, Bilgi satır genişliği.
+
+### Vardiya (yeni — 30.11.2026)
+- [x] **V1a şema + domain** : `shift_hours/shift_slots/shift_picks/shift_transfers/shift_pool`; `src/vardiya.ts` (TR zaman, hafta, çalışma saatleri, gece penceresi, hücre üretimi) · `src/vardiyaatama.ts` (slot CRUD, atomik `INSERT…SELECT` seçim, bırak/havuz, gün/hafta kopya, yayın) · `src/vardiyaaktarim.ts` (teklif/karar, durum, hafta devri) · `db.ts` tohumları (`vardiya_aktif=0`).
+- [ ] **V1b API** · **V2 panel Vardiyalar** · **V3 `/vardiya`** · **V4 yumuşak blok + cron** · **V5 e2e + doc**
