@@ -1483,6 +1483,21 @@ def senaryo_on_yuz(api: Api) -> None:
          and "adm-refresh" in admin_js and "adm-logout" in admin_js)
     with urllib.request.urlopen(f"{api.base}/admin", timeout=30) as y:
         admin_html = y.read().decode()
+    T.ok("panel: klavye kısayolları", "bindKeys" in admin_js and "KISAYOL" in admin_js)
+    # panel.<alan> kökü /admin'e yönlenir (Host başlığı ile)
+    class _YonlendirmeYok(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    try:
+        _r = urllib.request.build_opener(_YonlendirmeYok).open(
+            urllib.request.Request(f"{api.base}/", headers={"Host": "panel.packonexpress.com"}), timeout=20)
+        _kod = _r.status
+    except urllib.error.HTTPError as _e:
+        _kod = _e.code
+    except Exception as _e:  # noqa: BLE001
+        _kod = str(_e)
+    T.esit("panel host → /admin yönlendirme", 302, _kod)
+
     T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
          "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html
          and "adm.css" in admin_html)

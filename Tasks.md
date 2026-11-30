@@ -197,4 +197,5 @@
 - [x] **P1-B tablolar** (v247): Kuryeler/Restoranlar/Ödemeler masaüstünde **tablo** (mobilde kart kalır), sıralama + toplu seçim + satır içi hızlı işlem (☎ / Düzenle / Pasifleştir).
 - [x] **P1-C Saha 3 kolon** (v251): Geciken / Havuzda bekleyen / Kurye durumu yan yana (geniş ekran), satıra tıkla → sağ **drawer** sipariş kartı.
 - [x] **P1-D Raporlar** (v252): tarih aralığı + bölge grafiği + kurye tablosu + **CSV dışa aktarma**.
-- [ ] **P1-E** `panel.packonexpress.com` alias (opsiyonel) + klavye kısayolları (`/`, `g s`, `g k`, `Esc`).
+- [x] **P1-E klavye kısayolları + panel host yönlendirmesi** (v253): `/`, `g`+harf, `Esc`; `panel.*` → `/admin` 302; `docs/Yonetim-Paneli.md`.
+- [ ] **P1-E-2 `panel.` DNS + route**: `AAAA panel 100::` (proxied) + Worker route `panel.packonexpress.com/*` → `kurye-proxy` (yayın adımında).

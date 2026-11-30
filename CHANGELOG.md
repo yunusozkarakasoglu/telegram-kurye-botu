@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v253 — 30.11.2026 (Yönetim Paneli · P1-E: kısayollar + panel host)
+- **Klavye kısayolları**: `/` arama · `g` + `s/k/r/o/m/v/y/b/i/p` sayfa geçişi (Saha, Kuryeler, Restoranlar, Ödemeler, Mesaj, Raporlar, Sistem, Bakım, Bilgi, Profil) · `Esc` çekmece/sheet kapat.
+- **`panel.<alan>` host'u**: `panel.*` üzerinden gelen `/`, `/index.html`, `/app` istekleri **302 → `/admin`** (Mini App kapalı, panel açık). Yerel doğrulama: `Host: panel.packonexpress.com` → 302.
+- **`docs/Yonetim-Paneli.md`**: panel mimarisi, giriş/token modeli, kabuk, kısayollar, dosya haritası ve `panel.` etkinleştirme adımları (DNS + Worker route → yayın adımında).
+- **Test**: e2e **375/375** (+2: kısayol varlığı, panel host yönlendirmesi) · cron **15/15** · tutarlılık temiz · `tsc` temiz · sürüm `v253`.
+
 ## v252 — 30.11.2026 (Yönetim Paneli · P1-D: Raporlar)
 - **Aralık seçici**: `Bugün · Bu hafta · Bu ay · Tümü · Aralık (tarih aralığı)` — TR gün sınırları (`03:00 UTC = 00:00 TR`), hafta **Pazartesi** başlar.
 - **`GET /api/yonetim/rapor`** artık `range=today|week|month|all|custom` + `from`/`to` kabul ediyor; yanıt **`ozet`** (paket · teslim · iptal · km · hakediş · ödenen · ödenmeyen), **`bolgeler`** (adet/km/tutar), kurye satırında **km + hakediş** eklendi. `date` parametresi geriye dönük uyumlu.

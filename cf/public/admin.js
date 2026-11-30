@@ -2127,8 +2127,46 @@
       else document.body.classList.toggle('p-collapsed');
     };
     if (scrim) scrim.onclick = function () { document.body.classList.remove('p-open'); };
+    bindKeys();
+  }
+
+  /* Klavye: / arama · g+s/k/r/o/m/s/b , g+a/s/p/b/i · Esc kapat */
+  var KISAYOL = {
+    s: 'saha', k: 'kuryeler', r: 'restoranlar', o: 'odemeler',
+    m: 'mesaj', v: 'rapor', y: 'ayarlar', b: 'bakim', i: 'bilgi', p: 'profil'
+  };
+  function bindKeys() {
+    var bekliyor = false, zaman = null;
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') document.body.classList.remove('p-open');
+      var t = e.target || {};
+      var yaziyor = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable;
+      if (e.key === 'Escape') {
+        document.body.classList.remove('p-open');
+        if (window.UI && UI.sheetOpen && UI.sheetOpen()) UI.closeSheet();
+        return;
+      }
+      if (yaziyor || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        var a = document.getElementById('adm-search');
+        if (a) { a.focus(); a.select(); }
+        return;
+      }
+      if (e.key === 'g' || e.key === 'G') {
+        bekliyor = true;
+        clearTimeout(zaman);
+        zaman = setTimeout(function () { bekliyor = false; }, 1200);
+        return;
+      }
+      if (!bekliyor) return;
+      var hedef = KISAYOL[e.key.toLowerCase()];
+      bekliyor = false;
+      clearTimeout(zaman);
+      if (hedef) {
+        S.tab = hedef;
+        document.body.classList.remove('p-open');
+        render();
+      }
     });
   }
 

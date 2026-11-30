@@ -77,6 +77,11 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
     const d1 = (env.DB as any).withSession ? (env.DB as any).withSession("first-primary") : env.DB;
     return handleApi(request, { ...env, DB: d1 });
   }
+  // panel.<alan> → yönetici paneli: kök adres /admin'e gider (Mini App kapalı)
+  const panelHost = /^panel\./i.test(url.hostname);
+  if (panelHost && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/app" || url.pathname === "/app/")) {
+    return Response.redirect(new URL("/admin", url).toString(), 302);
+  }
   if (["/app", "/app/"].includes(url.pathname) && env.ASSETS) {
     const asset = await env.ASSETS.fetch(new Request(new URL("/?v=9", url), request));
     const headers = new Headers(asset.headers);
