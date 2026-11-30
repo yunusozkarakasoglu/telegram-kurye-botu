@@ -768,22 +768,30 @@
           kart(s.paket, 'Bugün paket') + kart(s.teslim, 'Teslim') +
           kart(s.iptal, 'İptal') + kart(money(s.hakedis_tl), 'Bugün hakediş') +
         '</div>' +
-        '<div class="sh-title"><h3>GECİKEN <span>(' + (d.geciken || []).length + ')</span></h3></div>' +
-        '<div class="slist">' + (gecikenSatir || '<div class="empty">Geciken paket yok 🎉</div>') + '</div>' +
-        '<div class="sh-title"><h3>HAVUZDA BEKLEYEN <span>(' + s.havuzda + ')</span></h3></div>' +
-        '<div class="slist">' + (havuzSatir || '<div class="empty">Havuz boş</div>') + '</div>' +
-        '<div class="sh-title"><h3>KURYE DURUMU <span>(' + (d.kuryeler || []).length + ')</span></h3></div>' +
-        '<div class="slist">' + (kuryeSatir || '<div class="empty">Kurye yok</div>') + '</div>'
+        '<div class="saha-cols">' +
+          '<div class="saha-col">' +
+            '<div class="sh-title"><h3>GECİKEN <span>(' + (d.geciken || []).length + ')</span></h3></div>' +
+            '<div class="slist">' + (gecikenSatir || '<div class="empty">Geciken paket yok 🎉</div>') + '</div>' +
+          '</div>' +
+          '<div class="saha-col">' +
+            '<div class="sh-title"><h3>HAVUZDA BEKLEYEN <span>(' + s.havuzda + ')</span></h3></div>' +
+            '<div class="slist">' + (havuzSatir || '<div class="empty">Havuz boş</div>') + '</div>' +
+          '</div>' +
+          '<div class="saha-col">' +
+            '<div class="sh-title"><h3>KURYE DURUMU <span>(' + (d.kuryeler || []).length + ')</span></h3></div>' +
+            '<div class="slist">' + (kuryeSatir || '<div class="empty">Kurye yok</div>') + '</div>' +
+          '</div>' +
+        '</div>'
       );
 
       var rf = document.getElementById('sh-ref');
       if (rf) rf.onclick = function () { viewCanliSaha(); UI.toast('Güncellendi', 'success'); };
       Array.prototype.forEach.call(document.querySelectorAll('#saha-body [data-pkg]'), function (row) {
         row.onclick = function () {
-          API.yonetim('siparisler', { from: null, to: null }).then(function (r) {
-            var p = (r.items || []).find(function (x) { return String(x.id) === row.getAttribute('data-pkg'); });
-            if (p) siparisSheet(p);
-          }).catch(showError);
+          API.yonetim('siparis', { id: row.getAttribute('data-pkg') }).then(function (r) {
+            if (r && r.item) siparisSheet(r.item);
+            else UI.toast('Sipariş bulunamadı', 'error');
+          }).catch(function (e) { UI.toast(e.message || 'Sipariş açılamadı', 'error'); });
         };
       });
     }).catch(showError);

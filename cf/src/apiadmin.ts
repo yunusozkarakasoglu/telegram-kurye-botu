@@ -1030,6 +1030,15 @@ export async function adminRoutes(
     });
   }
 
+  if (path === "/yonetim/siparis" && method === "GET") {
+    const id = Number(url.searchParams.get("id") || 0);
+    if (!id) return fail("id gerekli", 400);
+    const rows = await bot.packages("p.id=?", [id]);
+    if (!rows.length) return fail("Sipariş bulunamadı", 404);
+    const states = await statesFor(bot, rows);
+    return json({ item: pkgDto(rows[0], states[0]) });
+  }
+
   if (path === "/yonetim/rapor" && method === "GET") {
     const dateParam = url.searchParams.get("date") || "";
     let start: number;

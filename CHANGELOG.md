@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v251 — 30.11.2026 (Yönetim Paneli · P1-C: Saha 3 kolon + sağ drawer)
+- **Saha** geniş ekranda **3 kolon**: `Geciken · Havuzda bekleyen · Kurye durumu`; her kolon kenarlıklı, kendi içinde kaydırmalı (`max-height:56vh`). 1100 px altında tek kolona döner.
+- **Satıra tıkla → sağ drawer**: sipariş kartı masaüstünde sağdan açılan panel (440 px, tam yükseklik); mobilde alt sheet aynı kaldı.
+- **Yeni uç** `GET /api/yonetim/siparis?id=` → tek paket DTO (kart bug'ı düzeldi: eski kod yalnız *bugünün* listesinde arıyordu, geçmiş paketler açılmıyordu).
+- **Sheet/drawer teması**: butonlar, bölge çipi (`Uskudar`), alan etiketleri ve “Çıkış” koyu palete alındı; `--on` koyu metin (dolu çiplerde okunur).
+- **Test**: e2e **365/365** (2 yeni: tek sipariş ucu + yetki) · cron **15/15** · tutarlılık temiz · `tsc` temiz · sürüm `v251`.
+
 ## v247 — 30.11.2026 (Yönetim Paneli · P1-B: masaüstü tablolar + toplu işlem + CSV)
 - **Kuryeler** ve **Restoranlar** masaüstünde **tablo** (mobilde kart görünümü korunur, `d-desk`/`d-mob` + 900 px eşiği): sıralanabilir başlıklar (▲▼), durum/haplı rozetler, satır içi işlem (Düzenle · Aktif/Pasif · Paketler · ☎).
 - **Toplu işlem**: satır seçimi + `Tümünü seç` → `N seçili` çubuğu → tek onayla Aktif/Pasif (her hesap için `POST /yonetim/hesap`).

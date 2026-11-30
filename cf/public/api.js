@@ -480,6 +480,7 @@
       if (what === 'bolge') return req('POST', '/api/yonetim/bolge', arg || {});
       if (what === 'bolgeSirala') return req('POST', '/api/yonetim/bolge-sirala', arg || {});
       if (what === 'sontalepler') return req('GET', '/api/yonetim/sontalepler');
+      if (what === 'siparis') return req('GET', '/api/yonetim/siparis?id=' + encodeURIComponent((arg || {}).id || ''));
       if (what === 'siparisler') {
         var q = [];
         if (arg && arg.date) q.push('date=' + encodeURIComponent(arg.date));

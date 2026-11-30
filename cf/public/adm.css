@@ -17,7 +17,7 @@ body.adm2{
   /* styles.css token'larını tema paletine bağla (mevcut görünümler uyumlu kalsın) */
   --bg:var(--p-bg); --card:var(--p-card); --el:var(--p-card); --el2:var(--p-bg);
   --tx:var(--p-tx); --t2:var(--p-t2); --ln:var(--p-line2);
-  --ac:var(--p-acb); --on:var(--p-tx);
+  --ac:var(--p-acb); --on:#101312;
   --ok:var(--p-ac); --okb:#1e2a22; --er:var(--p-red); --erb:var(--p-redb);
   --wr:var(--p-amber); --wrb:#2b2718;
   --sh:none;
@@ -295,3 +295,47 @@ body.adm2 .acard{border-radius:8px;box-shadow:none;background:var(--p-card)}
 /* Ödemeler: toplu işaretleme butonu (tema) */
 body.adm2 .filters button.odok{background:var(--p-acb);border:1px solid var(--p-acl);color:var(--p-ac)}
 body.adm2 #adm-body .filters button.p,body.adm2 .filters button.#{color:var(--p-tx)}
+
+/* ---------- Saha: geniş ekranda 3 kolon + kaydırmalı listeler ---------- */
+body.adm2 .saha-cols{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:1100px){
+  body.adm2 .saha-cols{grid-template-columns:1.05fr 1.05fr .9fr;align-items:start}
+  body.adm2 .saha-col .slist{max-height:56vh;overflow:auto;padding-right:2px}
+}
+body.adm2 .saha-col{border:1px solid var(--p-line2);border-radius:8px;background:transparent;padding:8px}
+body.adm2 .saha-col .sh-title{margin:0 0 6px}
+body.adm2 .saha-col .srow + .srow{margin-top:6px}
+
+/* ---------- Masaüstünde sayfa/sheet → sağ drawer ---------- */
+@media (min-width:901px){
+  body.adm2 .ov{justify-content:flex-end;align-items:stretch;padding:0}
+  body.adm2 .sh{
+    max-width:440px;height:100vh;max-height:100vh;border-radius:0;
+    border-left:1px solid var(--p-line2);padding:14px 16px 16px;box-shadow:-18px 0 40px rgba(0,0,0,.35)
+  }
+  body.adm2 .sh h2{font-size:16px;font-weight:500}
+}
+
+/* ---------- sheet (sağ drawer) içi tema ---------- */
+body.adm2 .sh{background:var(--p-card);color:var(--p-tx)}
+body.adm2 .sh button{
+  background:var(--p-line);border:1px solid #2f353a;color:var(--p-tx);
+  border-radius:6px;min-height:34px;font-size:13px;font-weight:400
+}
+body.adm2 .sh button.p{background:var(--p-acb);border-color:var(--p-acl);color:var(--p-tx)}
+body.adm2 .sh button.d,body.adm2 .sh .pk-ft .pkexit{background:var(--p-redb);border-color:var(--p-redl);color:#f0c9c9}
+body.adm2 .sh .pk-hd b{font-size:15px;font-weight:500;text-transform:none}
+body.adm2 .sh .lb{font-size:11px;font-weight:500;padding:2px 9px}
+body.adm2 .sh .lb.r{background:var(--p-acb);color:var(--p-ac);border:1px solid var(--p-acl)}
+body.adm2 .sh .lb.b{background:#1d252c;color:var(--p-blue);border:1px solid #2b3742}
+body.adm2 .sh .pk-fields dt{color:var(--p-t2);font-size:12px}
+body.adm2 .sh .pk-fields dd{font-size:13px;font-weight:400}
+body.adm2 .sh .pk-title{font-size:11px;letter-spacing:.6px;color:var(--p-t3)}
+body.adm2 .sh input,body.adm2 .sh select,body.adm2 .sh textarea{
+  background:#121416;border:1px solid var(--p-line2);border-radius:6px;color:var(--p-tx);
+  height:34px;font-size:13px;padding:0 9px
+}
+body.adm2 .sh textarea{height:auto;padding:8px 9px}
+body.adm2 .sh .seg button{background:var(--p-in);border:1px solid var(--p-line2)}
+body.adm2 .sh .seg button.on{background:var(--p-acb);border-color:var(--p-acl);color:var(--p-tx)}
+body.adm2 button.p{color:var(--p-tx)}

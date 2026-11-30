@@ -1130,6 +1130,14 @@ def senaryo_saha(api: Api, o: dict[str, Oturum]) -> None:
             or (g.get("tur") == "kurye" and int(g.get("dk") or 0) < esik["kurye_dk"])]
     T.esit("geciken listesi eşik kuralına uyuyor", [], asan[:3])
 
+    # Tek sipariş ucu (panel: saha satırı → sağ drawer)
+    ilk = (sh.get("geciken") or sh.get("havuz") or [])
+    if ilk:
+        tek = api.cagir("GET", f"/api/yonetim/siparis?id={ilk[0]['id']}", token=admin.token)
+        it = tek.get("item") or {}
+        T.ok("tek sipariş ucu: kart alanları", bool(it.get("id")) and bool(it.get("status")), str(it.get("status")))
+        T.esit("tek sipariş: id eşleşiyor", ilk[0]["id"], it.get("id"))
+
     gs = api.cagir("GET", "/api/yonetim/gun-sonu", token=admin.token)
     oo = gs.get("ozet") or {}
     for alan in ("paket", "teslim", "iptal", "km", "hakedis_tl", "odenen_tl", "odenmeyen_tl"):
@@ -1171,7 +1179,8 @@ def senaryo_saha(api: Api, o: dict[str, Oturum]) -> None:
     yasak_bilgi = api.cagir("GET", "/api/yonetim/bilgi", token=rest.token, bekle_hata=True)
     T.esit("bilgi yetkisiz → 403", 403, yasak_bilgi.get("_status"))
 
-    for yol, kim in (("/api/yonetim/saha", rest), ("/api/yonetim/gun-sonu", k1), ("/api/yonetim/kota", k1)):
+    for yol, kim in (("/api/yonetim/saha", rest), ("/api/yonetim/gun-sonu", k1), ("/api/yonetim/kota", k1),
+                     ("/api/yonetim/siparis?id=1", k1)):
         r = api.cagir("GET", yol, token=kim.token, bekle_hata=True)
         T.esit(f"{yol} yetkisiz → 403", 403, r.get("_status"))
 
