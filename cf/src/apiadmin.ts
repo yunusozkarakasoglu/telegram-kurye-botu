@@ -1040,38 +1040,68 @@ export async function adminRoutes(
   }
 
   if (path === "/yonetim/rapor" && method === "GET") {
-    const dateParam = url.searchParams.get("date") || "";
-    let start: number;
-    let end: number;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
-      start = Math.floor(Date.parse(dateParam + "T00:00:00+03:00") / 1000);
-    } else {
-      const n = bot.now();
-      start = Math.floor((n + 3 * 3600) / 86400) * 86400 - 3 * 3600;
-    }
-    end = start + 86400;
+    // Aralık: range=today|week|month|all|custom · custom için from/to (YYYY-MM-DD, TR günü)
+    const aralik = raporAraligi(bot.now(), url.searchParams.get("range") || "",
+      url.searchParams.get("from") || "", url.searchParams.get("to") || "", url.searchParams.get("date") || "");
+    const { start, end } = aralik;
+
     const activeRest = await bot.db.first<{ n: number }>("SELECT count(*) AS n FROM accounts WHERE role='restoran' AND active=1 AND deleted=0");
     const working = await bot.db.first<{ n: number }>(
       "SELECT count(DISTINCT courier) AS n FROM packages WHERE courier IS NOT NULL AND accepted_at>=? AND accepted_at<?", start, end);
     const pkgs = await bot.db.first<{ n: number }>(
       "SELECT count(*) AS n FROM packages p JOIN batches b ON b.id=p.batch WHERE b.created_at>=? AND b.created_at<?", start, end);
+
+    const ozet = await bot.db.first<any>(
+      `SELECT
+         (SELECT count(*) FROM packages p JOIN batches b ON b.id=p.batch WHERE b.created_at>=? AND b.created_at<?) AS paket,
+         (SELECT count(*) FROM packages WHERE delivered_at>=? AND delivered_at<?) AS teslim,
+         (SELECT count(*) FROM packages WHERE cancelled_at>=? AND cancelled_at<?) AS iptal,
+         (SELECT coalesce(sum(distance_km),0) FROM packages WHERE delivered_at>=? AND delivered_at<?) AS km,
+         (SELECT coalesce(sum(courier_fee),0) FROM packages WHERE delivered_at>=? AND delivered_at<?) AS hakedis_tl,
+         (SELECT coalesce(sum(courier_fee),0) FROM packages WHERE delivered_at>=? AND delivered_at<? AND payment_received=1) AS odenen_tl,
+         (SELECT coalesce(sum(courier_fee),0) FROM packages WHERE delivered_at>=? AND delivered_at<?
+            AND (payment_received IS NULL OR payment_received=0)) AS odenmeyen_tl`,
+      start, end, start, end, start, end, start, end, start, end, start, end, start, end);
+
+    const bolgeler = await bot.db.all<any>(
+      `SELECT coalesce(nullif(p.region,''),'—') AS bolge, count(*) AS adet,
+              coalesce(sum(p.courier_fee),0) AS tl, coalesce(sum(p.distance_km),0) AS km
+       FROM packages p JOIN batches b ON b.id=p.batch
+       WHERE p.delivered_at>=? AND p.delivered_at<? GROUP BY bolge ORDER BY adet DESC`, start, end);
+
     const couriers = await bot.db.all<any>(
       `SELECT c.id, c.name,
          (SELECT min(p.accepted_at) FROM packages p WHERE p.courier=c.id AND p.accepted_at>=? AND p.accepted_at<?) AS giris,
          (SELECT max(coalesce(p.delivered_at,p.cancelled_at)) FROM packages p WHERE p.courier=c.id AND p.accepted_at>=? AND p.accepted_at<?) AS cikis,
          (SELECT count(*) FROM packages p WHERE p.courier=c.id AND p.delivered_at>=? AND p.delivered_at<?) AS delivered,
-         (SELECT count(*) FROM packages p WHERE p.courier=c.id AND p.accepted_at>=? AND p.accepted_at<?) AS accepted
-       FROM accounts c WHERE c.role='kurye' AND c.deleted=0 ORDER BY delivered DESC, c.name`, start, end, start, end, start, end, start, end);
+         (SELECT count(*) FROM packages p WHERE p.courier=c.id AND p.accepted_at>=? AND p.accepted_at<?) AS accepted,
+         (SELECT coalesce(sum(p.distance_km),0) FROM packages p WHERE p.courier=c.id AND p.delivered_at>=? AND p.delivered_at<?) AS km,
+         (SELECT coalesce(sum(p.courier_fee),0) FROM packages p WHERE p.courier=c.id AND p.delivered_at>=? AND p.delivered_at<?) AS tl
+       FROM accounts c WHERE c.role='kurye' AND c.deleted=0 ORDER BY delivered DESC, c.name`,
+      start, end, start, end, start, end, start, end, start, end, start, end);
+
     const restaurants = await bot.db.all<any>(
       `SELECT a.id, a.name,
          (SELECT count(*) FROM packages p JOIN batches b ON b.id=p.batch WHERE b.owner=a.id AND b.created_at>=? AND b.created_at<?) AS created,
          (SELECT coalesce(sum(p.courier_fee),0) FROM packages p JOIN batches b ON b.id=p.batch
             WHERE b.owner=a.id AND p.delivered_at>=? AND p.delivered_at<?) AS fee
        FROM accounts a WHERE a.role='restoran' AND a.deleted=0 ORDER BY created DESC, a.name`, start, end, start, end);
+
     return json({
       date: new Date(start * 1000 + 3 * 3600 * 1000).toISOString().slice(0, 10),
+      aralik: { from: aralik.from, to: aralik.to, gun: aralik.gun, range: aralik.range },
       genel: { active_restaurants: activeRest?.n ?? 0, working_couriers: working?.n ?? 0, packages: pkgs?.n ?? 0 },
-      couriers: couriers.map((c) => ({ name: c.name, giris: c.giris || null, cikis: c.cikis || null, delivered: c.delivered || 0, accepted: c.accepted || 0 })),
+      ozet: {
+        paket: Number(ozet?.paket ?? 0), teslim: Number(ozet?.teslim ?? 0), iptal: Number(ozet?.iptal ?? 0),
+        km: Math.round(Number(ozet?.km ?? 0)), hakedis_tl: Math.round(Number(ozet?.hakedis_tl ?? 0)),
+        odenen_tl: Math.round(Number(ozet?.odenen_tl ?? 0)), odenmeyen_tl: Math.round(Number(ozet?.odenmeyen_tl ?? 0)),
+      },
+      bolgeler: bolgeler.map((b) => ({ bolge: b.bolge, adet: b.adet, tl: Math.round(b.tl || 0), km: Math.round(b.km || 0) })),
+      couriers: couriers.map((c) => ({
+        name: c.name, giris: c.giris || null, cikis: c.cikis || null,
+        delivered: c.delivered || 0, accepted: c.accepted || 0,
+        km: Math.round(c.km || 0), fee_tl: Math.round(c.tl || 0),
+      })),
       restaurants: restaurants.map((r) => ({ name: r.name, packages: r.created || 0, fee_tl: r.fee || 0 })),
     });
   }
@@ -1136,4 +1166,37 @@ async function gunSonuVerisi(bot: Bot, dateParam: string) {
     })),
     bolgeler: bolgeler.map((b) => ({ ad: b.ad, adet: Number(b.adet || 0) })),
   };
+}
+
+/** Rapor aralığı — TR gün sınırları (03:00 UTC = 00:00 TR). */
+function raporAraligi(now: number, range: string, from: string, to: string, date: string) {
+  const trGun = (t: number) => Math.floor((t + 3 * 3600) / 86400) * 86400 - 3 * 3600;
+  const gunIso = (t: number) => new Date((t + 3 * 3600) * 1000).toISOString().slice(0, 10);
+  const isoGun = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? Math.floor(Date.parse(s + "T00:00:00+03:00") / 1000) : 0);
+
+  let mod = range || (date ? "custom" : "today");
+  let start = trGun(now);
+  let end = start + 86400;
+
+  if (mod === "custom" && date) { start = isoGun(date); end = start + 86400; }
+  else if (mod === "custom" && from) {
+    start = isoGun(from);
+    end = (to ? isoGun(to) : isoGun(from)) + 86400;
+  } else if (mod === "week") {
+    const gun = Math.floor((now + 3 * 3600) / 86400);
+    const haftaGunu = (gun + 4) % 7;              // 0 = Pazartesi
+    start = (gun - haftaGunu) * 86400 - 3 * 3600;
+    end = start + 7 * 86400;
+  } else if (mod === "month") {
+    const d = new Date((now + 3 * 3600) * 1000);
+    start = Math.floor(Date.parse(d.toISOString().slice(0, 7) + "-01T00:00:00+03:00") / 1000);
+    end = Math.floor(Date.parse(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString()) / 1000) + 3 * 3600;
+  } else if (mod === "all") {
+    start = 0; end = trGun(now) + 86400;
+  } else {
+    mod = "today";
+  }
+  if (end <= start) end = start + 86400;
+  const gun = Math.max(1, Math.round((end - start) / 86400));
+  return { start, end, gun, range: mod, from: gunIso(start), to: gunIso(end - 1) };
 }

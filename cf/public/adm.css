@@ -339,3 +339,16 @@ body.adm2 .sh textarea{height:auto;padding:8px 9px}
 body.adm2 .sh .seg button{background:var(--p-in);border:1px solid var(--p-line2)}
 body.adm2 .sh .seg button.on{background:var(--p-acb);border-color:var(--p-acl);color:var(--p-tx)}
 body.adm2 button.p{color:var(--p-tx)}
+
+/* ---------- Raporlar: bölge çubuk grafiği ---------- */
+body.adm2 .bgraph{display:flex;flex-direction:column;gap:7px;padding:4px 2px}
+body.adm2 .brow2{display:grid;grid-template-columns:150px 1fr 130px;gap:10px;align-items:center;font-size:12px}
+body.adm2 .brow2 .bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--p-tx)}
+body.adm2 .brow2 .bbar{height:8px;background:var(--p-line);border-radius:99px;overflow:hidden}
+body.adm2 .brow2 .bbar i{display:block;height:100%;background:#3c4a40;border-radius:99px}
+body.adm2 .brow2 .bbar i.top{background:var(--p-ac)}
+body.adm2 .brow2 .bval{text-align:right;color:var(--p-t2);font-variant-numeric:tabular-nums}
+@media (max-width:700px){
+  body.adm2 .brow2{grid-template-columns:104px 1fr;gap:8px}
+  body.adm2 .brow2 .bval{grid-column:1/-1;text-align:left;font-size:11px}
+}

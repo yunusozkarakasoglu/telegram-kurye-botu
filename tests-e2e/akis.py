@@ -1130,6 +1130,18 @@ def senaryo_saha(api: Api, o: dict[str, Oturum]) -> None:
             or (g.get("tur") == "kurye" and int(g.get("dk") or 0) < esik["kurye_dk"])]
     T.esit("geciken listesi eşik kuralına uyuyor", [], asan[:3])
 
+    # Rapor aralıkları (P1-D)
+    for rg, gun_alt, gun_ust in (("today", 1, 1), ("week", 7, 7), ("month", 28, 31)):
+        rp = api.cagir("GET", f"/api/yonetim/rapor?range={rg}", token=admin.token)
+        ar = rp.get("aralik") or {}
+        T.esit(f"rapor {rg}: gün sayısı", True, gun_alt <= int(ar.get("gun") or 0) <= gun_ust)
+        T.ok(f"rapor {rg}: özet + bölgeler", isinstance((rp.get("ozet") or {}).get("paket"), int)
+             and isinstance(rp.get("bolgeler"), list), str(ar))
+    rp_c = api.cagir("GET", "/api/yonetim/rapor?range=custom&from=2026-01-01&to=2026-01-05", token=admin.token)
+    T.esit("rapor custom: 5 gün", 5, int((rp_c.get("aralik") or {}).get("gun") or 0))
+    rp_a = api.cagir("GET", "/api/yonetim/rapor?range=all", token=admin.token)
+    T.ok("rapor all: toplam paket > 0", int((rp_a.get("ozet") or {}).get("paket") or 0) > 0)
+
     # Tek sipariş ucu (panel: saha satırı → sağ drawer)
     ilk = (sh.get("geciken") or sh.get("havuz") or [])
     if ilk:

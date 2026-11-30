@@ -1790,44 +1790,115 @@
   }
 
   function viewRapor() {
-    head('Raporlar', 'Genel · Kurye · Restoran');
+    head('Raporlar', 'Aralık · bölge · kurye · restoran');
     var tab = S.raporTab || 'genel';
-    var date = S.raporDate || '';
-    function seg() {
-      return '<div class="seg three">' + [['genel', 'Genel'], ['kurye', 'Kurye'], ['restoran', 'Restoran']].map(function (t) {
-        return '<button data-rt="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
-      }).join('') + '</div>' +
-        '<div class="filters" style="margin-top:8px"><label class="note">Tarih</label><input type="date" id="rdate" value="' + esc(date) + '"></div>';
+    var range = S.raporRange || 'today';
+    var from = S.raporFrom || '';
+    var to = S.raporTo || '';
+    var ARALIK = [['today', 'Bugün'], ['week', 'Bu hafta'], ['month', 'Bu ay'], ['all', 'Tümü'], ['custom', 'Aralık']];
+
+    function aralikBar() {
+      var h = '<div class="p-tabs">' + ARALIK.map(function (a) {
+        return '<button data-rr="' + a[0] + '" class="' + (range === a[0] ? 'on' : '') + '">' + a[1] + '</button>';
+      }).join('') + '</div>';
+      if (range === 'custom') {
+        h += '<div class="filters"><label class="note">Başlangıç</label><input type="date" id="rfrom" value="' + esc(from) + '">' +
+          '<label class="note">Bitiş</label><input type="date" id="rto" value="' + esc(to) + '">' +
+          '<button class="p-btn pri" id="ruygula">Uygula</button></div>';
+      }
+      return h;
     }
-    API.yonetim('rapor', { date: date }).then(function (d) {
-      date = d.date || date;
+
+    function kpiSatiri(o) {
+      return '<div class="kpis k4">' +
+        kpi('Paket', o.paket) + kpi('Teslim', o.teslim) + kpi('İptal', o.iptal) + kpi('Toplam km', o.km) +
+        '</div><div class="kpis k3" style="margin-top:8px">' +
+        kpi('Hakediş', money(o.hakedis_tl)) + kpi('Ödenen', money(o.odenen_tl)) + kpi('Ödenmeyen', money(o.odenmeyen_tl)) +
+        '</div>';
+    }
+
+    function bolgeGrafik(list) {
+      if (!list.length) return '<div class="empty">Bu aralıkta teslim edilmiş paket yok</div>';
+      var max = list.reduce(function (m, x) { return Math.max(m, x.adet || 0); }, 1);
+      return '<div class="bgraph">' + list.slice(0, 12).map(function (x, i) {
+        var yuzde = Math.round(((x.adet || 0) / max) * 100);
+        return '<div class="brow2"><span class="bname">' + (i + 1) + '. ' + esc(x.bolge) + '</span>' +
+          '<span class="bbar"><i class="' + (i === 0 ? 'top' : '') + '" style="width:' + yuzde + '%"></i></span>' +
+          '<span class="bval">' + (x.adet || 0) + ' · ' + money(x.tl || 0) + '</span></div>';
+      }).join('') + '</div>';
+    }
+
+    API.yonetim('rapor', { range: range, from: from, to: to }).then(function (d) {
+      var o = d.ozet || {};
       var body = '';
       if (tab === 'genel') {
-        body = '<div class="kpis k3">' +
-          kpi('Aktif restoran', d.genel.active_restaurants) +
-          kpi('Çalışan kurye', d.genel.working_couriers) +
-          kpi('Paket', d.genel.packages) + '</div>';
+        body = kpiSatiri(o) +
+          '<div class="sh-title" style="margin-top:12px"><h3>BÖLGE DAĞILIMI</h3></div>' +
+          '<div class="card">' + bolgeGrafik(d.bolgeler || []) + '</div>';
       } else if (tab === 'kurye') {
-        var rows = (d.couriers || []).map(function (c) {
-          return '<tr><td>' + esc(c.name) + '</td><td>' + (c.giris ? dt(new Date(c.giris * 1000).toISOString()) : '—') +
-            '</td><td>' + (c.cikis ? dt(new Date(c.cikis * 1000).toISOString()) : '—') +
-            '</td><td class="num">' + (c.delivered || 0) + '</td></tr>';
-        }).join('');
-        body = '<table class="tbl"><thead><tr><th>Kurye</th><th>Giriş</th><th>Çıkış</th><th class="num">Atılan paket</th></tr></thead>' +
-          '<tbody>' + (rows || '<tr><td colspan="4">Kayıt yok</td></tr>') + '</tbody></table>';
+        var kr = (d.couriers || []).filter(function (c) { return (c.accepted || 0) > 0 || (c.delivered || 0) > 0; });
+        body = tbl(['<th>Kurye</th>', '<th>İlk kabul</th>', '<th>Son teslim</th>', '<th class="num">Kabul</th>',
+          '<th class="num">Teslim</th>', '<th class="num">Km</th>', '<th class="num">Hakediş</th>']) +
+          (kr.map(function (c) {
+            return '<tr><td><b>' + esc(c.name) + '</b></td>' +
+              '<td>' + (c.giris ? dt(new Date(c.giris * 1000).toISOString()) : '—') + '</td>' +
+              '<td>' + (c.cikis ? dt(new Date(c.cikis * 1000).toISOString()) : '—') + '</td>' +
+              '<td class="num">' + (c.accepted || 0) + '</td>' +
+              '<td class="num">' + (c.delivered || 0) + '</td>' +
+              '<td class="num">' + (c.km || 0) + '</td>' +
+              '<td class="num">' + money(c.fee_tl || 0) + '</td></tr>';
+          }).join('') || tblEmpty(7, 'Bu aralıkta kayıt yok')) + '</tbody></table></div>';
       } else {
-        var rws = (d.restaurants || []).map(function (r) {
-          return '<tr><td>' + esc(r.name) + '</td><td class="num">' + (r.packages || 0) + '</td>' +
-            '<td class="num">' + money(r.fee_tl || 0) + '</td></tr>';
-        }).join('');
-        body = '<table class="tbl"><thead><tr><th>Restoran</th><th class="num">Atılan paket</th><th class="num">Ödeme tutarı</th></tr></thead>' +
-          '<tbody>' + (rws || '<tr><td colspan="3">Kayıt yok</td></tr>') + '</tbody></table>';
+        var rs = (d.restaurants || []).filter(function (r) { return (r.packages || 0) > 0; });
+        body = tbl(['<th>Restoran</th>', '<th class="num">Paket</th>', '<th class="num">Ödeme tutarı</th>']) +
+          (rs.map(function (r) {
+            return '<tr><td><b>' + esc(r.name) + '</b></td><td class="num">' + (r.packages || 0) + '</td>' +
+              '<td class="num">' + money(r.fee_tl || 0) + '</td></tr>';
+          }).join('') || tblEmpty(3, 'Bu aralıkta paket yok')) + '</tbody></table></div>';
       }
-      panel(seg() + body);
+
+      panel(aralikBar() +
+        '<div class="note" style="margin:6px 0 10px">' +
+          esc((d.aralik || {}).from || '') + ' → ' + esc((d.aralik || {}).to || '') +
+          ' · ' + ((d.aralik || {}).gun || 1) + ' gün</div>' +
+        '<div class="p-tabs">' + [['genel', 'Genel'], ['kurye', 'Kurye'], ['restoran', 'Restoran']].map(function (t) {
+          return '<button data-rt="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
+        }).join('') +
+        '<span class="sp" style="flex:1"></span><button class="p-btn" id="r-csv">CSV indir</button></div>' +
+        body);
+
+      Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-rr]'), function (b) {
+        b.onclick = function () { S.raporRange = b.getAttribute('data-rr'); viewRapor(); };
+      });
       Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-rt]'), function (b) {
         b.onclick = function () { S.raporTab = b.getAttribute('data-rt'); viewRapor(); };
       });
-      $('rdate').onchange = function () { S.raporDate = $('rdate').value; viewRapor(); };
+      var uy = $('ruygula');
+      if (uy) uy.onclick = function () {
+        S.raporFrom = ($('rfrom') || {}).value || '';
+        S.raporTo = ($('rto') || {}).value || '';
+        if (!S.raporFrom) { UI.toast('Başlangıç tarihi seçin', 'error'); return; }
+        viewRapor();
+      };
+      var csvBtn = $('r-csv');
+      if (csvBtn) csvBtn.onclick = function () {
+        var ad = 'rapor-' + tab + '.csv';
+        if (tab === 'kurye') {
+          csvIndir(ad, [['Kurye', 'İlk kabul', 'Son teslim', 'Kabul', 'Teslim', 'Km', 'Hakediş (TL)']].concat((d.couriers || []).map(function (c) {
+            return [c.name, c.giris ? new Date(c.giris * 1000).toISOString().slice(0, 16).replace('T', ' ') : '',
+              c.cikis ? new Date(c.cikis * 1000).toISOString().slice(0, 16).replace('T', ' ') : '',
+              c.accepted || 0, c.delivered || 0, c.km || 0, c.fee_tl || 0];
+          })));
+        } else if (tab === 'restoran') {
+          csvIndir(ad, [['Restoran', 'Paket', 'Ödeme (TL)']].concat((d.restaurants || []).map(function (r) {
+            return [r.name, r.packages || 0, r.fee_tl || 0];
+          })));
+        } else {
+          csvIndir(ad, [['Bölge', 'Adet', 'Km', 'Tutar (TL)']].concat((d.bolgeler || []).map(function (b) {
+            return [b.bolge, b.adet || 0, b.km || 0, b.tl || 0];
+          })));
+        }
+      };
     }).catch(showError);
   }
 

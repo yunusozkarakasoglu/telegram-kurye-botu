@@ -488,7 +488,14 @@
         if (arg && arg.to) q.push('to=' + arg.to);
         return req('GET', '/api/yonetim/siparisler' + (q.length ? '?' + q.join('&') : ''));
       }
-      if (what === 'rapor') return req('GET', '/api/yonetim/rapor' + (arg && arg.date ? '?date=' + encodeURIComponent(arg.date) : ''));
+      if (what === 'rapor') {
+        var rq = [];
+        if (arg && arg.range) rq.push('range=' + encodeURIComponent(arg.range));
+        if (arg && arg.from) rq.push('from=' + encodeURIComponent(arg.from));
+        if (arg && arg.to) rq.push('to=' + encodeURIComponent(arg.to));
+        if (arg && arg.date) rq.push('date=' + encodeURIComponent(arg.date));
+        return req('GET', '/api/yonetim/rapor' + (rq.length ? '?' + rq.join('&') : ''));
+      }
       if (what === 'yedekler') return req('GET', '/api/yonetim/yedekler');
       if (what === 'yedekDurum') return req('GET', '/api/yonetim/yedek/durum');
       if (what === 'zamanaDon') return req('POST', '/api/yonetim/zaman/geri', arg || {});

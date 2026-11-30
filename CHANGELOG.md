@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v252 — 30.11.2026 (Yönetim Paneli · P1-D: Raporlar)
+- **Aralık seçici**: `Bugün · Bu hafta · Bu ay · Tümü · Aralık (tarih aralığı)` — TR gün sınırları (`03:00 UTC = 00:00 TR`), hafta **Pazartesi** başlar.
+- **`GET /api/yonetim/rapor`** artık `range=today|week|month|all|custom` + `from`/`to` kabul ediyor; yanıt **`ozet`** (paket · teslim · iptal · km · hakediş · ödenen · ödenmeyen), **`bolgeler`** (adet/km/tutar), kurye satırında **km + hakediş** eklendi. `date` parametresi geriye dönük uyumlu.
+- **Rapor ekranı (panel)**: 7 KPI şeridi, **bölge yatay çubuk grafiği** (1. sıra yeşil), **Genel/Kurye/Restoran** sekmeleri — kurye tablosu (ilk kabul · son teslim · kabul · teslim · km · hakediş), restoran tablosu; **CSV** (sekmeye göre).
+- **Test**: e2e **373/373** (+8: today/week/month/custom/all aralık ve özet kontrolleri) · cron **15/15** · tutarlılık temiz · `tsc` temiz · sürüm `v252`.
+
 ## v251 — 30.11.2026 (Yönetim Paneli · P1-C: Saha 3 kolon + sağ drawer)
 - **Saha** geniş ekranda **3 kolon**: `Geciken · Havuzda bekleyen · Kurye durumu`; her kolon kenarlıklı, kendi içinde kaydırmalı (`max-height:56vh`). 1100 px altında tek kolona döner.
 - **Satıra tıkla → sağ drawer**: sipariş kartı masaüstünde sağdan açılan panel (440 px, tam yükseklik); mobilde alt sheet aynı kaldı.
