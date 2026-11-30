@@ -7,6 +7,7 @@ import { RULE_DEFAULTS } from "./constants";
 import { validPhone } from "./util";
 import * as accept from "./accept";
 import * as apiCourier from "./apicourier";
+import { vardiyaAdminRoutes } from "./vardiyaapi";
 
 /** Yönetici uçları (Mini App yönetici paneli). Kurallar mevcut modüllerden çağrılır. */
 
@@ -51,6 +52,10 @@ export async function adminRoutes(
   const method = request.method.toUpperCase();
   if (!path.startsWith("/yonetim/")) return null;
   if (user.role !== "yonetici") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+
+  // ---------- vardiya (yönetici) ----------
+  const vardiyaYanit = await vardiyaAdminRoutes(request, bot, user, url);
+  if (vardiyaYanit) return vardiyaYanit;
 
   if (path === "/yonetim/ozet" && method === "GET") {
     const pool = await bot.db.first<{ n: number }>(

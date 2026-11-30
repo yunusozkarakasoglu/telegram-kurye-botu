@@ -6,6 +6,7 @@ import { topluOdeme } from "./odemeler";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
 export { json, fail } from "./apidto";
 import * as apiCourier from "./apicourier";
+import { vardiyaCourierRoutes } from "./vardiyaapi";
 import * as forms from "./forms";
 import * as acceptFlow from "./accept";
 import { dialNumber, validFullName, validPhone } from "./util";
@@ -1001,6 +1002,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       const states = await statesFor(bot, items);
       return json({ items: items.map((p, i) => pkgDto(p, states[i])) });
     }
+
+    // ---------- vardiya (kurye) ----------
+    const vardiyaYanit = await vardiyaCourierRoutes(request, bot, user, url);
+    if (vardiyaYanit) return vardiyaYanit;
 
     // ---------- yönetici ----------
     const adminResponse = await adminRoutes(request, bot, user, url);

@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v258b — 30.11.2026 (Vardiya · V1b: API uçları + e2e)
+- **Yönetici uçları**: `GET /api/yonetim/vardiya?week=` (hafta ızgarası + çalışma saatleri + ayarlar) · `/vardiya/haftalar` (7 hafta kartı) · `POST /vardiya/slot` (aralık → saat hücreleri) · `PATCH /vardiya/slot` (saat/kapasite, dolu kontrolü) · `DELETE /vardiya/slot` · `/vardiya/gun-kopya` · `/vardiya/hafta-kopya` · `/vardiya/hafta-temizle` · `/vardiya/yayin` · `GET|POST /vardiya/saatler` · `POST /vardiya/devri`.
+- **Kurye uçları**: `GET /api/vardiya/durum` (kural, tolerans, seçim penceresi) · `/vardiya/hafta` (yalnız **yayınlanmış** hafta; “kim seçti” gizli, `kalan/benim`) · `/vardiya/benim` (seçimler + aktarımlar + havuz kaydı) · `POST /vardiya/sec` (atomik, çoklu) · `/vardiya/birak` (iptal/havuz) · `/vardiya/aktarim` + `/aktarim/kuryeler` + `/aktarim/karar` + `/aktarim/geri-cek`.
+- **Test**: e2e **404/404** (+29 vardiya adımı): saat kaydı, hücre üretimi (20:00–23:00 × 2 → 3 hücre), kapasite güncelleme, **yayın kapısı** (taslak hafta kuryeye gizli), atomik seçim + tekrar koruması, hedef dolu → teklif yok, havuza bırakma (kalan artar), **aktarım kabul/red**, gün/hafta kopya, hafta temizleme, restoran 403. cron **15/15** · tutarlılık temiz · `tsc` temiz.
+
 ## v258 — 30.11.2026 (Vardiya · V1a: şema + domain)
 - **Yeni tablolar**: `shift_hours` (gün bazlı açılış/kapanış), `shift_slots` (hafta + gün + **1 saatlik hücre** + kapasite + yayın), `shift_picks` (kurye ataması; `UNIQUE(slot,courier)`), `shift_transfers` (teklif/karar/süre), `shift_pool` (havuza bırakma kaydı).
 - **`src/vardiya.ts`**: TR (+03:00) zaman, Pazartesi hafta başı, ISO hafta no, `gg.aa.yy`, çalışma saatleri oku/kaydet, **gece penceresi** (kapanış ≤ açılış), hücre üretimi (`07:00–10:00` → 3 hücre).

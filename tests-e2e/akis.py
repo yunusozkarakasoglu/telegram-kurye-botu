@@ -1015,6 +1015,115 @@ def senaryo_kurye_iptal_bildirim(api: Api, o: dict[str, Oturum], baglam: dict) -
     T.esit("kurye restoran iptal ucunu göremez", 403, yasak.get("_status"))
 
 
+
+def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
+    """Vardiya: şema + yönetici editörü + kurye seçimi (atomik) + aktarım."""
+    T.bolum("VARDİYA · SLOT / SEÇİM / AKTARIM")
+    admin, k1, k2 = o["admin"], o["k1"], o["k2"]
+
+    # Çalışma saatleri: hafta içi 07–23, hafta sonu 10–23
+    saat = api.cagir("GET", "/api/yonetim/vardiya/saatler", token=admin.token)
+    T.ok("vardiya: çalışma saatleri 7 gün", len(saat.get("saatler") or []) == 7, str(len(saat.get("saatler") or [])))
+    yeni = [{"day": d, "open": "07:00" if d < 5 else "10:00", "close": "23:00"} for d in range(7)]
+    kayit = api.cagir("POST", "/api/yonetim/vardiya/saatler", {"saatler": yeni}, token=admin.token)
+    T.ok("vardiya: saatler kaydedildi", len(kayit.get("saatler") or []) == 7)
+
+    hafta = api.cagir("GET", "/api/yonetim/vardiya", token=admin.token)
+    ws = hafta.get("week_start")
+    T.ok("vardiya: hafta bilgisi", bool(ws) and len(hafta.get("gunler") or []) == 7, str(ws))
+
+    # Temiz başlangıç (idempotent test): haftayı boşalt
+    api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
+    # Pazartesi 20:00–23:00 × 2 → 3 hücre (gelecekte olduğu için aktarım penceresi açık)
+    ekle = api.cagir("POST", "/api/yonetim/vardiya/slot",
+                     {"week": ws, "days": [1], "bas": "20:00", "bit": "23:00", "kapasite": 2}, token=admin.token)
+    T.esit("vardiya: 3 saat eklendi", 3, int(ekle.get("eklendi") or 0))
+    # Aynı saat tekrar × 3 → kapasite güncellenir
+    gunc = api.cagir("POST", "/api/yonetim/vardiya/slot",
+                     {"week": ws, "days": [1], "bas": "20:00", "bit": "21:00", "kapasite": 3}, token=admin.token)
+    T.ok("vardiya: mevcut saat güncellendi", int(gunc.get("guncellendi") or 0) == 1, str(gunc))
+
+    h2 = api.cagir("GET", f"/api/yonetim/vardiya?week={ws}", token=admin.token)
+    pzt = (h2.get("gunler") or [{}, {}])[1].get("slotlar") or []
+    T.esit("vardiya: salı 3 slot", 3, len(pzt))
+    ilk = pzt[0]
+    T.esit("vardiya: 20:00 kapasite 3", 3, int(ilk.get("kapasite") or 0))
+    T.ok("vardiya: bitiş +1 saat", ilk.get("bitis") == "21:00", str(ilk.get("bitis")))
+
+    # Yayınlanmamış hafta kuryeye gizli
+    gizli = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
+    T.ok("vardiya: yayınlanmamış hafta gizli", gizli.get("gizli") is True and not (gizli.get("gunler") or []))
+
+    yay = api.cagir("POST", "/api/yonetim/vardiya/yayin", {"week": ws, "yayin": True}, token=admin.token)
+    T.esit("vardiya: hafta yayınlandı", True, yay.get("yayin"))
+
+    gorunur = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
+    pzt_k = (gorunur.get("gunler") or [{}, {}])[1].get("slotlar") or []
+    T.ok("vardiya: kurye yayınlanmış haftayı görür", len(pzt_k) == 3 and pzt_k[0].get("kalan") == 3, str(pzt_k[:1]))
+    T.ok("vardiya: 'kim seçti' kuryeye gizli", "kuryeler" not in (pzt_k[0] if pzt_k else {}), str(pzt_k[:1]))
+
+    slot_id = int(ilk.get("id"))
+    s1 = api.cagir("POST", "/api/vardiya/sec", {"slot": [slot_id]}, token=k1.token)
+    T.esit("vardiya: k1 seçti", [slot_id], s1.get("eklenen"))
+    s2 = api.cagir("POST", "/api/vardiya/sec", {"slot": [slot_id]}, token=k2.token)
+    T.esit("vardiya: k2 seçti", [slot_id], s2.get("eklenen"))
+    s3 = api.cagir("POST", "/api/vardiya/sec", {"slot": [slot_id]}, token=k1.token)
+    T.ok("vardiya: ikinci kez seçilemez", not (s3.get("eklenen") or []), str(s3))
+
+    benim = api.cagir("GET", "/api/vardiya/benim", token=k1.token)
+    T.ok("vardiya: benim listemde", any(int(x.get("id")) == slot_id for x in (benim.get("slotlar") or [])),
+         str([x.get("id") for x in (benim.get("slotlar") or [])]))
+
+    # Aktarım: k1 → k2 (k2'nin aynı saatte vardiyası var → teklif yok)
+    tekrar = api.cagir("POST", "/api/vardiya/aktarim", {"slot": [slot_id], "to": k2.kimlik}, token=k1.token, bekle_hata=True)
+    hata = (tekrar.get("hatalar") or [{}])[0].get("mesaj") or ""
+    T.ok("vardiya: hedef dolu → teklif yok", "vardiyası var" in hata, hata)
+
+    # k1 havuzа bırakır → saat boşalır, kalan artar
+    birak = api.cagir("POST", "/api/vardiya/birak", {"slot": [slot_id], "havuz": True}, token=k1.token)
+    T.esit("vardiya: havuza bırakıldı", [slot_id], birak.get("birakilan"))
+    h3 = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
+    kalan = (h3.get("gunler") or [{}, {}])[1]["slotlar"][0].get("kalan")
+    T.esit("vardiya: bırakınca kalan arttı", 2, int(kalan))
+
+    # Aktarım: k1 08:00 slotunu k2'ye teklif eder, k2 kabul eder
+    slot2 = int(pzt[1].get("id"))
+    api.cagir("POST", "/api/vardiya/sec", {"slot": [slot2]}, token=k1.token)
+    teklif = api.cagir("POST", "/api/vardiya/aktarim", {"slot": [slot2], "to": k2.kimlik}, token=k1.token)
+    tid = int((teklif.get("teklifler") or [{}])[0].get("id") or 0)
+    T.ok("vardiya: teklif oluştu", tid > 0, str(teklif))
+    karar = api.cagir("POST", "/api/vardiya/aktarim/karar", {"id": tid, "kabul": True}, token=k2.token)
+    T.esit("vardiya: aktarım kabul edildi", True, karar.get("kabul"))
+    benim_k2 = api.cagir("GET", "/api/vardiya/benim", token=k2.token)
+    T.ok("vardiya: alıcıya geçti", any(int(x.get("id")) == slot2 for x in (benim_k2.get("slotlar") or [])))
+    benim_k1 = api.cagir("GET", "/api/vardiya/benim", token=k1.token)
+    T.ok("vardiya: aktarandan düştü", not any(int(x.get("id")) == slot2 for x in (benim_k1.get("slotlar") or [])))
+
+    # Red akışı: k1 09:00 slotunu k2'ye teklif eder, k2 reddeder → k1'de kalır
+    slot3 = int(pzt[2].get("id"))
+    api.cagir("POST", "/api/vardiya/sec", {"slot": [slot3]}, token=k1.token)
+    teklif2 = api.cagir("POST", "/api/vardiya/aktarim", {"slot": [slot3], "to": k2.kimlik}, token=k1.token)
+    tid2 = int((teklif2.get("teklifler") or [{}])[0].get("id") or 0)
+    red = api.cagir("POST", "/api/vardiya/aktarim/karar", {"id": tid2, "kabul": False}, token=k2.token)
+    T.esit("vardiya: teklif reddedildi", False, red.get("kabul"))
+    benim_k1b = api.cagir("GET", "/api/vardiya/benim", token=k1.token)
+    T.ok("vardiya: red sonrası k1'de kaldı", any(int(x.get("id")) == slot3 for x in (benim_k1b.get("slotlar") or [])))
+
+    # Gün kopyala + hafta kopyala + temizle
+    kopya = api.cagir("POST", "/api/yonetim/vardiya/gun-kopya",
+                      {"week": ws, "kaynak": 1, "hedefler": [2]}, token=admin.token)
+    T.ok("vardiya: gün kopyalandı", int(kopya.get("kopyalanan") or 0) >= 3, str(kopya))
+    hafta2 = api.cagir("POST", "/api/yonetim/vardiya/hafta-kopya",
+                       {"kaynak": ws, "hedef": hafta.get("gelecek_hafta")}, token=admin.token)
+    T.ok("vardiya: hafta kopyalandı", int(hafta2.get("kopyalanan") or 0) >= 6, str(hafta2))
+    temiz = api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle",
+                      {"week": hafta.get("gelecek_hafta")}, token=admin.token)
+    T.ok("vardiya: hafta temizlendi", int(temiz.get("silinen") or 0) >= 6, str(temiz))
+
+    # Kurye olmayan rol erişemez
+    yasak = api.cagir("GET", "/api/vardiya/benim", token=o["rest"].token, bekle_hata=True)
+    T.esit("vardiya: restoran erişemez", 403, yasak.get("_status"))
+
 def senaryo_aktarim_akisi(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
     """Kurye↔kurye aktarım: teklif → kabul/ret → süre dolumu (parite)."""
     T.bolum("AKTARIM AKIŞI · TEKLİF / KABUL / RET")
@@ -1528,6 +1637,7 @@ def main() -> int:
     senaryo_toplu_odeme(api, oturumlar)
     senaryo_kurye_iptal_bildirim(api, oturumlar, baglam)
     senaryo_aktarim_akisi(api, oturumlar, baglam)
+    senaryo_vardiya(api, oturumlar)
     senaryo_rapor_filtre(api, oturumlar)
     senaryo_saha(api, oturumlar)
     senaryo_restoran_konum(api, oturumlar, baglam)
