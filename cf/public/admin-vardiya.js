@@ -181,8 +181,8 @@
         '<div class="seg seven" style="margin-top:6px">' + GUN.map(function (g, i) {
           return '<button data-g="' + i + '" class="' + (secili.indexOf(i) >= 0 ? 'on' : '') + '">' + g + '</button>';
         }).join('') + '</div></div>' +
-        '<div class="fld"><label>Başlangıç</label>' + saatSecici('bas', bas) + '</div>' +
-        '<div class="fld"><label>Bitiş</label>' + saatSecici('bit', bit) + '</div>' +
+        '<div class="fld"><label>Başlangıç (tam saat)</label>' + saatSecici('bas', bas) + '</div>' +
+        '<div class="fld"><label>Bitiş (tam saat)</label>' + saatSecici('bit', bit, true) + '</div>' +
         '<div class="fld"><label>Saat başına slot adedi</label><div class="stepper"><button data-n="-1">−</button>' +
         '<b id="vk">' + kap + '</b><button data-n="1">+</button></div></div>' +
         '<p class="note" id="voz">' + ozetMetin() + '</p>' +
@@ -251,10 +251,15 @@
     cizSheet();
   }
 
-  function saatSecici(id, deger) {
+  /** Saat seçici — YALNIZ tam saat (09:00, 10:00 …). Bitiş için 24:00 seçeneği. */
+  function saatSecici(id, deger, bitisMi) {
     var opts = [];
-    for (var m = 0; m < 1440; m += 15) {
-      opts.push('<option value="' + saatYaz(m) + '"' + (saatYaz(m) === deger ? ' selected' : '') + '>' + saatYaz(m) + '</option>');
+    for (var h = 0; h < 24; h++) {
+      var v = String(h).padStart(2, '0') + ':00';
+      opts.push('<option value="' + v + '"' + (v === deger ? ' selected' : '') + '>' + v + '</option>');
+    }
+    if (bitisMi) {
+      opts.push('<option value="24:00"' + (deger === '24:00' ? ' selected' : '') + '>24:00 (gece yarısı)</option>');
     }
     return '<select class="p-in" id="vs-' + id + '">' + opts.join('') + '</select>';
   }
@@ -273,7 +278,7 @@
         '<div class="fld"><label>Gün</label><div class="seg seven">' + GUN.map(function (g, i) {
           return '<button data-d="' + i + '" class="' + (day === i ? 'on' : '') + '">' + g + '</button>';
         }).join('') + '</div></div>' +
-        '<div class="fld"><label>Saat (1 saatlik hücre)</label>' + saatSecici('start', start) + '</div>' +
+        '<div class="fld"><label>Saat (1 saatlik hücre · tam saat)</label>' + saatSecici('start', start) + '</div>' +
         '<div class="fld"><label>Bu saatte çalışabilecek kurye sayısı</label><div class="stepper">' +
         '<button data-n="-1">−</button><b id="vk">' + kap + '</b><button data-n="1">+</button></div></div>' +
         '<div class="fld"><label>Kim seçti (' + dolu.length + '/' + slot.kapasite + ')</label>' +

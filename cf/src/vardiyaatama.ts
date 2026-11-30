@@ -4,7 +4,7 @@
 import type { Bot } from "./core";
 import {
   TR_OFFSET, dk, geceKaydir, hucreZaman, hucreleriUret, isoGun, pencerede,
-  saatlerOku, tarihYaz, type Saat,
+  saatlerOku, tarihYaz, tamSaat, type Saat,
 } from "./vardiya";
 
 export type SlotSatir = { id: number; week_start: string; day: number; start: string; kapasite: number; yayin: number };
@@ -77,6 +77,9 @@ export async function haftaOzet(bot: Bot, ws: string) {
 export async function slotEkleAralik(
   bot: Bot, ws: string, gunler: number[], bas: string, bit: string, kapasite: number, now: number,
 ) {
+  if (!tamSaat(bas) || !tamSaat(bit)) {
+    return { eklendi: 0, guncellendi: 0, atlandi: 0, hata: "tam_saat" };
+  }
   const saatler = await saatlerOku(bot);
   const kap = Math.min(20, Math.max(1, Math.trunc(kapasite || 1)));
   let eklendi = 0, guncellendi = 0, atlandi = 0;
@@ -112,6 +115,7 @@ export async function slotGuncelle(
     "SELECT count(*) AS n FROM shift_picks WHERE slot=? AND state='aktif'", id))?.n || 0);
   const kap = Math.min(20, Math.max(1, Math.trunc(kapasite || 1)));
   if (kap < dolu) return { ok: false, code: "dolu_fazla" };
+  if (!tamSaat(start)) return { ok: false, code: "tam_saat" };
   const saat = (await saatlerOku(bot)).find((s) => s.day === day);
   if (!saat || !pencerede(saat, start)) return { ok: false, code: "pencere" };
   const cakisan = await bot.db.first<{ id: number }>(

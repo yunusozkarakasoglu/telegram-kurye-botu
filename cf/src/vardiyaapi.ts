@@ -89,6 +89,9 @@ export async function vardiyaAdminRoutes(request: Request, bot: Bot, user: Accou
     if (!gunler.length) return fail("Gün seçin", 400, "gun");
     const r = await slotEkleAralik(bot, ws, gunler, String(b.bas || ""), String(b.bit || ""),
       Number(b.kapasite || 1), now);
+    if ((r as any).hata === "tam_saat") {
+      return fail("Slot saatleri tam saat olmalı (09:00, 10:00 …).", 422, "tam_saat");
+    }
     return json({ ...r, hafta: ws });
   }
 
@@ -99,6 +102,7 @@ export async function vardiyaAdminRoutes(request: Request, bot: Bot, user: Accou
       const mesaj: Record<string, string> = {
         yok: "Slot bulunamadı.", dolu_fazla: "Kapasite mevcut doluluğun altına indirilemez.",
         pencere: "Saat çalışma penceresi dışında.", cakisma: "Bu saatte başka slot var.",
+        tam_saat: "Saat tam saat olmalı (09:00, 10:00 …).",
       };
       return fail(mesaj[r.code || ""] || "Kaydedilemedi", 409, r.code || "hata");
     }

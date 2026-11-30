@@ -138,3 +138,8 @@ export function hucreleriUret(saat: Saat, bas: string, bit: string): string[] {
   }
   return sonuc;
 }
+
+/** Slot saatleri TAM saat olmalı (09:00, 10:00 …); bitiş için 24:00 serbest. */
+export function tamSaat(s: string): boolean {
+  return /^([01]\d|2[0-3]):00$/.test(String(s || "").trim()) || String(s || "").trim() === "24:00";
+}

@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v267 — 30.11.2026 (Vardiya slot saatleri: yalnız TAM saat)
+- **Slot ekle / saati düzenle** seçicileri artık **tam saat** (00:00, 01:00 … 23:00) — `09:15 / 09:30 / 09:45` gibi değerler kaldırıldı. Bitiş için **24:00 (gece yarısı)** seçeneği eklendi.
+- **Sunucu doğrulaması**: `POST /yonetim/vardiya/slot` ve `PATCH …/slot` artık tam saat olmayan değeri **422 `tam_saat`** ile reddeder (UI atlansa bile veri kirlenmez).
+- **Canlı yayın**: `628e0103-8e23-4937-9799-cd3156ee2780` · asset **v267** · e2e **432/432**.
+
 ## v266 — 30.11.2026 (Panel · Vardiya seçim ve ızgara vurgusu)
 - **Slot ekle** panelinde seçim artık **belirgin**: `Hafta içi / Hafta sonu / Tümü / Manuel` düğmelerinde **aktif seçim** amber zemin + çerçeve + **✓**; gün çipleri de aynı vurguyu alıyor (manuel dokunuşta mod otomatik “Manuel”).
 - **Vardiya ızgarası**: hücreler artık belirgin — boş slot `#1c2229` zemin + `#4d5866` çerçeve, kısmi **amber** (`#b08f33` çerçeve), dolu **yeşil** (`#5aa877` çerçeve); boş saat `–` soluk ama görünür, saat dışı `·` pasif. Hücre yazısı 12 px/500.
