@@ -1,0 +1,254 @@
+/* ==========================================================================
+   adm.css — Yönetim Paneli teması (koyu, ince, kenarlıklı, alçak)
+   Kaynak: files/Saha-Paneli-Tema-Ozellikleri.md + Saha-Yonetim-Paneli.html
+   Kapsam: YALNIZ body.adm2 (Mini App etkilenmez).
+   Token'lar styles.css değişkenlerini ezer → mevcut görünümler de temaya uyar.
+   ========================================================================== */
+
+body.adm2{
+  /* panel paleti */
+  --p-bg:#0f1113; --p-side:#131516; --p-card:#17191c; --p-in:#1a1d20;
+  --p-line:#23272b; --p-line2:#2a2f34;
+  --p-tx:#e8eaed; --p-t2:#9aa0a6; --p-t3:#7a8188;
+  --p-ac:#8fc79a; --p-acb:#2a3a2d; --p-acl:#3a4a3e;
+  --p-red:#e58a8a; --p-redb:#332020; --p-redl:#4a2e2e;
+  --p-amber:#e6c07a; --p-blue:#8fb8d8;
+
+  /* styles.css token'larını tema paletine bağla (mevcut görünümler uyumlu kalsın) */
+  --bg:var(--p-bg); --card:var(--p-card); --el:var(--p-card); --el2:var(--p-bg);
+  --tx:var(--p-tx); --t2:var(--p-t2); --ln:var(--p-line2);
+  --ac:var(--p-acb); --on:var(--p-tx);
+  --ok:var(--p-ac); --okb:#1e2a22; --er:var(--p-red); --erb:var(--p-redb);
+  --wr:var(--p-amber); --wrb:#2b2718;
+  --sh:none;
+
+  background:var(--p-bg); color:var(--p-tx);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:13px; line-height:1.5; display:block;
+}
+body.adm2.p-noscroll{overflow:hidden}
+
+/* ---------- kabuk ---------- */
+.p-shell{display:flex;min-height:100vh}
+.p-side{
+  width:220px;flex:none;background:var(--p-side);border-right:1px solid var(--p-line);
+  padding:10px 8px;position:sticky;top:0;height:100vh;overflow:auto;
+  transition:width .22s ease;scrollbar-width:thin
+}
+body.p-collapsed .p-side{width:56px}
+body.p-collapsed .p-side .p-lbl,body.p-collapsed .p-side .p-nav-sec,body.p-collapsed .p-side .p-bdg{display:none}
+.p-main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+.p-brand{display:flex;align-items:center;gap:8px;padding:2px 6px 10px;font-size:15px;font-weight:500;letter-spacing:.2px;white-space:nowrap}
+.p-brand i{width:8px;height:8px;border-radius:50%;background:var(--p-ac);flex:none;display:inline-block}
+.p-brand b{color:var(--p-ac);font-weight:600}
+body.p-collapsed .p-brand span{display:none}
+
+.p-nav-sec{font-size:11px;letter-spacing:.6px;color:var(--p-t3);padding:12px 8px 4px}
+.p-nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:transparent;border:1px solid transparent;color:#c9ced3;
+  padding:7px 8px;border-radius:6px;margin:1px 0;font-size:13px;
+  white-space:nowrap;cursor:pointer;min-height:34px
+}
+.p-nav-item:hover{background:var(--p-in)}
+.p-nav-item.on{background:#1e2a22;color:var(--p-tx);border-color:var(--p-line2)}
+.p-nav-item .p-ico{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;color:currentColor}
+.p-nav-item .p-ico svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.p-lbl{flex:1;overflow:hidden;text-overflow:ellipsis}
+.p-bdg{font-size:10px;padding:1px 6px;border-radius:20px;border:1px solid var(--p-line2);color:var(--p-t2);background:var(--p-in)}
+.p-bdg.warn{color:var(--p-amber);border-color:#3a331f;background:#2b2718}
+.p-nav-sep{height:1px;background:var(--p-line);margin:8px 6px}
+
+/* ---------- üst bar ---------- */
+.p-top{
+  height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;
+  border-bottom:1px solid var(--p-line);background:rgba(19,21,22,.92);
+  backdrop-filter:blur(8px);position:sticky;top:0;z-index:20
+}
+.p-hamb{
+  width:32px;height:32px;min-height:32px;background:var(--p-in);border:1px solid var(--p-line2);
+  color:var(--p-tx);border-radius:6px;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0
+}
+.p-search{
+  flex:1;max-width:420px;height:34px;background:var(--p-in);border:1px solid var(--p-line2);
+  border-radius:6px;padding:0 10px;color:var(--p-tx);outline:none;font-size:13px
+}
+.p-search::placeholder{color:var(--p-t3)}
+.p-search:focus{border-color:var(--p-acl)}
+.p-sp{flex:1}
+.p-pill{
+  border:1px solid var(--p-line2);background:var(--p-in);padding:0 9px;height:28px;
+  border-radius:20px;font-size:12px;color:#c9ced3;display:inline-flex;align-items:center;gap:6px;
+  white-space:nowrap;min-height:28px
+}
+.p-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--p-ac);display:inline-block}
+
+/* ---------- içerik ---------- */
+.p-content{flex:1;min-width:0;padding:12px}
+.p-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.p-head h1{font-size:18px;font-weight:500;margin:0;letter-spacing:-.01em}
+.p-head p{margin:0;color:var(--p-t2);font-size:12px}
+.p-panel{min-width:0}
+.p-panel .card{border-radius:8px;box-shadow:none}
+.p-panel h2{font-size:15px;font-weight:500}
+.p-panel .sub{font-size:12px}
+
+/* ---------- ortak bileşenler ---------- */
+.p-grid{display:grid;gap:10px}
+.p-g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.p-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p-kpi{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px}
+.p-kpi small{color:var(--p-t2);font-size:11px;letter-spacing:.3px}
+.p-kpi b{display:block;font-size:18px;font-weight:500;line-height:1.2;margin-top:2px}
+.p-kpi .u{color:var(--p-t2);font-size:11px;margin-top:2px}
+
+.p-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--p-line);border:1px solid #2f353a;color:var(--p-tx);
+  padding:0 10px;height:32px;min-height:32px;border-radius:6px;font-size:13px;cursor:pointer
+}
+.p-btn:hover{border-color:#3a4046}
+.p-btn.pri{background:var(--p-acb);border-color:var(--p-acl)}
+.p-btn.dng{background:var(--p-redb);border-color:var(--p-redl);color:#f0c9c9}
+.p-btn:disabled{opacity:.55;cursor:not-allowed}
+
+.p-in{
+  width:100%;height:34px;background:#121416;border:1px solid var(--p-line2);
+  border-radius:6px;padding:0 9px;color:var(--p-tx);outline:none;font-size:13px
+}
+.p-in:focus{border-color:var(--p-acl)}
+select.p-in{height:34px}
+textarea.p-in{height:auto;padding:8px 9px;resize:vertical}
+
+.p-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.p-tbl th{
+  color:var(--p-t2);font-weight:500;text-align:left;padding:8px;
+  border-bottom:1px solid var(--p-line2);white-space:nowrap
+}
+.p-tbl td{padding:8px;border-bottom:1px solid var(--p-line);vertical-align:middle}
+.p-tbl tr:hover td{background:rgba(255,255,255,.02)}
+.p-tbl .num{font-variant-numeric:tabular-nums;text-align:right}
+
+.p-badge{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;
+  border-radius:20px;border:1px solid var(--p-line2);background:var(--p-in);color:#c9ced3;
+  white-space:nowrap
+}
+.p-badge.g{color:var(--p-ac);border-color:#2f4438;background:#22302a}
+.p-badge.a{color:var(--p-amber);border-color:#3a331f;background:#2b2718}
+.p-badge.r{color:var(--p-red);border-color:#4a2e2e;background:var(--p-redb)}
+.p-badge.b{color:var(--p-blue);border-color:#2b3742;background:#1d252c}
+
+.p-bar{height:6px;background:var(--p-line);border-radius:99px;overflow:hidden;min-width:40px}
+.p-bar i{display:block;height:100%;background:var(--p-ac);border-radius:99px}
+
+.p-tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.p-tabs button{
+  background:var(--p-in);border:1px solid var(--p-line2);color:#c9ced3;
+  padding:0 10px;height:30px;min-height:30px;border-radius:6px;font-size:12px;cursor:pointer
+}
+.p-tabs button.on{background:var(--p-acb);border-color:var(--p-acl);color:var(--p-tx)}
+
+.p-scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+
+/* ---------- giriş ekranı ---------- */
+.p-login{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--p-bg)}
+.p-login[hidden]{display:none}
+.p-login-card{
+  width:100%;max-width:360px;background:var(--p-card);border:1px solid var(--p-line2);
+  border-radius:10px;padding:22px 20px
+}
+.p-login-logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:500;margin-bottom:4px}
+.p-login-logo i{width:9px;height:9px;border-radius:50%;background:var(--p-ac);display:inline-block}
+.p-login-logo b{color:var(--p-ac);font-weight:600}
+.p-login-card p.sub{margin:0 0 16px;color:var(--p-t2);font-size:12px}
+.p-login-card label{display:block;font-size:11px;letter-spacing:.3px;color:var(--p-t2);margin:0 0 5px}
+.p-login-card .f{margin-bottom:12px}
+.p-login-card .p-in{height:38px;font-size:15px}
+.p-login-err{min-height:16px;color:var(--p-red);font-size:12px;margin:2px 0 8px}
+.p-login-btn{width:100%;height:38px;min-height:38px;background:var(--p-acb);border:1px solid var(--p-acl);color:var(--p-tx);border-radius:6px;font-size:14px;cursor:pointer}
+.p-login-btn:disabled{opacity:.6}
+.p-login-note{color:var(--p-t2);font-size:11px;margin:12px 0 0;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .p-side{
+    position:fixed;top:0;bottom:0;left:0;z-index:60;width:220px;
+    transform:translateX(-105%);height:100vh;box-shadow:0 10px 40px rgba(0,0,0,.5)
+  }
+  body.p-open .p-side{transform:none}
+  body.p-open .p-scrim{display:block}
+  body.p-collapsed .p-side{width:220px}
+  body.p-collapsed .p-side .p-lbl,body.p-collapsed .p-side .p-nav-sec{display:inline}
+  .p-hamb{display:inline-flex}
+  .p-content{padding:10px}
+  .p-g4,.p-g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .p-g2{grid-template-columns:1fr}
+  .p-pill.hide-sm{display:none}
+  .p-search{max-width:none}
+}
+/* ---------- mevcut görünümleri temaya uyarlama (yalnız panel) ---------- */
+/* Global kural: mini app'te button{min-height:44px} — panelde masaüstünde küçült */
+body.adm2 button{min-height:32px}
+@media (max-width:900px){ body.adm2 button{min-height:44px} }
+
+/* KPI: etiket üstte (11px) · değer 18px · kart alçak */
+body.adm2 .kpi{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  background:var(--p-card);border:1px solid var(--p-line2);border-radius:8px;
+  padding:10px 12px;margin:0;box-shadow:none;min-height:0
+}
+body.adm2 .kpi .l{order:-1;font-size:11px;letter-spacing:.3px;color:var(--p-t2);margin:0}
+body.adm2 .kpi .v{font-size:18px;font-weight:500;line-height:1.25;margin:0;letter-spacing:-.01em}
+
+/* Segment seçiciler → ince kenarlıklı buton grubu (hap değil) */
+body.adm2 .seg{background:transparent;padding:0;gap:6px;border-radius:0}
+body.adm2 .seg button{
+  background:var(--p-in);border:1px solid var(--p-line2);color:#c9ced3;
+  border-radius:6px;min-height:30px;font-size:12px;padding:0 10px;font-weight:400
+}
+body.adm2 .seg button.on{background:var(--p-acb);border-color:var(--p-acl);color:var(--p-tx);font-weight:500}
+body.adm2 .seg button:first-child{border-radius:6px}
+body.adm2 .seg button:last-child{border-radius:6px}
+
+/* Kartlar: alçak, kenarlıklı, gölgesiz */
+body.adm2 .card{border-radius:8px;box-shadow:none;background:var(--p-card)}
+body.adm2 .srow{border-radius:8px;background:var(--p-card);padding:10px 12px}
+body.adm2 .srow:hover{background:#1a1d20}
+body.adm2 .srow-l b{font-size:13px}
+body.adm2 .srow-l small{font-size:11px}
+body.adm2 .srow-r em{font-size:13px}
+
+/* Başlıklar */
+body.adm2 .adm-panel h2,body.adm2 .p-panel h2{font-size:15px;font-weight:500;margin:0 0 2px}
+body.adm2 .sh-title h3{font-size:12px;font-weight:500;letter-spacing:.5px;color:var(--p-t3)}
+
+/* İkon butonları (☎ gibi) ovalleşmesin */
+body.adm2 .card button:has(svg),body.adm2 .srow button:has(svg){width:32px;min-width:32px;padding:0}
+body.adm2 .telb,body.adm2 .telb:link{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;min-height:32px;border-radius:6px;font-size:15px;
+  background:var(--p-in);border:1px solid var(--p-line2);color:var(--p-tx);text-decoration:none
+}
+
+/* Tablo görünümü (masaüstü yoğun listeler) */
+body.adm2 .p-panel table{font-size:13px}
+body.adm2 .p-panel th{color:var(--p-t2);font-weight:500;border-bottom:1px solid var(--p-line2)}
+body.adm2 .p-panel td{border-bottom:1px solid var(--p-line)}
+
+/* Kaydırma çubuğu */
+body.adm2 ::-webkit-scrollbar{width:8px;height:8px}
+body.adm2 ::-webkit-scrollbar-thumb{background:#2a2e33;border-radius:99px}
+body.adm2 ::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- mobil düzeltmeleri ---------- */
+@media (max-width:900px){
+  body.adm2 #adm-body .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.adm2 #adm-body .kpis .kpi{padding:9px 10px}
+  body.adm2 #adm-body .kpis .kpi .v{font-size:16px}
+}
+@media (max-width:700px){
+  body.adm2 .p-search{display:none}
+}

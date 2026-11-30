@@ -24,45 +24,117 @@
     el.hidden = true;
   }
 
+  /* ---------- menü ikonları (inline SVG · CDN yok) ---------- */
+  var ICONS = {
+    saha: '<svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>',
+    kuryeler: '<svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6"/><path d="M6 14l3-7h5l3 7"/></svg>',
+    restoranlar: '<svg viewBox="0 0 24 24"><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10l2-6h12l2 6"/></svg>',
+    kuryedurum: '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.6 7-11a7 7 0 1 0-14 0c0 4.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    rapor: '<svg viewBox="0 0 24 24"><path d="M4 20V6"/><path d="M4 20h16"/><path d="M8 18v-6M13 18V8M18 18v-4"/></svg>',
+    odemeler: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.5"/></svg>',
+    mesaj: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>',
+    ayarlar: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+    bakim: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6z"/></svg>',
+    bilgi: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>',
+    profil: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>',
+    yenile: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>',
+    cikis: '<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>'
+  };
+
+  function navItem(key, label, bdg, bdgCls) {
+    var on = S.tab === key || (key === 'saha' && (S.tab === 'anasayfa' || S.tab === 'saha'));
+    return '<button class="p-nav-item' + (on ? ' on' : '') + '" data-t="' + key + '">' +
+      '<span class="p-ico">' + (ICONS[key] || '') + '</span>' +
+      '<span class="p-lbl">' + label + '</span>' +
+      (bdg ? '<span class="p-bdg ' + (bdgCls || '') + '">' + bdg + '</span>' : '') +
+      '</button>';
+  }
+
+  /** Sol menü: gruplu (SAHA · OPERASYON · SİSTEM) + alt işlemler. */
   function nav() {
-    var KENAR = ['profil', 'ayarlar', 'bolgeler'];
-    // Canlı Saha tek sayfa: iç sekmeler (havuz/son talepler/iptaller) kaldırıldı.
-    var GIZLI = ['ozet', 'havuz', 'sontalepler', 'iptaller'];
-    var items = TABS.filter(function (t) { return KENAR.indexOf(t[0]) < 0 && GIZLI.indexOf(t[0]) < 0; });
-    $('adm-nav').innerHTML =
-      '<div class="nav-pages">' +
-        '<button class="' + (S.tab === 'saha' || S.tab === 'anasayfa' ? 'on' : '') + '" data-t="saha">Saha</button>' +
-        items.map(function (t) {
-          return '<button class="' + (S.tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>';
-        }).join('') +
-      '</div>' +
-      '<div class="nav-foot">' +
-        '<button class="' + (S.tab === 'bakim' ? 'on' : '') + '" data-t="bakim"><i>🛠</i><span>Bakım/Yedek</span></button>' +
-        '<button class="' + (S.tab === 'bilgi' ? 'on' : '') + '" data-t="bilgi"><i>ℹ</i><span>Bilgi</span></button>' +
-        '<button class="' + (S.tab === 'ayarlar' ? 'on' : '') + '" data-t="ayarlar"><i>⚙</i><span>Sistem</span></button>' +
-        '<button class="' + (S.tab === 'profil' ? 'on' : '') + '" data-t="profil"><i>👤</i><span>Profil</span></button>' +
-        '<button id="adm-refresh"><i>↻</i><span>Yenile</span></button>' +
-        '<button id="adm-logout" class="exit"><i>⏻</i><span>Çıkış</span></button>' +
-      '</div>';
-    Array.prototype.forEach.call($('adm-nav').querySelectorAll('[data-t]'), function (b) {
+    var el = $('adm-nav');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="p-nav-sec">SAHA</div>' +
+      navItem('saha', 'Canlı Saha', S.pillHavuz ? String(S.pillHavuz) : '', 'warn') +
+      '<div class="p-nav-sec">OPERASYON</div>' +
+      navItem('kuryeler', 'Kuryeler') +
+      navItem('restoranlar', 'Restoranlar') +
+      navItem('kuryedurum', 'Kurye Durumu') +
+      navItem('rapor', 'Raporlar') +
+      navItem('odemeler', 'Ödemeler', S.pillOdenmeyen ? String(S.pillOdenmeyen) : '', 'warn') +
+      navItem('mesaj', 'Mesaj') +
+      '<div class="p-nav-sec">SİSTEM</div>' +
+      navItem('ayarlar', 'Sistem') +
+      navItem('bakim', 'Bakım / Yedek') +
+      navItem('bilgi', 'Bilgi') +
+      navItem('profil', 'Profil') +
+      '<div class="p-nav-sep"></div>' +
+      '<button class="p-nav-item" id="adm-refresh"><span class="p-ico">' + ICONS.yenile + '</span><span class="p-lbl">Yenile</span></button>' +
+      '<button class="p-nav-item" id="adm-logout"><span class="p-ico">' + ICONS.cikis + '</span><span class="p-lbl">Çıkış</span></button>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-t]'), function (b) {
       b.onclick = function () {
         S.tab = b.getAttribute('data-t');
-        document.body.classList.remove('nav-open');
+        document.body.classList.remove('p-open');
         render();
       };
     });
     var rf = document.getElementById('adm-refresh');
     if (rf) rf.onclick = function () {
-      document.body.classList.remove('nav-open');
+      document.body.classList.remove('p-open');
       render();
       UI.toast('Yenilendi', 'success');
     };
     var lo = document.getElementById('adm-logout');
     if (lo) lo.onclick = function () {
+      if (window.ADMLogin) { ADMLogin.logout(); return; }
       localStorage.removeItem('loginToken'); localStorage.removeItem('loginTokenUser');
       localStorage.removeItem('pinToken'); localStorage.removeItem('pinTokenUser');
       location.replace('/');
     };
+  }
+
+  /** Üst bar sayaçları (Canlı Saha verisinden beslenir). */
+  function pills(k, s) {
+    var on = document.getElementById('adm-online');
+    var pool = document.getElementById('adm-pool');
+    if (k && typeof k.online !== 'undefined') {
+      if (on) {
+        on.textContent = k.online;
+        if (on.parentNode && k.mesgul) on.parentNode.title = k.mesgul + ' meşgul · ' + (k.offline || 0) + ' çevrimdışı';
+      }
+      S.pillHavuz = s && typeof s.havuzda !== 'undefined' ? s.havuzda : S.pillHavuz;
+    }
+    if (s && typeof s.havuzda !== 'undefined') {
+      if (pool) pool.textContent = s.havuzda;
+      S.pillHavuz = s.havuzda;
+    }
+    if (s && typeof s.odenmeyen_adet !== 'undefined') S.pillOdenmeyen = s.odenmeyen_adet;
+  }
+
+  /** Üst bar araması: o anki ekrandaki tablo satırlarını/metin satırlarını süzer. */
+  function filtrele(q) {
+    var body = document.getElementById('adm-body');
+    if (!body) return;
+    var ara = String(q || '').trim().toLocaleLowerCase('tr');
+    var satirlar = body.querySelectorAll('table tr, .srow, .listline');
+    Array.prototype.forEach.call(satirlar, function (el) {
+      if (el.querySelector('th')) return;
+      var var_mi = !ara || (el.textContent || '').toLocaleLowerCase('tr').indexOf(ara) >= 0;
+      el.style.display = var_mi ? '' : 'none';
+    });
+  }
+
+  function bindSearch() {
+    var inp = document.getElementById('adm-search');
+    if (!inp || inp.dataset.bound) return;
+    inp.dataset.bound = '1';
+    var z = null;
+    inp.addEventListener('input', function () {
+      clearTimeout(z);
+      z = setTimeout(function () { filtrele(inp.value); }, 150);
+    });
+    inp.addEventListener('search', function () { filtrele(inp.value); });
   }
 
   function panel(html) { var el = $('adm-body'); el.innerHTML = html; return el; }
@@ -558,6 +630,7 @@
   function viewCanliSaha() {
     API.yonetim('saha').then(function (d) {
       var k = d.kurye || {}, s = d.sayac || {}, e = d.esikler || {};
+      pills(k, s);
       var saat = new Date(d.at * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       var kart = function (v, l, cls) {
         return '<div class="kpi ' + (cls || '') + '"><div class="v">' + esc(v == null ? '—' : v) + '</div>' +
@@ -1762,33 +1835,55 @@
     })[view]();
   }
 
-  function bindBurger() {
+  /** Kabuk: hamburger (masaüstü daralt / mobil çekmece), scrim, Esc. */
+  function bindShell() {
     var btn = document.getElementById('adm-burger');
     var scrim = document.getElementById('adm-scrim');
-    var nav = document.getElementById('adm-nav');
-    if (!btn || !nav) return;
-    function close() { document.body.classList.remove('nav-open'); }
-    btn.onclick = function () { document.body.classList.toggle('nav-open'); };
-    if (scrim) scrim.onclick = close;
-    Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
-      b.addEventListener('click', close);
+    if (btn) btn.onclick = function () {
+      if (window.innerWidth <= 900) document.body.classList.toggle('p-open');
+      else document.body.classList.toggle('p-collapsed');
+    };
+    if (scrim) scrim.onclick = function () { document.body.classList.remove('p-open'); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') document.body.classList.remove('p-open');
+    });
+  }
+
+  function yetkiYok() {
+    panel('<div class="empty"><b>Yetkiniz yok</b>Bu panel yalnız yönetici hesabıyla açılır.</div>');
+  }
+
+  function panelBaslat() {
+    nav();
+    API.init().then(function (s) {
+      S.session = s;
+      if (s.role !== 'yonetici') {
+        yetkiYok();
+        if (window.ADMLogin) ADMLogin.show('Bu panel yönetici hesabıyla açılır.');
+        return;
+      }
+      var b = document.getElementById('mode');
+      if (b) b.textContent = (API.mode === 'real' ? 'CANLI' : 'MİMİK VERİ');
+      var u = document.getElementById('adm-user');
+      if (u && s.user && s.user.name) u.textContent = s.user.name;
+      render();
+    }).catch(function (e) {
+      if (e && (e.status === 401 || e.status === 403)) {
+        if (window.ADMLogin) { ADMLogin.show('Oturum geçersiz. Tekrar giriş yapın.'); return; }
+      }
+      if (e && e.maintenance) {
+        panel('<div class="empty"><b>Kısa bakım</b>Sistem bakımda. Birkaç dakika sonra tekrar deneyin.</div>');
+        return;
+      }
+      panel('<div class="empty"><b>Bağlantı hatası</b>' + esc(e.message || '') + '</div>');
     });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     if (API.setActAs) API.setActAs('');
-    bindBurger();
-    API.init().then(function (s) {
-      S.session = s;
-      if (s.role !== 'yonetici') {
-        panel('<div class="empty"><b>Yetkiniz yok</b>Bu panel yalnız yönetici hesabıyla açılır.</div>');
-        return;
-      }
-      var b = document.getElementById('mode');
-      if (b) b.textContent = (API.mode === 'real' ? 'CANLI' : 'MİMİK VERİ');
-      render();
-    }).catch(function (e) {
-      panel('<div class="empty"><b>Bağlantı hatası</b>' + esc(e.message || '') + '</div>');
-    });
+    bindShell();
+    bindSearch();
+    if (window.ADMLogin) ADMLogin.ensure(panelBaslat);
+    else panelBaslat();
   });
 })();

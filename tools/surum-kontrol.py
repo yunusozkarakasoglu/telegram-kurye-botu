@@ -29,7 +29,7 @@ PUBLIC = KOK / "cf" / "public"
 MANIFEST = KOK / "cf" / "surum.json"
 HTML_DOSYALARI = ("index.html", "admin.html")
 
-SURUMLU = ("app.js", "admin.js", "api.js", "ui.js", "theme.js", "kurallar.js", "styles.css")
+SURUMLU = ("app.js", "admin.js", "adm-login.js", "api.js", "ui.js", "theme.js", "kurallar.js", "styles.css", "adm.css")
 VENDOR = ("vendor/qrcode.min.js", "vendor/telegram-web-app.js")
 
 # Tüm asset referansları: src="app.js?v=203" · href="styles.css?v=203" · src="x.js" (sürümsüz!)

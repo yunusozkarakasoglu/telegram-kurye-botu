@@ -4,7 +4,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | `cb081f44` · asset **v240** · ana/admin/saglik 200 |
+| Canlı | `cb081f44` · asset **v240** · ana/admin/saglik 200 (yerel çalışma **v245** — panel teması, yayın bekliyor) |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
@@ -48,8 +48,9 @@
 - **Hesap tutarlılığı (v208-209):** ödeme tipi **“Ödendi” → “Online”** (`constants.PAYMENTS`, canlı veri migrate edildi) · **Paket/Km = TOPLAM km / TOPLAM paket** (eskiden yalnız km girilmiş paketlere bölüyordu) · ödeme raporu 2 tutarlı satır: **Paket = Teslim + İptal (+Açık)** ve **Ödendi + Ödenmedi = Teslim** · kurye satırında **paket adedi + tutar + “Alacak X TL”** (`kalan_tutar`).
 - **Saha ekranı (v206-207):** yönetici menüsünde **Anasayfa → Saha**; iki sekme: **Canlı saha** (kurye on/meşgul/off · havuzda bekleyen · geciken · ödenmeyen + bugünkü paket/teslim/iptal/hakediş + 3 liste: geciken, havuz, kurye durumu) ve **Gün sonu** (tarih seç → **Özet al**; kartlar + kurye bazlı tablo + bölge dağılımı + **Telegram'a gönder**). Uçlar: `GET /api/yonetim/saha`, `GET /api/yonetim/gun-sonu?date=`, `POST /api/yonetim/gun-sonu/gonder`. Eşikler yalnız görüntüleme (havuz 10 dk / kuryede 45 dk) — **bildirim gönderilmez**.
 - **Yayın (v205):** `./tools/yayin.sh` — kalite kapısı → **staging** deploy+smoke → **canlı** deploy+smoke; `--staging`, `--hizli`, `--e2e`, `--geri-al <id>`. Staging: Worker `telegram-kurye-botu-staging` + D1 `kurye-db-staging` (`824a5a25…`, **cron kapalı**). Rollback provası yapıldı. Ayrıntı: `docs/Yayin-Proseduru.md` · `CHANGELOG.md`.
+- **Yönetim paneli teması + kabuk (v245, P1-A):** kabuk `cf/public/admin.html` (gruplu sol menü `#adm-nav`, sticky üst bar `#adm-pool/#adm-online/#mode`, `#adm-burger`, `#adm-scrim`) · tema `cf/public/adm.css` (koyu palet, `body.adm2` kapsamlı; Mini App etkilenmez) · **giriş ekranı** `cf/public/adm-login.js` (`ADMLogin.ensure/show/logout`, token `loginToken`) · menü ikonları inline SVG (`admin.js → ICONS/navItem`). **Sürüm artırırken `adm.css`/`adm-login.js` de `SURUMLU` listesinde** (`tools/surum-kontrol.py`).
 - **Cacheleme (v204):** HTML `no-store` · sürümlü asset `immutable` (`cf/public/_headers`) · API `no-store` · şema damgası Cache API. Sürüm sigortası: `python3 tools/surum-kontrol.py` (→ `--muhurle`). Ayrıntı: `docs/Cacheleme.md`.
-- **Son commit'ler:** `6d0295a` tanıtım mesajı · `27eda72` tanıtım mesajı ilk sürüm (v237) · `567dbe7` hafıza tur kapanışı · `07f9dfe` Sipariş Ekle kompakt (v236) · `58e17b7` restoran iptal kartı (v234) · `478c9fc` kurye iptali bildirimi (v231) · `25c98a6` tek kart parite (v229) · `aa86e08` 🔴 yoklamaGecikme düzeltmesi (v228).
+- **Son commit'ler:** *(v245 panel teması)* · `6d0295a` tanıtım mesajı · `27eda72` tanıtım mesajı ilk sürüm (v237) · `567dbe7` hafıza tur kapanışı · `07f9dfe` Sipariş Ekle kompakt (v236) · `58e17b7` restoran iptal kartı (v234) · `478c9fc` kurye iptali bildirimi (v231) · `25c98a6` tek kart parite (v229) · `aa86e08` 🔴 yoklamaGecikme düzeltmesi (v228).
 - Çalıştırma: `python3 bot.py --ayarlar ayarlar.json --veritabani kurye.sqlite3`.
 - Test: `python3 -m unittest discover -s tests -v` · Kalite: `ruff check bot.py kurye tests tools` · Paket: `python3 tools/package.py` + `python3 tools/verify_package.py`.
 - Modül haritası: komutlar `commands.py` · hesaplar/aktif-pasif/arama `accounts_admin.py` · bölge gruplama `pool_view.py` · iptal `cancel.py` · otomatik teklif `autooffer.py` · aktarım `transfer.py` · iptal/aktarım bildirimi `incoming.py` · profil/harita/arama `profile.py` · sipariş filtresi `orders.py` · tarife `pricing.py` · bölgeler `regions.py` · telefonlar `contacts.py`.

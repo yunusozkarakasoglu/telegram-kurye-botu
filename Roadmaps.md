@@ -6,7 +6,7 @@
 >
 > **Durum (29.11 akşam):** Performans (A–E) · arayüz turları · **QR/PIN ile atama** · **Rapor** (filtre sheet + kurye ödeme dökümü + toplu “ödendi”) · **Saha** ekranı · **Destek/Bölgeler** · **sipariş kartı tek tema** · **hesap tutarlılığı** · **iptal hakediş kuralları** · **kesintisiz saha** (Time Travel + GitHub yedeği + geri yükleme **provalı**) · **optimizasyon** · **parite 1-3** (transfer bildirimi, 429 retry_after, tek kart) · **kurye iptali → restoran kartı** · **Sipariş Ekle kompakt** kapandı.
 > **Ölçüm:** canlı `cb081f44` / asset **v240** · e2e **362/362** · cron **15/15** · yoğun **15/15** · tutarlılık temiz · staging + rollback + restore **provalı**.
-> **Sıradaki:** (a) **sahada 2–3 gün gerçek kullanım** (kullanıcı) → geri bildirim; (b) `pin_plain` + test giriş ucunun kaldırılması (**en son aşama** — kullanıcı kararı); (c) PackOn Express Faz 2 (Süper Admin paneli) ayrı depoda.
+> **Sıradaki adım:** (a) **sahada 2–3 gün gerçek kullanım** (kullanıcı) → geri bildirim; (b) `pin_plain` + test giriş ucunun kaldırılması (**en son aşama** — kullanıcı kararı); (c) PackOn Express Faz 2 (Süper Admin paneli) ayrı depoda.
 
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
 2. **Sürüyor — Canlı pilot (phase-5):** phase-1/2 tamam; phase-3 sipariş→kabul→km→teslim→kilit doğrulandı; phase-5'te yönetici ekranları ve 10 paketlik bölge grubu hazır. Ayrıntı: `Canli-Pilot-Raporu.md`.
@@ -67,3 +67,5 @@
 
 20. **Tamamlandı — Cloudflare parite (29.11, v227–v229):** ✅ **transfer bildirimi** (HTML detay + kabulde gönderene haber + cron süre dolumu) · ✅ **429 `retry_after`** · ✅ **tek kart görünümü** (ortak `pkFields`, üç rolde aynı alan seti). Kanıt: `Test-Raporu.md`.
 21. **Planlanacak — Cloudflare tam parite (kalan):** gönderim kuyruğu/429, tek kart görünümü, transfer bildirimi düzeltmesi; medya ve kuyruk sözleşmesi korunarak taşıma.
+21. **Sürüyor — Yönetim Paneli (web) P1:** P1-A **tamam** (v245): koyu tema `adm.css` + gruplu sol menü kabuğu + **telefon/PIN giriş ekranı** (`adm-login.js`) + üst bar sayaçları; mevcut ekranlar temaya geçti. Sırada: P1-B tablolar (Kuryeler/Restoranlar/Ödemeler), P1-C Saha 3 kolon + sağ drawer, P1-D Raporlar + CSV, P1-E `panel.` alias + kısayollar. Tema kaynağı: `files/Saha-Paneli-Tema-Ozellikleri.md`.
+22. **Askıda — Vardiya planlama:** kararlar net (yumuşak blok ±30 dk, vardiyasız kurye giriş yapar ama online olamaz, FIFO, aktarım: 1 saat öncesine kadar · süresiz hak · zincir serbest · onay **15 dk** · log). Önce Yönetim Paneli bitirilecek; sonra `shift_slots/shift_picks/shift_transfers` + `/vardiya` sayfası + Mini App "Vardiyalarım".

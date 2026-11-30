@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v245 — 30.11.2026 (Yönetim Paneli · P1-A: tema + kabuk + giriş)
+- **Yeni tema** `cf/public/adm.css`: koyu palet (`#0f1113` zemin · `#17191c` kart · `#23272b/#2a2f34` kenarlık · vurgu `#8fc79a`), 13 px gövde, **kalın yazı yok (≤500)**, 8 px kart / 6 px buton köşesi, gölge yok. Kaynak: `files/Saha-Paneli-Tema-Ozellikleri.md` + `files/Saha-Yonetim-Paneli.html`.
+- **Kabuk**: kalıcı sol menü (220 px / daralt 56 px, gruplu **SAHA · OPERASYON · SİSTEM**), **sticky üst bar** (hamburger · marka · arama · `18 online` · `Havuz N` · mod · kullanıcı). Mobilde menü çekmece + scrim.
+- **Giriş ekranı** (`cf/public/adm-login.js`): telefon + 4 haneli PIN → `/api/giris` → yalnız `role=yonetici` kabul; token `localStorage.loginToken` (Mini App ile aynı). Oturum geçersizse otomatik giriş ekranı; **Çıkış** token'ı temizler.
+- **Tema uyarlaması**: mevcut ekranlar (Saha, Kuryeler, Ödemeler…) koyu palete geçti — KPI etiket üstte/18 px, segment seçiciler ince kenarlıklı, ikon butonlar 32 px (mobilde 44 px), mobilde KPI 2 sütun, üst bar araması ≤700 px gizli.
+- **Sürüm sigortası**: `adm.css` + `adm-login.js` `SURUMLU` listesine eklendi, asset **v245** mühürlü.
+- **Test**: e2e **362/362** (menü/FAB beklentileri yeni kabuğa göre güncellendi) · cron **15/15** · tutarlılık temiz · `tsc` temiz.
+
 ## Bot kimliği — 29.11.2026 (kod sürümü değişmedi)
 - Bot **görünen adı**: “Kurye Paket” → **“Kurye Paket Servis”** (BotFather `/setname`).
 - **Username değişmedi**: `@YunusKuryePilot_4862_bot`. Telegram bot username düzenlemesini BotFather'dan kaldırdı (`Edit Bot` menüsünde yalnız Name/About/Description/Botpic/Commands/Privacy var) → değişiklik için @BotSupport ya da yeni bot + kullanıcı geçişi gerekir. Linkler bu yüzden aynı kaldı.

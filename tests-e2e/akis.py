@@ -1407,9 +1407,10 @@ def senaryo_on_yuz(api: Api) -> None:
         admin_js = y.read().decode()
     T.ok("admin.js servis ediliyor", len(admin_js) > 10000, f"{len(admin_js)} bayt")
     T.ok("admin kuyruk görünümü var", "kuyruk" in admin_js)
-    T.ok("admin menü: 2 sütun sayfalar", "nav-pages" in admin_js)
+    T.ok("admin menü: gruplu kenar çubuğu (SAHA/OPERASYON/SİSTEM)",
+         "p-nav-sec" in admin_js and "OPERASYON" in admin_js and "SİSTEM" in admin_js)
     T.ok("admin Sistem'de Bölgeler sekmesi", "['bolgeler', 'Bölgeler']" in admin_js)
-    T.ok("Bölgeler menüden çıktı", "KENAR = ['profil', 'ayarlar', 'bolgeler']" in admin_js)
+    T.ok("Bölgeler menüden çıktı (Sistem içinde)", "navItem('bolgeler'" not in admin_js)
     T.ok("bölge silme onayı var", "Bölgeyi sil" in admin_js and "bd-yes" in admin_js)
     T.ok("mini app Sistem'de Bölgeler (restoran/kurye)", "['bolge', 'Bölgeler']" in js)
     T.ok("mini app menüde Destek", 'data-dt="destek"' in js and "function renderDestek" in js)
@@ -1456,10 +1457,14 @@ def senaryo_on_yuz(api: Api) -> None:
     # REGRESYON (v228): fonksiyon boot() içine girerse pinGate'te "is not defined" verir.
     modul_duzeyi = [ln for ln in js.split("\n") if ln.startswith("  function yoklamaGecikme(")]
     T.esit("yoklamaGecikme modül kapsamında", 1, len(modul_duzeyi))
-    T.ok("admin menü: sayfa ızgarası + alt aksiyonlar", "nav-foot" in admin_js and "adm-refresh" in admin_js)
+    T.ok("admin menü: gruplu kenar çubuğu + alt aksiyonlar",
+         "p-nav-sec" in admin_js and "p-nav-item" in admin_js
+         and "adm-refresh" in admin_js and "adm-logout" in admin_js)
     with urllib.request.urlopen(f"{api.base}/admin", timeout=30) as y:
         admin_html = y.read().decode()
-    T.ok("admin HTML'de FAB var", "adm-fab" in admin_html and "adm-burger" in admin_html)
+    T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
+         "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html
+         and "adm.css" in admin_html)
 
 
 def main() -> int:
