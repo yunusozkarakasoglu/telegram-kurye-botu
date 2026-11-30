@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v264 — YAYIN — 30.11.2026
+- **Canlı sürüm**: `04df87ee-455e-4813-b1d8-ac0965efaef8` · asset **v264** · `https://kurye.packonexpress.com`
+- Smoke: `/` `/admin` `/vardiya` `/saglik` `/vardiya.js` `/admin-vardiya.js` → **200** · HTML `no-store` · sağlık `{accounts:16}`
+- **Şema** canlı + staging D1'e uygulandı: `shift_hours/slots/picks/transfers/holds/pool` (staging'de `cancel_notices.target` kolonu eksikti → ALTER ile düzeltildi, sonra şema geçti).
+- **`vardiya_aktif = 0`** (kural kapalı) — plan yayınlanınca açılacak (`docs/Vardiya.md §6`).
+
 ## v264 — 30.11.2026 (Yönetici Mini App: salt okunur + panele geçiş)
 - Mini App'te yönetici hesabı artık **otomatik yönlendirme yerine** özet ekranı görür: bugünkü paket/teslim/iptal, kurye durumu (online/meşgul/offline), havuzda bekleyen, geciken, ödenmeyen tutar — **salt okunur**.
 - İki düğme: **🖥 Yönetim panelini aç** (`/admin`) ve **📅 Vardiya sayfası** (`/vardiya`). Yazma işlemleri Mini App'te yok; panelde.
