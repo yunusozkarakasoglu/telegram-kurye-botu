@@ -454,3 +454,30 @@ body.adm2 .seg.seven button{font-size:11px;padding:0 2px}
 body.adm2 .stepper{display:flex;align-items:center;gap:10px}
 body.adm2 .stepper button{width:34px;min-height:32px;padding:0}
 body.adm2 .stepper b{min-width:24px;text-align:center}
+
+/* ---------- Vardiya: seçim vurgusu (sarı/amber) ---------- */
+body.adm2 .sh .seg button.on{
+  background:#3a331f;border-color:#8a7433;color:#f4dfa2;font-weight:500;
+  box-shadow:inset 0 0 0 1px rgba(230,192,122,.18)
+}
+body.adm2 .sh .seg button.on::after{content:"✓";font-size:10px;margin-left:3px;opacity:.9}
+body.adm2 .sh .seg.seven button{height:34px;min-height:34px}
+body.adm2 .sh .seg.seven button.on{background:#3a331f;border-color:#8a7433;color:#f4dfa2}
+body.adm2 .sh .chips button.on{background:#3a331f;border-color:#8a7433;color:#f4dfa2}
+
+/* ---------- Vardiya ızgarası: hücre kenarlıkları belirgin ---------- */
+body.adm2 .vgrid .vh{
+  box-shadow:inset 0 0 0 1px #2c323a;border-radius:3px;font-weight:500;font-size:12px
+}
+body.adm2 .vgrid .vh:hover{box-shadow:inset 0 0 0 1px #4a525c}
+body.adm2 .vgrid .vbos{background:#1c2229;box-shadow:inset 0 0 0 1px #4d5866;color:#e3e9ef}
+body.adm2 .vgrid .vpart{
+  background:#3a2f10;color:#f7d68d;box-shadow:inset 0 0 0 1px #b08f33
+}
+body.adm2 .vgrid .vfull{
+  background:#1f3a28;color:#b6edc2;box-shadow:inset 0 0 0 1px #5aa877
+}
+body.adm2 .vgrid .hempty{box-shadow:inset 0 0 0 1px #262c33;color:#6d757e}
+body.adm2 .vgrid .hempty:hover{box-shadow:inset 0 0 0 1px #5e6a76;color:var(--p-tx)}
+body.adm2 .vgrid .hoff{box-shadow:none;color:#3a4046}
+body.adm2 .vgrid td.vday{box-shadow:inset -1px 0 0 #2c323a}

@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v266 — 30.11.2026 (Panel · Vardiya seçim ve ızgara vurgusu)
+- **Slot ekle** panelinde seçim artık **belirgin**: `Hafta içi / Hafta sonu / Tümü / Manuel` düğmelerinde **aktif seçim** amber zemin + çerçeve + **✓**; gün çipleri de aynı vurguyu alıyor (manuel dokunuşta mod otomatik “Manuel”).
+- **Vardiya ızgarası**: hücreler artık belirgin — boş slot `#1c2229` zemin + `#4d5866` çerçeve, kısmi **amber** (`#b08f33` çerçeve), dolu **yeşil** (`#5aa877` çerçeve); boş saat `–` soluk ama görünür, saat dışı `·` pasif. Hücre yazısı 12 px/500.
+- **Canlı yayın**: `210871ac-2ca6-454b-9582-95361baf3ce4` · asset **v266** (staging + canlı smoke 200).
+
 ## v264 — YAYIN — 30.11.2026
 - **Canlı sürüm**: `04df87ee-455e-4813-b1d8-ac0965efaef8` · asset **v264** · `https://kurye.packonexpress.com`
 - Smoke: `/` `/admin` `/vardiya` `/saglik` `/vardiya.js` `/admin-vardiya.js` → **200** · HTML `no-store` · sağlık `{accounts:16}`

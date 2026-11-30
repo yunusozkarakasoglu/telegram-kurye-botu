@@ -165,6 +165,7 @@
   /* ---------------- slot ekle ---------------- */
   function slotEkleSheet(panel, head, gun, saat) {
     var secili = gun == null ? [0, 1, 2, 3, 4] : [gun];
+    var mod = gun == null ? 'hafta-ici' : 'manuel';
     var bas = saat || '09:00';
     var bit = saat ? saatYaz(dk(saat) + 60) : '12:00';
     var kap = 1;
@@ -173,8 +174,10 @@
       return '<h2>Slot ekle</h2>' +
         '<p class="note">Her saat ayrı hücre olur; var olan saatin kapasitesi güncellenir.</p>' +
         '<div class="fld"><label>Günler</label><div class="seg four">' +
-          '<button data-set="hafta-ici">Hafta içi</button><button data-set="hafta-sonu">Hafta sonu</button>' +
-          '<button data-set="tumu">Tümü</button><button data-set="manuel">Manuel</button></div>' +
+          [['hafta-ici', 'Hafta içi'], ['hafta-sonu', 'Hafta sonu'], ['tumu', 'Tümü'], ['manuel', 'Manuel']]
+            .map(function (x) {
+              return '<button data-set="' + x[0] + '" class="' + (mod === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
+            }).join('') + '</div>' +
         '<div class="seg seven" style="margin-top:6px">' + GUN.map(function (g, i) {
           return '<button data-g="' + i + '" class="' + (secili.indexOf(i) >= 0 ? 'on' : '') + '">' + g + '</button>';
         }).join('') + '</div></div>' +
@@ -199,7 +202,10 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (b) {
         b.onclick = function () {
           var t = b.getAttribute('data-set');
-          secili = t === 'hafta-ici' ? [0, 1, 2, 3, 4] : t === 'hafta-sonu' ? [5, 6] : t === 'tumu' ? [0, 1, 2, 3, 4, 5, 6] : secili;
+          mod = t;
+          secili = t === 'hafta-ici' ? [0, 1, 2, 3, 4]
+            : t === 'hafta-sonu' ? [5, 6]
+              : t === 'tumu' ? [0, 1, 2, 3, 4, 5, 6] : secili;
           cizSheet();
         };
       });
@@ -208,6 +214,7 @@
           var i = Number(b.getAttribute('data-g'));
           var y = secili.indexOf(i);
           if (y >= 0) secili.splice(y, 1); else secili.push(i);
+          mod = 'manuel';
           cizSheet();
         };
       });
