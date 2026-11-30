@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v262 — 30.11.2026 (Vardiya · V4: yumuşak blok + cron + Mini App)
+- **Yumuşak blok** (`vardiyaEngel`): `vardiya_aktif` **kapalıyken kural uygulanmaz**; açıkken kurye **yalnız vardiya saatinde (±30 dk tolerans)** online olabilir ve paket alabilir. Vardiya yeni bittiyse **toparlanma** modu: yeni paket yok, teslim serbest.
+- **Zorlanan uçlar**: `POST /api/durum` (`status:"online"` → 409 `vardiya_yok` / `vardiya_toparlanma`), `POST /api/kabul` ve `POST /api/atama/:id/kabul` (aynı kod). `GET /api/durum` yanıtına **`vardiya`** bloğu eklendi (Mini App bandı besler).
+- **Cron** (dakikalık iş): **aktarım süresi dolumu** (`suresi_doldu`) + **hafta devri** (gelecek hafta boşsa bu haftanın slot yapısı kopyalanır, `yayin=0`). Panelden elle: `POST /api/yonetim/vardiya/devri`.
+- **Mini App (kurye)**: Havuz ekranında **VARDİYA bandı** — “Bu saatte vardiyanız yok …” + **📅 Vardiya sayfası** düğmesi; menüye **Vardiyalarım**; durum değiştirme reddedilirse “Vardiya gerekli” sheet’i (sayfaya götürür).
+- **Test**: e2e **415/415** (+6: blok 409, blok kodu, paket alma 409, `/durum` vardiya bloğu, kural kapalıyken serbest, hafta devri) · cron **15/15** · tutarlılık temiz · `tsc` temiz · sürüm `v262`.
+
 ## v261 — 30.11.2026 (Vardiya · V3: kurye `/vardiya` sayfası)
 - **Yeni sayfa** `cf/public/vardiya.html` + `vardiya.css` + `vardiya.js` (mobil öncelikli koyu tema, `?v=261`).
 - **Rota**: `/vardiya` Worker'dan servis edilir (`no-store`), `run_worker_first` listesine eklendi (prod + staging). `tools/surum-kontrol.py` artık `vardiya.html` + `vardiya.css/js` dosyalarını da mühürler (14 asset).

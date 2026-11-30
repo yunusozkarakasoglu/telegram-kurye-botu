@@ -139,7 +139,14 @@
       return;
     }
 
-    var h = '<div class="seg four">' + [['tumu', 'Tümü'], ['bolge', 'Bölgeye göre'], ['restoran', 'Restorana göre'], ['gecik', 'Gecikenler']]
+    var vd = S.vardiya || {};
+    var vdBant = '';
+    if (vd.aktif && vd.engel) {
+      vdBant = '<div class="notebox" style="border-color:#f5c542;background:rgba(245,197,66,.10)">' +
+        '<small>VARDİYA</small><div style="font-size:12.5px">' + esc(vd.mesaj || 'Bu saatte vardiyanız yok.') + '</div>' +
+        '<button class="sm p" id="vd-git" style="margin-top:8px">📅 Vardiya sayfası</button></div>';
+    }
+    var h = vdBant + '<div class="seg four">' + [['tumu', 'Tümü'], ['bolge', 'Bölgeye göre'], ['restoran', 'Restorana göre'], ['gecik', 'Gecikenler']]
       .map(function (s) { return '<button data-g="' + s[0] + '" class="' + (S.view === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; })
       .join('') + '</div>';
 
@@ -1833,6 +1840,14 @@
       render();
       if (menudeKal) renderDrawer();
     }).catch(function (e) {
+      if (e && (e.code === 'vardiya_yok' || e.code === 'vardiya_toparlanma')) {
+        UI.openSheet('<h2>Vardiya gerekli</h2><p style="white-space:pre-wrap">' + esc(e.message || '') + '</p>' +
+          '<button class="p" id="bv-git" style="width:100%">📅 Vardiya sayfasını aç</button>' +
+          '<button id="bv-kapat" style="width:100%;margin-top:6px">Kapat</button>');
+        $('bv-git').onclick = function () { location.href = '/vardiya'; };
+        $('bv-kapat').onclick = function () { UI.closeSheet(); };
+        return;
+      }
       if (e && e.code === 'has_active') { bilgiSheet('Durum değiştirilemedi', e.message); return; }
       UI.toast(e.message || 'Durum değişmedi', 'error');
     });
@@ -2563,6 +2578,7 @@
       '<button data-dt="sistem"><i>⚙</i><span>Sistem</span></button>' +
       '<button data-dt="profil"><i>👤</i><span>Profil</span></button>' +
       '<button data-dt="destek"><i>☎</i><span>Destek</span></button>' +
+      '<button data-va="vardiya"><i>📅</i><span>Vardiyalarım</span></button>' +
       '<button data-da="refresh"><i>↻</i><span>Yenile</span></button>' +
       '<button data-da="logout" class="dw-exit"><i>⏻</i><span>Çıkış</span></button>' +
       '</div>';
@@ -2570,6 +2586,9 @@
     d.innerHTML = h;
     Array.prototype.forEach.call(d.querySelectorAll('[data-dt]'), function (b) {
       b.onclick = function () { S.tab = b.getAttribute('data-dt'); closeDrawer(); render(); refresh(false); };
+    });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-va]'), function (b) {
+      b.onclick = function () { closeDrawer(); location.href = '/vardiya'; };
     });
     Array.prototype.forEach.call(d.querySelectorAll('[data-dst]'), function (b) {
       b.onclick = function () {
@@ -2678,6 +2697,7 @@
       if (r && r.unchanged) return;
       S.damga = r.v || '';
       if (r.pool) S.pool = r.pool;
+      if (r.vardiya) S.vardiya = r.vardiya;
       if (r.offers) S.offers = r.offers;
       if (r.notifs) S.notifs = r.notifs;
       if (r.mine) S.mine = r.mine;

@@ -22,6 +22,10 @@ export default {
       await new Db(env.DB).ensureSeeds((env.REGIONS || "Kadıköy,Üsküdar,Ataşehir").split(",").map((s) => s.trim()).filter(Boolean));
       const { tick } = await import("./autooffer");
       await tick(bot);
+      const { aktarimSuresiDolan, haftaDevri } = await import("./vardiyaaktarim");
+      const simdi = Math.floor(Date.now() / 1000);
+      await aktarimSuresiDolan(bot, simdi);
+      await haftaDevri(bot, simdi);
     })());
   },
 };

@@ -7,6 +7,7 @@ import { json, fail, pkgDto, settings, statesFor } from "./apidto";
 export { json, fail } from "./apidto";
 import * as apiCourier from "./apicourier";
 import { vardiyaCourierRoutes } from "./vardiyaapi";
+import { vardiyaEngel } from "./vardiyaaktarim";
 import * as forms from "./forms";
 import * as acceptFlow from "./accept";
 import { dialNumber, validFullName, validPhone } from "./util";
@@ -353,6 +354,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         },
         offers: await apiCourier.offersFor(bot, user.id),
         notifs: notif,
+        vardiya: await vardiyaEngel(bot, user.id, bot.now()),
       };
       if (mine) {
         const sirali = benim.sort((a, b) => a.batch - b.batch || a.number - b.number);
@@ -376,6 +378,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       const ids = (Array.isArray(body.ids) ? body.ids : []).map(Number).filter((n: number) => Number.isInteger(n) && n > 0);
       if (!ids.length) return fail("Paket seçilmedi.", 422, "invalid");
       if (await hizAsildi(bot, user.id)) return fail("Çok hızlı işlem. Birkaç saniye sonra tekrar deneyin.", 429, "rate_limited");
+      const engel = await vardiyaEngel(bot, user.id, bot.now());
+      if (engel.engel) return fail(engel.mesaj || "Vardiyanız yok.", 409, engel.kod || "vardiya_yok");
       const idemKey = request.headers.get("idempotency-key") || "";
       const out = await idemJson(bot, user.id, "kabul", idemKey, () => apiCourier.acceptPackages(bot, user, ids));
       return json(out);
@@ -385,6 +389,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     const atama = path.match(/^\/atama\/(\d+)\/(kabul|reddet)$/);
     if (atama && method === "POST") {
       if (user.role !== "kurye") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      if (atama[2] === "kabul") {
+        const engelA = await vardiyaEngel(bot, user.id, bot.now());
+        if (engelA.engel) return fail(engelA.mesaj || "Vardiyanız yok.", 409, engelA.kod || "vardiya_yok");
+      }
       const sonuc = await acceptFlow.claimOfferStep(bot, user, atama[2] === "kabul" ? "coa" : "cod", `co${atama[1]}`);
       return json({ ok: true, message: sonuc });
     }
@@ -447,6 +455,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
           return fail("Üzerinizde paket varken meşgul/offline seçimi yapılamaz. " +
             "Üzerinizdeki paketleri havuza/kuryeye aktardıktan sonra durum değişimi yapılabilir.", 409, "has_active");
         }
+      }
+      if (status === "online") {
+        const engelD = await vardiyaEngel(bot, user.id, bot.now());
+        if (engelD.engel) return fail(engelD.mesaj || "Vardiyanız yok.", 409, engelD.kod || "vardiya_yok");
       }
       const online = status === "online" ? 1 : status === "busy" ? 1 : 0;
       const busy = status === "busy" ? 1 : 0;

@@ -1120,6 +1120,25 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
                       {"week": hafta.get("gelecek_hafta")}, token=admin.token)
     T.ok("vardiya: hafta temizlendi", int(temiz.get("silinen") or 0) >= 6, str(temiz))
 
+    # Yumuşak blok: kural AÇIK → vardiyası olmayan kurye online olamaz / paket alamaz
+    try:
+        sql("UPDATE settings SET value='1' WHERE key='vardiya_aktif'")
+        blok = api.cagir("POST", "/api/durum", {"status": "online"}, token=k1.token, bekle_hata=True)
+        T.esit("vardiya: vardiyasız online → 409", 409, blok.get("_status"))
+        T.esit("vardiya: blok kodu", "vardiya_yok", blok.get("code"))
+        kabul = api.cagir("POST", "/api/kabul", {"ids": [999999]}, token=k1.token, bekle_hata=True)
+        T.esit("vardiya: vardiyasız paket alma → 409", 409, kabul.get("_status"))
+        dsr = api.cagir("GET", "/api/durum", token=k1.token)
+        T.ok("vardiya: /durum vardiya bilgisi", (dsr.get("vardiya") or {}).get("aktif") is True, str(dsr.get("vardiya")))
+    finally:
+        sql("UPDATE settings SET value='0' WHERE key='vardiya_aktif'")
+    serbest = api.cagir("POST", "/api/durum", {"status": "online"}, token=k1.token)
+    T.ok("vardiya: kural kapalıyken online serbest", serbest.get("ok") is True, str(serbest))
+
+    # Hafta devri (cron): gelecek hafta boşsa bu haftanın yapısı kopyalanır
+    devir = api.cagir("POST", "/api/yonetim/vardiya/devri", {}, token=admin.token)
+    T.ok("vardiya: hafta devri çalıştı", "kopyalandi" in devir, str(devir))
+
     # Kurye olmayan rol erişemez
     yasak = api.cagir("GET", "/api/vardiya/benim", token=o["rest"].token, bekle_hata=True)
     T.esit("vardiya: restoran erişemez", 403, yasak.get("_status"))

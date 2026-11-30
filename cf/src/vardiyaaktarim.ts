@@ -3,7 +3,7 @@
    ========================================================================== */
 import type { Bot } from "./core";
 import { TR_OFFSET, dk, hucreZaman, isoGun, saatlerOku, tarihYaz, type Saat } from "./vardiya";
-import { haftaKopyala, type SlotSatir } from "./vardiyaatama";
+import { ayarlar, haftaKopyala, type SlotSatir } from "./vardiyaatama";
 
 /* ---------------- aktarım ---------------- */
 export async function aktarimTeklif(
@@ -126,3 +126,33 @@ function haftaBasiT(now: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/* ---------------- yumuşak blok (online / paket) ---------------- */
+export type Engel = {
+  engel: boolean; aktif: boolean; kod?: string; mesaj?: string;
+  vardiyada?: boolean; toparlanma?: boolean; sonraki?: number | null;
+};
+
+/**
+ * Kurye şu anda çalışabilir mi?
+ * - `vardiya_aktif` kapalıysa kural uygulanmaz (geçiş güvenliği).
+ * - Vardiya saatinde (±tolerans) → serbest
+ * - Vardiya yeni bitti (toparlanma) → yeni paket yok, teslim serbest
+ * - Hiç vardiya yok → online/paket kapalı
+ */
+export async function vardiyaEngel(bot: Bot, courier: number, now: number): Promise<Engel> {
+  const a = await ayarlar(bot);
+  const d = await vardiyaDurumu(bot, courier, now, a.toleransDk);
+  if (!a.aktif) return { engel: false, aktif: false, vardiyada: d.vardiyada, toparlanma: d.toparlanma, sonraki: d.sonraki };
+  if (d.vardiyada) return { engel: false, aktif: true, vardiyada: true, toparlanma: false, sonraki: d.sonraki };
+  if (d.toparlanma) {
+    return {
+      engel: true, aktif: true, kod: "vardiya_toparlanma", vardiyada: false, toparlanma: true, sonraki: d.sonraki,
+      mesaj: "Vardiyanız sona erdi (30 dk toparlanma). Yeni paket alamazsınız; elinizdekileri teslim edebilirsiniz.",
+    };
+  }
+  return {
+    engel: true, aktif: true, kod: "vardiya_yok", vardiyada: false, toparlanma: false, sonraki: d.sonraki,
+    mesaj: "Bu saatte vardiyanız yok. Online olamazsınız ve paket alamazsınız. " +
+      "Vardiya sayfasından saat seçebilirsiniz (/vardiya).",
+  };
+}
