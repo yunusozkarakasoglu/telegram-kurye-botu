@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v262b — 30.11.2026 (Vardiya · V5: uçtan uca test + doküman)
+- **Yeni e2e senaryosu** `VARDİYA · UÇTAN UCA`: slot ekle (2 hücre) → pencere dışı saat **atlanır** → hafta kartı → yayınla → kurye görür → **kapasite yarışı** (`dolu`) → **aktarım + kabul** (sahiplik değişir) → **havuza bırak** (kalan artar, havuz kaydı) → **yeniden seçim** → kapasite artır/ikinci kurye → **kapasite doluluğun altına inmez** (409) → temizlik.
+- **`docs/Vardiya.md`**: veri modeli, ayarlar (`vardiya_*`), tüm kurallar (atomik seçim, pencere, aktarım, havuz, **yumuşak blok ±30 dk**), uç listesi, kullanım akışları, **`vardiya_aktif` açma prosedürü**, test/doğrulama ve Faz 2 sınırları.
+- **Test**: e2e **432/432** (+17 uçtan uca adım) · cron **15/15** · tutarlılık temiz · `tsc` temiz.
+
 ## v262 — 30.11.2026 (Vardiya · V4: yumuşak blok + cron + Mini App)
 - **Yumuşak blok** (`vardiyaEngel`): `vardiya_aktif` **kapalıyken kural uygulanmaz**; açıkken kurye **yalnız vardiya saatinde (±30 dk tolerans)** online olabilir ve paket alabilir. Vardiya yeni bittiyse **toparlanma** modu: yeni paket yok, teslim serbest.
 - **Zorlanan uçlar**: `POST /api/durum` (`status:"online"` → 409 `vardiya_yok` / `vardiya_toparlanma`), `POST /api/kabul` ve `POST /api/atama/:id/kabul` (aynı kod). `GET /api/durum` yanıtına **`vardiya`** bloğu eklendi (Mini App bandı besler).
