@@ -173,6 +173,19 @@ CREATE INDEX IF NOT EXISTS shift_transfers_to ON shift_transfers(to_courier, sta
 CREATE INDEX IF NOT EXISTS shift_transfers_from ON shift_transfers(from_courier, state);
 CREATE INDEX IF NOT EXISTS shift_transfers_slot ON shift_transfers(slot, state);
 
+-- Kısa süreli rezervasyon (hold): onay ekranı açılınca kapasite ayrılır, TTL dolunca düşer.
+CREATE TABLE IF NOT EXISTS shift_holds (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slot INTEGER NOT NULL,
+  courier INTEGER NOT NULL,
+  at REAL NOT NULL,
+  expires REAL NOT NULL,
+  state TEXT NOT NULL DEFAULT 'aktif',   -- aktif | onaylandi | birakildi | doldu
+  UNIQUE(slot, courier)
+);
+CREATE INDEX IF NOT EXISTS shift_holds_slot ON shift_holds(slot, state, expires);
+CREATE INDEX IF NOT EXISTS shift_holds_courier ON shift_holds(courier, state);
+
 CREATE TABLE IF NOT EXISTS shift_pool (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slot INTEGER NOT NULL,

@@ -227,19 +227,60 @@
 
   function secimiEkle() {
     var ids = seciliIdler();
-    var ozet = ids.map(function (id) { return saatAdi(id); }).join(', ');
-    sheet('<h2>Seçimi onayla</h2><p>' + ids.length + ' saat vardiyana eklenecek.</p>' +
-      '<p class="note">' + esc(ozet) + '</p>' +
-      '<div class="acts"><button class="pri" id="sh-ok">Onayla</button><button id="sh-no">Vazgeç</button></div>');
-    $('sh-no').onclick = kapat;
-    $('sh-ok').onclick = function () {
-      istek('POST', '/api/vardiya/sec', { slot: ids }).then(function (r) {
+    istek('POST', '/api/vardiya/tut', { slot: ids }).then(function (r) {
+      var tutulan = r.tutulan || [];
+      var dolan = r.dolan || [];
+      var atlanan = r.atlanan || [];
+      if (!tutulan.length) {
+        toast('Seçilen saatler doldu · başka saat seç', 'error');
+        S.secili = {}; yukle(); return;
+      }
+      rezervasyon(tutulan, dolan, atlanan, Number(r.son || 0), Number(r.hold_dk || 3));
+    }).catch(function (e) { toast(e.message, 'error'); });
+  }
+
+  /** Onay ekranı: saatler TTL boyunca kurye için ayrılır (diğerleri dolu görür). */
+  function rezervasyon(ids, dolan, atlanan, son, dk) {
+    var kalan = Math.max(0, Math.round(son - Date.now() / 1000));
+    function mmss(sn) {
+      return String(Math.floor(sn / 60)).padStart(2, '0') + ':' + String(sn % 60).padStart(2, '0');
+    }
+    function satirlar() {
+      return ids.map(function (id) { return '<div class="satir"><div class="m"><b>' + esc(saatAdi(id)) + '</b>' +
+        '<small>senin için ayrıldı</small></div><span class="pill g">kilitli</span></div>'; }).join('');
+    }
+    var uyari = '';
+    if (dolan.length) uyari += '<p class="note" style="color:var(--amber)">' + dolan.length + ' saat doldu, alınamadı: ' +
+      dolan.map(function (id) { return esc(saatAdi(id)); }).join(', ') + '</p>';
+    if (atlanan.length) uyari += '<p class="note">' + atlanan.length + ' saat atlandı (yayın/kota).</p>';
+    sheet('<h2>' + ids.length + ' saat ayrıldı</h2>' +
+      '<p>Süre biterse kilit kendiliğinden kalkar ve saatler başkalarına açılır.</p>' +
+      '<div class="cnt" id="rz-cnt">' + mmss(kalan) + '</div>' +
+      satirlar() + uyari +
+      '<div class="acts"><button class="pri" id="rz-ok">Onayla</button><button id="rz-no">Vazgeç</button></div>');
+    var zaman = setInterval(function () {
+      kalan -= 1;
+      var el = $('rz-cnt');
+      if (el) el.textContent = mmss(Math.max(0, kalan));
+      if (kalan <= 0) {
+        clearInterval(zaman); kapat(); toast('Süre doldu · saatler bırakıldı', 'error'); yukle();
+      }
+    }, 1000);
+    $('rz-no').onclick = function () {
+      clearInterval(zaman);
+      istek('POST', '/api/vardiya/hold-birak', { slot: ids }).then(function () {
+        kapat(); S.secili = {}; toast('Seçim bırakıldı'); yukle();
+      }).catch(function () { kapat(); yukle(); });
+    };
+    $('rz-ok').onclick = function () {
+      clearInterval(zaman);
+      istek('POST', '/api/vardiya/onayla', { slot: ids }).then(function (r) {
         kapat(); S.secili = {};
         var n = (r.eklenen || []).length;
-        var atlanan = (r.atlanan || []).length;
-        toast(n + ' saat eklendi' + (atlanan ? ' · ' + atlanan + ' atlandı (doldu/pencere)' : ''));
+        var a = (r.atlanan || []).length;
+        toast(n + ' saat eklendi' + (a ? ' · ' + a + ' atlandı (doldu)' : ''));
         yukle();
-      }).catch(function (e) { toast(e.message, 'error'); });
+      }).catch(function (e) { toast(e.message, 'error'); yukle(); });
     };
   }
 

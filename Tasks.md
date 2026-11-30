@@ -204,6 +204,7 @@
 ### Vardiya (yeni — 30.11.2026)
 - [x] **V1a şema + domain** : `shift_hours/shift_slots/shift_picks/shift_transfers/shift_pool`; `src/vardiya.ts` (TR zaman, hafta, çalışma saatleri, gece penceresi, hücre üretimi) · `src/vardiyaatama.ts` (slot CRUD, atomik `INSERT…SELECT` seçim, bırak/havuz, gün/hafta kopya, yayın) · `src/vardiyaaktarim.ts` (teklif/karar, durum, hafta devri) · `db.ts` tohumları (`vardiya_aktif=0`).
 - [x] **V1b API** (`src/vardiyaapi.ts`: yönetici + kurye uçları, e2e 407/407) ·
+- [x] **V6 kısa rezervasyon (hold)** (v263): `shift_holds` + 180 sn TTL, `tut/onayla/hold-birak` uçları, kısmi sonuç, `/vardiya` geri sayımlı onay ekranı, `tests-e2e/vardiya-yaris.py` (13/13).
 - [x] **V5 uçtan uca test + doküman** (v262b): e2e 432/432, `docs/Vardiya.md` (kurallar, uçlar, `vardiya_aktif` prosedürü).
 - [x] **V4 yumuşak blok + cron** (v262): `vardiyaEngel` (online/paket 409), toparlanma, cron süre dolumu + hafta devri, Mini App bandı/menü.
 - [x] **V3 kurye `/vardiya`** (v261): giriş, boş slotlar, slotlarım, aktarımlar (onay ekranı + geri sayım), havuza bırakma.

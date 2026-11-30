@@ -112,7 +112,7 @@ export class Db {
     // Vardiya: ayarlar (kural varsayılan KAPALI — plan yayınlanınca açılır)
     for (const [k, v] of [
       ["vardiya_aktif", "0"], ["vardiya_tolerans_dk", "30"],
-      ["vardiya_secim_gunleri", "5,6"], ["vardiya_aktarim_dk", "60"], ["vardiya_onay_dk", "15"],
+      ["vardiya_secim_gunleri", "5,6"], ["vardiya_aktarim_dk", "60"], ["vardiya_onay_dk", "15"], ["vardiya_hold_dk", "3"], ["vardiya_hold_max", "6"],
     ] as [string, string][]) {
       await this.run("INSERT OR IGNORE INTO settings(key,value) VALUES (?,?)", k, v);
     }

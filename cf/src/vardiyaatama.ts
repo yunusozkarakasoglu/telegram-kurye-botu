@@ -12,6 +12,7 @@ export type GridSlot = SlotSatir & { dolu: number; kuryeler: { id: number; name:
 
 export type Ayarlar = {
   aktif: boolean; toleransDk: number; secimGunleri: number[]; aktarimDk: number; onayDk: number;
+  holdDk: number; holdMax: number;
 };
 
 export async function ayarlar(bot: Bot): Promise<Ayarlar> {
@@ -30,11 +31,13 @@ export async function ayarlar(bot: Bot): Promise<Ayarlar> {
     secimGunleri: secim.length ? secim : [5, 6],
     aktarimDk: sayi("vardiya_aktarim_dk", 60),
     onayDk: sayi("vardiya_onay_dk", 15),
+    holdDk: sayi("vardiya_hold_dk", 3),
+    holdMax: sayi("vardiya_hold_max", 6),
   };
 }
 
 /** Haftanın slotları + atamalar. */
-export async function gridOku(bot: Bot, ws: string): Promise<GridSlot[]> {
+export async function gridOku(bot: Bot, ws: string, now = Math.floor(Date.now() / 1000)): Promise<GridSlot[]> {
   const slots = await bot.db.all<SlotSatir>(
     "SELECT id,week_start,day,start,kapasite,yayin FROM shift_slots WHERE week_start=? ORDER BY day,start", ws);
   if (!slots.length) return [];
@@ -47,9 +50,19 @@ export async function gridOku(bot: Bot, ws: string): Promise<GridSlot[]> {
     arr.push({ id: p.courier, name: p.name });
     harita.set(p.slot, arr);
   }
+  // Rezervasyonlar (hold) da kapasiteyi tutar → kurye "kalan"ı doğru görür
+  const holds = await bot.db.all<{ slot: number }>(
+    `SELECT h.slot FROM shift_holds h JOIN shift_slots s ON s.id=h.slot
+     WHERE s.week_start=? AND h.state='aktif' AND h.expires>?`, ws, now);
+  const holdSay = new Map<number, number>();
+  for (const h of holds) holdSay.set(Number(h.slot), (holdSay.get(Number(h.slot)) || 0) + 1);
   return slots.map((s) => {
     const kuryeler = harita.get(s.id) || [];
-    return { ...s, kapasite: Number(s.kapasite), yayin: Number(s.yayin), dolu: kuryeler.length, kuryeler };
+    const rezerve = holdSay.get(Number(s.id)) || 0;
+    return {
+      ...s, kapasite: Number(s.kapasite), yayin: Number(s.yayin),
+      dolu: kuryeler.length + rezerve, kuryeler, rezerve,
+    };
   });
 }
 
@@ -185,9 +198,12 @@ export async function saatSec(bot: Bot, slotId: number, courier: number, now: nu
     `INSERT INTO shift_picks(slot,courier,at,state)
      SELECT s.id, ?, ?, 'aktif' FROM shift_slots s
      WHERE s.id=? AND s.yayin=1
-       AND (SELECT count(*) FROM shift_picks p WHERE p.slot=s.id AND p.state='aktif') < s.kapasite
+       AND ((SELECT count(*) FROM shift_picks p WHERE p.slot=s.id AND p.state='aktif')
+          + (SELECT count(*) FROM shift_holds h WHERE h.slot=s.id AND h.state='aktif' AND h.expires>?)) < s.kapasite
      ON CONFLICT(slot,courier) DO UPDATE SET state='aktif', at=excluded.at`,
-    courier, now, slotId);
+    courier, now, slotId, now);
+  if (n) await bot.db.run(
+    "UPDATE shift_holds SET state='onaylandi' WHERE slot=? AND courier=? AND state='aktif'", slotId, courier);
   return n ? { ok: true, slot } : { ok: false, code: "dolu" as const };
 }
 

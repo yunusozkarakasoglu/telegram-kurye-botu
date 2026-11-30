@@ -23,7 +23,9 @@ export default {
       const { tick } = await import("./autooffer");
       await tick(bot);
       const { aktarimSuresiDolan, haftaDevri } = await import("./vardiyaaktarim");
+      const { holdSuresiDolan } = await import("./vardiyahold");
       const simdi = Math.floor(Date.now() / 1000);
+      await holdSuresiDolan(bot, simdi);
       await aktarimSuresiDolan(bot, simdi);
       await haftaDevri(bot, simdi);
     })());

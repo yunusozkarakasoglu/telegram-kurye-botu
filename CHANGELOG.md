@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v263 — 30.11.2026 (Vardiya · V6: kısa rezervasyon / hold + kapasite yarışı testi)
+- **Yeni model (onaylı): hibrit** — seçim serbest, **onay ekranında** `vardiya_hold_dk` (**180 sn**) boyunca saatler kuryeye **ayrılır**; diğer kuryeler o saati **dolu** görür. Süre dolunca kilit kendiliğinden kalkar (hayalet blok yok).
+- **Yeni tablo** `shift_holds` (`slot`, `courier`, `expires`, `state`: `aktif/onaylandi/birakildi/doldu`, `UNIQUE(slot,courier)`). Kapasite muhasebesi artık **picks + aktif hold**.
+- **Uçlar**: `POST /api/vardiya/tut` (kısmi: `tutulan/dolan/atlanan`, kota `vardiya_hold_max`=6), `POST /api/vardiya/onayla` (hold → kalıcı atama, atomik), `POST /api/vardiya/hold-birak`; `/vardiya/durum` → `hold_dk/hold_max`, `/vardiya/benim` → `holdlar`.
+- **UI (`/vardiya`)**: “Seçilenleri ekle” → **rezervasyon ekranı** (geri sayım), **Onayla** / **Vazgeç (bırak)**; dolan saatler listede gösterilir.
+- **Cron**: `holdSuresiDolan` (süresi geçen kilitler kapanır) + aktarım süresi + hafta devri.
+- **Yeni test** `tests-e2e/vardiya-yaris.py` — **13/13**: 20 kurye eşzamanlı kilit → **tam 5 kilit** (kapasite), 15'i `dolan`; onayda **atama = kapasite**; doğrudan seçim dolu slota giremez; **TTL** dolan kilit kapasiteyi bırakır ve başka kurye alabilir.
+- e2e **432/432** · cron **15/15** · yarış **13/13** · tutarlılık temiz · `tsc` temiz · sürüm `v263`.
+
 ## v262b — 30.11.2026 (Vardiya · V5: uçtan uca test + doküman)
 - **Yeni e2e senaryosu** `VARDİYA · UÇTAN UCA`: slot ekle (2 hücre) → pencere dışı saat **atlanır** → hafta kartı → yayınla → kurye görür → **kapasite yarışı** (`dolu`) → **aktarım + kabul** (sahiplik değişir) → **havuza bırak** (kalan artar, havuz kaydı) → **yeniden seçim** → kapasite artır/ikinci kurye → **kapasite doluluğun altına inmez** (409) → temizlik.
 - **`docs/Vardiya.md`**: veri modeli, ayarlar (`vardiya_*`), tüm kurallar (atomik seçim, pencere, aktarım, havuz, **yumuşak blok ±30 dk**), uç listesi, kullanım akışları, **`vardiya_aktif` açma prosedürü**, test/doğrulama ve Faz 2 sınırları.

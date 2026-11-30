@@ -6,7 +6,7 @@ import { topluOdeme } from "./odemeler";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
 export { json, fail } from "./apidto";
 import * as apiCourier from "./apicourier";
-import { vardiyaCourierRoutes } from "./vardiyaapi";
+import { vardiyaCourierRoutes } from "./vardiyakuryeapi";
 import { vardiyaEngel } from "./vardiyaaktarim";
 import * as forms from "./forms";
 import * as acceptFlow from "./accept";
