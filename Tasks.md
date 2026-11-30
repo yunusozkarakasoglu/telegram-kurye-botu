@@ -198,6 +198,7 @@
 - [x] **P1-C Saha 3 kolon** (v251): Geciken / Havuzda bekleyen / Kurye durumu yan yana (geniş ekran), satıra tıkla → sağ **drawer** sipariş kartı.
 - [x] **P1-D Raporlar** (v252): tarih aralığı + bölge grafiği + kurye tablosu + **CSV dışa aktarma**.
 - [x] **P1-E klavye kısayolları + panel host yönlendirmesi** (v253): `/`, `g`+harf, `Esc`; `panel.*` → `/admin` 302; `docs/Yonetim-Paneli.md`.
+- [x] **Yönetici Mini App salt okunur** (v264): özet ekranı + `Panele git` / `Vardiya sayfası` düğmeleri.
 - [ ] **P1-E-2 `panel.` DNS + route**: `AAAA panel 100::` (proxied) + Worker route `panel.packonexpress.com/*` → `kurye-proxy` (yayın adımında).
 - [x] **P1-F Sistem/Profil/Bakım düzeni** (v257): tarife 2 kolon, form 34 px, yönetici kartları tema, `.g` butonları, Bilgi satır genişliği.
 

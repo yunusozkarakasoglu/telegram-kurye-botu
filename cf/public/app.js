@@ -2736,7 +2736,7 @@
   function startSession(s) {
   S.session = s;
   S.role = s.role || 'courier';
-  if (S.role === 'yonetici') { location.replace('/admin' + location.hash); return; }
+  if (S.role === 'yonetici') { yoneticiEkrani(); return; }
   S.tab = S.role === 'restoran' ? 'talep' : 'havuz';
   var badge = document.getElementById('mode');
   if (badge) badge.textContent = (API.mode === 'real' ? 'CANLI' : 'MİMİK VERİ');
@@ -2842,6 +2842,38 @@
     });
   }
 
+  /** Yönetici hesabı Mini App'te: salt okunur özet + panele geçiş. */
+  var yoneticiGosterildi = false;
+  function yoneticiEkrani() {
+    if (yoneticiGosterildi) return;
+    yoneticiGosterildi = true;
+    setHeader('Yönetici', 'Salt okunur · işlemler panelde');
+    $('hdr-right').innerHTML = '';
+    $('nv').innerHTML = '';
+    $('cta').innerHTML = '';
+    $('mn').innerHTML =
+      '<div class="card" style="padding:14px">' +
+        '<b style="display:block;font-size:15px;margin-bottom:4px">Yönetim işlemleri web panelde</b>' +
+        '<p class="note" style="margin-top:0">Bu ekran yalnız özet gösterir; paket atama, ödeme, vardiya gibi ' +
+        'işlemler yönetim panelinden yapılır.</p>' +
+        '<div id="ye-ozet" class="note">Yükleniyor…</div>' +
+        '<button class="p" id="ye-git" style="width:100%;margin-top:12px">🖥 Yönetim panelini aç</button>' +
+        '<button id="ye-vd" style="width:100%;margin-top:6px">📅 Vardiya sayfası</button>' +
+      '</div>';
+    $('ye-git').onclick = function () { location.href = '/admin'; };
+    $('ye-vd').onclick = function () { location.href = '/vardiya'; };
+    API.yonetim('saha').then(function (d) {
+      var k = d.kurye || {}, s = d.sayac || {};
+      $('ye-ozet').innerHTML =
+        'Bugün: <b>' + (s.paket || 0) + '</b> paket · <b>' + (s.teslim || 0) + '</b> teslim · <b>' + (s.iptal || 0) + '</b> iptal<br>' +
+        'Kurye: <b>' + (k.online || 0) + '</b> online · <b>' + (k.mesgul || 0) + '</b> meşgul · <b>' + (k.offline || 0) + '</b> offline<br>' +
+        'Havuzda bekleyen: <b>' + (s.havuzda || 0) + '</b> · Geciken: <b>' + (s.geciken || 0) + '</b><br>' +
+        'Ödenmeyen: <b>' + money(s.odenmeyen_tl || 0) + '</b>';
+    }).catch(function () {
+      $('ye-ozet').textContent = 'Özet alınamadı. Paneli açabilirsiniz.';
+    });
+  }
+
   function renderLogin() {
     setHeader('Giriş', 'Telefon ve PIN');
     $('hdr-right').innerHTML = '';
@@ -2866,7 +2898,7 @@
         localStorage.removeItem('pinToken');
         localStorage.removeItem('pinTokenUser');
         if (r.pin_must_change) { renderPinChange(); return; }
-        if (r.role === 'yonetici') { location.replace('/admin'); return; }
+        if (r.role === 'yonetici') { yoneticiEkrani(); return; }
         location.reload();
       }).catch(function (e) { $('lgok').disabled = false; err.textContent = e.message || 'Giriş yapılamadı'; });
     };
@@ -2948,13 +2980,13 @@
     }).then(function (s) {
       if (!s) return;
       if (API.mode === 'real' && !localStorage.getItem('loginToken')) { renderLogin(); return; }
-      if (s && s.role === 'yonetici') { location.replace('/admin' + location.hash); return; }
+      if (s && s.role === 'yonetici') { yoneticiEkrani(); return; }
       if (s && s.need_login) { renderLogin(); return; }
 
       if (API.mode === 'real' && !localStorage.getItem('loginToken') && s && s.role !== 'yonetici') { pinGate(s); return; }
       S.session = s;
       S.role = s.role || 'courier';
-      if (S.role === 'yonetici') { location.replace('/admin' + location.hash); return; }
+      if (S.role === 'yonetici') { yoneticiEkrani(); return; }
       S.tab = S.role === 'restoran' ? 'talep' : 'havuz';
       var badge = document.getElementById('mode');
       if (badge) badge.textContent = (API.mode === 'real' ? 'CANLI' : 'MİMİK VERİ');

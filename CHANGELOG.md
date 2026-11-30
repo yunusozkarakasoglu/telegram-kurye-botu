@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v264 — 30.11.2026 (Yönetici Mini App: salt okunur + panele geçiş)
+- Mini App'te yönetici hesabı artık **otomatik yönlendirme yerine** özet ekranı görür: bugünkü paket/teslim/iptal, kurye durumu (online/meşgul/offline), havuzda bekleyen, geciken, ödenmeyen tutar — **salt okunur**.
+- İki düğme: **🖥 Yönetim panelini aç** (`/admin`) ve **📅 Vardiya sayfası** (`/vardiya`). Yazma işlemleri Mini App'te yok; panelde.
+- Sürüm `v264`.
+
 ## v263 — 30.11.2026 (Vardiya · V6: kısa rezervasyon / hold + kapasite yarışı testi)
 - **Yeni model (onaylı): hibrit** — seçim serbest, **onay ekranında** `vardiya_hold_dk` (**180 sn**) boyunca saatler kuryeye **ayrılır**; diğer kuryeler o saati **dolu** görür. Süre dolunca kilit kendiliğinden kalkar (hayalet blok yok).
 - **Yeni tablo** `shift_holds` (`slot`, `courier`, `expires`, `state`: `aktif/onaylandi/birakildi/doldu`, `UNIQUE(slot,courier)`). Kapasite muhasebesi artık **picks + aktif hold**.
