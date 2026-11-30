@@ -117,3 +117,18 @@ Mantık dosyaları 300 satır altında tutulur. UI metinleri ve tekrar eden say�
 - 150 izole test: rol/yetki, kabul/öncelik, eşzamanlılık, form, aktarım, profil, medya, kuyruk, göç, navigasyon.
 - Kalite kapısı: `ruff check bot.py kurye tests tools` + `python3 -m compileall -q bot.py kurye tests tools` + `python3 -m unittest discover -s tests -v` + `python3 tools/package.py` + `python3 tools/verify_package.py`.
 - Canlı pilot ayrı: `Canli-Pilot-Raporu.md`; her servis güncellemesinde `phase-*.sqlite3` yedeği alınır.
+
+## Vardiya katmanı (30.11.2026)
+
+| Dosya | Sorumluluk |
+|---|---|
+| `cf/src/vardiya.ts` | TR zaman/hafta, çalışma saatleri, gece penceresi, **tam saat** doğrulaması, hücre üretimi |
+| `cf/src/vardiyaatama.ts` | Slot CRUD, hafta ızgarası, **atomik seçim** (`INSERT … WHERE dolu < kapasite`), bırak/havuz, gün/hafta kopya, yayın, seçim penceresi |
+| `cf/src/vardiyahold.ts` | **Kısa rezervasyon**: `slotTut` (kısmi + kota), `slotOnayla` (hold → pick), `holdBirak`, `holdSuresiDolan` |
+| `cf/src/vardiyaaktarim.ts` | Teklif/karar (önce bırak → sonra yaz), geri çekme, süre dolumu, `vardiyaDurumu`/`vardiyaEngel` (yumuşak blok), hafta devri |
+| `cf/src/vardiyaapi.ts` · `vardiyakuryeapi.ts` | Yönetici (`/api/yonetim/vardiya*`) ve kurye (`/api/vardiya/*`) uçları |
+| `cf/public/admin-vardiya.js` | Panel editörü: hafta ızgarası, slot/çalışma saati modalleri, kopya/yayın |
+| `cf/public/vardiya.html|css|js` | Kurye sayfası: giriş, boş slotlar, slotlarım, aktarımlar, rezervasyon onay ekranı |
+
+**Kapasite muhasebesi:** `dolu = aktif pick + aktif hold (expires > now)`. Tek doğruluk kaynağı budur; hold da kapasiteyi tutar, TTL dolunca düşer.
+**Yumuşak blok:** `vardiya_aktif=0` iken kural uygulanmaz; açıkken online/paket alma vardiya ±30 dk ile sınırlı (API `409 vardiya_yok|vardiya_toparlanma`).

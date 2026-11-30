@@ -71,3 +71,10 @@
 22. **Askıda — Vardiya planlama:** kararlar net (yumuşak blok ±30 dk, vardiyasız kurye giriş yapar ama online olamaz, FIFO, aktarım: 1 saat öncesine kadar · süresiz hak · zincir serbest · onay **15 dk** · log). Önce Yönetim Paneli bitirilecek; sonra `shift_slots/shift_picks/shift_transfers` + `/vardiya` sayfası + Mini App "Vardiyalarım".
 23. **Sürüyor — Vardiya (demo modeli onaylı):** V1a **tamam** (şema + domain). Kararlar: slot = **1 saatlik hücre**, seçim **Cmt–Paz gelecek hafta + bu hafta açık**, havuz = **boşalt + kayıt**, yönetici **panelde**, kurye **`/vardiya`**. V1b **tamam** (API + e2e 404/404). V2 **tamam** (panel editörü v260). V3 **tamam** (kurye `/vardiya`, v261). V4 **tamam** (yumuşak blok + cron, v262) · V5 **tamam** · V6 **tamam** (kısa rezervasyon + 20 kurye yarış testi). **Vardiya bitti** → yönetici Mini App salt okunur **tamam** (v264). **Yayın tamam** (`04df87ee`, asset v264): panel teması + vardiya canlıda; `vardiya_aktif=0`. → V4 yumuşak blok (kural varsayılan kapalı) + cron → V5 e2e.
 24. **Tamamlandı — Panel P1 + Vardiya V1–V6 canlıda (30.11):** canlı sürüm `04df87ee` · asset **v264** · `/vardiya` 200 · şema canlı+staging (6 `shift_*` tablo) · `vardiya_aktif=0`. Smoke: `/`, `/admin`, `/vardiya`, `/saglik`, `/vardiya.js`, `/admin-vardiya.js`. Geri alma `./tools/yayin.sh --geri-al 04df87ee`.
+
+## 30.11.2026 — Panel P1 + Vardiya V1–V6 (canlı)
+
+- **Yönetim Paneli (P1) tamam**: tema + kabuk + giriş ekranı, tablolar/toplu işlem/CSV, Saha 3 kolon + sağ drawer, Raporlar (aralık + bölge grafiği + CSV), kısayollar, `panel.*` host yönlendirmesi, Sistem/Profil/Bakım düzeni.
+- **Vardiya tamam**: 1 saatlik hücre + kapasite, gün bazlı çalışma saatleri (gece penceresi), yayın kapısı, atomik seçim, **180 sn kısa rezervasyon**, aktarım (60 dk / 15 dk), havuz, yumuşak blok (±30 dk), cron (süre dolumu + hafta devri).
+- **Yayın**: `628e0103` · asset **v267** · smoke 200 · şema canlı+staging (6 `shift_*` tablo).
+- **Sırada (yarın)**: vardiya saha testleri, web panel testleri, `panel.` DNS, Faz 2 (gelmedi işareti, hatırlatma, bekleme listesi).

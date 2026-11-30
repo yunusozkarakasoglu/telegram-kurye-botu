@@ -210,3 +210,19 @@
 - [x] **V4 yumuşak blok + cron** (v262): `vardiyaEngel` (online/paket 409), toparlanma, cron süre dolumu + hafta devri, Mini App bandı/menü.
 - [x] **V3 kurye `/vardiya`** (v261): giriş, boş slotlar, slotlarım, aktarımlar (onay ekranı + geri sayım), havuza bırakma.
 - [x] **V2 panel Vardiyalar** (v260): `admin-vardiya.js` — hafta gezinme, ızgara, slot ekle/düzenle/sil, çalışma saatleri, gün/hafta kopya, yayın, boş slotlar · **V2 panel Vardiyalar** · **V3 `/vardiya`** · **V4 yumuşak blok + cron** · **V5 e2e + doc**
+
+## 30.11.2026 turu — kapanış
+
+- [x] **Yönetim Paneli P1-A…F**: koyu tema `adm.css`, gruplu kabuk, **telefon/PIN giriş ekranı** (`adm-login.js`), tablolar + toplu Aktif/Pasif + CSV, Saha 3 kolon + sağ drawer, Raporlar (aralık + bölge grafiği + CSV), klavye kısayolları (`/`, `g`+harf, `Esc`), `panel.*` host → `/admin` 302, Sistem/Profil/Bakım düzeni.
+- [x] **Vardiya V1–V6**: şema (6 tablo) + domain + 21 uç; panel editörü; `/vardiya` kurye sayfası; yumuşak blok (±30 dk) + cron; uçtan uca test + `docs/Vardiya.md`; **kısa rezervasyon (180 sn hold)** + 20 kurye yarış testi.
+- [x] **Yönetici Mini App**: salt okunur özet + “Panele git” / “Vardiya sayfası”.
+- [x] **Canlı yayın** (`628e0103` · asset v267): şema canlı+staging, smoke 200.
+- [x] **UX düzeltmeleri**: slot ekle seçim vurgusu (amber + ✓), ızgara hücre çerçeveleri, **slot saatleri yalnız tam saat**.
+
+## Yarın — 01.12.2026
+
+- [ ] Vardiya saha testi: hafta kur → yayınla → kurye seçimi → `vardiya_aktif=1` açma provası → geri kapatma.
+- [ ] Web panel testleri (masaüstü + 390 px): tablolar, toplu işlem, CSV, Saha drawer, Rapor aralıkları, vardiya editörü (çalışma saatleri + kopya).
+- [ ] `panel.packonexpress.com` DNS (`AAAA 100::` proxied) + Worker route (`panel.*` → `kurye-proxy`).
+- [ ] Faz 2 vardiya: “gelmedi” işareti, Telegram hatırlatma, boş slot bildirimi, **bekleme listesi**.
+- [ ] `pin_plain` + test giriş ucunun kaldırılması (en son).

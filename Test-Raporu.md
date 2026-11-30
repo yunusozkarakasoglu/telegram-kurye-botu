@@ -1483,3 +1483,19 @@ Sorularınız için: Menü → Destek
 | Menü düğmesi | `web_app · "Kurye" · https://kurye.packonexpress.com/` | `getChatMenuButton` |
 | Username değiştirme | **BotFather'da yok** (Edit Bot: Name · About · Description · Botpic · Commands · Privacy) | ekran görüntüsü |
 | Etki | Kod/secret değişikliği **gerekmedi** (ad yalnız kozmetik; link aynı) | — |
+
+## Vardiya + panel testleri (30.11.2026 · sürüm v267)
+
+| Kapı | Komut | Sonuç |
+|---|---|---|
+| Uçtan uca API/akış | `python3 tests-e2e/akis.py` | **432/432 PASS** |
+| Cron (dakikalık iş) | `python3 tests-e2e/cron.py` | **15/15 PASS** |
+| Kapasite yarışı (yeni) | `python3 tests-e2e/vardiya-yaris.py` | **13/13 PASS** |
+| Yoğun havuz (mevcut) | `python3 tests-e2e/yogun.py` | 15/15 PASS |
+| Veri tutarlılığı | `python3 tools/tutarlilik.py` | TEMİZ |
+| Sürüm sigortası | `python3 tools/surum-kontrol.py` | TEMİZ · v267 · 14 asset |
+| TypeScript | `cd cf && ./node_modules/.bin/tsc --noEmit` | temiz |
+
+**Vardiya kapsamı:** slot modeli (1 saat hücresi, tam saat zorunlu), pencere dışı atlama, yayın kapısı (taslak hafta kuryeye gizli), “kim seçti” gizliliği, atomik seçim + kapasite, aktarım (dolu hedef → teklif yok, kabul/red, sahiplik devri), havuza bırakma, gün/hafta kopya, hafta temizleme, **yumuşak blok** (online + paket alma 409), hafta devri, **hold yarışı**: 20 kurye eşzamanlı → tam 5 kilit, onayda atama = kapasite, TTL dolan kilit kapasiteyi bırakır.
+
+**Panel testleri (elle + e2e):** giriş ekranı yalnız yönetici, gruplu menü, klavye kısayolları, `panel.*` host → `/admin` 302, tablolar/toplu işlem/CSV, Saha 3 kolon + sağ drawer, rapor aralıkları (`today/week/month/all/custom`), vardiya editörü (ızgara, slot ekle/düzenle, çalışma saatleri, kopya, yayın), kurye `/vardiya` (rezervasyon geri sayımı, onay, aktarım).

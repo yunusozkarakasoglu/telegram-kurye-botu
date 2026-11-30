@@ -1,6 +1,6 @@
 # Proje yönlendirmesi
 
-## Güncel durum (27.11.2026)
+## Güncel durum (30.11.2026)
 
 | Konu | Durum |
 |---|---|
@@ -69,3 +69,29 @@
 - Kayıt: `/davet kurye|restoran` isimsiz → kişi kendi ad/telefonunu (restoran ayrıca konum) girer; isim verilirse yönetici girer.
 - Canlı pilot verisi depo dışında: `~/.local/share/telegram-kurye-pilot/` (700/600, `phase-*.sqlite3` + yedekler). Servis: `systemctl --user` `telegram-kurye-pilot`.
 - Token/ayar/veritabanı commit edilmez. Testler sahte API kullanır; canlı test iddiası yalnız `Canli-Pilot-Raporu.md`'de.
+
+## Vardiya & panel iş haritası (30.11.2026)
+
+| İş | Nerede |
+|---|---|
+| Vardiya kuralları/şeması/`vardiya_aktif` prosedürü | `docs/Vardiya.md` |
+| Panel rehberi (tema, kabuk, kısayollar, `panel.` DNS adımı) | `docs/Yonetim-Paneli.md` |
+| Vardiya domain | `cf/src/vardiya.ts` · `vardiyaatama.ts` · `vardiyahold.ts` · `vardiyaaktarim.ts` |
+| Vardiya uçları | `cf/src/vardiyaapi.ts` (yönetici) · `cf/src/vardiyakuryeapi.ts` (kurye) |
+| Panel editörü | `cf/public/admin-vardiya.js` (+ `adm.css` `.vgrid/.vtoolbar/.vlist`) |
+| Kurye sayfası | `cf/public/vardiya.html|css|js` — rota `cf/src/index.ts` (`/vardiya`, `no-store`), `wrangler.jsonc → run_worker_first` |
+| Testler | `tests-e2e/akis.py` (`senaryo_vardiya`, `senaryo_vardiya_uctan_uca`) · `tests-e2e/vardiya-yaris.py` (kapasite yarışı) |
+
+**Kapasite kuralı (tek cümle):** `dolu = aktif pick + aktif hold (expires > now)`; hold TTL = `vardiya_hold_dk` (3 dk), kişi başı `vardiya_hold_max` (6).
+
+### Bu turda öğrenilen tuzaklar
+- **`/vardiya.html` isteği 307 döngüsü yapar** (assets html_handling) → Worker içinde `env.ASSETS.fetch("/vardiya")` (uzantısız) kullan.
+- **Yeni HTML sayfası eklenince** `tools/surum-kontrol.py` içindeki `HTML_DOSYALARI` + `SURUMLU` listelerine ekle; tüm HTML'lerde `?v=N` **eşit** olmalı.
+- **Staging şeması** eski olabilir: `cancel_notices.target` kolonu yoksa `schema.sql` indekste patlar → önce `ALTER TABLE … ADD COLUMN`, sonra şema.
+- **Slot saatleri tam saat** olmalı (`:00`); sunucu aksi hâlde `422 tam_saat` döner (`vardiya.ts → tamSaat`).
+- **e2e `sql()` + yerel dev aynı D1'e yazar** → aynı anda koşan testlerde `SQLITE_BUSY` görülür; testleri sırayla koştur.
+
+### Yarın (01.12.2026) plan
+1. **Vardiya saha testleri**: panelden hafta kur → yayınla → kuryelerle seçim → `vardiya_aktif=1` açma provası.
+2. **Web panel testleri**: Kuryeler/Restoranlar tablo + toplu işlem + CSV, Saha 3 kolon + drawer, Raporlar aralıkları, vardiya editörü (mobil 390 px dahil).
+3. Açık küçük işler: `panel.packonexpress.com` DNS+route, “gelmedi” işareti, Telegram hatırlatma, bekleme listesi (Faz 2).
