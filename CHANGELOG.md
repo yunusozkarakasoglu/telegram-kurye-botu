@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v261 — 30.11.2026 (Vardiya · V3: kurye `/vardiya` sayfası)
+- **Yeni sayfa** `cf/public/vardiya.html` + `vardiya.css` + `vardiya.js` (mobil öncelikli koyu tema, `?v=261`).
+- **Rota**: `/vardiya` Worker'dan servis edilir (`no-store`), `run_worker_first` listesine eklendi (prod + staging). `tools/surum-kontrol.py` artık `vardiya.html` + `vardiya.css/js` dosyalarını da mühürler (14 asset).
+- **Giriş**: telefon + 4 hane PIN → `/api/giris`; yalnız `kurye` rolü; token `localStorage.loginToken` (Mini App ile aynı). Oturum düşerse giriş ekranı.
+- **Boş Slotlar**: yalnız **yayınlanmış** ve **seçime açık** hafta; gün × saat kartları, `kalan yer` sayısı, çoklu seçim → onay → `POST /vardiya/sec` (doldu/pencere atlananlar bildirilir).
+- **Slotlarım**: bu/gelecek hafta onaylı vardiyalar; çoklu seçim → **İptal / Havuza bırak / Kuryeye aktar** (aktarımda uygun kurye listesi, 15 dk bilgisi).
+- **Aktarımlar**: gelen talepler (**kapanmayan onay ekranı + geri sayım**, kabul/red), gönderdiklerim (**geri çek**), **havuza bırakılanlar**; sekmede bekleyen talep sayacı; 45 sn otomatik yenileme.
+- **Başlık çipi**: `● vardiyada / ● toparlanma / ● vardiya yok`.
+- **Test**: e2e **409/409** (+2: sayfa servisi, JS akışları) · cron **15/15** · tutarlılık temiz · `tsc` temiz.
+
 ## v260 — 30.11.2026 (Vardiya · V2: panel “Vardiyalar” editörü)
 - **Panel menüsü**: OPERASYON → **Vardiyalar**; sayfa `admin-vardiya.js` modülünde (admin.js ~2000 satır sınırında kalsın).
 - **Hafta gezinme**: `‹ ›` + **Bu hafta** · hafta etiketi (`30 Kasım–6 Aralık`, ay geçişinde iki ay) · ISO hafta no · **Yayınlandı/Taslak** çipi + tek tuşla yayınla.

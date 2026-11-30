@@ -1598,6 +1598,14 @@ def senaryo_on_yuz(api: Api) -> None:
         vjs = y.read().decode()
     T.ok("panel: vardiya editörü servis ediliyor", len(vjs) > 5000 and "ADMVardiya" in vjs, f"{len(vjs)} bayt")
     T.ok("panel: vardiya ızgarası + modaller", "vgrid" in vjs and "slotEkleSheet" in vjs and "saatlerSheet" in vjs)
+    with urllib.request.urlopen(f"{api.base}/vardiya", timeout=30) as y:
+        vd = y.read().decode()
+    T.ok("kurye vardiya sayfası servis ediliyor",
+         "vd-login" in vd and "vardiya.js" in vd and "Vardiya" in vd and "vardiya.css" in vd, f"{len(vd)} bayt")
+    with urllib.request.urlopen(f"{api.base}/vardiya.js", timeout=30) as y:
+        vdjs = y.read().decode()
+    T.ok("kurye vardiya JS: sekmeler + aktarım onayı",
+         all(x in vdjs for x in ("onayEkrani", "kuryeSec", "secimiEkle")), f"{len(vdjs)} bayt")
     # panel.<alan> kökü /admin'e yönlenir (Host başlığı ile)
     class _YonlendirmeYok(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *a, **k):

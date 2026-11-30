@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1113">
+<title>Vardiya — Kurye Paket Servis</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>📅</text></svg>">
+<link rel="stylesheet" href="vardiya.css?v=261">
+<script src="vendor/telegram-web-app.js?v=1"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i><span>Vardiya</span></div>
+  <span class="sp"></span>
+  <span class="pill" id="vd-durum">yükleniyor…</span>
+</header>
+
+<main class="wrap">
+  <div class="hafta">
+    <button class="nav" id="vd-onceki" aria-label="Önceki hafta">‹</button>
+    <b id="vd-hafta">—</b>
+    <span class="pill" id="vd-yil">—</span>
+    <span class="sp"></span>
+    <button class="nav" id="vd-sonraki" aria-label="Sonraki hafta">›</button>
+  </div>
+
+  <div class="seg" id="vd-sekme"></div>
+  <div id="vd-govde"><div class="empty">Yükleniyor…</div></div>
+  <p class="note" id="vd-not"></p>
+</main>
+
+<div class="bar" id="vd-bar" hidden>
+  <b id="vd-sayi">0 seçili</b>
+  <span class="sp"></span>
+  <button id="vd-temizle">Temizle</button>
+  <button class="pri" id="vd-islem">İşlem</button>
+</div>
+
+<div class="ov" id="vd-ov" hidden><div class="sh" id="vd-sh"></div></div>
+
+<!-- GİRİŞ -->
+<div class="login" id="vd-login" hidden>
+  <form id="vd-login-form" novalidate>
+    <h2>Vardiya · Giriş</h2>
+    <p style="color:var(--t2);font-size:12px;margin:0 0 12px">Telefon ve 4 haneli PIN</p>
+    <div class="fld"><label for="vd-tel">Telefon</label><input id="vd-tel" inputmode="tel" autocomplete="username" placeholder="05xx xxx xx xx"></div>
+    <div class="fld"><label for="vd-pin">PIN</label><input id="vd-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••"></div>
+    <div class="err" id="vd-err"></div>
+    <button class="pri" type="submit" id="vd-gir">Giriş Yap</button>
+    <p class="note">Hesabınız yoksa yöneticinizden talep edin. Bu sayfa yalnız kurye hesabıyla kullanılır.</p>
+  </form>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="theme.js?v=261"></script>
+<script src="ui.js?v=261"></script>
+<script src="api.js?v=261"></script>
+<script src="vardiya.js?v=261"></script>
+</body>
+</html>
