@@ -1595,19 +1595,26 @@
       var tariff = d.tariff || [];
       var bounds = d.tariff_bounds || [];
       var labels = d.tariff_intervals || [];
-      var html = '<h3 style="font-size:15px;margin:0 0 8px">Ücret tarifesi</h3>' +
-        '<div class="fld" style="max-width:280px"><label>0–3 km sabit ücret (TL)</label>' +
-        '<input id="t0" type="number" value="' + (tariff[0] || 0) + '"></div>' +
-        '<h3 style="font-size:15px;margin:14px 0 8px">Sabit ücretler</h3>' +
-        tariff.slice(1).map(function (v, i) {
-          return '<div class="tier-row"><span>' + esc(labels[i + 1] || ((i + 1) + ' km')) + ' km</span>' +
-            '<input type="number" data-t="' + (i + 1) + '" value="' + v + '"></div>';
-        }).join('') +
-        '<div class="fld" style="max-width:280px;margin-top:14px"><label>10+ km sonrası km başı ek ücret (TL)</label>' +
-        '<input id="textra" type="number" min="0" value="' + (d.extra_per_km != null ? d.extra_per_km : 100) + '"></div>' +
-        '<p class="sub" style="max-width:420px">Not: 10 km üzerindeki her tam/km dilimi için bu tutar taban ücrete eklenir. ' +
-        'Örnek: 12,1 km → 640 TL + 3 × ek ücret.</p>' +
-        '<button class="p" id="tsave" style="margin-top:12px">Kaydet</button>';
+      var html = '<div class="ay2">' +
+        '<div>' +
+          '<h3 style="font-size:14px;margin:0 0 8px">Taban ücret</h3>' +
+          '<div class="fld"><label>0–3 km sabit ücret (TL)</label>' +
+          '<input id="t0" type="number" value="' + (tariff[0] || 0) + '"></div>' +
+          '<div class="fld" style="margin-top:10px"><label>10+ km sonrası km başı ek ücret (TL)</label>' +
+          '<input id="textra" type="number" min="0" value="' + (d.extra_per_km != null ? d.extra_per_km : 100) + '"></div>' +
+          '<button class="p" id="tsave" style="margin-top:10px">Kaydet</button>' +
+          '<p class="note">Not: 10 km üzerindeki her tam/km dilimi için bu tutar taban ücrete eklenir. ' +
+          'Örnek: 12,1 km → 640 TL + 3 × ek ücret.</p>' +
+        '</div>' +
+        '<div>' +
+          '<h3 style="font-size:14px;margin:0 0 8px">Sabit ücretler (km aralığı)</h3>' +
+          '<div class="tier-grid">' +
+          tariff.slice(1).map(function (v, i) {
+            return '<div class="tier-row"><span>' + esc(labels[i + 1] || ((i + 1) + ' km')) + ' km</span>' +
+              '<input type="number" data-t="' + (i + 1) + '" value="' + v + '"></div>';
+          }).join('') + '</div>' +
+        '</div>' +
+      '</div>';
       if (hedef) hedef.innerHTML = html; else panelAy(html);
       $('tsave').onclick = function () {
         var values = [Number($('t0').value) || 0];

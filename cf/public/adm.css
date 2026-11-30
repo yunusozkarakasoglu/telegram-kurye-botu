@@ -352,3 +352,61 @@ body.adm2 .brow2 .bval{text-align:right;color:var(--p-t2);font-variant-numeric:t
   body.adm2 .brow2{grid-template-columns:104px 1fr;gap:8px}
   body.adm2 .brow2 .bval{grid-column:1/-1;text-align:left;font-size:11px}
 }
+
+/* ---------- Sistem / Profil / Bakım: form düzeni (masaüstü) ---------- */
+@media (min-width:901px){
+  body.adm2 .p-panel .tier-row{grid-template-columns:190px 140px;gap:10px;max-width:360px}
+  body.adm2 .p-panel .tier-row span{font-size:12px;color:var(--p-t2)}
+  body.adm2 .p-panel .fld{max-width:560px}
+  body.adm2 .p-panel .fld input,body.adm2 .p-panel .fld select,body.adm2 .p-panel .fld textarea{
+    background:#121416;border:1px solid var(--p-line2);border-radius:6px;color:var(--p-tx);
+    font-size:13px;padding:0 9px;height:34px
+  }
+  body.adm2 .p-panel .fld textarea{height:auto;padding:8px 9px}
+  body.adm2 #ay-body .fld{max-width:none}
+  /* iki kolonlu ayar düzeni: geniş bloklar yarıya */
+  body.adm2 .p-panel .ay2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+}
+body.adm2 .p-panel input,body.adm2 .p-panel select,body.adm2 .p-panel textarea{
+  background:#121416;border:1px solid var(--p-line2);border-radius:6px;color:var(--p-tx)
+}
+body.adm2 .p-panel input:focus,body.adm2 .p-panel select:focus,body.adm2 .p-panel textarea:focus{
+  outline:none;border-color:var(--p-acl)
+}
+body.adm2 .p-panel .fld label{font-size:11px;letter-spacing:.3px;color:var(--p-t2)}
+body.adm2 .p-panel h2{font-size:15px;font-weight:500;margin:14px 0 6px}
+body.adm2 .p-panel h2:first-child{margin-top:0}
+body.adm2 .p-panel .note{font-size:11px;color:var(--p-t2);line-height:1.55}
+body.adm2 .p-panel .seg{margin-bottom:10px}
+
+/* ---------- Profil / yönetici kartları ---------- */
+body.adm2 .ycard{background:var(--p-card);border:1px solid var(--p-line2);border-radius:8px;padding:10px 12px}
+body.adm2 .yava{
+  background:#1e2a22;color:var(--p-ac);border:1px solid var(--p-acl);
+  font-weight:500;font-size:15px;width:36px;height:36px
+}
+body.adm2 .ybadge{background:#1e2a22;color:var(--p-ac);font-weight:500;letter-spacing:.2px;text-transform:none}
+body.adm2 .ybadge.off{background:var(--p-in);color:var(--p-t2)}
+body.adm2 .ycall{
+  border:1px solid var(--p-line2);background:var(--p-in);color:var(--p-tx);
+  border-radius:6px;padding:0 9px;height:30px;font-weight:400;font-size:12px;display:inline-flex;align-items:center
+}
+body.adm2 .ymeta b{font-weight:500;font-size:13px}
+body.adm2 .ymeta small{font-size:11px;color:var(--p-t2)}
+body.adm2 .yacts .sm.d{height:30px;min-height:30px;border-radius:6px}
+
+/* yeşil (g) butonlar → koyu tema birincil */
+body.adm2 button.g,body.adm2 .g{
+  background:var(--p-acb);border:1px solid var(--p-acl);color:var(--p-tx);font-weight:400
+}
+
+/* tarife: 2 kolon / km aralıkları ızgara */
+@media (min-width:901px){
+  body.adm2 .tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;max-width:720px}
+  body.adm2 .tier-grid .tier-row{max-width:none;grid-template-columns:1fr 100px}
+}
+
+/* Bilgi sayfası: anahtar/değer satırları aşırı yayılmasın */
+body.adm2 .p-panel dl{max-width:1000px}
+body.adm2 .p-panel dl dt{color:var(--p-t2)}
+body.adm2 .p-panel dl dd{font-weight:400}

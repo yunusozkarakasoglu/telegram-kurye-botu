@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v257 — 30.11.2026 (Yönetim Paneli · P1-F: Sistem/Profil/Bakım düzeni)
+- **Sistem → Fiyatlandırma** iki kolon: solda taban ücret + 10 km ek ücreti + Kaydet, sağda **km aralıkları 3 kolonluk ızgara** (geniş ekranda satır kaybı bitti).
+- **Sistem/Kurallar/Bölgeler/Tanılama/Logs** form alanları 34 px, etiket 11 px, odak kenarlığı tema rengi.
+- **Profil**: yönetici kartları tema (avatar `#1e2a22` + yeşil harf, `Ara` düğmesi ince kenarlıklı), “siz/pasif” rozetleri sade.
+- **Bakım/Yedek**: bakım anahtarı, zaman dönüşü butonları ve GitHub yedek satırları koyu temada; `.g` (yeşil) butonlar koyu birincil stile bağlandı.
+- **Bilgi**: anahtar/değer satırları 1000 px ile sınırlandı (değerler ekranın ucuna kaçmıyor).
+- **Test**: e2e **375/375** · cron **15/15** · tutarlılık temiz · `tsc` temiz · sürüm `v257`.
+
 ## v253 — 30.11.2026 (Yönetim Paneli · P1-E: kısayollar + panel host)
 - **Klavye kısayolları**: `/` arama · `g` + `s/k/r/o/m/v/y/b/i/p` sayfa geçişi (Saha, Kuryeler, Restoranlar, Ödemeler, Mesaj, Raporlar, Sistem, Bakım, Bilgi, Profil) · `Esc` çekmece/sheet kapat.
 - **`panel.<alan>` host'u**: `panel.*` üzerinden gelen `/`, `/index.html`, `/app` istekleri **302 → `/admin`** (Mini App kapalı, panel açık). Yerel doğrulama: `Host: panel.packonexpress.com` → 302.
