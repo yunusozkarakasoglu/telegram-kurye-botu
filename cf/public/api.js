@@ -480,6 +480,17 @@
       if (what === 'bolge') return req('POST', '/api/yonetim/bolge', arg || {});
       if (what === 'bolgeSirala') return req('POST', '/api/yonetim/bolge-sirala', arg || {});
       if (what === 'sontalepler') return req('GET', '/api/yonetim/sontalepler');
+      if (what === 'vardiya') return req('GET', '/api/yonetim/vardiya' + (arg && arg.week ? '?week=' + encodeURIComponent(arg.week) : ''));
+      if (what === 'vardiyaHaftalar') return req('GET', '/api/yonetim/vardiya/haftalar');
+      if (what === 'vardiyaSlotEkle') return req('POST', '/api/yonetim/vardiya/slot', arg || {});
+      if (what === 'vardiyaSlotGuncelle') return req('PATCH', '/api/yonetim/vardiya/slot', arg || {});
+      if (what === 'vardiyaSlotSil') return req('DELETE', '/api/yonetim/vardiya/slot?id=' + encodeURIComponent((arg || {}).id || ''));
+      if (what === 'vardiyaGunKopya') return req('POST', '/api/yonetim/vardiya/gun-kopya', arg || {});
+      if (what === 'vardiyaHaftaKopya') return req('POST', '/api/yonetim/vardiya/hafta-kopya', arg || {});
+      if (what === 'vardiyaHaftaTemizle') return req('POST', '/api/yonetim/vardiya/hafta-temizle', arg || {});
+      if (what === 'vardiyaYayin') return req('POST', '/api/yonetim/vardiya/yayin', arg || {});
+      if (what === 'vardiyaSaatler') return req('GET', '/api/yonetim/vardiya/saatler');
+      if (what === 'vardiyaSaatlerKaydet') return req('POST', '/api/yonetim/vardiya/saatler', arg || {});
       if (what === 'siparis') return req('GET', '/api/yonetim/siparis?id=' + encodeURIComponent((arg || {}).id || ''));
       if (what === 'siparisler') {
         var q = [];

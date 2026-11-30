@@ -64,8 +64,10 @@ export function haftaEtiket(ws: string): string {
   const a = new Date(gunEpoch(ws) * 1000 + 3 * 3600 * 1000);
   const b = new Date((gunEpoch(ws) + 6 * 86400) * 1000 + 3 * 3600 * 1000);
   const ay = (d: Date) => AYLAR[d.getUTCMonth()];
-  const ayAdi = a.getUTCMonth() === b.getUTCMonth() ? ay(a) : `${ay(a)}–${ay(b)}`;
-  return `${a.getUTCDate()}–${b.getUTCDate()} ${ayAdi}`;
+  if (a.getUTCMonth() !== b.getUTCMonth()) {
+    return `${a.getUTCDate()} ${ay(a)}–${b.getUTCDate()} ${ay(b)}`;
+  }
+  return `${a.getUTCDate()}–${b.getUTCDate()} ${ay(a)}`;
 }
 
 /* ---------------- çalışma saatleri ---------------- */

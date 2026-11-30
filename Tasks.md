@@ -203,4 +203,5 @@
 
 ### Vardiya (yeni — 30.11.2026)
 - [x] **V1a şema + domain** : `shift_hours/shift_slots/shift_picks/shift_transfers/shift_pool`; `src/vardiya.ts` (TR zaman, hafta, çalışma saatleri, gece penceresi, hücre üretimi) · `src/vardiyaatama.ts` (slot CRUD, atomik `INSERT…SELECT` seçim, bırak/havuz, gün/hafta kopya, yayın) · `src/vardiyaaktarim.ts` (teklif/karar, durum, hafta devri) · `db.ts` tohumları (`vardiya_aktif=0`).
-- [x] **V1b API** (`src/vardiyaapi.ts`: yönetici + kurye uçları, e2e 404/404) · **V2 panel Vardiyalar** · **V3 `/vardiya`** · **V4 yumuşak blok + cron** · **V5 e2e + doc**
+- [x] **V1b API** (`src/vardiyaapi.ts`: yönetici + kurye uçları, e2e 407/407) ·
+- [x] **V2 panel Vardiyalar** (v260): `admin-vardiya.js` — hafta gezinme, ızgara, slot ekle/düzenle/sil, çalışma saatleri, gün/hafta kopya, yayın, boş slotlar · **V2 panel Vardiyalar** · **V3 `/vardiya`** · **V4 yumuşak blok + cron** · **V5 e2e + doc**

@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v260 — 30.11.2026 (Vardiya · V2: panel “Vardiyalar” editörü)
+- **Panel menüsü**: OPERASYON → **Vardiyalar**; sayfa `admin-vardiya.js` modülünde (admin.js ~2000 satır sınırında kalsın).
+- **Hafta gezinme**: `‹ ›` + **Bu hafta** · hafta etiketi (`30 Kasım–6 Aralık`, ay geçişinde iki ay) · ISO hafta no · **Yayınlandı/Taslak** çipi + tek tuşla yayınla.
+- **Saat ızgarası** (gün × saat, hücre = 1 saat): `dolu/kapasite`, renk kodu (boş/kısmi/dolu), çalışma saati dışı `·` pasif. Boş hücreye tıkla → o saate slot ekle; dolu hücreye tıkla → **düzenle** (gün/saat/kapasite + “kim seçti” + sil).
+- **Slot ekle**: gün seçimi (Hafta içi / Hafta sonu / Tümü / Manuel), başlangıç–bitiş (15 dk adımlı), saat başına adet (1–20), canlı özet (“N gün × N saat”).
+- **Çalışma saatleri**: 7 gün açılış/kapanış + **gece penceresi** etiketi; kaydedince ızgara ekseni yeniden hesaplanır.
+- **Hafta kopyala / Yapıştır** (pano `localStorage`, onaylı; kurye atamaları temizlenir) · **Günü kopyala** (çoklu hedef, onaylı) · **Temizle** · **Boş slotlar** listesi (ilk 40).
+- **Test**: e2e **407/407** (+3 panel kontrolü) · cron **15/15** · tutarlılık temiz · `tsc` temiz · sürüm `v260` (12 sürümlü asset).
+
 ## v258b — 30.11.2026 (Vardiya · V1b: API uçları + e2e)
 - **Yönetici uçları**: `GET /api/yonetim/vardiya?week=` (hafta ızgarası + çalışma saatleri + ayarlar) · `/vardiya/haftalar` (7 hafta kartı) · `POST /vardiya/slot` (aralık → saat hücreleri) · `PATCH /vardiya/slot` (saat/kapasite, dolu kontrolü) · `DELETE /vardiya/slot` · `/vardiya/gun-kopya` · `/vardiya/hafta-kopya` · `/vardiya/hafta-temizle` · `/vardiya/yayin` · `GET|POST /vardiya/saatler` · `POST /vardiya/devri`.
 - **Kurye uçları**: `GET /api/vardiya/durum` (kural, tolerans, seçim penceresi) · `/vardiya/hafta` (yalnız **yayınlanmış** hafta; “kim seçti” gizli, `kalan/benim`) · `/vardiya/benim` (seçimler + aktarımlar + havuz kaydı) · `POST /vardiya/sec` (atomik, çoklu) · `/vardiya/birak` (iptal/havuz) · `/vardiya/aktarim` + `/aktarim/kuryeler` + `/aktarim/karar` + `/aktarim/geri-cek`.

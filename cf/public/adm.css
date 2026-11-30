@@ -410,3 +410,47 @@ body.adm2 button.g,body.adm2 .g{
 body.adm2 .p-panel dl{max-width:1000px}
 body.adm2 .p-panel dl dt{color:var(--p-t2)}
 body.adm2 .p-panel dl dd{font-weight:400}
+
+/* ---------- Vardiyalar (panel editörü) ---------- */
+body.adm2 .vtoolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+body.adm2 .vtoolbar .sp{flex:1}
+body.adm2 .vtoolbar .vkbas{font-size:15px;font-weight:500}
+body.adm2 .vozet{font-size:12px;color:var(--p-t2);margin:0 0 10px}
+body.adm2 .vozet b{color:var(--p-tx);font-weight:500}
+body.adm2 .vok{color:var(--p-ac)}
+body.adm2 .vgrid-wrap{overflow:auto;max-height:62vh}
+body.adm2 .vgrid th.vday,body.adm2 .vgrid td.vday{
+  position:sticky;left:0;background:var(--p-card);z-index:2;min-width:96px;border-right:1px solid var(--p-line2)
+}
+body.adm2 .vgrid td.vday b{display:block;font-size:13px;font-weight:500}
+body.adm2 .vgrid td.vday small{display:block;font-size:10px;color:var(--p-t2)}
+body.adm2 .vgrid .vkop{
+  margin-top:2px;background:transparent;border:0;color:var(--p-t3);cursor:pointer;
+  font-size:12px;padding:0;min-height:0
+}
+body.adm2 .vgrid .vkop:hover{color:var(--p-ac)}
+body.adm2 .vgrid th.vsaat{font-size:11px;font-weight:400;color:var(--p-t3);text-align:center;min-width:52px}
+body.adm2 .vgrid .vh{text-align:center;font-size:11px;cursor:pointer;padding:6px 4px;white-space:nowrap}
+body.adm2 .vgrid .vbos{background:transparent;color:var(--p-t2)}
+body.adm2 .vgrid .vpart{background:#2b2718;color:var(--p-amber)}
+body.adm2 .vgrid .vfull{background:#1e2a22;color:var(--p-ac)}
+body.adm2 .vgrid .hempty{color:var(--p-t3)}
+body.adm2 .vgrid .hempty:hover{background:var(--p-in);color:var(--p-tx)}
+body.adm2 .vgrid .hoff{color:#3a4046;cursor:default}
+body.adm2 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+body.adm2 .vrow{
+  display:flex;align-items:center;gap:8px;background:var(--p-in);border:1px solid var(--p-line2);
+  border-radius:6px;padding:0 10px;height:38px;color:var(--p-tx);cursor:pointer;font-size:12px;text-align:left
+}
+body.adm2 .vrow:hover{border-color:var(--p-acl)}
+body.adm2 .vrow b{font-weight:500}
+body.adm2 .vrow em{margin-left:auto;font-style:normal;color:var(--p-ac)}
+body.adm2 .vchips{display:flex;gap:6px;flex-wrap:wrap}
+body.adm2 .vsaatrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+body.adm2 .vsaatrow b{width:44px;font-size:12px;font-weight:500}
+body.adm2 .vsaatrow .p-in{width:104px;flex:none}
+body.adm2 .seg.seven{grid-template-columns:repeat(7,minmax(0,1fr))}
+body.adm2 .seg.seven button{font-size:11px;padding:0 2px}
+body.adm2 .stepper{display:flex;align-items:center;gap:10px}
+body.adm2 .stepper button{width:34px;min-height:32px;padding:0}
+body.adm2 .stepper b{min-width:24px;text-align:center}

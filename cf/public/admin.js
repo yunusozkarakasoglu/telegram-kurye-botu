@@ -30,6 +30,7 @@
     kuryeler: '<svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6"/><path d="M6 14l3-7h5l3 7"/></svg>',
     restoranlar: '<svg viewBox="0 0 24 24"><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10l2-6h12l2 6"/></svg>',
     kuryedurum: '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.6 7-11a7 7 0 1 0-14 0c0 4.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    vardiya: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M8 15h3M8 18h6"/></svg>',
     rapor: '<svg viewBox="0 0 24 24"><path d="M4 20V6"/><path d="M4 20h16"/><path d="M8 18v-6M13 18V8M18 18v-4"/></svg>',
     odemeler: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.5"/></svg>',
     mesaj: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>',
@@ -61,6 +62,7 @@
       navItem('kuryeler', 'Kuryeler') +
       navItem('restoranlar', 'Restoranlar') +
       navItem('kuryedurum', 'Kurye Durumu') +
+      navItem('vardiya', 'Vardiyalar') +
       navItem('rapor', 'Raporlar') +
       navItem('odemeler', 'Ödemeler', S.pillOdenmeyen ? String(S.pillOdenmeyen) : '', 'warn') +
       navItem('mesaj', 'Mesaj') +
@@ -795,6 +797,13 @@
         };
       });
     }).catch(showError);
+  }
+
+  /** Vardiyalar: çalışma saatleri + slot ızgarası + yayın (modül: admin-vardiya.js). */
+  function viewVardiya() {
+    if (window.ADMVardiya) { window.ADMVardiya.baslat(panel, head); return; }
+    head('Vardiyalar', 'Çalışma saatleri · slotlar · yayın');
+    panel('<div class="empty"><b>Modül yüklenemedi</b>admin-vardiya.js bulunamadı.</div>');
   }
 
   /** Gün sonu: MANUEL özet (tarih seç → Özet al). İsteğe bağlı Telegram'a gönder. */
@@ -2119,7 +2128,7 @@
     nav();
     var view = (S.tab === 'saha' || S.tab === 'anasayfa') ? 'saha' : S.tab;
     ({
-      saha: viewSaha, bakim: viewBakim, bilgi: viewBilgi, ozet: viewOzet, havuz: viewHavuz, kuryeler: viewKuryeler, restoranlar: viewRestoranlar,
+      saha: viewSaha, vardiya: viewVardiya, bakim: viewBakim, bilgi: viewBilgi, ozet: viewOzet, havuz: viewHavuz, kuryeler: viewKuryeler, restoranlar: viewRestoranlar,
       bolgeler: viewBolgeler, rapor: viewRapor, iptaller: viewIptaller, ayarlar: viewAyarlar, profil: viewProfil,
       sontalepler: viewSonTalepler, kuryedurum: viewKuryeDurum, mesaj: viewMesaj, odemeler: viewOdemeler
     })[view]();
