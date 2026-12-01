@@ -1113,6 +1113,38 @@ def senaryo_vardiya_uctan_uca(api: Api, o: dict[str, Oturum]) -> None:
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     T.ok("vardiya-u2u: temizlik", True)
 
+
+def senaryo_vardiya_bildirim(api: Api, o: dict[str, Oturum]) -> None:
+    """Vardiya bildirimleri: 2 saat içindeki vardiya → kuryeye hatırlatma (tekrar korumalı)."""
+    T.bolum("VARDİYA · BİLDİRİM (hatırlatma)")
+    admin, k1 = o["admin"], o["k1"]
+    h = api.cagir("GET", "/api/yonetim/vardiya", token=admin.token)
+    ws = h["bu_hafta"]
+    # şimdiden ~1 saat sonra başlayan slot
+    simdi = int(time.time())
+    tr_g, tr_s = time.gmtime(simdi + 3 * 3600), None
+    gun_idx = (time.gmtime(simdi + 3 * 3600).tm_wday)
+    saat = (tr_g.tm_hour + 1) % 24
+    api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
+    # Bildirim yalnız Telegram'ı bağlı hesaplara gider → test kuryesini bağla
+    sql(f"UPDATE accounts SET tg_chat_id=id WHERE id={k1.kimlik}")
+    ekle = api.cagir("POST", "/api/yonetim/vardiya/slot",
+                     {"week": ws, "days": [gun_idx], "bas": f"{saat:02d}:00",
+                      "bit": f"{(saat + 1) % 24:02d}:00", "kapasite": 2}, token=admin.token)
+    T.ok("bildirim: slot hazır", int(ekle.get("eklendi") or 0) >= 1, str(ekle))
+    api.cagir("POST", "/api/yonetim/vardiya/yayin", {"week": ws, "yayin": True}, token=admin.token)
+    hafta = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
+    slot = (hafta.get("gunler") or [{}])[gun_idx].get("slotlar") or []
+    T.ok("bildirim: slot kuryeye görünür", bool(slot), str(len(slot)))
+    if slot:
+        api.cagir("POST", "/api/vardiya/sec", {"slot": [slot[0]["id"]]}, token=k1.token)
+    b1 = api.cagir("POST", "/api/yonetim/vardiya/bildirim", {}, token=admin.token)
+    T.ok("bildirim: hatırlatma üretildi", int(b1.get("hatirlatma") or 0) >= 1, str(b1))
+    b2 = api.cagir("POST", "/api/yonetim/vardiya/bildirim", {}, token=admin.token)
+    T.esit("bildirim: tekrar gönderilmiyor", 0, int(b2.get("hatirlatma") or 0))
+    T.ok("bildirim: sonuç alanları", all(x in b1 for x in ("hatirlatma", "bos", "yonetici")), str(b1))
+    api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
+
 def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya: şema + yönetici editörü + kurye seçimi (atomik) + aktarım."""
     T.bolum("VARDİYA · SLOT / SEÇİM / AKTARIM")
@@ -1774,6 +1806,7 @@ def main() -> int:
     senaryo_aktarim_akisi(api, oturumlar, baglam)
     senaryo_vardiya(api, oturumlar)
     senaryo_vardiya_uctan_uca(api, oturumlar)
+    senaryo_vardiya_bildirim(api, oturumlar)
     senaryo_rapor_filtre(api, oturumlar)
     senaryo_saha(api, oturumlar)
     senaryo_restoran_konum(api, oturumlar, baglam)

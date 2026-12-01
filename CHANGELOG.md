@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v270 — 01.12.2026 (Faz 2-B · Telegram vardiya bildirimleri)
+- **Yeni tablo** `shift_notices(kind, week_start, slot, courier, at)` — `UNIQUE(kind,week_start,slot,courier)` ile **tekrar gönderim koruması**.
+- **`src/vardiyabildirim.ts`** (cron + elle):
+  - **Hatırlatma**: vardiya başlangıcından **2 saat önce** kuryeye (“⏰ Vardiya hatırlatma · 01.12.26 · 20:00–21:00 · ~2 saat sonra”) + `/vardiya` bağlantısı.
+  - **Boş slot**: gelecek hafta **seçime açık** ve boş saat varsa, o hafta **hiç seçim yapmamış** kuryelere tek mesaj (“📅 Gelecek hafta · N boş vardiya saati”).
+  - **Yönetici uyarısı**: gelecek hafta doluluğu **%50’nin altındaysa** yöneticilere tek mesaj.
+  - Yalnızca **Telegram’ı bağlı** (`tg_chat_id`) hesaplara gönderir; Telegram hatası cron’u durdurmaz (try/catch).
+- **Uç**: `POST /api/yonetim/vardiya/bildirim` (elle/test tetikleme) → `{hatirlatma, bos, yonetici}`.
+- **Cron**: dakikalık işe eklendi (`holdSuresiDolan → aktarimSuresiDolan → haftaDevri → vardiyaBildirimleri`).
+- **Test**: e2e **443/443** (+5: slot hazır, kuryeye görünür, hatırlatma üretildi, **tekrar gönderilmiyor**, sonuç alanları) · cron 15/15 · tutarlılık temiz.
+- **Canlı yayın**: `dccc1568-22c2-4154-b756-195c2463c374` · asset **v270** · canlı şemaya `shift_notices` eklendi (77 sorgu).
+
 ## v269 — 01.12.2026 (Faz 2-D · “gelmedi” rapora bağlandı)
 - **Gün sonu** (`GET /api/yonetim/gun-sonu`): `ozet.gelmedi` toplamı + her kurye satırında `gelmedi` sayısı (o güne ait slotlardan). Panelde **Gelmedi** kolonu, sıfırdan büyükse ek **KPI kartı**.
 - **Telegram gün sonu mesajı**: kurye satırına `⚠ N gelmedi` eki.

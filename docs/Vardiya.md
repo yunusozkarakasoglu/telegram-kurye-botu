@@ -92,7 +92,17 @@ Hata kodu: `vardiya_yok` / `vardiya_toparlanma` (HTTP **409**).
 - Veri: `shift_picks.gelmedi`, `gelmedi_at`, `gelmedi_by`.
 - **Raporlama**: gün sonu özetinde `gelmedi` toplamı + kurye bazlı sayı; panelde **Gelmedi** kolonu, Telegram gün sonu mesajında `⚠ N gelmedi`; kurye `/vardiya → Slotlarım` ekranında **gelmedi** rozeti.
 
-### 3.9 Cron (dakikalık)
+### 3.9 Telegram bildirimleri
+| Bildirim | Kime | Ne zaman | Tekrar |
+|---|---|---|---|
+| ⏰ Vardiya hatırlatma | O saatte vardiyası olan kurye | Başlangıçtan **2 saat önce** | Vardiya başına 1 |
+| 📅 Boş slot | Gelecek hafta seçime açıkken, o hafta **seçim yapmamış** kuryeler | Seçim penceresi açıldığında | Hafta başına 1 |
+| ⚠️ Doluluk düşük | Yöneticiler | Gelecek hafta doluluk **%50 altı** | Hafta başına 1 |
+
+Kural: yalnız **`tg_chat_id` bağlı** hesaplara gider; kayıt `shift_notices` (UNIQUE) ile tutulur; Telegram hatası cron’u durdurmaz.
+Elle tetikleme: `POST /api/yonetim/vardiya/bildirim` → `{hatirlatma, bos, yonetici}`.
+
+### 3.10 Cron (dakikalık)
 - `aktarimSuresiDolan` → süresi geçen teklifler
 - `haftaDevri` → gelecek hafta boşsa bu haftanın slot yapısını kopyalar (`yayin=0`)
 

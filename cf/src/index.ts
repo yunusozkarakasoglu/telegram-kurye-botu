@@ -24,10 +24,12 @@ export default {
       await tick(bot);
       const { aktarimSuresiDolan, haftaDevri } = await import("./vardiyaaktarim");
       const { holdSuresiDolan } = await import("./vardiyahold");
+      const { vardiyaBildirimleri } = await import("./vardiyabildirim");
       const simdi = Math.floor(Date.now() / 1000);
       await holdSuresiDolan(bot, simdi);
       await aktarimSuresiDolan(bot, simdi);
       await haftaDevri(bot, simdi);
+      await vardiyaBildirimleri(bot, simdi);
     })());
   },
 };

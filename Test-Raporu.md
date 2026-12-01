@@ -1522,3 +1522,12 @@ Sorularınız için: Menü → Destek
 | Geri alma (kural 0, slot sil, Taslak) | ✔ |
 | Panel canlı (masaüstü 1500 px + mobil 390 px) | ✔ Saha/Vardiyalar/ızgara çerçeveleri |
 | Kurye `/vardiya` canlı (390 px) | ✔ yayın kapısı mesajı |
+
+### Faz 2-B Telegram bildirimleri (01.12.2026 · v270)
+| Kontrol | Sonuç |
+|---|---|
+| 2 saat içindeki vardiya → hatırlatma üretildi | ✔ `hatirlatma:1` |
+| Aynı tur tekrar çalıştırma | ✔ `hatirlatma:0` (idempotent) |
+| Sonuç alanları (`hatirlatma/bos/yonetici`) | ✔ |
+| Yalnız Telegram bağlı hesaplara gönderim | ✔ (`tg_chat_id` filtresi) |
+| e2e toplam | **443/443** |

@@ -489,6 +489,7 @@
       if (what === 'vardiyaHaftaKopya') return req('POST', '/api/yonetim/vardiya/hafta-kopya', arg || {});
       if (what === 'vardiyaHaftaTemizle') return req('POST', '/api/yonetim/vardiya/hafta-temizle', arg || {});
       if (what === 'vardiyaYayin') return req('POST', '/api/yonetim/vardiya/yayin', arg || {});
+      if (what === 'vardiyaBildirim') return req('POST', '/api/yonetim/vardiya/bildirim', arg || {});
       if (what === 'vardiyaGelmedi') return req('POST', '/api/yonetim/vardiya/gelmedi', arg || {});
       if (what === 'vardiyaSaatler') return req('GET', '/api/yonetim/vardiya/saatler');
       if (what === 'vardiyaSaatlerKaydet') return req('POST', '/api/yonetim/vardiya/saatler', arg || {});

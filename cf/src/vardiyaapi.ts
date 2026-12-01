@@ -17,6 +17,7 @@ import {
   aktarimGeriCek, aktarimKarar, aktarimTeklif, haftaDevri, vardiyaDurumu,
 } from "./vardiyaaktarim";
 import { holdBirak, holdListe, slotOnayla, slotTut } from "./vardiyahold";
+import { vardiyaBildirimleri } from "./vardiyabildirim";
 
 export async function govde(request: Request): Promise<any> {
   try { return await request.json(); } catch { return {}; }
@@ -138,6 +139,10 @@ export async function vardiyaAdminRoutes(request: Request, bot: Bot, user: Accou
   if (path === "/yonetim/vardiya/yayin" && method === "POST") {
     const b = await govde(request);
     return json(await yayinla(bot, haftaIso(b.week, buHafta), b.yayin !== false));
+  }
+
+  if (path === "/yonetim/vardiya/bildirim" && method === "POST") {
+    return json(await vardiyaBildirimleri(bot, now));
   }
 
   if (path === "/yonetim/vardiya/gelmedi" && method === "POST") {

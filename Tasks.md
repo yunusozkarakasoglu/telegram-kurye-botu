@@ -226,5 +226,6 @@
 - [x] `panel.packonexpress.com` DNS + route (01.12) — tamam.
 - [x] **Faz 2-A “Gelmedi” işareti** (v268): `shift_picks.gelmedi*`, `POST /yonetim/vardiya/gelmedi` (yalnız başladıktan sonra), panelde kırmızı `1/2 !` + hafta özeti + kurye başına düğme; canlıda.
 - [x] **Faz 2-D gelmedi → rapor** (v269): gün sonu `ozet.gelmedi` + kurye satırı, panel kolonu + KPI, Telegram mesajı, kurye “gelmedi” rozeti.
-- [ ] Faz 2-B Telegram hatırlatma · Faz 2-C bekleme listesi.
+- [x] **Faz 2-B Telegram bildirimleri** (v270): 2 saat önce hatırlatma, boş slot bildirimi, yöneticiye doluluk uyarısı; `shift_notices` tekrar koruması; cron + `POST /yonetim/vardiya/bildirim`.
+- [ ] Faz 2-C bekleme listesi (dolu saat → sıraya gir, yer açılınca bildir).
 - [ ] `pin_plain` + test giriş ucunun kaldırılması (en son).

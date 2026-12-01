@@ -196,3 +196,15 @@ CREATE TABLE IF NOT EXISTS shift_pool (
   at REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS shift_pool_at ON shift_pool(at);
+
+-- Vardiya bildirimleri (tekrar gönderim koruması): kind = hatirlatma | bos_slot | yonetici_doluluk
+CREATE TABLE IF NOT EXISTS shift_notices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  week_start TEXT NOT NULL DEFAULT '',
+  slot INTEGER NOT NULL DEFAULT 0,
+  courier INTEGER NOT NULL DEFAULT 0,
+  at REAL NOT NULL,
+  UNIQUE(kind, week_start, slot, courier)
+);
+CREATE INDEX IF NOT EXISTS shift_notices_at ON shift_notices(at);
