@@ -77,4 +77,4 @@
 - **Yönetim Paneli (P1) tamam**: tema + kabuk + giriş ekranı, tablolar/toplu işlem/CSV, Saha 3 kolon + sağ drawer, Raporlar (aralık + bölge grafiği + CSV), kısayollar, `panel.*` host yönlendirmesi, Sistem/Profil/Bakım düzeni.
 - **Vardiya tamam**: 1 saatlik hücre + kapasite, gün bazlı çalışma saatleri (gece penceresi), yayın kapısı, atomik seçim, **180 sn kısa rezervasyon**, aktarım (60 dk / 15 dk), havuz, yumuşak blok (±30 dk), cron (süre dolumu + hafta devri).
 - **Yayın**: `628e0103` · asset **v267** · smoke 200 · şema canlı+staging (6 `shift_*` tablo).
-- **Sırada (yarın)**: vardiya saha testleri, web panel testleri, `panel.` DNS, Faz 2 (gelmedi işareti, hatırlatma, bekleme listesi).
+- **Sırada**: vardiya saha testleri, web panel testleri, Faz 2 (gelmedi işareti, hatırlatma, bekleme listesi). **`panel.` DNS+route tamam (01.12).**

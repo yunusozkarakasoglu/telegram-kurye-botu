@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v267 — 01.12.2026 (panel. alan adı + proxy Host iletimi)
+- **`panel.packonexpress.com` yayında:** DNS `AAAA panel 100::` (proxied) + Worker route `panel.packonexpress.com/*` → `kurye-proxy`. Kök istek **302 → /admin**.
+- **`kurye-proxy` güncellendi** (kaynak artık repoda: `tools/kurye-proxy.js`): `X-Forwarded-Host` + `X-Forwarded-Proto` iletilir; `panel.*` kökü proxy'de de yönlendirilir (çift güvence). Kurye tarafı etkilenmedi (`/`, `/vardiya`, `/saglik` → 200).
+- **Worker**: `src/index.ts` panel host kontrolü artık **`X-Forwarded-Host`** okuyor (proxy Host'u workers.dev'e çeviriyor).
+- **Canlı sürüm**: `83659a74-58b8-4a83-b6d4-9d4329599fea` · asset v267.
+
 ## v267 — 30.11.2026 (Vardiya slot saatleri: yalnız TAM saat)
 - **Slot ekle / saati düzenle** seçicileri artık **tam saat** (00:00, 01:00 … 23:00) — `09:15 / 09:30 / 09:45` gibi değerler kaldırıldı. Bitiş için **24:00 (gece yarısı)** seçeneği eklendi.
 - **Sunucu doğrulaması**: `POST /yonetim/vardiya/slot` ve `PATCH …/slot` artık tam saat olmayan değeri **422 `tam_saat`** ile reddeder (UI atlansa bile veri kirlenmez).

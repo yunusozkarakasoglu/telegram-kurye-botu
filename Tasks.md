@@ -223,6 +223,6 @@
 
 - [ ] Vardiya saha testi: hafta kur → yayınla → kurye seçimi → `vardiya_aktif=1` açma provası → geri kapatma.
 - [ ] Web panel testleri (masaüstü + 390 px): tablolar, toplu işlem, CSV, Saha drawer, Rapor aralıkları, vardiya editörü (çalışma saatleri + kopya).
-- [ ] `panel.packonexpress.com` DNS (`AAAA 100::` proxied) + Worker route (`panel.*` → `kurye-proxy`).
+- [x] `panel.packonexpress.com` DNS + route (01.12) — tamam.
 - [ ] Faz 2 vardiya: “gelmedi” işareti, Telegram hatırlatma, boş slot bildirimi, **bekleme listesi**.
 - [ ] `pin_plain` + test giriş ucunun kaldırılması (en son).

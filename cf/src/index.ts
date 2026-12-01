@@ -84,7 +84,9 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
     return handleApi(request, { ...env, DB: d1 });
   }
   // panel.<alan> → yönetici paneli: kök adres /admin'e gider (Mini App kapalı)
-  const panelHost = /^panel\./i.test(url.hostname);
+  // Not: kurye-proxy Host'u workers.dev'e çevirdiği için orijinal host X-Forwarded-Host'ta gelir.
+  const istekHost = request.headers.get("x-forwarded-host") || url.hostname;
+  const panelHost = /^panel\./i.test(istekHost);
   if (panelHost && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/app" || url.pathname === "/app/")) {
     return Response.redirect(new URL("/admin", url).toString(), 302);
   }
