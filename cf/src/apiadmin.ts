@@ -691,7 +691,8 @@ export async function adminRoutes(
     const body = await readBody(request);
     const gun = await gunSonuVerisi(bot, String(body.date || ""));
     const satirlar = gun.kuryeler.filter((k: any) => k.paket > 0).map((k: any) =>
-      `• ${k.name}: ${k.paket} paket · ${k.tl} TL` + (k.odenmeyen_tl ? ` · ${k.odenmeyen_tl} TL ödenmedi` : " · ödendi"));
+      `• ${k.name}: ${k.paket} paket · ${k.tl} TL` + (k.odenmeyen_tl ? ` · ${k.odenmeyen_tl} TL ödenmedi` : " · ödendi") +
+      (k.gelmedi ? ` · ⚠ ${k.gelmedi} gelmedi` : ""));
     const metin = [
       `📊 Gün sonu · ${gun.date}`,
       `Paket: ${gun.ozet.paket} · Teslim: ${gun.ozet.teslim} · İptal: ${gun.ozet.iptal}`,
@@ -1153,6 +1154,21 @@ async function gunSonuVerisi(bot: Bot, dateParam: string) {
      FROM packages WHERE delivered_at>=? AND delivered_at<? AND cancelled_at IS NULL
      GROUP BY region ORDER BY adet DESC`, start, end);
 
+  // Vardiya "gelmedi" (no-show) — o güne ait slotlarda işaretlenenler
+  const trGun = (t: number) => Math.floor((t + 3 * 3600) / 86400);
+  const gunIdx = trGun(start);
+  const haftaAna = (g: number) => {
+    const d = new Date(g * 86400 * 1000);
+    return new Date((g - ((d.getUTCDay() + 6) % 7)) * 86400 * 1000).toISOString().slice(0, 10);
+  };
+  const wsGun = haftaAna(gunIdx);
+  const gunNo = ((new Date(gunIdx * 86400 * 1000).getUTCDay() + 6) % 7);
+  const gelmediSatir = await bot.db.all<{ courier: number; n: number }>(
+    `SELECT p.courier, count(*) AS n FROM shift_picks p JOIN shift_slots s ON s.id=p.slot
+     WHERE p.gelmedi=1 AND s.week_start=? AND s.day=? GROUP BY p.courier`, wsGun, gunNo);
+  const gelmediHarita = new Map<number, number>(gelmediSatir.map((g) => [Number(g.courier), Number(g.n)]));
+  const gelmediToplam = gelmediSatir.reduce((t, g) => t + Number(g.n), 0);
+
   return {
     date: new Date(start * 1000 + 3 * 3600 * 1000).toISOString().slice(0, 10),
     ozet: {
@@ -1162,12 +1178,14 @@ async function gunSonuVerisi(bot: Bot, dateParam: string) {
       hakedis_tl: Math.round(Number(ozet?.hakedis_tl ?? 0)),
       odenen_tl: Math.round(Number(ozet?.odenen_tl ?? 0)),
       odenmeyen_tl: Math.round(Number(ozet?.odenmeyen_tl ?? 0)),
+      gelmedi: gelmediToplam,
     },
     kuryeler: kuryeler.map((k) => ({
       id: k.id, name: k.name, paket: Number(k.paket || 0),
       km: Math.round(Number(k.km || 0) * 10) / 10, tl: Math.round(Number(k.tl || 0)),
       odenen_adet: Number(k.odenen_adet || 0), odenen_tl: Math.round(Number(k.odenen_tl || 0)),
       odenmeyen_tl: Math.round(Number(k.odenmeyen_tl || 0)),
+      gelmedi: gelmediHarita.get(Number(k.id)) || 0,
     })),
     bolgeler: bolgeler.map((b) => ({ ad: b.ad, adet: Number(b.adet || 0) })),
   };

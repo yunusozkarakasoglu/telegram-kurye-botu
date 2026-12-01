@@ -155,9 +155,10 @@
       return;
     }
     $('vd-govde').innerHTML = liste.map(function (s) {
+      var gm = s.gelmedi;
       return '<div class="satir' + (S.secili[s.id] ? ' sel' : '') + '" data-mine="' + s.id + '">' +
         '<div class="m"><b>' + GUN[s.day] + ' ' + esc(s.tarih) + '</b><small>' + s.start + '–' + s.bitis + '</small></div>' +
-        '<span class="pill g">onaylı</span></div>';
+        (gm ? '<span class="pill r">gelmedi</span>' : '<span class="pill g">onaylı</span>') + '</div>';
     }).join('');
     $('vd-not').textContent = S.durum.aktarim_dk
       ? 'Aktarım yalnız vardiya başlangıcından ' + Math.round(S.durum.aktarim_dk / 60) + ' saat öncesine kadar yapılabilir.'

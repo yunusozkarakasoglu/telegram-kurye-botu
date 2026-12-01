@@ -1508,7 +1508,8 @@ Sorularınız için: Menü → Destek
 | Hafta özeti sayacı | ✔ `gelmedi:1` |
 | İşareti kaldırma | ✔ `gelmedi:false` |
 | Panel görünümü (ızgara `1/2 !` + kurye rozeti) | ✔ ekran görüntüsü |
-| e2e toplam | **436/436** |
+| Gün sonu özeti + kurye satırında `gelmedi` | ✔ |
+| e2e toplam | **438/438** |
 
 ### Canlı saha provası (01.12.2026 · `panel.packonexpress.com`)
 | Adım | Sonuç |

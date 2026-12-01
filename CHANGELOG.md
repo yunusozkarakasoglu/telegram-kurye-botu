@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v269 — 01.12.2026 (Faz 2-D · “gelmedi” rapora bağlandı)
+- **Gün sonu** (`GET /api/yonetim/gun-sonu`): `ozet.gelmedi` toplamı + her kurye satırında `gelmedi` sayısı (o güne ait slotlardan). Panelde **Gelmedi** kolonu, sıfırdan büyükse ek **KPI kartı**.
+- **Telegram gün sonu mesajı**: kurye satırına `⚠ N gelmedi` eki.
+- **Kurye `/vardiya` → Slotlarım**: işaretli saatte **“gelmedi”** (kırmızı) rozet; `/api/vardiya/benim` yanıtına `gelmedi` bayrağı.
+- **Test sağlamlaştırma**: `senaryo_vardiya` artık **yarın (Çarşamba)** üzerinde çalışıyor — saat 20:00’ye yaklaşınca aktarım penceresi testi kırılmıyor.
+- **Test**: e2e **438/438** · cron **15/15** · tutarlılık temiz · `tsc` temiz.
+- **Canlı yayın**: `040e6071-ba3c-472f-a6cd-b24c128b757c` · asset **v269**.
+
 ## v268 — 01.12.2026 (Faz 2 · “Gelmedi” / no-show işareti)
 - **`shift_picks`**: `gelmedi`, `gelmedi_at`, `gelmedi_by` kolonları (yeni kurulumda `schema.sql`, mevcut DB'de `NEW_COLUMNS` ile otomatik).
 - **Kural**: işaret yalnız **vardiya başladıktan sonra** ve yalnız **aktif seçim** için konur (`409 erken` / `409 kayit_yok`); geri alınabilir.

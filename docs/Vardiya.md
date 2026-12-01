@@ -89,7 +89,8 @@ Hata kodu: `vardiya_yok` / `vardiya_toparlanma` (HTTP **409**).
 - Yönetici, **vardiya başladıktan sonra** o saatteki kuryeyi **gelmedi** olarak işaretleyebilir (geri alınabilir).
 - Kural: gelecek saate işaret konmaz (`409 erken`); aktif seçimi olmayan kurye için `409 kayit_yok`.
 - Panelde: ızgarada `dolu/kapasite !` **kırmızı**, hafta özetinde **“N gelmedi”**, slot panelinde kurye başına **Gelmedi / İşareti kaldır**.
-- Veri: `shift_picks.gelmedi`, `gelmedi_at`, `gelmedi_by` (Faz 2-B’de rapor/ceza kuralına bağlanacak).
+- Veri: `shift_picks.gelmedi`, `gelmedi_at`, `gelmedi_by`.
+- **Raporlama**: gün sonu özetinde `gelmedi` toplamı + kurye bazlı sayı; panelde **Gelmedi** kolonu, Telegram gün sonu mesajında `⚠ N gelmedi`; kurye `/vardiya → Slotlarım` ekranında **gelmedi** rozeti.
 
 ### 3.9 Cron (dakikalık)
 - `aktarimSuresiDolan` → süresi geçen teklifler

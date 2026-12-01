@@ -1133,16 +1133,16 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     # Pazartesi 20:00–23:00 × 2 → 3 hücre (gelecekte olduğu için aktarım penceresi açık)
     ekle = api.cagir("POST", "/api/yonetim/vardiya/slot",
-                     {"week": ws, "days": [1], "bas": "20:00", "bit": "23:00", "kapasite": 2}, token=admin.token)
+                     {"week": ws, "days": [2], "bas": "20:00", "bit": "23:00", "kapasite": 2}, token=admin.token)
     T.esit("vardiya: 3 saat eklendi", 3, int(ekle.get("eklendi") or 0))
     # Aynı saat tekrar × 3 → kapasite güncellenir
     gunc = api.cagir("POST", "/api/yonetim/vardiya/slot",
-                     {"week": ws, "days": [1], "bas": "20:00", "bit": "21:00", "kapasite": 3}, token=admin.token)
+                     {"week": ws, "days": [2], "bas": "20:00", "bit": "21:00", "kapasite": 3}, token=admin.token)
     T.ok("vardiya: mevcut saat güncellendi", int(gunc.get("guncellendi") or 0) == 1, str(gunc))
 
     h2 = api.cagir("GET", f"/api/yonetim/vardiya?week={ws}", token=admin.token)
-    pzt = (h2.get("gunler") or [{}, {}])[1].get("slotlar") or []
-    T.esit("vardiya: salı 3 slot", 3, len(pzt))
+    pzt = (h2.get("gunler") or [{}, {}, {}])[2].get("slotlar") or []
+    T.esit("vardiya: çarşamba 3 slot", 3, len(pzt))
     ilk = pzt[0]
     T.esit("vardiya: 20:00 kapasite 3", 3, int(ilk.get("kapasite") or 0))
     T.ok("vardiya: bitiş +1 saat", ilk.get("bitis") == "21:00", str(ilk.get("bitis")))
@@ -1155,7 +1155,7 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     T.esit("vardiya: hafta yayınlandı", True, yay.get("yayin"))
 
     gorunur = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
-    pzt_k = (gorunur.get("gunler") or [{}, {}])[1].get("slotlar") or []
+    pzt_k = (gorunur.get("gunler") or [{}, {}, {}])[2].get("slotlar") or []
     T.ok("vardiya: kurye yayınlanmış haftayı görür", len(pzt_k) == 3 and pzt_k[0].get("kalan") == 3, str(pzt_k[:1]))
     T.ok("vardiya: 'kim seçti' kuryeye gizli", "kuryeler" not in (pzt_k[0] if pzt_k else {}), str(pzt_k[:1]))
 
@@ -1180,7 +1180,7 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     birak = api.cagir("POST", "/api/vardiya/birak", {"slot": [slot_id], "havuz": True}, token=k1.token)
     T.esit("vardiya: havuza bırakıldı", [slot_id], birak.get("birakilan"))
     h3 = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
-    kalan = (h3.get("gunler") or [{}, {}])[1]["slotlar"][0].get("kalan")
+    kalan = (h3.get("gunler") or [{}, {}, {}])[2]["slotlar"][0].get("kalan")
     T.esit("vardiya: bırakınca kalan arttı", 2, int(kalan))
 
     # Aktarım: k1 08:00 slotunu k2'ye teklif eder, k2 kabul eder
@@ -1208,7 +1208,7 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
 
     # Gün kopyala + hafta kopyala + temizle
     kopya = api.cagir("POST", "/api/yonetim/vardiya/gun-kopya",
-                      {"week": ws, "kaynak": 1, "hedefler": [2]}, token=admin.token)
+                      {"week": ws, "kaynak": 2, "hedefler": [3]}, token=admin.token)
     T.ok("vardiya: gün kopyalandı", int(kopya.get("kopyalanan") or 0) >= 3, str(kopya))
     hafta2 = api.cagir("POST", "/api/yonetim/vardiya/hafta-kopya",
                        {"kaynak": ws, "hedef": hafta.get("gelecek_hafta")}, token=admin.token)
@@ -1231,6 +1231,12 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
         sql("UPDATE settings SET value='0' WHERE key='vardiya_aktif'")
     serbest = api.cagir("POST", "/api/durum", {"status": "online"}, token=k1.token)
     T.ok("vardiya: kural kapalıyken online serbest", serbest.get("ok") is True, str(serbest))
+
+    # Gün sonu raporunda "gelmedi" alanı
+    gs = api.cagir("GET", "/api/yonetim/gun-sonu", token=admin.token)
+    T.ok("vardiya: gün sonu özetinde gelmedi", "gelmedi" in (gs.get("ozet") or {}), str((gs.get("ozet") or {}).get("gelmedi")))
+    T.ok("vardiya: gün sonu kurye satırında gelmedi",
+         all("gelmedi" in k for k in (gs.get("kuryeler") or [])), str(len(gs.get("kuryeler") or [])))
 
     # Hafta devri (cron): gelecek hafta boşsa bu haftanın yapısı kopyalanır
     devir = api.cagir("POST", "/api/yonetim/vardiya/devri", {}, token=admin.token)

@@ -56,7 +56,7 @@ export async function vardiyaCourierRoutes(request: Request, bot: Bot, user: Acc
 
   if (path === "/vardiya/benim" && method === "GET") {
     const slotlar = await bot.db.all<any>(
-      `SELECT s.id, s.week_start, s.day, s.start, s.kapasite
+      `SELECT s.id, s.week_start, s.day, s.start, s.kapasite, coalesce(p.gelmedi,0) AS gelmedi
        FROM shift_picks p JOIN shift_slots s ON s.id=p.slot
        WHERE p.courier=? AND p.state='aktif' AND s.week_start IN (?,?) ORDER BY s.week_start, s.day, s.start`,
       ben, buHafta, gelecek);
@@ -76,6 +76,7 @@ export async function vardiyaCourierRoutes(request: Request, bot: Bot, user: Acc
       slotlar: slotlar.map((s) => ({
         id: s.id, week_start: s.week_start, day: s.day, start: s.start, bitis: ekleBirSaat(s.start),
         tarih: tarihYaz(isoGun(gunEpoch(s.week_start) + Number(s.day) * 86400)),
+        gelmedi: Number(s.gelmedi) === 1,
       })),
       aktarimlar: aktarimlar.map((t) => ({
         id: t.id, slot: t.slot, from: t.from_courier, to: t.to_courier,

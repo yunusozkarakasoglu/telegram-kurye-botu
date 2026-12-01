@@ -836,7 +836,8 @@
         var kapali = k.odenmeyen_tl === 0;
         return '<tr><td>' + esc(k.name) + '</td><td class="num">' + k.paket + '</td>' +
           '<td class="num">' + kmf(k.km) + '</td><td class="num">' + money(k.tl) + '</td>' +
-          '<td class="num">' + (kapali ? '✔' : money(k.odenmeyen_tl)) + '</td></tr>';
+          '<td class="num">' + (kapali ? '✔' : money(k.odenmeyen_tl)) + '</td>' +
+          '<td class="num">' + (k.gelmedi ? '<span class="p-badge r">' + k.gelmedi + '</span>' : '—') + '</td></tr>';
       }).join('');
       var bolge = (d.bolgeler || []).slice(0, 12).map(function (b) {
         return '<div class="gs-bolge"><span>' + esc(b.ad) + '</span><b>' + b.adet + '</b></div>';
@@ -849,11 +850,12 @@
         '<div class="kpis k4">' +
           kart(sure(o.sure_sn), 'Ort. süre') + kart(money(o.hakedis_tl), 'Hakediş') +
           kart(money(o.odenen_tl), 'Ödenen') + kart(money(o.odenmeyen_tl), 'Ödenmeyen') +
+          (o.gelmedi ? kart(o.gelmedi, 'Gelmedi') : '') +
         '</div>' +
         '<div class="sh-title"><h3>KURYE BAZLI <span>(' + esc(d.date) + ')</span></h3></div>' +
         '<table class="tbl"><thead><tr><th>Kurye</th><th class="num">Paket</th><th class="num">Km</th>' +
-          '<th class="num">Hakediş</th><th class="num">Ödenmeyen</th></tr></thead><tbody>' +
-          (satirlar || '<tr><td colspan="5">Kayıt yok</td></tr>') + '</tbody></table>' +
+          '<th class="num">Hakediş</th><th class="num">Ödenmeyen</th><th class="num">Gelmedi</th></tr></thead><tbody>' +
+          (satirlar || '<tr><td colspan="6">Kayıt yok</td></tr>') + '</tbody></table>' +
         '<div class="sh-title"><h3>BÖLGE DAĞILIMI</h3></div>' +
         '<div class="gs-bolgeler">' + (bolge || '<div class="empty">Kayıt yok</div>') + '</div>';
     }).catch(showError);

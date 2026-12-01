@@ -225,5 +225,6 @@
 - [x] **Web panel canlı smoke (01.12)**: `panel.packonexpress.com/admin` giriş → Saha + Vardiyalar (17 slot) + mobil 390 px; kurye `/vardiya` yayın kapısı doğrulandı. Derin testler (toplu işlem, CSV, rapor aralıkları) yarın sürüyor.
 - [x] `panel.packonexpress.com` DNS + route (01.12) — tamam.
 - [x] **Faz 2-A “Gelmedi” işareti** (v268): `shift_picks.gelmedi*`, `POST /yonetim/vardiya/gelmedi` (yalnız başladıktan sonra), panelde kırmızı `1/2 !` + hafta özeti + kurye başına düğme; canlıda.
+- [x] **Faz 2-D gelmedi → rapor** (v269): gün sonu `ozet.gelmedi` + kurye satırı, panel kolonu + KPI, Telegram mesajı, kurye “gelmedi” rozeti.
 - [ ] Faz 2-B Telegram hatırlatma · Faz 2-C bekleme listesi.
 - [ ] `pin_plain` + test giriş ucunun kaldırılması (en son).
