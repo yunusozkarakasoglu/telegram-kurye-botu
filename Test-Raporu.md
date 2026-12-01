@@ -1499,3 +1499,15 @@ Sorularınız için: Menü → Destek
 **Vardiya kapsamı:** slot modeli (1 saat hücresi, tam saat zorunlu), pencere dışı atlama, yayın kapısı (taslak hafta kuryeye gizli), “kim seçti” gizliliği, atomik seçim + kapasite, aktarım (dolu hedef → teklif yok, kabul/red, sahiplik devri), havuza bırakma, gün/hafta kopya, hafta temizleme, **yumuşak blok** (online + paket alma 409), hafta devri, **hold yarışı**: 20 kurye eşzamanlı → tam 5 kilit, onayda atama = kapasite, TTL dolan kilit kapasiteyi bırakır.
 
 **Panel testleri (elle + e2e):** giriş ekranı yalnız yönetici, gruplu menü, klavye kısayolları, `panel.*` host → `/admin` 302, tablolar/toplu işlem/CSV, Saha 3 kolon + sağ drawer, rapor aralıkları (`today/week/month/all/custom`), vardiya editörü (ızgara, slot ekle/düzenle, çalışma saatleri, kopya, yayın), kurye `/vardiya` (rezervasyon geri sayımı, onay, aktarım).
+
+### Canlı saha provası (01.12.2026 · `panel.packonexpress.com`)
+| Adım | Sonuç |
+|---|---|
+| Slot ekle + yayınla (13:00–14:00, kap. 1) | ✔ |
+| Erkan seçim | ✔ `eklenen:[24]` |
+| Soner aynı saate seçim | ✔ `dolu` (kapasite korunuyor) |
+| `vardiya_aktif=1` · Erkan (vardiyada) online | ✔ 200 |
+| `vardiya_aktif=1` · Soner (vardiyasız) online + paket | ✔ 409 `vardiya_yok` |
+| Geri alma (kural 0, slot sil, Taslak) | ✔ |
+| Panel canlı (masaüstü 1500 px + mobil 390 px) | ✔ Saha/Vardiyalar/ızgara çerçeveleri |
+| Kurye `/vardiya` canlı (390 px) | ✔ yayın kapısı mesajı |

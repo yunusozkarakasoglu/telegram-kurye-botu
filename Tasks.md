@@ -221,8 +221,8 @@
 
 ## Yarın — 01.12.2026
 
-- [ ] Vardiya saha testi: hafta kur → yayınla → kurye seçimi → `vardiya_aktif=1` açma provası → geri kapatma.
-- [ ] Web panel testleri (masaüstü + 390 px): tablolar, toplu işlem, CSV, Saha drawer, Rapor aralıkları, vardiya editörü (çalışma saatleri + kopya).
+- [x] **Vardiya saha testi (canlı, 01.12)**: slot + yayın → Erkan aldı / Soner `dolu`; `vardiya_aktif=1` iken Erkan online **200**, Soner online+paket **409 `vardiya_yok`**; kural kapatıldı, slot silindi, hafta Taslak.
+- [x] **Web panel canlı smoke (01.12)**: `panel.packonexpress.com/admin` giriş → Saha + Vardiyalar (17 slot) + mobil 390 px; kurye `/vardiya` yayın kapısı doğrulandı. Derin testler (toplu işlem, CSV, rapor aralıkları) yarın sürüyor.
 - [x] `panel.packonexpress.com` DNS + route (01.12) — tamam.
 - [ ] Faz 2 vardiya: “gelmedi” işareti, Telegram hatırlatma, boş slot bildirimi, **bekleme listesi**.
 - [ ] `pin_plain` + test giriş ucunun kaldırılması (en son).

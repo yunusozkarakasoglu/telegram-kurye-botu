@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## 01.12.2026 — Canlı saha provası (vardiya + panel)
+- **Vardiya yumuşak blok canlıda doğrulandı** (kurallar: `vardiya_aktif=1` geçici açıldı):
+  - 13:00–14:00 slotu (kapasite 1) oluşturulup **yayınlandı**; **Erkan** aldı, **Soner** aynı saate `dolu` yanıtı aldı.
+  - Erkan (vardiyada) → `POST /api/durum online` **200**; Soner (vardiyasız) → **409 `vardiya_yok`** (hem online hem `POST /api/kabul`).
+  - Test sonrası **kural kapatıldı** (`vardiya_aktif=0`), test slotu silindi, hafta **Taslak**'a döndürüldü.
+- **Panel canlı smoke** (`panel.packonexpress.com/admin`): giriş → Saha (3 kolon + KPI), Vardiyalar (17 slot, ızgara + hücre çerçeveleri + boş slot listesi), mobil 390 px düzen — sorunsuz.
+- **Kurye sayfası canlı smoke** (`/vardiya`, 390 px): giriş + “Bu hafta henüz yayınlanmadı” **yayın kapısı** doğru çalışıyor.
+
 ## v267 — 01.12.2026 (panel. alan adı + proxy Host iletimi)
 - **`panel.packonexpress.com` yayında:** DNS `AAAA panel 100::` (proxied) + Worker route `panel.packonexpress.com/*` → `kurye-proxy`. Kök istek **302 → /admin**.
 - **`kurye-proxy` güncellendi** (kaynak artık repoda: `tools/kurye-proxy.js`): `X-Forwarded-Host` + `X-Forwarded-Proto` iletilir; `panel.*` kökü proxy'de de yönlendirilir (çift güvence). Kurye tarafı etkilenmedi (`/`, `/vardiya`, `/saglik` → 200).
