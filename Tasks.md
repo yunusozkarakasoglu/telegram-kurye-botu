@@ -236,6 +236,7 @@
 - [x] **Faz 2-A** gelmedi işareti (v268) · **Faz 2-D** rapora bağlama (v269) · **Faz 2-B** Telegram bildirimleri (v270, canlı).
 - [x] **Faz 2-C bekleme listesi** (v271): `shift_waitlist`, dolu saatte 🔔 “yer açılınca haber ver”, cron FIFO dağıtımı (30 dk), “bildir + ilk gelen alır”, panel bekleme listesi.
 - [x] **Faz 2 tamam** (A: v268 · D: v269 · B: v270 · C: v271) — hepsi canlı.
+- [x] **`/vardiya` dönüş düğmesi** (v273): ← + Telegram geri tuşu → Mini App ana sayfa.
 
 ## 02.12.2026 — çoklu kullanıcı (saha yük) testi  ⬅ SIRADAKİ
 Ayrıntı: **`docs/Coklu-Kullanici-Testi.md`**

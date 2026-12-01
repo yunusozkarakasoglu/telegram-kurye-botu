@@ -156,6 +156,8 @@ Elle tetikleme: `POST /api/yonetim/vardiya/bildirim` → `{hatirlatma, bos, yone
 5. **Boş slotlar** listesinden doluluk takibi; hücreye tıkla → “kim seçti” + düzenle
 
 ### Kurye (`/vardiya`)
+> Sayfa ayrı bir ekrandır (Mini App içine gömülü değil). Sol üstteki **←** veya Telegram **geri tuşu** kullanıcıyı
+> Mini App ana sayfasına (`/`) döndürür.
 1. Telefon + PIN
 2. **Boş Slotlar** → saat seç → **Seçilenleri ekle**
 3. **Slotlarım** → çoklu seçim → **İptal / Havuza bırak / Kuryeye aktar**

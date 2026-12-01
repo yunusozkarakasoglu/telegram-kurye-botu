@@ -399,7 +399,19 @@
   function kapat() { $('vd-ov').hidden = true; $('vd-sh').innerHTML = ''; }
 
   /* ---------------- başlat ---------------- */
+  /** Uygulamaya dön: Mini App ana sayfası (history'de aynı sayfa kalmasın diye replace). */
+  function geriDon() {
+    location.replace('/');
+  }
+
   function basla() {
+    var geri = $('vd-geri');
+    if (geri) geri.onclick = geriDon;
+    // Telegram geri tuşu (Android) → aynı davranış
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.BackButton) {
+      try { tg.BackButton.show(); tg.BackButton.onClick(geriDon); } catch (e) {}
+    }
     $('vd-ov').onclick = function (e) { if (e.target.id === 'vd-ov') kapat(); };
     $('vd-onceki').onclick = function () {
       if (S.hafta === S.durum.gelecek_hafta) { S.hafta = S.durum.bu_hafta; S.secili = {}; yukle(); }

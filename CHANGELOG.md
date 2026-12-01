@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v273 — 01.12.2026 (`/vardiya` → uygulamaya dönüş)
+- `/vardiya` başlığına **← (Uygulamaya dön)** düğmesi eklendi; **Telegram geri tuşu (Android)** de aynı davranışa bağlandı (`tg.BackButton`).
+- Dönüş **`location.replace('/')`** ile yapılıyor: Mini App ana sayfası açılır, geçmişte `/vardiya` kalmadığı için geri tuşu döngüsü olmaz (ilk denemede `history.back()` aynı sayfaya dönüyordu).
+- **Canlı yayın**: `e3ec1019-292d-492e-8abe-d106a7fe1812` · asset **v273**; canlıda doğrulandı (← → `/`, başlık “Kurye Paket · Kurye”).
+
 ## v271 — 01.12.2026 (Faz 2-C · Vardiya bekleme listesi)
 - **Yeni tablo** `shift_waitlist(slot, courier, at, state, notified_at)` — `UNIQUE(slot,courier)`, state: `bekliyor → bildirildi → alindi` / `iptal` / `suresi_doldu`.
 - **`src/vardiyabekleme.ts`**: `bekle` (yalnız **dolu** saatte, tekrar korumalı), `bekleBirak`, `beklemeDagit` (FIFO: yer açılan saatte sıradaki kuryelere Telegram bildirimi, **30 dk** geçerli, süre dolunca sıra ilerler), `bekleyenler`, `haftaBekleyenler`.
