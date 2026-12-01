@@ -226,8 +226,13 @@ export async function saatSec(bot: Bot, slotId: number, courier: number, now: nu
           + (SELECT count(*) FROM shift_holds h WHERE h.slot=s.id AND h.state='aktif' AND h.expires>?)) < s.kapasite
      ON CONFLICT(slot,courier) DO UPDATE SET state='aktif', at=excluded.at`,
     courier, now, slotId, now);
-  if (n) await bot.db.run(
-    "UPDATE shift_holds SET state='onaylandi' WHERE slot=? AND courier=? AND state='aktif'", slotId, courier);
+  if (n) {
+    await bot.db.run(
+      "UPDATE shift_holds SET state='onaylandi' WHERE slot=? AND courier=? AND state='aktif'", slotId, courier);
+    await bot.db.run(
+      "UPDATE shift_waitlist SET state='alindi' WHERE slot=? AND courier=? AND state IN ('bekliyor','bildirildi')",
+      slotId, courier);
+  }
   return n ? { ok: true, slot } : { ok: false, code: "dolu" as const };
 }
 

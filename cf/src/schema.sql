@@ -208,3 +208,16 @@ CREATE TABLE IF NOT EXISTS shift_notices (
   UNIQUE(kind, week_start, slot, courier)
 );
 CREATE INDEX IF NOT EXISTS shift_notices_at ON shift_notices(at);
+
+-- Vardiya bekleme listesi: dolu saat için "yer açılınca haber ver" (FIFO)
+CREATE TABLE IF NOT EXISTS shift_waitlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slot INTEGER NOT NULL,
+  courier INTEGER NOT NULL,
+  at REAL NOT NULL,
+  state TEXT NOT NULL DEFAULT 'bekliyor', -- bekliyor | bildirildi | alindi | iptal | suresi_doldu
+  notified_at REAL,
+  UNIQUE(slot, courier)
+);
+CREATE INDEX IF NOT EXISTS shift_waitlist_slot ON shift_waitlist(slot, state);
+CREATE INDEX IF NOT EXISTS shift_waitlist_courier ON shift_waitlist(courier, state);

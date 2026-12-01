@@ -1114,6 +1114,57 @@ def senaryo_vardiya_uctan_uca(api: Api, o: dict[str, Oturum]) -> None:
     T.ok("vardiya-u2u: temizlik", True)
 
 
+
+def senaryo_vardiya_bekleme(api: Api, o: dict[str, Oturum]) -> None:
+    """Bekleme listesi: dolu saat → sıraya gir → yer açılınca bildirim → ilk gelen alır."""
+    T.bolum("VARDİYA · BEKLEME LİSTESİ")
+    admin, k1, k2 = o["admin"], o["k1"], o["k2"]
+    h = api.cagir("GET", "/api/yonetim/vardiya", token=admin.token)
+    ws = h["bu_hafta"]
+    api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
+    # Telegram bildirimi için test kuryelerini bağla
+    sql(f"UPDATE accounts SET tg_chat_id=id WHERE id IN ({k1.kimlik},{k2.kimlik})")
+    ekle = api.cagir("POST", "/api/yonetim/vardiya/slot",
+                     {"week": ws, "days": [3], "bas": "18:00", "bit": "19:00", "kapasite": 1}, token=admin.token)
+    T.ok("bekleme: slot hazır", int(ekle.get("eklendi") or 0) == 1, str(ekle))
+    api.cagir("POST", "/api/yonetim/vardiya/yayin", {"week": ws, "yayin": True}, token=admin.token)
+    hafta = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
+    slot = ((hafta.get("gunler") or [{}] * 4)[3].get("slotlar") or [{}])[0]
+    sid = int(slot.get("id") or 0)
+    T.ok("bekleme: slot kuryeye görünür", sid > 0, str(slot.get("start")))
+
+    # k1 kapasiteyi doldurur → k2 sıraya girer
+    a1 = api.cagir("POST", "/api/vardiya/sec", {"slot": [sid]}, token=k1.token)
+    T.esit("bekleme: k1 doldurdu", [sid], a1.get("eklenen"))
+    b1 = api.cagir("POST", "/api/vardiya/bekle", {"slot": [sid]}, token=k2.token)
+    T.esit("bekleme: k2 sıraya girdi", [sid], b1.get("eklenen"))
+    b_tekrar = api.cagir("POST", "/api/vardiya/bekle", {"slot": [sid]}, token=k2.token)
+    T.ok("bekleme: çift kayıt yok", not (b_tekrar.get("eklenen") or []), str(b_tekrar))
+
+    # k1 bırakır → dağıtım k2'ye bildirim gönderir
+    api.cagir("POST", "/api/vardiya/birak", {"slot": [sid], "havuz": False}, token=k1.token)
+    d1 = api.cagir("POST", "/api/yonetim/vardiya/bekleme-dagit", {}, token=admin.token)
+    T.ok("bekleme: bildirim gönderildi", int(d1.get("bildirilen") or 0) >= 1, str(d1))
+    benim = api.cagir("GET", "/api/vardiya/benim", token=k2.token)
+    durum = [(x.get("state") or "") for x in (benim.get("bekleme") or []) if int(x.get("slot")) == sid]
+    T.esit("bekleme: k2 'bildirildi'", ["bildirildi"], durum)
+
+    # ilk gelen alır → kayıt 'alindi' olur, tekrar bildirim yok
+    a2 = api.cagir("POST", "/api/vardiya/sec", {"slot": [sid]}, token=k2.token)
+    T.esit("bekleme: k2 aldı", [sid], a2.get("eklenen"))
+    benim2 = api.cagir("GET", "/api/vardiya/benim", token=k2.token)
+    T.ok("bekleme: kayıt kapandı",
+         not [x for x in (benim2.get("bekleme") or []) if int(x.get("slot")) == sid])
+    d2 = api.cagir("POST", "/api/yonetim/vardiya/bekleme-dagit", {}, token=admin.token)
+    T.esit("bekleme: tekrar bildirim yok", 0, int(d2.get("bildirilen") or 0))
+
+    # yönetici panelinde bekleyen sayısı
+    hh = api.cagir("GET", f"/api/yonetim/vardiya?week={ws}", token=admin.token)
+    sl = [x for g in hh.get("gunler") or [] for x in (g.get("slotlar") or []) if int(x.get("id")) == sid]
+    T.ok("bekleme: panelde bekleyen alanı", sl and "bekleyen" in sl[0], str(sl[:1]))
+
+    api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
+
 def senaryo_vardiya_bildirim(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya bildirimleri: 2 saat içindeki vardiya → kuryeye hatırlatma (tekrar korumalı)."""
     T.bolum("VARDİYA · BİLDİRİM (hatırlatma)")
@@ -1807,6 +1858,7 @@ def main() -> int:
     senaryo_vardiya(api, oturumlar)
     senaryo_vardiya_uctan_uca(api, oturumlar)
     senaryo_vardiya_bildirim(api, oturumlar)
+    senaryo_vardiya_bekleme(api, oturumlar)
     senaryo_rapor_filtre(api, oturumlar)
     senaryo_saha(api, oturumlar)
     senaryo_restoran_konum(api, oturumlar, baglam)

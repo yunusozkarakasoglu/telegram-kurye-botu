@@ -25,6 +25,17 @@
     return a.getUTCDate() + '–' + b.getUTCDate() + ' ' + ay(a);
   }
   function gear(html) { UI.openSheet(html); }
+  /** Panel istekleri için kimlik başlıkları (admin-login token). */
+  function tokenBasliklari() {
+    var h = { 'Content-Type': 'application/json' };
+    try {
+      var t = localStorage.getItem('loginToken');
+      if (t) h['X-Login-Token'] = t;
+      var p = localStorage.getItem('pinToken');
+      if (p) h['X-Pin-Token'] = p;
+    } catch (e) {}
+    return h;
+  }
 
   /* ---------------- gün/saat kolonları ---------------- */
   function pencerede(s, start) {
@@ -65,7 +76,8 @@
           return k.name + (k.gelmedi ? ' (gelmedi)' : '');
         }).join(', ') || 'Boş';
         h += '<td class="vh ' + sinif + (gm.length ? ' vno' : '') + '" data-slot="' + slot.id + '" title="' + esc(ipucu) + '">' +
-          slot.dolu + '/' + slot.kapasite + (gm.length ? '<i class="vnoi">!</i>' : '') + '</td>';
+          slot.dolu + '/' + slot.kapasite + (gm.length ? '<i class="vnoi">!</i>' : '') +
+          (slot.bekleyen ? '<i class="vbk" title="' + slot.bekleyen + ' bekliyor">🔔</i>' : '') + '</td>';
       });
       h += '</tr>';
     });
@@ -294,6 +306,7 @@
             (k.gelmedi ? 'İşareti kaldır' : 'Gelmedi') + '</button></div>';
         }).join('') + '</div>'
           : '<p class="note">Henüz kimse seçmedi.</p>') + '</div>' +
+        '<div class="fld" id="vs-bekleme"><label>Bekleme listesi</label><p class="note">yükleniyor…</p></div>' +
         '<div class="acts"><button class="p" id="vs-kaydet">Kaydet</button>' +
         '<button class="d" id="vs-sil">Sil</button><button id="vs-kapat">Kapat</button></div>';
     }
@@ -307,6 +320,18 @@
       });
       var sel = document.getElementById('vs-start');
       if (sel) sel.onchange = function () { start = sel.value; cizSheet(); };
+      fetch('/api/yonetim/vardiya/bekleyenler?slot=' + id, {
+        headers: tokenBasliklari(),
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        var el = document.getElementById('vs-bekleme');
+        if (!el) return;
+        var liste = d.kuryeler || [];
+        el.innerHTML = '<label>Bekleme listesi (' + liste.length + ')</label>' +
+          (liste.length ? '<div class="vchips">' + liste.map(function (k, i) {
+            return '<span class="p-badge ' + (k.state === 'bildirildi' ? 'a' : '') + '">' + (i + 1) + '. ' +
+              esc(k.name) + (k.state === 'bildirildi' ? ' · haber verildi' : '') + '</span>';
+          }).join('') + '</div>' : '<p class="note">Bekleyen yok.</p>');
+      }).catch(function () {});
       Array.prototype.forEach.call(document.querySelectorAll('[data-gelmedi]'), function (b) {
         b.onclick = function () {
           var cid = Number(b.getAttribute('data-gelmedi'));

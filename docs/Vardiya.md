@@ -102,7 +102,13 @@ Hata kodu: `vardiya_yok` / `vardiya_toparlanma` (HTTP **409**).
 Kural: yalnız **`tg_chat_id` bağlı** hesaplara gider; kayıt `shift_notices` (UNIQUE) ile tutulur; Telegram hatası cron’u durdurmaz.
 Elle tetikleme: `POST /api/yonetim/vardiya/bildirim` → `{hatirlatma, bos, yonetici}`.
 
-### 3.10 Cron (dakikalık)
+### 3.10 Bekleme listesi (Faz 2-C)
+- Dolu saatte kurye **🔔 “yer açılınca haber ver”** der → `shift_waitlist` (FIFO).
+- Yer açılınca (iptal/havuz/aktarım/süre dolumu/kapasite artışı) **cron** sıradaki kuryeye Telegram bildirimi gönderir; süre **30 dk**, dolunca sıra ilerler.
+- **Otomatik atama yok** — “bildir + ilk gelen alır”; seçim yapılınca kayıt `alindi` olur.
+- Panelde ızgarada 🔔 rozeti, slot panelinde sıralı bekleme listesi.
+
+### 3.11 Cron (dakikalık)
 - `aktarimSuresiDolan` → süresi geçen teklifler
 - `haftaDevri` → gelecek hafta boşsa bu haftanın slot yapısını kopyalar (`yayin=0`)
 

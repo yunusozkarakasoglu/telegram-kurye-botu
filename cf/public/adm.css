@@ -492,3 +492,7 @@ body.adm2 .vozet .vnow{color:#e58a8a}
 body.adm2 .vkimler{display:flex;flex-direction:column;gap:6px}
 body.adm2 .vkim{display:flex;align-items:center;gap:8px;justify-content:space-between}
 body.adm2 .vkim .vgel{height:28px;min-height:28px;padding:0 8px;font-size:12px}
+
+/* ---------- Vardiya: bekleme listesi ---------- */
+body.adm2 .vgrid .vh .vbk{font-style:normal;font-size:9px;margin-left:2px;opacity:.85}
+body.adm2 .vgrid .vh.vno .vbk{opacity:1}

@@ -30,6 +30,8 @@ export default {
       await aktarimSuresiDolan(bot, simdi);
       await haftaDevri(bot, simdi);
       await vardiyaBildirimleri(bot, simdi);
+      const { beklemeDagit } = await import("./vardiyabekleme");
+      await beklemeDagit(bot, simdi);
     })());
   },
 };

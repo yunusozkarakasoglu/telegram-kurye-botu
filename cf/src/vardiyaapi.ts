@@ -18,6 +18,7 @@ import {
 } from "./vardiyaaktarim";
 import { holdBirak, holdListe, slotOnayla, slotTut } from "./vardiyahold";
 import { vardiyaBildirimleri } from "./vardiyabildirim";
+import { beklemeDagit, bekleyenler, gridBekleme } from "./vardiyabekleme";
 
 export async function govde(request: Request): Promise<any> {
   try { return await request.json(); } catch { return {}; }
@@ -27,13 +28,14 @@ export const haftaIso = (v: string, yedek: string): string =>
 
 /** Haftayı 7 güne böl (tarih + slotlar). */
 export async function haftaVerisi(bot: Bot, ws: string) {
-  const grid = await gridOku(bot, ws);
+  const grid = await gridBekleme(bot, ws);
   const gunler = GUNLER.map((ad, day) => {
     const tarih = tarihYaz(isoGun(gunEpoch(ws) + day * 86400));
     const slotlar = grid.filter((s) => Number(s.day) === day).map((s) => ({
       id: s.id, start: s.start, bitis: ekleBirSaat(s.start), kapasite: s.kapasite,
       dolu: s.dolu, kalan: Math.max(0, s.kapasite - s.dolu), kuryeler: s.kuryeler,
       gelmedi: s.kuryeler.filter((k) => k.gelmedi).length,
+      bekleyen: (s as any).bekleyen || 0,
     }));
     return { day, ad, ad_uzun: GUNLER_UZUN[day], tarih, slotlar };
   });
@@ -142,7 +144,18 @@ export async function vardiyaAdminRoutes(request: Request, bot: Bot, user: Accou
   }
 
   if (path === "/yonetim/vardiya/bildirim" && method === "POST") {
-    return json(await vardiyaBildirimleri(bot, now));
+    const bildirim = await vardiyaBildirimleri(bot, now);
+    const bekleme = await beklemeDagit(bot, now);
+    return json({ ...bildirim, bekleme });
+  }
+
+  if (path === "/yonetim/vardiya/bekleme-dagit" && method === "POST") {
+    return json(await beklemeDagit(bot, now));
+  }
+
+  if (path === "/yonetim/vardiya/bekleyenler" && method === "GET") {
+    const slotId = Number(url.searchParams.get("slot") || 0);
+    return json({ slot: slotId, kuryeler: await bekleyenler(bot, slotId) });
   }
 
   if (path === "/yonetim/vardiya/gelmedi" && method === "POST") {

@@ -1531,3 +1531,13 @@ Sorularınız için: Menü → Destek
 | Sonuç alanları (`hatirlatma/bos/yonetici`) | ✔ |
 | Yalnız Telegram bağlı hesaplara gönderim | ✔ (`tg_chat_id` filtresi) |
 | e2e toplam | **443/443** |
+
+### Faz 2-C bekleme listesi (01.12.2026 · v271)
+| Kontrol | Sonuç |
+|---|---|
+| Dolu slota sıraya girme / çift kayıt koruması | ✔ |
+| Slot boşalınca FIFO bildirim (`bildirilen ≥ 1`) | ✔ |
+| Kayıt durumu `bildirildi` → seçimde `alindi` | ✔ |
+| Tekrar dağıtımda bildirim yok | ✔ |
+| Panel `bekleyen` alanı | ✔ |
+| e2e toplam | **454/454** |

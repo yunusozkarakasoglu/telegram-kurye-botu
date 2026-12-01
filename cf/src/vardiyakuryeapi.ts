@@ -8,6 +8,7 @@ import { dk, haftaBasi, haftaEkle, isoGun, gunEpoch, tarihYaz, saatlerOku } from
 import { ayarlar, gridOku, saatBirak, saatSec, secimAcik } from "./vardiyaatama";
 import { aktarimGeriCek, aktarimKarar, aktarimTeklif, vardiyaDurumu } from "./vardiyaaktarim";
 import { holdBirak, holdListe, slotOnayla, slotTut } from "./vardiyahold";
+import { bekle, bekleBirak, haftaBekleyenler, kuryeBeklemeleri } from "./vardiyabekleme";
 import { ekleBirSaat, govde, haftaIso, haftaVerisi } from "./vardiyaapi";
 
 export async function vardiyaCourierRoutes(request: Request, bot: Bot, user: Account, url: URL): Promise<Response | null> {
@@ -41,16 +42,24 @@ export async function vardiyaCourierRoutes(request: Request, bot: Bot, user: Acc
     // Kurye yalnız boş/uygun saatleri ve kendi seçimlerini görür (kim seçti gizli).
     const benim = new Set((await bot.db.all<{ slot: number }>(
       "SELECT slot FROM shift_picks WHERE courier=? AND state='aktif'", ben)).map((r) => Number(r.slot)));
+    const bekleyenMapDegeri = await haftaBekleyenler(bot, ws);
+    const benimBeklemeDegeri = new Set((await kuryeBeklemeleri(bot, ben)).map((b) => Number(b.slot)));
     return json({
       ...veri,
       secim_acik: secimAcik(ayar, ws, now),
-      gunler: veri.gunler.map((g) => ({
-        ...g,
-        slotlar: g.slotlar.map((s) => ({
-          id: s.id, start: s.start, bitis: s.bitis, kalan: s.kalan,
-          benim: benim.has(s.id), dolu: s.dolu, kapasite: s.kapasite,
-        })),
-      })),
+      gunler: (() => {
+        const bekMap = bekleyenMapDegeri;
+        const benimBek = benimBeklemeDegeri;
+        return veri.gunler.map((g) => ({
+          ...g,
+          slotlar: g.slotlar.map((s) => ({
+            id: s.id, start: s.start, bitis: s.bitis, kalan: s.kalan,
+            benim: benim.has(s.id), dolu: s.dolu, kapasite: s.kapasite,
+            bekleyen: s.kalan > 0 ? 0 : (bekMap.get(Number(s.id)) || 0),
+            bekliyorum: benimBek.has(Number(s.id)),
+          })),
+        }));
+      })(),
     });
   }
 
@@ -73,6 +82,7 @@ export async function vardiyaCourierRoutes(request: Request, bot: Bot, user: Acc
     return json({
       bu_hafta: buHafta, gelecek_hafta: gelecek, simdi: now,
       holdlar: await holdListe(bot, ben, now),
+      bekleme: await kuryeBeklemeleri(bot, ben),
       slotlar: slotlar.map((s) => ({
         id: s.id, week_start: s.week_start, day: s.day, start: s.start, bitis: ekleBirSaat(s.start),
         tarih: tarihYaz(isoGun(gunEpoch(s.week_start) + Number(s.day) * 86400)),
@@ -108,6 +118,28 @@ export async function vardiyaCourierRoutes(request: Request, bot: Bot, user: Acc
   }
 
   // Rezervasyon: onay ekranı için kısa süreli kilit (TTL = vardiya_hold_dk)
+  // Bekleme listesi: dolu saat için "yer açılınca haber ver"
+  if (path === "/vardiya/bekle" && method === "POST") {
+    const b = await govde(request);
+    const ids: number[] = (Array.isArray(b.slot) ? b.slot : [b.slot]).map((x: any) => Number(x)).filter((x: number) => x > 0);
+    const eklenen: number[] = [];
+    const hatalar: { slot: number; kod: string; mesaj: string }[] = [];
+    for (const id of ids) {
+      const r = await bekle(bot, id, ben, now);
+      if (r.ok) eklenen.push(id);
+      else hatalar.push({ slot: id, kod: r.code || "hata", mesaj: r.mesaj || "Eklenemedi" });
+    }
+    return json({ eklenen, hatalar });
+  }
+
+  if (path === "/vardiya/bekle-birak" && method === "POST") {
+    const b = await govde(request);
+    const ids: number[] = (Array.isArray(b.slot) ? b.slot : [b.slot]).map((x: any) => Number(x)).filter((x: number) => x > 0);
+    let birakilan = 0;
+    for (const id of ids) if (await bekleBirak(bot, id, ben)) birakilan++;
+    return json({ birakilan });
+  }
+
   if (path === "/vardiya/tut" && method === "POST") {
     const b = await govde(request);
     const ids: number[] = (Array.isArray(b.slot) ? b.slot : [b.slot]).map((x: any) => Number(x)).filter((x: number) => x > 0);

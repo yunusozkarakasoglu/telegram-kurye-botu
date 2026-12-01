@@ -128,22 +128,39 @@
     }
     var html = '';
     h.gunler.forEach(function (g) {
-      var uygun = (g.slotlar || []).filter(function (s) { return s.kalan > 0 && !s.benim; });
+      var uygun = (g.slotlar || []).filter(function (s) { return !s.benim && (s.kalan > 0 || s.bekliyorum); });
       if (!uygun.length) return;
       html += '<div class="card"><div class="gun"><div class="ad"><b>' + GUN[g.day] + '</b><small>' + esc(g.tarih) + '</small></div>' +
         '<div class="hours">' + uygun.map(function (s) {
-          return '<button class="slot' + (S.secili[s.id] ? ' sel' : '') + '" data-bos="' + s.id + '">' +
-            s.start + '<span class="k">·' + s.kalan + ' yer</span></button>';
+          if (s.kalan > 0) {
+            return '<button class="slot' + (S.secili[s.id] ? ' sel' : '') + '" data-bos="' + s.id + '">' +
+              s.start + '<span class="k">·' + s.kalan + ' yer</span></button>';
+          }
+          // dolu saat: bekleme listesi
+          return '<button class="slot dolu' + (s.bekliyorum ? ' bek' : '') + '" data-bekle="' + s.id + '"' +
+            ' data-bekliyorum="' + (s.bekliyorum ? '1' : '0') + '"' + (s.bekliyorum ? ' disabled' : '') + '>' +
+            s.start + '<span class="k">· ' + (s.bekliyorum ? 'haber verilecek' : 'dolu 🔔') + '</span></button>';
         }).join('') + '</div></div></div>';
     });
     $('vd-govde').innerHTML = html || '<div class="empty">Bu hafta açık slot yok.</div>';
-    $('vd-not').textContent = (S.haftaVeri.saatler ? '' : '') +
-      'Seçtiğin saatler onaydan sonra vardiyana eklenir. Bir saat dolduysa seçilemez.';
+    $('vd-not').textContent = 'Seçtiğin saatler onaydan sonra vardiyana eklenir. ' +
+      'Dolu saatte 🔔 simgesine dokunursan yer açılınca haber verilir.';
     Array.prototype.forEach.call(document.querySelectorAll('[data-bos]'), function (b) {
       b.onclick = function () {
         var id = Number(b.getAttribute('data-bos'));
         if (S.secili[id]) delete S.secili[id]; else S.secili[id] = true;
         ciz();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bekle]'), function (b) {
+      b.onclick = function () {
+        var id = Number(b.getAttribute('data-bekle'));
+        if (b.getAttribute('data-bekliyorum') === '1') return;
+        istek('POST', '/api/vardiya/bekle', { slot: [id] }).then(function (r) {
+          if ((r.eklenen || []).length) toast('Yer açılınca haber vereceğiz');
+          else toast(((r.hatalar || [{}])[0] || {}).mesaj || 'Eklenemedi', 'error');
+          yukle();
+        }).catch(function (e) { toast(e.message, 'error'); });
       };
     });
   }

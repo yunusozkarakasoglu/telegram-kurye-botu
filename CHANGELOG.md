@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v271 — 01.12.2026 (Faz 2-C · Vardiya bekleme listesi)
+- **Yeni tablo** `shift_waitlist(slot, courier, at, state, notified_at)` — `UNIQUE(slot,courier)`, state: `bekliyor → bildirildi → alindi` / `iptal` / `suresi_doldu`.
+- **`src/vardiyabekleme.ts`**: `bekle` (yalnız **dolu** saatte, tekrar korumalı), `bekleBirak`, `beklemeDagit` (FIFO: yer açılan saatte sıradaki kuryelere Telegram bildirimi, **30 dk** geçerli, süre dolunca sıra ilerler), `bekleyenler`, `haftaBekleyenler`.
+- **Kural**: **bildir + ilk gelen alır** (otomatik atama yok) — `saatSec` başarılı olunca kayıt `alindi` olur.
+- **Uçlar**: `POST /api/vardiya/bekle` · `POST /api/vardiya/bekle-birak` · `POST /api/yonetim/vardiya/bekleme-dagit` · `GET /api/yonetim/vardiya/bekleyenler?slot=`. Hafta yanıtında slot başına `bekleyen` / `bekliyorum`; `benim` yanıtında `bekleme` listesi.
+- **UI**: kurye `/vardiya` → dolu saatlerde **🔔 “dolu · yer açılınca haber ver”** (bekliyorsa “haber verilecek”), panelde ızgarada 🔔 rozeti ve slot panelinde **bekleme listesi** (sıra no + “haber verildi”).
+- **Cron**: `beklemeDagit` dakikalık işe eklendi.
+- **Test**: e2e **454/454** (+11 bekleme adımı) · cron 15/15 · tutarlılık temiz · `tsc` temiz.
+- **Canlı yayın**: `1813d881-4075-4abd-9cf9-6fc5ab6056f0` · asset **v271** · canlı şemaya `shift_waitlist` eklendi (80 sorgu).
+
 ## v270 — 01.12.2026 (Faz 2-B · Telegram vardiya bildirimleri)
 - **Yeni tablo** `shift_notices(kind, week_start, slot, courier, at)` — `UNIQUE(kind,week_start,slot,courier)` ile **tekrar gönderim koruması**.
 - **`src/vardiyabildirim.ts`** (cron + elle):
