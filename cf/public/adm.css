@@ -481,3 +481,14 @@ body.adm2 .vgrid .hempty{box-shadow:inset 0 0 0 1px #262c33;color:#6d757e}
 body.adm2 .vgrid .hempty:hover{box-shadow:inset 0 0 0 1px #5e6a76;color:var(--p-tx)}
 body.adm2 .vgrid .hoff{box-shadow:none;color:#3a4046}
 body.adm2 .vgrid td.vday{box-shadow:inset -1px 0 0 #2c323a}
+
+/* ---------- Vardiya: gelmedi (no-show) ---------- */
+body.adm2 .vgrid .vh.vno{box-shadow:inset 0 0 0 1px #8a4a4a;background:#2b1717;color:#f0b4b4}
+body.adm2 .vgrid .vh .vnoi{
+  font-style:normal;font-size:9px;margin-left:2px;color:#ffb3b3;
+  background:#5a2222;border-radius:99px;padding:0 3px;vertical-align:top
+}
+body.adm2 .vozet .vnow{color:#e58a8a}
+body.adm2 .vkimler{display:flex;flex-direction:column;gap:6px}
+body.adm2 .vkim{display:flex;align-items:center;gap:8px;justify-content:space-between}
+body.adm2 .vkim .vgel{height:28px;min-height:28px;padding:0 8px;font-size:12px}

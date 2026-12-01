@@ -1500,6 +1500,16 @@ Sorularınız için: Menü → Destek
 
 **Panel testleri (elle + e2e):** giriş ekranı yalnız yönetici, gruplu menü, klavye kısayolları, `panel.*` host → `/admin` 302, tablolar/toplu işlem/CSV, Saha 3 kolon + sağ drawer, rapor aralıkları (`today/week/month/all/custom`), vardiya editörü (ızgara, slot ekle/düzenle, çalışma saatleri, kopya, yayın), kurye `/vardiya` (rezervasyon geri sayımı, onay, aktarım).
 
+### Faz 2-A “Gelmedi” (01.12.2026 · v268)
+| Kontrol | Sonuç |
+|---|---|
+| Gelecek saate işaret | ✔ 409 `erken` |
+| Geçmiş saatte işaret | ✔ `gelmedi:true` |
+| Hafta özeti sayacı | ✔ `gelmedi:1` |
+| İşareti kaldırma | ✔ `gelmedi:false` |
+| Panel görünümü (ızgara `1/2 !` + kurye rozeti) | ✔ ekran görüntüsü |
+| e2e toplam | **436/436** |
+
 ### Canlı saha provası (01.12.2026 · `panel.packonexpress.com`)
 | Adım | Sonuç |
 |---|---|

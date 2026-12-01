@@ -85,7 +85,13 @@ diğeri `dolu` kodu alır. Aynı kurye ikinci kez seçerse `zaten`.
 Zorlanan uçlar: `POST /api/durum` (online), `POST /api/kabul`, `POST /api/atama/:id/kabul`.
 Hata kodu: `vardiya_yok` / `vardiya_toparlanma` (HTTP **409**).
 
-### 3.8 Cron (dakikalık)
+### 3.8 “Gelmedi” (no-show) işareti
+- Yönetici, **vardiya başladıktan sonra** o saatteki kuryeyi **gelmedi** olarak işaretleyebilir (geri alınabilir).
+- Kural: gelecek saate işaret konmaz (`409 erken`); aktif seçimi olmayan kurye için `409 kayit_yok`.
+- Panelde: ızgarada `dolu/kapasite !` **kırmızı**, hafta özetinde **“N gelmedi”**, slot panelinde kurye başına **Gelmedi / İşareti kaldır**.
+- Veri: `shift_picks.gelmedi`, `gelmedi_at`, `gelmedi_by` (Faz 2-B’de rapor/ceza kuralına bağlanacak).
+
+### 3.9 Cron (dakikalık)
 - `aktarimSuresiDolan` → süresi geçen teklifler
 - `haftaDevri` → gelecek hafta boşsa bu haftanın slot yapısını kopyalar (`yayin=0`)
 

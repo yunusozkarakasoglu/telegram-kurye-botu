@@ -60,8 +60,12 @@
           return;
         }
         var sinif = slot.dolu >= slot.kapasite ? 'vfull' : slot.dolu > 0 ? 'vpart' : 'vbos';
-        h += '<td class="vh ' + sinif + '" data-slot="' + slot.id + '" title="' + esc(slot.kuryeler.map(function (k) { return k.name; }).join(', ') || 'Boş') + '">' +
-          slot.dolu + '/' + slot.kapasite + '</td>';
+        var gm = (slot.kuryeler || []).filter(function (k) { return k.gelmedi; });
+        var ipucu = (slot.kuryeler || []).map(function (k) {
+          return k.name + (k.gelmedi ? ' (gelmedi)' : '');
+        }).join(', ') || 'Boş';
+        h += '<td class="vh ' + sinif + (gm.length ? ' vno' : '') + '" data-slot="' + slot.id + '" title="' + esc(ipucu) + '">' +
+          slot.dolu + '/' + slot.kapasite + (gm.length ? '<i class="vnoi">!</i>' : '') + '</td>';
       });
       h += '</tr>';
     });
@@ -99,7 +103,8 @@
         '<button class="p-btn ' + (v.yayin ? '' : 'pri') + '" id="v-yayin">' + (v.yayin ? 'Taslağa al' : 'Yayınla') + '</button>' +
       '</div>' +
       '<div class="vozet">' + esc(v.etiket) + ' · <b>' + (o.slot || 0) + ' slot</b> · <b>' + (o.bos || 0) +
-        ' boş kapasite</b> · <b>' + (o.dolu || 0) + ' kurye</b>' + (mesaj ? ' · <span class="vok">' + esc(mesaj) + '</span>' : '') + '</div>' +
+        ' boş kapasite</b> · <b>' + (o.dolu || 0) + ' kurye</b>' +
+        (o.gelmedi ? ' · <b class="vnow">' + o.gelmedi + ' gelmedi</b>' : '') + (mesaj ? ' · <span class="vok">' + esc(mesaj) + '</span>' : '') + '</div>' +
       '<div class="vtoolbar">' +
         '<button class="p-btn pri" id="v-ekle">+ Slot ekle</button>' +
         '<button class="p-btn" id="v-saatler">Çalışma saatleri</button>' +
@@ -282,7 +287,12 @@
         '<div class="fld"><label>Bu saatte çalışabilecek kurye sayısı</label><div class="stepper">' +
         '<button data-n="-1">−</button><b id="vk">' + kap + '</b><button data-n="1">+</button></div></div>' +
         '<div class="fld"><label>Kim seçti (' + dolu.length + '/' + slot.kapasite + ')</label>' +
-        (dolu.length ? '<div class="vchips">' + dolu.map(function (k) { return '<span class="p-badge g">' + esc(k.name) + '</span>'; }).join('') + '</div>'
+        (dolu.length ? '<div class="vkimler">' + dolu.map(function (k) {
+          return '<div class="vkim"><span class="p-badge ' + (k.gelmedi ? 'r' : 'g') + '">' + esc(k.name) +
+            (k.gelmedi ? ' · gelmedi' : '') + '</span>' +
+            '<button class="p-btn vgel" data-gelmedi="' + k.id + '" data-deger="' + (k.gelmedi ? '0' : '1') + '">' +
+            (k.gelmedi ? 'İşareti kaldır' : 'Gelmedi') + '</button></div>';
+        }).join('') + '</div>'
           : '<p class="note">Henüz kimse seçmedi.</p>') + '</div>' +
         '<div class="acts"><button class="p" id="vs-kaydet">Kaydet</button>' +
         '<button class="d" id="vs-sil">Sil</button><button id="vs-kapat">Kapat</button></div>';
@@ -297,6 +307,17 @@
       });
       var sel = document.getElementById('vs-start');
       if (sel) sel.onchange = function () { start = sel.value; cizSheet(); };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-gelmedi]'), function (b) {
+        b.onclick = function () {
+          var cid = Number(b.getAttribute('data-gelmedi'));
+          var deger = b.getAttribute('data-deger') === '1';
+          API.yonetim('vardiyaGelmedi', { slot: id, courier: cid, gelmedi: deger }).then(function () {
+            UI.toast(deger ? 'Gelmedi olarak işaretlendi' : 'İşaret kaldırıldı', 'success');
+            UI.closeSheet();
+            yukle(panel, head, deger ? 'Gelmedi işaretlendi' : 'İşaret kaldırıldı');
+          }).catch(hata);
+        };
+      });
       document.getElementById('vs-kapat').onclick = function () { UI.closeSheet(); };
       document.getElementById('vs-kaydet').onclick = function () {
         API.yonetim('vardiyaSlotGuncelle', { id: id, day: day, start: start, kapasite: kap }).then(function () {

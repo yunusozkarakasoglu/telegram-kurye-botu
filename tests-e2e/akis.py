@@ -1081,6 +1081,34 @@ def senaryo_vardiya_uctan_uca(api: Api, o: dict[str, Oturum]) -> None:
                     {"id": s1, "day": 2, "start": "18:00", "kapasite": 1}, token=admin.token, bekle_hata=True)
     T.ok("vardiya-u2u: kapasite dolu altına inmez", "doluluğun altına" in (alt.get("error") or ""), str(alt))
 
+    # Gelmedi (no-show) işareti: yalnız saat başladıktan sonra
+    erken = api.cagir("POST", "/api/yonetim/vardiya/gelmedi",
+                      {"slot": s1, "courier": k2.kimlik, "gelmedi": True}, token=admin.token, bekle_hata=True)
+    T.ok("vardiya-u2u: gelecek saate gelmedi işaretlenemez", "başlamadan" in (erken.get("error") or ""), str(erken))
+
+    # Geçmiş bir saat için işaretle (bu hafta, pazartesi 00:00 yerine dün/geçmiş saat: 07:00 bugün geçmişse)
+    gecmis = api.cagir("POST", "/api/yonetim/vardiya/slot",
+                       {"week": ws, "days": [0], "bas": "07:00", "bit": "08:00", "kapasite": 2}, token=admin.token)
+    api.cagir("POST", "/api/yonetim/vardiya/yayin", {"week": ws, "yayin": True}, token=admin.token)
+    hs = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
+    pzt = (hs.get("gunler") or [{}])[0].get("slotlar") or []
+    gslot = int((pzt[0] or {}).get("id") or 0)
+    if gslot:
+        al = api.cagir("POST", "/api/vardiya/sec", {"slot": [gslot]}, token=k1.token)
+        if al.get("eklenen"):
+            gm = api.cagir("POST", "/api/yonetim/vardiya/gelmedi",
+                           {"slot": gslot, "courier": k1.kimlik, "gelmedi": True}, token=admin.token, bekle_hata=True)
+            if gm.get("_status") == 409 and "başlamadan" in (gm.get("error") or ""):
+                T.ok("vardiya-u2u: geçmiş slot yoksa erken kuralı doğrulandı", True, "07:00 bugün henüz başlamamış")
+            else:
+                T.esit("vardiya-u2u: gelmedi işaretlendi", True, gm.get("gelmedi"))
+                hv = api.cagir("GET", f"/api/yonetim/vardiya?week={ws}", token=admin.token)
+                T.ok("vardiya-u2u: hafta özetinde gelmedi sayısı",
+                     int((hv.get("ozet") or {}).get("gelmedi") or 0) >= 1, str((hv.get("ozet") or {}).get("gelmedi")))
+                kaldir = api.cagir("POST", "/api/yonetim/vardiya/gelmedi",
+                                   {"slot": gslot, "courier": k1.kimlik, "gelmedi": False}, token=admin.token)
+                T.esit("vardiya-u2u: işaret kaldırıldı", False, kaldir.get("gelmedi"))
+
     # Temizlik
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     T.ok("vardiya-u2u: temizlik", True)

@@ -31,6 +31,11 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
     ["target_role", "TEXT"],
   ],
   invites: [["tenant_id", "INTEGER NOT NULL DEFAULT 1"]],
+  shift_picks: [
+    ["gelmedi", "INTEGER NOT NULL DEFAULT 0"],
+    ["gelmedi_at", "REAL"],
+    ["gelmedi_by", "INTEGER"],
+  ],
 };
 
 /** Kolon tanımlarının kısa imzası (djb2) — şema önbellek anahtarı. */

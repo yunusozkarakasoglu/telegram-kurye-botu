@@ -224,5 +224,6 @@
 - [x] **Vardiya saha testi (canlı, 01.12)**: slot + yayın → Erkan aldı / Soner `dolu`; `vardiya_aktif=1` iken Erkan online **200**, Soner online+paket **409 `vardiya_yok`**; kural kapatıldı, slot silindi, hafta Taslak.
 - [x] **Web panel canlı smoke (01.12)**: `panel.packonexpress.com/admin` giriş → Saha + Vardiyalar (17 slot) + mobil 390 px; kurye `/vardiya` yayın kapısı doğrulandı. Derin testler (toplu işlem, CSV, rapor aralıkları) yarın sürüyor.
 - [x] `panel.packonexpress.com` DNS + route (01.12) — tamam.
-- [ ] Faz 2 vardiya: “gelmedi” işareti, Telegram hatırlatma, boş slot bildirimi, **bekleme listesi**.
+- [x] **Faz 2-A “Gelmedi” işareti** (v268): `shift_picks.gelmedi*`, `POST /yonetim/vardiya/gelmedi` (yalnız başladıktan sonra), panelde kırmızı `1/2 !` + hafta özeti + kurye başına düğme; canlıda.
+- [ ] Faz 2-B Telegram hatırlatma · Faz 2-C bekleme listesi.
 - [ ] `pin_plain` + test giriş ucunun kaldırılması (en son).

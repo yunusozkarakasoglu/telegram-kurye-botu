@@ -8,7 +8,9 @@ import {
 } from "./vardiya";
 
 export type SlotSatir = { id: number; week_start: string; day: number; start: string; kapasite: number; yayin: number };
-export type GridSlot = SlotSatir & { dolu: number; kuryeler: { id: number; name: string }[] };
+export type GridSlot = SlotSatir & {
+  dolu: number; kuryeler: { id: number; name: string; gelmedi: boolean }[]; rezerve?: number;
+};
 
 export type Ayarlar = {
   aktif: boolean; toleransDk: number; secimGunleri: number[]; aktarimDk: number; onayDk: number;
@@ -41,13 +43,14 @@ export async function gridOku(bot: Bot, ws: string, now = Math.floor(Date.now() 
   const slots = await bot.db.all<SlotSatir>(
     "SELECT id,week_start,day,start,kapasite,yayin FROM shift_slots WHERE week_start=? ORDER BY day,start", ws);
   if (!slots.length) return [];
-  const picks = await bot.db.all<{ slot: number; courier: number; name: string }>(
-    `SELECT p.slot, p.courier, a.name FROM shift_picks p JOIN accounts a ON a.id=p.courier
+  const picks = await bot.db.all<{ slot: number; courier: number; name: string; gelmedi: number }>(
+    `SELECT p.slot, p.courier, a.name, coalesce(p.gelmedi,0) AS gelmedi
+     FROM shift_picks p JOIN accounts a ON a.id=p.courier
      JOIN shift_slots s ON s.id=p.slot WHERE s.week_start=? AND p.state='aktif' ORDER BY a.name`, ws);
-  const harita = new Map<number, { id: number; name: string }[]>();
+  const harita = new Map<number, { id: number; name: string; gelmedi: boolean }[]>();
   for (const p of picks) {
     const arr = harita.get(p.slot) || [];
-    arr.push({ id: p.courier, name: p.name });
+    arr.push({ id: p.courier, name: p.name, gelmedi: Number(p.gelmedi) === 1 });
     harita.set(p.slot, arr);
   }
   // Rezervasyonlar (hold) da kapasiteyi tutar → kurye "kalan"ı doğru görür
@@ -70,7 +73,24 @@ export async function haftaOzet(bot: Bot, ws: string) {
   const g = await gridOku(bot, ws);
   const kapasite = g.reduce((t, s) => t + s.kapasite, 0);
   const dolu = g.reduce((t, s) => t + s.dolu, 0);
-  return { slot: g.length, kapasite, dolu, bos: Math.max(0, kapasite - dolu), yayin: g.some((s) => s.yayin) };
+  const gelmedi = g.reduce((t, s) => t + s.kuryeler.filter((k) => k.gelmedi).length, 0);
+  return { slot: g.length, kapasite, dolu, bos: Math.max(0, kapasite - dolu), yayin: g.some((s) => s.yayin), gelmedi };
+}
+
+/** Vardiyaya gelmedi işareti (yalnız saat başladıktan sonra, yalnız aktif seçimde). */
+export async function gelmediIsaretle(
+  bot: Bot, slotId: number, courier: number, evet: boolean, by: number, now: number,
+): Promise<{ ok: boolean; code?: string; mesaj?: string }> {
+  const slot = await bot.db.first<SlotSatir>("SELECT * FROM shift_slots WHERE id=?", slotId);
+  if (!slot) return { ok: false, code: "yok", mesaj: "Slot bulunamadı." };
+  const saat = (await saatlerOku(bot)).find((s) => s.day === Number(slot.day));
+  const bas = hucreZaman(slot.week_start, Number(slot.day), slot.start, saat);
+  if (bas > now) return { ok: false, code: "erken", mesaj: "Vardiya başlamadan 'gelmedi' işaretlenemez." };
+  const n = await bot.db.run(
+    "UPDATE shift_picks SET gelmedi=?, gelmedi_at=?, gelmedi_by=? WHERE slot=? AND courier=? AND state='aktif'",
+    evet ? 1 : 0, evet ? now : null, evet ? by : null, slotId, courier);
+  if (!n) return { ok: false, code: "kayit_yok", mesaj: "Bu kuryenin bu saatte aktif vardiyası yok." };
+  return { ok: true };
 }
 
 /* ---------------- slot yazma ---------------- */

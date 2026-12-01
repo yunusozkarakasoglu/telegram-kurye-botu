@@ -10,7 +10,7 @@ import {
   isoGun, saatlerKaydet, saatlerOku, tarihYaz, type Saat,
 } from "./vardiya";
 import {
-  ayarlar, gridOku, gunKopyala, haftaKopyala, haftaOzet, haftaTemizle, saatBirak, saatSec,
+  ayarlar, gelmediIsaretle, gridOku, gunKopyala, haftaKopyala, haftaOzet, haftaTemizle, saatBirak, saatSec,
   secimAcik, slotEkleAralik, slotGuncelle, slotSil, yayinla,
 } from "./vardiyaatama";
 import {
@@ -32,6 +32,7 @@ export async function haftaVerisi(bot: Bot, ws: string) {
     const slotlar = grid.filter((s) => Number(s.day) === day).map((s) => ({
       id: s.id, start: s.start, bitis: ekleBirSaat(s.start), kapasite: s.kapasite,
       dolu: s.dolu, kalan: Math.max(0, s.kapasite - s.dolu), kuryeler: s.kuryeler,
+      gelmedi: s.kuryeler.filter((k) => k.gelmedi).length,
     }));
     return { day, ad, ad_uzun: GUNLER_UZUN[day], tarih, slotlar };
   });
@@ -137,6 +138,13 @@ export async function vardiyaAdminRoutes(request: Request, bot: Bot, user: Accou
   if (path === "/yonetim/vardiya/yayin" && method === "POST") {
     const b = await govde(request);
     return json(await yayinla(bot, haftaIso(b.week, buHafta), b.yayin !== false));
+  }
+
+  if (path === "/yonetim/vardiya/gelmedi" && method === "POST") {
+    const b = await govde(request);
+    const r = await gelmediIsaretle(bot, Number(b.slot), Number(b.courier), b.gelmedi !== false, Number(user.id), now);
+    if (!r.ok) return fail(r.mesaj || "İşaretlenemedi", 409, r.code || "hata");
+    return json({ ok: true, slot: Number(b.slot), courier: Number(b.courier), gelmedi: b.gelmedi !== false });
   }
 
   if (path === "/yonetim/vardiya/saatler" && method === "GET") {

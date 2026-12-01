@@ -153,6 +153,9 @@ CREATE TABLE IF NOT EXISTS shift_picks (
   courier INTEGER NOT NULL,
   at REAL NOT NULL,
   state TEXT NOT NULL DEFAULT 'aktif',   -- aktif | iptal | havuza | aktarildi
+  gelmedi INTEGER NOT NULL DEFAULT 0,    -- 1 = vardiyaya gelmedi (no-show)
+  gelmedi_at REAL,
+  gelmedi_by INTEGER,
   UNIQUE(slot, courier)
 );
 CREATE INDEX IF NOT EXISTS shift_picks_slot ON shift_picks(slot, state);

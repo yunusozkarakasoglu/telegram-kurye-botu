@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v268 — 01.12.2026 (Faz 2 · “Gelmedi” / no-show işareti)
+- **`shift_picks`**: `gelmedi`, `gelmedi_at`, `gelmedi_by` kolonları (yeni kurulumda `schema.sql`, mevcut DB'de `NEW_COLUMNS` ile otomatik).
+- **Kural**: işaret yalnız **vardiya başladıktan sonra** ve yalnız **aktif seçim** için konur (`409 erken` / `409 kayit_yok`); geri alınabilir.
+- **Uç**: `POST /api/yonetim/vardiya/gelmedi {slot, courier, gelmedi}` — yönetici.
+- **Panel**: ızgarada işaretli saat **kırmızı** (`1/2 !`), hafta özetinde **“N gelmedi”**, slot düzenleme panelinde kurye başına **Gelmedi / İşareti kaldır** düğmesi + kırmızı rozet.
+- **Test**: e2e **436/436** (+4: gelecek saate işaretlenemez, işaret konur, hafta özeti sayar, işaret kaldırılır).
+- **Canlı yayın**: `79c150b2-ea44-468b-a32c-59aa397f7ff8` · asset **v268**; canlı şemada kolonlar eklendi (ensureColumns), uç 409/200 doğrulandı.
+
 ## 01.12.2026 — Canlı saha provası (vardiya + panel)
 - **Vardiya yumuşak blok canlıda doğrulandı** (kurallar: `vardiya_aktif=1` geçici açıldı):
   - 13:00–14:00 slotu (kapasite 1) oluşturulup **yayınlandı**; **Erkan** aldı, **Soner** aynı saate `dolu` yanıtı aldı.
