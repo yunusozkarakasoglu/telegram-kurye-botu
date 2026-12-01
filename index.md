@@ -91,7 +91,19 @@
 - **Slot saatleri tam saat** olmalı (`:00`); sunucu aksi hâlde `422 tam_saat` döner (`vardiya.ts → tamSaat`).
 - **e2e `sql()` + yerel dev aynı D1'e yazar** → aynı anda koşan testlerde `SQLITE_BUSY` görülür; testleri sırayla koştur.
 
-### Yarın (01.12.2026) plan
+### 01.12.2026 oturumu (tamamlanan)
+### 01.12.2026 oturumu — özet
+| Adım | Sonuç | Sürüm |
+|---|---|---|
+| Canlı saha provası | Erkan aldı / Soner `dolu`; `vardiya_aktif=1` iken Erkan online **200**, Soner **409**; kural geri kapatıldı | v267 |
+| `panel.packonexpress.com` | DNS `AAAA panel 100::` + route → `kurye-proxy`; kök **302 /admin**; proxy `X-Forwarded-Host` iletir (`tools/kurye-proxy.js`) | v267 |
+| Faz 2-A “Gelmedi” | `shift_picks.gelmedi*`, `POST /yonetim/vardiya/gelmedi` (yalnız başladıktan sonra), ızgarada kırmızı `1/2 !` | v268 |
+| Faz 2-D rapor | Gün sonu `ozet.gelmedi` + kurye satırı, panel kolonu/KPI, Telegram satırı, kurye rozeti | v269 |
+| Faz 2-B bildirim | `shift_notices` + `src/vardiyabildirim.ts`: 2 saat önce hatırlatma · boş slot · yöneticiye doluluk; cron + `POST /yonetim/vardiya/bildirim` | **v270 (canlı `dccc1568`)** |
+
+**Test kapıları:** e2e **443/443** · cron **15/15** · vardiya-yaris **13/13** · tutarlılık temiz · `tsc` temiz · mühür v270.
+**Not:** `senaryo_vardiya` artık **yarın (Çarşamba)** üzerinde çalışıyor — 20:00’ye yakın saatlerde aktarım penceresi testi kırılmıyor.
+
 1. **Vardiya saha testleri**: panelden hafta kur → yayınla → kuryelerle seçim → `vardiya_aktif=1` açma provası.
 2. **Web panel testleri**: Kuryeler/Restoranlar tablo + toplu işlem + CSV, Saha 3 kolon + drawer, Raporlar aralıkları, vardiya editörü (mobil 390 px dahil).
 3. Açık küçük işler: `panel.packonexpress.com` DNS+route, “gelmedi” işareti, Telegram hatırlatma, bekleme listesi (Faz 2).

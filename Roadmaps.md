@@ -78,3 +78,7 @@
 - **Vardiya tamam**: 1 saatlik hücre + kapasite, gün bazlı çalışma saatleri (gece penceresi), yayın kapısı, atomik seçim, **180 sn kısa rezervasyon**, aktarım (60 dk / 15 dk), havuz, yumuşak blok (±30 dk), cron (süre dolumu + hafta devri).
 - **Yayın**: `628e0103` · asset **v267** · smoke 200 · şema canlı+staging (6 `shift_*` tablo).
 - **Sırada**: vardiya saha testleri, web panel testleri, Faz 2 (gelmedi işareti, hatırlatma, bekleme listesi). **`panel.` DNS+route tamam (01.12).**
+
+### 01.12.2026 — Faz 2 dalgası
+- Canlı saha provası ✔ · `panel.packonexpress.com` ✔ · **Faz 2-A** (gelmedi) ✔ · **Faz 2-D** (rapor) ✔ · **Faz 2-B** (Telegram bildirimleri) ✔ — asset **v270**, canlı `dccc1568`.
+- Sıradaki: **Faz 2-C bekleme listesi** → sonra saha gözlemi ve Faz 3 (PackOn Express).

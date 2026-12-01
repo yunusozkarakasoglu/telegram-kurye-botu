@@ -229,3 +229,10 @@
 - [x] **Faz 2-B Telegram bildirimleri** (v270): 2 saat önce hatırlatma, boş slot bildirimi, yöneticiye doluluk uyarısı; `shift_notices` tekrar koruması; cron + `POST /yonetim/vardiya/bildirim`.
 - [ ] Faz 2-C bekleme listesi (dolu saat → sıraya gir, yer açılınca bildir).
 - [ ] `pin_plain` + test giriş ucunun kaldırılması (en son).
+
+## 01.12.2026 — kapanış
+- [x] Canlı saha provası (slot → yayın → seçim → dolu → `vardiya_aktif` aç/kapa).
+- [x] `panel.packonexpress.com` DNS + route + proxy `X-Forwarded-Host`.
+- [x] **Faz 2-A** gelmedi işareti (v268) · **Faz 2-D** rapora bağlama (v269) · **Faz 2-B** Telegram bildirimleri (v270, canlı).
+- [ ] **Faz 2-C bekleme listesi** (devam ediyor): `shift_waitlist`, dolu saatte “yer açılınca haber ver”, cron dağıtımı, kurye bildirimi.
+- [ ] Faz 2 sonrası: saha gözlemi, `pin_plain` temizliği, PackOn Express.
