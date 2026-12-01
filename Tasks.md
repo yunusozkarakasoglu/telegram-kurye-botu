@@ -235,4 +235,18 @@
 - [x] `panel.packonexpress.com` DNS + route + proxy `X-Forwarded-Host`.
 - [x] **Faz 2-A** gelmedi işareti (v268) · **Faz 2-D** rapora bağlama (v269) · **Faz 2-B** Telegram bildirimleri (v270, canlı).
 - [x] **Faz 2-C bekleme listesi** (v271): `shift_waitlist`, dolu saatte 🔔 “yer açılınca haber ver”, cron FIFO dağıtımı (30 dk), “bildir + ilk gelen alır”, panel bekleme listesi.
-- [ ] Faz 2 sonrası: saha gözlemi, `pin_plain` temizliği, PackOn Express.
+- [x] **Faz 2 tamam** (A: v268 · D: v269 · B: v270 · C: v271) — hepsi canlı.
+
+## 02.12.2026 — çoklu kullanıcı (saha yük) testi  ⬅ SIRADAKİ
+Ayrıntı: **`docs/Coklu-Kullanici-Testi.md`**
+
+- [ ] Staging hazırlık: şema + **10 restoran + 20 kurye** + 100 paket (`tests-e2e/coklu.py --kur`)
+- [ ] **S1** eşzamanlı giriş (30 hesap) — %100 başarı, p95 <400 ms
+- [ ] **S2** sipariş trafiği: 10 restoran × 10 paket → 20 kurye kapma yarışı (**çift atama 0**)
+- [ ] **S3** vardiya: yönetici slot ekle/kopyala ↔ 20 kurye seçim (**kapasite aşımı 0**)
+- [ ] **S4** hold yarışı (20 kurye / kapasite 5 → tam 5 kilit)
+- [ ] **S5** yumuşak blok: vardiyasız online/paket **409**, vardiyalı 200, toparlanma
+- [ ] **S6** bekleme listesi FIFO + bildirim (cron kapalı → elle tetikleme)
+- [ ] **S7** panel eşzamanlı kullanım (Saha/Vardiyalar/tablolar/CSV)
+- [ ] Sonuç raporu `docs/Coklu-Kullanici-Sonuc.md` · bulguları düzelt · `./tools/yayin.sh` · hafıza
+- [ ] (Sonra) `pin_plain` + test giriş ucu temizliği

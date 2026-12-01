@@ -107,3 +107,11 @@
 1. **Vardiya saha testleri**: panelden hafta kur → yayınla → kuryelerle seçim → `vardiya_aktif=1` açma provası.
 2. **Web panel testleri**: Kuryeler/Restoranlar tablo + toplu işlem + CSV, Saha 3 kolon + drawer, Raporlar aralıkları, vardiya editörü (mobil 390 px dahil).
 3. Açık küçük işler: `panel.packonexpress.com` DNS+route, “gelmedi” işareti, Telegram hatırlatma, bekleme listesi (Faz 2).
+
+### 02.12.2026 — sıradaki görev: çoklu kullanıcı (saha yük) testi
+Plan: **`docs/Coklu-Kullanici-Testi.md`**
+- Ortam: **staging** (canlıda yük testi yok) · 1 yönetici + **10 restoran** + **20 kurye**
+- Senaryolar: S1 giriş · S2 sipariş trafiği (100 paket, çift atama 0) · S3 vardiya planlama+seçim (kapasite aşımı 0) · S4 hold yarışı · S5 yumuşak blok · S6 bekleme/bildirim · S7 panel eşzamanlı
+- Araç: yeni **`tests-e2e/coklu.py`** (`--kur` ile hazırlık) + `vardiya-yaris.py` + `tools/tutarlilik.py` + `/yonetim/kota`
+- Kabul: 0 çift atama · 0 kapasite aşımı · hata <%1 · p95 <700 ms · tutarlılık TEMİZ · `vardiya_aktif=0`
+- Çıktı: `docs/Coklu-Kullanici-Sonuc.md` (bulgular + ölçümler) → düzeltmeler → yayın
