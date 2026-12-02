@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v275 — 02.12.2026 (Restoran web paneli)
+- **Yeni sayfa** `/restoran`: restoranlar kasasındaki bilgisayardan **kurye çağırır** (Mini App ile aynı API).
+- Ekranlar: **Kurye Çağır** (bölge/ödeme/not satırları, Enter ile yeni satır), **QR ile Çağır** (4 haneli kod + QR, kurye kabul edince **canlı yeşil**), **Paketlerim** (tümü/bekleyen/yolda/teslim/ödenmemiş/kapalı tablo), **Rapor** (aralık + bölge dağılımı), **Destek** (yönetici kartları + PIN değiştir).
+- Giriş: telefon + PIN (yalnız restoran); ilk girişte PIN onayı otomatik; `X-Login-Token` + `X-Pin-Token`.
+- Rota `cf/src/index.ts` (`no-store`) + `run_worker_first`; sürüm listesine `restoran.html/css/js/gorunum` eklendi (**17 asset**).
+- QR için `vendor/qrcode.min.js` (**qrcode-generator**) kullanıldı — ilk denemede `QRCode` sanıldığı için boş çıkıyordu, düzeltildi.
+- **Testler saate bağımsız hale getirildi**: `tr_yarin()` / `_tr_gun_hafta()` yardımcıları (TR hafta+ gün), gece penceresi 01:00 hücresi, `vardiya_aktif=0` başlangıç güvenliği.
+- **Test**: e2e **457/457** · cron **15/15** · tutarlılık temiz · `tsc` temiz.
+- **Canlı yayın**: `a6def996-48ec-4321-9b22-ac9da7e2966a` · asset **v275** · `/restoran` ve `panel.packonexpress.com/restoran` **200**.
+
 ## v273 — 01.12.2026 (`/vardiya` → uygulamaya dönüş)
 - `/vardiya` başlığına **← (Uygulamaya dön)** düğmesi eklendi; **Telegram geri tuşu (Android)** de aynı davranışa bağlandı (`tg.BackButton`).
 - Dönüş **`location.replace('/')`** ile yapılıyor: Mini App ana sayfası açılır, geçmişte `/vardiya` kalmadığı için geri tuşu döngüsü olmaz (ilk denemede `history.back()` aynı sayfaya dönüyordu).

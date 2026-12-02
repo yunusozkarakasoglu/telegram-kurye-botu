@@ -1,0 +1,46 @@
+# Restoran Paneli (web)
+
+Restoranların **kasasındaki bilgisayardan / tabletten** kurye çağırdığı web arayüzü.
+Mini App'teki restoran akışıyla **aynı API**'yi kullanır; veri tek yerde.
+
+## Adres
+| Yol | Ne |
+|---|---|
+| `https://kurye.packonexpress.com/restoran` | Restoran paneli |
+| `https://panel.packonexpress.com/restoran` | Aynı sayfa (yönetici host'u) |
+
+Rota `cf/src/index.ts` içinde `no-store` ile servis edilir; `wrangler.jsonc → run_worker_first` listesindedir.
+
+## Giriş
+- **Telefon + 4 haneli PIN** → `/api/giris` (yalnız `role=restoran`)
+- İlk girişte `pin_must_change` ise panel aynı PIN ile onaylar (`/api/pin/degistir`), ardından `/api/pin/dogrula` ile `pinToken` alır
+- Her istek `X-Login-Token` + `X-Pin-Token` ile; oturum `localStorage` (`rs_login`, `rs_pin`, `rs_ad`)
+- Çıkış → token temizlenir
+
+## Ekranlar
+| Ekran | Ne yapar | Uçlar |
+|---|---|---|
+| **Kurye Çağır** | Paket satırları (bölge · ödeme · not), Enter ile yeni satır, tek tuşla çağrı | `POST /restoran/talep` |
+| **QR ile Çağır** | Satır başına **4 haneli kod + QR** üretir, kurye okutunca **canlı “kabul etti”** | `POST /restoran/atama-ac`, `GET /restoran/atama-durum` |
+| **Paketlerim** | Tümü / Bekleyen / Yolda / Teslim / Ödenmemiş / Kapalı tablo (talep no, durum, kurye, bölge, ödeme, km, ücret, zaman) | `GET /restoran/paketlerim?filter=` |
+| **Rapor** | Bugün / Hafta / Ay / Tümü: paket, teslim, iptal, km, paket/km, ciro, ödenmeyen + **bölge dağılımı** | `GET /restoran/rapor?range=`, `GET /restoran/odemeler?range=` |
+| **Destek** | Yönetici kartları + **Ara** · PIN değiştir | `GET /api/destek`, `POST /api/pin/degistir` |
+
+## Tasarım
+- Koyu tema (`adm.css` + `restoran.css`), masaüstü öncelikli; **≤820 px** mobilde satırlar 2 kolona düşer
+- Sol menü 220 px / daralt 56 px; mobilde çekmece
+- Tablolar `p-tbl`, durum rozetleri: `Havuzda` (amber) · `Yolda` (mavi) · `Teslim` (yeşil) · `İptal` (kırmızı)
+
+## Dosyalar
+| Dosya | Görev |
+|---|---|
+| `cf/public/restoran.html` | Kabuk + giriş ekranı |
+| `cf/public/restoran.css` | Sayfaya özel stiller (satırlar, QR kartları, toast, mobil) |
+| `cf/public/restoran.js` | Çekirdek: giriş, menü, istek/kimlik, yönlendirme |
+| `cf/public/restoran-gorunum.js` | Ekranlar: sipariş, QR, paketler, rapor, destek |
+
+## Notlar
+- QR kütüphanesi: `vendor/qrcode.min.js` (**qrcode-generator**, global `qrcode(...)`) — `QRCode` değil.
+- QR kartı canlı izleme 4 sn’de bir; kurye kabul edince kart yeşile döner.
+- Paket satırı en fazla `settings.max_packages` (10).
+- Mobil uygulama ile aynı hakediş/iptal kuralları geçerli (tek API).

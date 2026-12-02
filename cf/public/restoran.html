@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1113">
+<title>Restoran Paneli — Kurye Paket Servis</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🏪</text></svg>">
+<link rel="stylesheet" href="styles.css?v=275">
+<link rel="stylesheet" href="adm.css?v=275">
+<link rel="stylesheet" href="restoran.css?v=275">
+</head>
+<body class="admin adm2">
+<div class="p-shell">
+  <aside class="p-side" id="rs-nav" aria-label="Restoran menüsü"></aside>
+  <div class="p-main">
+    <header class="p-top">
+      <button class="p-hamb" id="rs-burger" aria-label="Menü">☰</button>
+      <div class="p-brand"><i></i><span>Restoran <b>Paneli</b></span></div>
+      <span class="p-sp"></span>
+      <span class="p-pill hide-sm" id="rs-kullanici">—</span>
+      <button class="p-pill" id="rs-cikis" title="Çıkış">⏻ Çıkış</button>
+    </header>
+    <main class="p-content">
+      <div class="p-head"><h1 id="rs-baslik">Kurye Çağır</h1><p id="rs-alt"></p></div>
+      <section class="p-panel" id="rs-govde"><div class="empty">Yükleniyor…</div></section>
+    </main>
+  </div>
+</div>
+<div class="p-scrim" id="rs-scrim"></div>
+<div id="rs-toast" role="status" aria-live="polite"></div>
+
+<!-- GİRİŞ -->
+<div class="p-login" id="rs-login" hidden>
+  <form class="p-login-card" id="rs-login-form" novalidate>
+    <div class="p-login-logo"><i></i><span>Restoran <b>Paneli</b></span></div>
+    <p class="sub">Telefon ve 4 haneli PIN</p>
+    <div class="f"><label for="rs-tel">Telefon</label><input class="p-in" id="rs-tel" inputmode="tel" autocomplete="username" placeholder="05xx xxx xx xx"></div>
+    <div class="f"><label for="rs-pin">PIN</label><input class="p-in" id="rs-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••"></div>
+    <div class="p-login-err" id="rs-err"></div>
+    <button class="p-login-btn" id="rs-gir" type="submit">Giriş Yap</button>
+    <p class="p-login-note">Bu panel yalnız restoran hesabıyla açılır. Hesabınız yoksa yöneticinizden talep edin.</p>
+  </form>
+</div>
+
+<script src="vendor/qrcode.min.js?v=1"></script>
+<script src="restoran.js?v=275"></script>
+<script src="restoran-gorunum.js?v=275"></script>
+</body>
+</html>

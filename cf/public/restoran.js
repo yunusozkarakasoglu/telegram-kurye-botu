@@ -1,0 +1,209 @@
+/* ==========================================================================
+   restoran.js — Restoran web paneli çekirdeği
+   Kimlik: telefon + PIN → /api/giris → /api/pin/dogrula (X-Login-Token + X-Pin-Token)
+   ========================================================================== */
+(function () {
+  'use strict';
+  var RP = window.RP = {};
+  var T = { login: '', pin: '' };
+
+  RP.$ = function (id) { return document.getElementById(id); };
+  RP.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+  RP.money = function (tl) {
+    var n = Number(tl || 0);
+    return n.toLocaleString('tr-TR') + ' TL';
+  };
+  RP.saat = function (ts) {
+    if (!ts) return '—';
+    var d = new Date(Number(ts) * 1000);
+    return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  };
+
+  /** API isteği — kimlik başlıkları otomatik eklenir. */
+  RP.istek = function (method, path, body) {
+    var h = { 'Content-Type': 'application/json' };
+    if (T.login) h['X-Login-Token'] = T.login;
+    if (T.pin) h['X-Pin-Token'] = T.pin;
+    return fetch(path, {
+      method: method, headers: h, credentials: 'same-origin',
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) {
+          var e = new Error(j.error || ('Hata ' + r.status));
+          e.status = r.status; e.code = j.code;
+          throw e;
+        }
+        return j;
+      });
+    });
+  };
+
+  RP.toast = function (msg, tur) {
+    var el = RP.$('rs-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'on' + (tur === 'hata' ? ' hata' : '');
+    clearTimeout(RP._toastZ);
+    RP._toastZ = setTimeout(function () { el.className = ''; }, 2600);
+  };
+
+  /* ---------------- giriş ---------------- */
+  function hataGoster(mesaj) {
+    var e = RP.$('rs-err');
+    if (e) e.textContent = mesaj || '';
+  }
+
+  function girisYap(tel, pin) {
+    return RP.istek('POST', '/api/giris', { phone: tel, pin: pin }).then(function (r) {
+      if (r.role !== 'restoran') throw new Error('Bu panel yalnız restoran hesabıyla açılır.');
+      T.login = r.token;
+      // İlk girişte PIN değişimi zorunluysa aynı PIN ile onayla (panelde PIN ekranı yok)
+      var adim = Promise.resolve();
+      if (r.pin_must_change) {
+        adim = RP.istek('POST', '/api/pin/degistir', { old_pin: pin, new_pin: pin }).catch(function () {});
+      }
+      return adim.then(function () {
+        return RP.istek('POST', '/api/pin/dogrula', { pin: pin }).then(function (p) {
+          T.pin = p.token;
+          try {
+            localStorage.setItem('rs_login', r.token);
+            localStorage.setItem('rs_pin', T.pin);
+            localStorage.setItem('rs_ad', r.name || '');
+            localStorage.setItem('rs_phone', tel);
+          } catch (e) {}
+          return r;
+        });
+      });
+    });
+  }
+
+  function loginEkrani() {
+    RP.$('rs-login').hidden = false;
+    RP.$('rs-login-form').onsubmit = function (ev) {
+      ev.preventDefault();
+      var tel = (RP.$('rs-tel').value || '').trim();
+      var pin = (RP.$('rs-pin').value || '').trim();
+      hataGoster('');
+      if (tel.replace(/\D/g, '').length < 3) { hataGoster('Telefon numarasını tam girin'); return; }
+      if (!/^\d{4}$/.test(pin)) { hataGoster('PIN 4 haneli olmalı'); return; }
+      RP.$('rs-gir').disabled = true;
+      girisYap(tel, pin).then(function () {
+        RP.$('rs-gir').disabled = false;
+        RP.$('rs-login').hidden = true;
+        baslaPanel();
+      }).catch(function (e) {
+        RP.$('rs-gir').disabled = false;
+        hataGoster(e.message || 'Giriş yapılamadı');
+      });
+    };
+  }
+
+  function oturumKurtar() {
+    try {
+      var l = localStorage.getItem('rs_login') || '';
+      var p = localStorage.getItem('rs_pin') || '';
+      if (l && p) { T.login = l; T.pin = p; return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------------- kabuk / menü ---------------- */
+  var MENU = [
+    ['siparis', 'Kurye Çağır', '🛵'],
+    ['qr', 'QR ile Çağır', '🔳'],
+    ['paketler', 'Paketlerim', '📦'],
+    ['rapor', 'Rapor', '📊'],
+    ['destek', 'Destek', '☎'],
+  ];
+
+  function menuCiz(aktif) {
+    var ad = '';
+    try { ad = localStorage.getItem('rs_ad') || ''; } catch (e) {}
+    RP.$('rs-kullanici').textContent = ad || 'Restoran';
+    RP.$('rs-nav').innerHTML =
+      '<div class="p-nav-sec">RESTORAN</div>' +
+      MENU.map(function (m) {
+        return '<button class="p-nav-item' + (m[0] === aktif ? ' on' : '') + '" data-r="' + m[0] + '">' +
+          '<span class="p-ico">' + m[2] + '</span><span class="p-lbl">' + m[1] + '</span></button>';
+      }).join('') +
+      '<div class="p-nav-sep"></div>' +
+      '<button class="p-nav-item" data-r="yenile"><span class="p-ico">↻</span><span class="p-lbl">Yenile</span></button>';
+    Array.prototype.forEach.call(RP.$('rs-nav').querySelectorAll('[data-r]'), function (b) {
+      b.onclick = function () {
+        var hedef = b.getAttribute('data-r');
+        document.body.classList.remove('p-open');
+        if (hedef === 'yenile') { gecis(RP.aktif || 'siparis'); return; }
+        gecis(hedef);
+      };
+    });
+  }
+
+  RP.baslik = function (baslik, alt) {
+    RP.$('rs-baslik').textContent = baslik;
+    RP.$('rs-alt').textContent = alt || '';
+  };
+
+  var GORUNUM_ALT = {
+    siparis: 'Paketleri gir, tek tuşla kurye çağır',
+    qr: 'Kurye QR okutur veya kodu girer',
+    paketler: 'Bugün ve geçmiş paketler',
+    rapor: 'Paket, km ve ödeme özeti',
+    destek: 'Yönetici iletişimi ve PIN',
+  };
+
+  function gecis(ad) {
+    RP.aktif = ad;
+    menuCiz(ad);
+    var fn = (RP.gorunumler || {})[ad];
+    var hedef = RP.$('rs-govde');
+    if (!fn) { hedef.innerHTML = '<div class="empty">Sayfa bulunamadı</div>'; return; }
+    fn(hedef, GORUNUM_ALT[ad] || '');
+  }
+  RP.gecis = gecis;
+
+  /* ---------------- başlat ---------------- */
+  function baslaPanel() {
+    RP.baslik('Kurye Çağır', GORUNUM_ALT.siparis);
+    RP.istek('GET', '/api/sistem').then(function (d) {
+      RP.ayar = d.settings || {};
+      gecis('siparis');
+    }).catch(function (e) {
+      RP.$('rs-govde').innerHTML = '<div class="empty">Ayarlar alınamadı: ' + RP.esc(e.message) + '</div>';
+      if (e.status === 401 || e.status === 403) cikis();
+    });
+  }
+
+  function cikis() {
+    ['rs_login', 'rs_pin', 'rs_ad'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    try { localStorage.removeItem('loginToken'); localStorage.removeItem('loginTokenUser'); } catch (e) {}
+    location.reload();
+  }
+  RP.cikis = cikis;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    RP.$('rs-cikis').onclick = cikis;
+    RP.$('rs-burger').onclick = function () {
+      if (window.innerWidth <= 900) document.body.classList.toggle('p-open');
+      else document.body.classList.toggle('p-collapsed');
+    };
+    RP.$('rs-scrim').onclick = function () { document.body.classList.remove('p-open'); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') document.body.classList.remove('p-open');
+    });
+    if (oturumKurtar()) {
+      RP.istek('GET', '/api/oturum').then(function (s) {
+        if (!s || s.role !== 'restoran') { cikis(); return; }
+        if (s.user && s.user.name) { try { localStorage.setItem('rs_ad', s.user.name); } catch (e) {} }
+        RP.$('rs-login').hidden = true;
+        baslaPanel();
+      }).catch(function () { cikis(); });
+    } else {
+      loginEkrani();
+    }
+  });
+})();

@@ -238,7 +238,11 @@
 - [x] **Faz 2 tamam** (A: v268 · D: v269 · B: v270 · C: v271) — hepsi canlı.
 - [x] **`/vardiya` dönüş düğmesi** (v273): ← + Telegram geri tuşu → Mini App ana sayfa.
 
-## 02.12.2026 — çoklu kullanıcı (saha yük) testi  ⬅ SIRADAKİ
+## 02.12.2026 — kapanış
+- [x] **Restoran web paneli** (v275): `/restoran` (kurye çağır · QR ile çağır + canlı onay · paketlerim · rapor · destek) — canlıda.
+- [x] Test sağlamlaştırma: TR hafta/gün yardımcıları, gece penceresi slotu, `vardiya_aktif=0` başlangıç güvenliği → e2e **457/457**.
+
+## 03.12.2026 — çoklu kullanıcı (saha yük) testi  ⬅ SIRADAKİ
 Ayrıntı: **`docs/Coklu-Kullanici-Testi.md`**
 
 - [ ] Staging hazırlık: şema + **10 restoran + 20 kurye** + 100 paket (`tests-e2e/coklu.py --kur`)

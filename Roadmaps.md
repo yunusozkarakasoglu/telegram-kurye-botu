@@ -83,6 +83,9 @@
 - Canlı saha provası ✔ · `panel.packonexpress.com` ✔ · **Faz 2-A** (gelmedi) ✔ · **Faz 2-D** (rapor) ✔ · **Faz 2-B** (Telegram bildirimleri) ✔ — asset **v270**, canlı `dccc1568`.
 - Sıradaki: **Faz 2-C bekleme listesi** → sonra saha gözlemi ve Faz 3 (PackOn Express).
 
-### 02.12.2026 — sıradaki: çoklu kullanıcı yük testi
+### 02.12.2026 — Restoran web paneli (tamam)
+Restoranlar artık kasalarındaki bilgisayardan **`/restoran`** paneliyle kurye çağırıyor (v275, canlı). Kurye çağır + QR (canlı onay) + paketlerim + rapor + destek.
+
+### 03.12.2026 — sıradaki: çoklu kullanıcı yük testi
 **Faz 2 tamamlandı** (gelmedi, rapor, bildirimler, bekleme listesi — canlı v271).
 Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `docs/Coklu-Kullanici-Testi.md` (S1–S7 senaryoları, kabul kriterleri, staging hazırlığı).

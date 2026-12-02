@@ -1021,18 +1021,18 @@ def senaryo_vardiya_uctan_uca(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya uçtan uca: slot → yayın → seçim (kapasite) → aktarım → havuz → yeniden seçim."""
     T.bolum("VARDİYA · UÇTAN UCA (gelecek hafta)")
     admin, k1, k2 = o["admin"], o["k1"], o["k2"]
-    h = api.cagir("GET", "/api/yonetim/vardiya", token=admin.token)
-    ws = h.get("bu_hafta")
-    T.ok("vardiya-u2u: bu hafta (seçim açık)", bool(ws), str(ws))
+    ws, gun_idx = tr_yarin()
+    h = api.cagir("GET", f"/api/yonetim/vardiya?week={ws}", token=admin.token)
+    T.ok("vardiya-u2u: yarının haftası", bool(ws), f"{ws} gün={gun_idx}")
 
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     ekle = api.cagir("POST", "/api/yonetim/vardiya/slot",
-                     {"week": ws, "days": [2], "bas": "18:00", "bit": "20:00", "kapasite": 1}, token=admin.token)
+                     {"week": ws, "days": [gun_idx], "bas": "18:00", "bit": "20:00", "kapasite": 1}, token=admin.token)
     T.esit("vardiya-u2u: 2 saat hücresi", 2, int(ekle.get("eklendi") or 0))
 
     # Pencere dışı saat atlanır (Çarşamba 05:00 → çalışma saati 07–23)
     disi = api.cagir("POST", "/api/yonetim/vardiya/slot",
-                     {"week": ws, "days": [2], "bas": "05:00", "bit": "06:00", "kapasite": 1}, token=admin.token)
+                     {"week": ws, "days": [gun_idx], "bas": "05:00", "bit": "06:00", "kapasite": 1}, token=admin.token)
     T.esit("vardiya-u2u: pencere dışı atlandı", 0, int(disi.get("eklendi") or 0))
 
     kart = api.cagir("GET", "/api/yonetim/vardiya/haftalar", token=admin.token)
@@ -1041,7 +1041,7 @@ def senaryo_vardiya_uctan_uca(api: Api, o: dict[str, Oturum]) -> None:
 
     api.cagir("POST", "/api/yonetim/vardiya/yayin", {"week": ws, "yayin": True}, token=admin.token)
     hafta = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
-    car = (hafta.get("gunler") or [{}, {}, {}])[2].get("slotlar") or []
+    car = (hafta.get("gunler") or [{}] * 7)[gun_idx].get("slotlar") or []
     T.esit("vardiya-u2u: kurye 2 hücre görür", 2, len(car))
     s1 = int(car[0]["id"])
 
@@ -1064,7 +1064,7 @@ def senaryo_vardiya_uctan_uca(api: Api, o: dict[str, Oturum]) -> None:
     # Havuza bırak → kalan artar → k1 yeniden alabilir
     api.cagir("POST", "/api/vardiya/birak", {"slot": [s1], "havuz": True}, token=k2.token)
     h2 = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
-    kalan = ((h2.get("gunler") or [{}, {}, {}])[2].get("slotlar") or [{}])[0].get("kalan")
+    kalan = ((h2.get("gunler") or [{}] * 7)[gun_idx].get("slotlar") or [{}])[0].get("kalan")
     T.esit("vardiya-u2u: havuz sonrası kalan 1", 1, int(kalan or 0))
     a3 = api.cagir("POST", "/api/vardiya/sec", {"slot": [s1]}, token=k1.token)
     T.esit("vardiya-u2u: k1 yeniden aldı", [s1], a3.get("eklenen"))
@@ -1073,12 +1073,12 @@ def senaryo_vardiya_uctan_uca(api: Api, o: dict[str, Oturum]) -> None:
 
     # Kapasite artır → ikinci kurye de alır → kapasite dolu sayısının altına inemez
     buyut = api.cagir("PATCH", "/api/yonetim/vardiya/slot",
-                      {"id": s1, "day": 2, "start": "18:00", "kapasite": 2}, token=admin.token)
+                      {"id": s1, "day": gun_idx, "start": "18:00", "kapasite": 2}, token=admin.token)
     T.ok("vardiya-u2u: kapasite artırıldı", buyut.get("ok") is True, str(buyut))
     a4 = api.cagir("POST", "/api/vardiya/sec", {"slot": [s1]}, token=k2.token)
     T.esit("vardiya-u2u: ikinci kurye aldı", [s1], a4.get("eklenen"))
     alt = api.cagir("PATCH", "/api/yonetim/vardiya/slot",
-                    {"id": s1, "day": 2, "start": "18:00", "kapasite": 1}, token=admin.token, bekle_hata=True)
+                    {"id": s1, "day": gun_idx, "start": "18:00", "kapasite": 1}, token=admin.token, bekle_hata=True)
     T.ok("vardiya-u2u: kapasite dolu altına inmez", "doluluğun altına" in (alt.get("error") or ""), str(alt))
 
     # Gelmedi (no-show) işareti: yalnız saat başladıktan sonra
@@ -1119,17 +1119,16 @@ def senaryo_vardiya_bekleme(api: Api, o: dict[str, Oturum]) -> None:
     """Bekleme listesi: dolu saat → sıraya gir → yer açılınca bildirim → ilk gelen alır."""
     T.bolum("VARDİYA · BEKLEME LİSTESİ")
     admin, k1, k2 = o["admin"], o["k1"], o["k2"]
-    h = api.cagir("GET", "/api/yonetim/vardiya", token=admin.token)
-    ws = h["bu_hafta"]
+    ws, gun_idx = tr_yarin()
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     # Telegram bildirimi için test kuryelerini bağla
     sql(f"UPDATE accounts SET tg_chat_id=id WHERE id IN ({k1.kimlik},{k2.kimlik})")
     ekle = api.cagir("POST", "/api/yonetim/vardiya/slot",
-                     {"week": ws, "days": [3], "bas": "18:00", "bit": "19:00", "kapasite": 1}, token=admin.token)
+                     {"week": ws, "days": [gun_idx], "bas": "18:00", "bit": "19:00", "kapasite": 1}, token=admin.token)
     T.ok("bekleme: slot hazır", int(ekle.get("eklendi") or 0) == 1, str(ekle))
     api.cagir("POST", "/api/yonetim/vardiya/yayin", {"week": ws, "yayin": True}, token=admin.token)
     hafta = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
-    slot = ((hafta.get("gunler") or [{}] * 4)[3].get("slotlar") or [{}])[0]
+    slot = ((hafta.get("gunler") or [{}] * 7)[gun_idx].get("slotlar") or [{}])[0]
     sid = int(slot.get("id") or 0)
     T.ok("bekleme: slot kuryeye görünür", sid > 0, str(slot.get("start")))
 
@@ -1169,13 +1168,23 @@ def senaryo_vardiya_bildirim(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya bildirimleri: 2 saat içindeki vardiya → kuryeye hatırlatma (tekrar korumalı)."""
     T.bolum("VARDİYA · BİLDİRİM (hatırlatma)")
     admin, k1 = o["admin"], o["k1"]
-    h = api.cagir("GET", "/api/yonetim/vardiya", token=admin.token)
-    ws = h["bu_hafta"]
     # şimdiden ~1 saat sonra başlayan slot
     simdi = int(time.time())
-    tr_g, tr_s = time.gmtime(simdi + 3 * 3600), None
-    gun_idx = (time.gmtime(simdi + 3 * 3600).tm_wday)
-    saat = (tr_g.tm_hour + 1) % 24
+    tr = time.gmtime(simdi + 3 * 3600)
+    saat = tr.tm_hour + 1
+    saatler_yedek = (api.cagir("GET", "/api/yonetim/vardiya/saatler", token=admin.token) or {}).get("saatler") or []
+    if saat >= 24:
+        # 23:xx → ertesi gün 00:00; gece penceresi gerekiyor (geçici olarak kapanış 04:00)
+        # gece penceresi: bugünün 01:00 hücresi ertesi güne (bu geceye) denk gelir
+        ws, gun_idx = _tr_gun_hafta(0)
+        saat = 1
+        if saatler_yedek:
+            api.cagir("POST", "/api/yonetim/vardiya/saatler",
+                      {"saatler": [{"day": x["day"], "open": x["open"],
+                                    "close": "04:00" if int(x["day"]) == gun_idx else x["close"]}
+                                   for x in saatler_yedek]}, token=admin.token)
+    else:
+        ws, gun_idx = _tr_gun_hafta(0)
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     # Bildirim yalnız Telegram'ı bağlı hesaplara gider → test kuryesini bağla
     sql(f"UPDATE accounts SET tg_chat_id=id WHERE id={k1.kimlik}")
@@ -1196,6 +1205,21 @@ def senaryo_vardiya_bildirim(api: Api, o: dict[str, Oturum]) -> None:
     T.ok("bildirim: sonuç alanları", all(x in b1 for x in ("hatirlatma", "bos", "yonetici")), str(b1))
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
 
+
+def _tr_gun_hafta(ek_gun: int = 0):
+    """TR gün/hafta hesabı: (week_start_iso, gun_idx) · gun_idx Pzt=0."""
+    gun = (int(time.time()) + 3 * 3600) // 86400 + ek_gun
+    wd = (gun + 3) % 7          # 1970-01-01 Perşembe → Pzt=0 için +3
+    ws_gun = gun - wd
+    ws_iso = time.strftime("%Y-%m-%d", time.gmtime(ws_gun * 86400))
+    return ws_iso, wd
+
+
+def tr_yarin():
+    """(week_start_iso, gun_idx) — TR yarının haftası ve gün indeksi."""
+    return _tr_gun_hafta(1)
+
+
 def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya: şema + yönetici editörü + kurye seçimi (atomik) + aktarım."""
     T.bolum("VARDİYA · SLOT / SEÇİM / AKTARIM")
@@ -1208,24 +1232,24 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     kayit = api.cagir("POST", "/api/yonetim/vardiya/saatler", {"saatler": yeni}, token=admin.token)
     T.ok("vardiya: saatler kaydedildi", len(kayit.get("saatler") or []) == 7)
 
-    hafta = api.cagir("GET", "/api/yonetim/vardiya", token=admin.token)
-    ws = hafta.get("week_start")
-    T.ok("vardiya: hafta bilgisi", bool(ws) and len(hafta.get("gunler") or []) == 7, str(ws))
+    ws, gun_idx = tr_yarin()
+    hafta = api.cagir("GET", f"/api/yonetim/vardiya?week={ws}", token=admin.token)
+    T.ok("vardiya: hafta bilgisi", bool(ws) and len(hafta.get("gunler") or []) == 7, f"{ws} gün={gun_idx}")
 
     # Temiz başlangıç (idempotent test): haftayı boşalt
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     # Pazartesi 20:00–23:00 × 2 → 3 hücre (gelecekte olduğu için aktarım penceresi açık)
     ekle = api.cagir("POST", "/api/yonetim/vardiya/slot",
-                     {"week": ws, "days": [2], "bas": "20:00", "bit": "23:00", "kapasite": 2}, token=admin.token)
+                     {"week": ws, "days": [gun_idx], "bas": "20:00", "bit": "23:00", "kapasite": 2}, token=admin.token)
     T.esit("vardiya: 3 saat eklendi", 3, int(ekle.get("eklendi") or 0))
     # Aynı saat tekrar × 3 → kapasite güncellenir
     gunc = api.cagir("POST", "/api/yonetim/vardiya/slot",
-                     {"week": ws, "days": [2], "bas": "20:00", "bit": "21:00", "kapasite": 3}, token=admin.token)
+                     {"week": ws, "days": [gun_idx], "bas": "20:00", "bit": "21:00", "kapasite": 3}, token=admin.token)
     T.ok("vardiya: mevcut saat güncellendi", int(gunc.get("guncellendi") or 0) == 1, str(gunc))
 
     h2 = api.cagir("GET", f"/api/yonetim/vardiya?week={ws}", token=admin.token)
-    pzt = (h2.get("gunler") or [{}, {}, {}])[2].get("slotlar") or []
-    T.esit("vardiya: çarşamba 3 slot", 3, len(pzt))
+    pzt = (h2.get("gunler") or [{}] * 7)[gun_idx].get("slotlar") or []
+    T.esit("vardiya: yarın 3 slot", 3, len(pzt))
     ilk = pzt[0]
     T.esit("vardiya: 20:00 kapasite 3", 3, int(ilk.get("kapasite") or 0))
     T.ok("vardiya: bitiş +1 saat", ilk.get("bitis") == "21:00", str(ilk.get("bitis")))
@@ -1238,7 +1262,7 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     T.esit("vardiya: hafta yayınlandı", True, yay.get("yayin"))
 
     gorunur = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
-    pzt_k = (gorunur.get("gunler") or [{}, {}, {}])[2].get("slotlar") or []
+    pzt_k = (gorunur.get("gunler") or [{}] * 7)[gun_idx].get("slotlar") or []
     T.ok("vardiya: kurye yayınlanmış haftayı görür", len(pzt_k) == 3 and pzt_k[0].get("kalan") == 3, str(pzt_k[:1]))
     T.ok("vardiya: 'kim seçti' kuryeye gizli", "kuryeler" not in (pzt_k[0] if pzt_k else {}), str(pzt_k[:1]))
 
@@ -1263,7 +1287,7 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     birak = api.cagir("POST", "/api/vardiya/birak", {"slot": [slot_id], "havuz": True}, token=k1.token)
     T.esit("vardiya: havuza bırakıldı", [slot_id], birak.get("birakilan"))
     h3 = api.cagir("GET", f"/api/vardiya/hafta?week={ws}", token=k1.token)
-    kalan = (h3.get("gunler") or [{}, {}, {}])[2]["slotlar"][0].get("kalan")
+    kalan = (h3.get("gunler") or [{}] * 7)[gun_idx]["slotlar"][0].get("kalan")
     T.esit("vardiya: bırakınca kalan arttı", 2, int(kalan))
 
     # Aktarım: k1 08:00 slotunu k2'ye teklif eder, k2 kabul eder
@@ -1291,7 +1315,7 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
 
     # Gün kopyala + hafta kopyala + temizle
     kopya = api.cagir("POST", "/api/yonetim/vardiya/gun-kopya",
-                      {"week": ws, "kaynak": 2, "hedefler": [3]}, token=admin.token)
+                      {"week": ws, "kaynak": gun_idx, "hedefler": [(gun_idx + 1) % 7]}, token=admin.token)
     T.ok("vardiya: gün kopyalandı", int(kopya.get("kopyalanan") or 0) >= 3, str(kopya))
     hafta2 = api.cagir("POST", "/api/yonetim/vardiya/hafta-kopya",
                        {"kaynak": ws, "hedef": hafta.get("gelecek_hafta")}, token=admin.token)
@@ -1809,6 +1833,20 @@ def senaryo_on_yuz(api: Api) -> None:
          "vd-login" in vd and "vardiya.js" in vd and "Vardiya" in vd and "vardiya.css" in vd, f"{len(vd)} bayt")
     with urllib.request.urlopen(f"{api.base}/vardiya.js", timeout=30) as y:
         vdjs = y.read().decode()
+    with urllib.request.urlopen(f"{api.base}/restoran", timeout=30) as y:
+        rs = y.read().decode()
+    T.ok("restoran paneli servis ediliyor",
+         "rs-login" in rs and "restoran.js" in rs and "restoran.css" in rs, f"{len(rs)} bayt")
+    with urllib.request.urlopen(f"{api.base}/restoran.js", timeout=30) as y:
+        rsjs = y.read().decode()
+    with urllib.request.urlopen(f"{api.base}/restoran-gorunum.js", timeout=30) as y:
+        rsg = y.read().decode()
+    T.ok("restoran paneli: giriş + kurye çağır + QR",
+         all(x in rsjs for x in ("X-Login-Token", "girisYap", "restoran/talep")) or
+         all(x in rsg for x in ("restoran/talep", "atama-ac", "paketlerim")),
+         f"{len(rsjs)}+{len(rsg)} bayt")
+    T.ok("restoran paneli: ekranlar", all(x in rsg for x in ("paketlerim", "restoran/rapor", "destek")))
+
     T.ok("kurye vardiya JS: sekmeler + aktarım onayı",
          all(x in vdjs for x in ("onayEkrani", "kuryeSec", "secimiEkle")), f"{len(vdjs)} bayt")
     # panel.<alan> kökü /admin'e yönlenir (Host başlığı ile)
@@ -1839,6 +1877,8 @@ def main() -> int:
     api = Api(a.base)
     print(f"Base: {api.base}")
     oturumlar = senaryo_kurulum(api)
+    # Güvenlik: önceki yarım kalan turdan kural açık kalmış olabilir
+    sql("UPDATE settings SET value='0' WHERE key='vardiya_aktif'")
     if a.sadece_kur:
         return T.ozet()
 

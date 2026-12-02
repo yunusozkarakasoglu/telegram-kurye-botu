@@ -100,6 +100,12 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
     headers.set("cache-control", "no-store, max-age=0");
     return new Response(asset.body, { status: 200, headers });
   }
+  if (url.pathname === "/restoran" && env.ASSETS) {
+    const asset = await env.ASSETS.fetch(new Request(new URL("/restoran", url), request));
+    const headers = new Headers(asset.headers);
+    headers.set("cache-control", "no-store, max-age=0");
+    return new Response(asset.body, { status: asset.status, headers });
+  }
   if (url.pathname === "/vardiya" && env.ASSETS) {
     const asset = await env.ASSETS.fetch(new Request(new URL("/vardiya", url), request));
     const headers = new Headers(asset.headers);
