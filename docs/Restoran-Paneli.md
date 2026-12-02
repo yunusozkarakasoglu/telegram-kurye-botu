@@ -22,9 +22,11 @@ Rota `cf/src/index.ts` içinde `no-store` ile servis edilir; `wrangler.jsonc →
 |---|---|---|
 | **Kurye Çağır** | Paket satırları (bölge · ödeme · not), Enter ile yeni satır, tek tuşla çağrı | `POST /restoran/talep` |
 | **QR ile Çağır** | Satır başına **4 haneli kod + QR** üretir, kurye okutunca **canlı “kabul etti”** | `POST /restoran/atama-ac`, `GET /restoran/atama-durum` |
-| **Paketlerim** | Tümü / Bekleyen / Yolda / Teslim / Ödenmemiş / Kapalı tablo (talep no, durum, kurye, bölge, ödeme, km, ücret, zaman) | `GET /restoran/paketlerim?filter=` |
-| **Rapor** | Bugün / Hafta / Ay / Tümü: paket, teslim, iptal, km, paket/km, ciro, ödenmeyen + **bölge dağılımı** | `GET /restoran/rapor?range=`, `GET /restoran/odemeler?range=` |
-| **Destek** | Yönetici kartları + **Ara** · PIN değiştir | `GET /api/destek`, `POST /api/pin/degistir` |
+| **Paketlerim** | 7 filtre · tablo · **satır → paket kartı** (detay) · **İptal** (gerekçe + hakediş önizleme) · **kurye iptal bildirimleri** (Tamam) | `GET /restoran/paketlerim`, `/restoran/iptaller`, `/restoran/iptal-onizleme`, `POST /paket/:id/iptal`, `POST /restoran/iptal-tamam` |
+| **Rapor** | **Paket \| Ödeme** sekmeleri · Bugün/Hafta/Ay/Tümü/**Aralık** · Paket: KPI + bölge grafiği · Ödeme: KPI + **kurye kartları** → **kurye dökümü** + **Tümünü ödendi** | `/restoran/rapor`, `/restoran/odemeler`, `/restoran/odemeler/kurye`, `POST /restoran/odeme` |
+| **Sistem** | Çalışma saatleri · **Bölgeler** (salt okunur) · **Kurallar** metni · fiyat özeti | `/api/sistem` |
+| **Profil** | Hesap bilgisi + **PIN değiştir** | `/api/oturum`, `POST /api/pin/degistir` |
+| **Destek** | Yönetici kartları + **Ara** | `GET /api/destek` |
 
 ## Tasarım
 - Koyu tema (`adm.css` + `restoran.css`), masaüstü öncelikli; **≤820 px** mobilde satırlar 2 kolona düşer
@@ -37,7 +39,10 @@ Rota `cf/src/index.ts` içinde `no-store` ile servis edilir; `wrangler.jsonc →
 | `cf/public/restoran.html` | Kabuk + giriş ekranı |
 | `cf/public/restoran.css` | Sayfaya özel stiller (satırlar, QR kartları, toast, mobil) |
 | `cf/public/restoran.js` | Çekirdek: giriş, menü, istek/kimlik, yönlendirme |
-| `cf/public/restoran-gorunum.js` | Ekranlar: sipariş, QR, paketler, rapor, destek |
+| `cf/public/restoran-gorunum.js` | Sipariş + QR ekranları |
+| `cf/public/restoran-paket.js` | Paketlerim · paket kartı · iptal · kurye iptal bildirimleri |
+| `cf/public/restoran-rapor.js` | Rapor (Paket \| Ödeme) · kurye dökümü · toplu ödeme |
+| `cf/public/restoran-menu.js` | Sistem · Profil · Destek |
 
 ## Notlar
 - QR kütüphanesi: `vendor/qrcode.min.js` (**qrcode-generator**, global `qrcode(...)`) — `QRCode` değil.

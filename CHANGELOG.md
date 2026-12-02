@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v276 — 02.12.2026 (Restoran paneli = mobil parite)
+- **Web restoran paneli mobil Mini App'in tamamını kapsıyor**:
+  - **Paketlerim**: 7 filtre (Tümü/Açık/Bekleyen/Yolda/Teslim/Ödenmemiş/Kapalı) + **satıra tıkla → paket kartı** (talep, kurye, bölge, ödeme, km, ücret, tüm zamanlar, notlar) + **İptal** (gerekçe seçimi + `iptal-onizleme` ile hakediş önizleme → onay).
+  - **Kurye iptal bildirimleri**: `GET /restoran/iptaller` kartları + **Tamam** (`/restoran/iptal-tamam`).
+  - **Rapor**: **Paket | Ödeme** sekmeleri, aralık **Bugün / Bu hafta / Bu ay / Tümü / Aralık (tarih)**, Paket sekmesinde KPI + bölge grafiği; Ödeme sekmesinde `Paket·Ödendi·Ödenmedi·Toplam` + **kurye kartları** → **kurye ödeme dökümü** (`/restoran/odemeler/kurye`) + **Tümünü ödendi** (kurye bazlı ve toplu).
+  - **Sistem**: çalışma saatleri, **Bölgeler** (salt okunur), **Kurallar** (mesafeler/iptal/telefon), fiyatlandırma özeti.
+  - **Profil**: hesap bilgisi + **PIN değiştir**. **Destek**: yönetici kartları.
+- Menü 7 sayfa: Kurye Çağır · QR ile Çağır · Paketlerim · Rapor · Sistem · Profil · Destek (+ Yenile/Çıkış).
+- Dosya ayrımı: `restoran.js` (çekirdek) · `restoran-gorunum.js` (sipariş+QR) · `restoran-paket.js` · `restoran-rapor.js` · `restoran-menu.js` (**20 sürümlü asset**).
+- **Test**: e2e **461/461** · cron 15/15 · tutarlılık temiz · `tsc` temiz.
+- **Canlı yayın**: `bb3bfce0-8af5-4a6f-a6cb-320194dec407` · asset **v276**.
+
 ## v275 — 02.12.2026 (Restoran web paneli)
 - **Yeni sayfa** `/restoran`: restoranlar kasasındaki bilgisayardan **kurye çağırır** (Mini App ile aynı API).
 - Ekranlar: **Kurye Çağır** (bölge/ödeme/not satırları, Enter ile yeni satır), **QR ile Çağır** (4 haneli kod + QR, kurye kabul edince **canlı yeşil**), **Paketlerim** (tümü/bekleyen/yolda/teslim/ödenmemiş/kapalı tablo), **Rapor** (aralık + bölge dağılımı), **Destek** (yönetici kartları + PIN değiştir).

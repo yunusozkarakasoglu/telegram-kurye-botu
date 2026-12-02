@@ -118,6 +118,8 @@
     ['qr', 'QR ile Çağır', '🔳'],
     ['paketler', 'Paketlerim', '📦'],
     ['rapor', 'Rapor', '📊'],
+    ['sistem', 'Sistem', '⚙'],
+    ['profil', 'Profil', '👤'],
     ['destek', 'Destek', '☎'],
   ];
 
@@ -143,6 +145,28 @@
     });
   }
 
+  /** Basit modal (paket kartı, iptal formu). */
+  RP.modal = function (html) {
+    var ov = RP.$('rs-modal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'rs-modal';
+      ov.className = 'rs-ov';
+      ov.innerHTML = '<div class="rs-modal" id="rs-modal-ic"></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('click', function (e) { if (e.target === ov) RP.modalKapat(); });
+    }
+    ov.hidden = false;
+    RP.$('rs-modal-ic').innerHTML = html;
+  };
+  RP.modalKapat = function () {
+    var ov = RP.$('rs-modal');
+    if (ov) { ov.hidden = true; RP.$('rs-modal-ic').innerHTML = ''; }
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') RP.modalKapat();
+  });
+
   RP.baslik = function (baslik, alt) {
     RP.$('rs-baslik').textContent = baslik;
     RP.$('rs-alt').textContent = alt || '';
@@ -153,7 +177,9 @@
     qr: 'Kurye QR okutur veya kodu girer',
     paketler: 'Bugün ve geçmiş paketler',
     rapor: 'Paket, km ve ödeme özeti',
-    destek: 'Yönetici iletişimi ve PIN',
+    sistem: 'Bölgeler, kurallar, fiyatlandırma (salt okunur)',
+    profil: 'Hesap bilgisi ve PIN',
+    destek: 'Yönetici iletişimi',
   };
 
   function gecis(ad) {

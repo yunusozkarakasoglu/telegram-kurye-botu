@@ -239,7 +239,8 @@
 - [x] **`/vardiya` dönüş düğmesi** (v273): ← + Telegram geri tuşu → Mini App ana sayfa.
 
 ## 02.12.2026 — kapanış
-- [x] **Restoran web paneli** (v275): `/restoran` (kurye çağır · QR ile çağır + canlı onay · paketlerim · rapor · destek) — canlıda.
+- [x] **Restoran web paneli** (v275): `/restoran` (kurye çağır · QR ile çağır + canlı onay) — canlıda.
+- [x] **Mobil parite** (v276): Paketlerim (kart · iptal · iptal bildirimleri) · Rapor (Paket|Ödeme · aralık · kurye dökümü · toplu ödeme) · Sistem/Profil/Destek — 7 menü sayfası.
 - [x] Test sağlamlaştırma: TR hafta/gün yardımcıları, gece penceresi slotu, `vardiya_aktif=0` başlangıç güvenliği → e2e **457/457**.
 
 ## 03.12.2026 — çoklu kullanıcı (saha yük) testi  ⬅ SIRADAKİ
