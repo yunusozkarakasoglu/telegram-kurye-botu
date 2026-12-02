@@ -20,11 +20,11 @@ Rota `cf/src/index.ts` içinde `no-store` ile servis edilir; `wrangler.jsonc →
 ## Ekranlar
 | Ekran | Ne yapar | Uçlar |
 |---|---|---|
-| **Kurye Çağır** | Paket satırları (bölge · ödeme · not), Enter ile yeni satır, tek tuşla çağrı | `POST /restoran/talep` |
+| **Kurye Çağır** | Paket satırları (bölge · ödeme · not), Enter ile yeni satır, **🛵 Kurye Çağır** (havuz) veya **🔳 QR / PIN göster** (kapıdaki kurye okutup hemen alır; kartta canlı durum + **İptal**) | `POST /restoran/talep`, `POST /restoran/atama-ac`, `GET /restoran/atama-durum`, `POST /restoran/atama-iptal` |
 | **QR ile Çağır** | Satır başına **4 haneli kod + QR** üretir, kurye okutunca **canlı “kabul etti”** | `POST /restoran/atama-ac`, `GET /restoran/atama-durum` |
 | **Paketlerim** | 7 filtre · tablo · **satır → paket kartı** (detay) · **İptal** (gerekçe + hakediş önizleme) · **kurye iptal bildirimleri** (Tamam) | `GET /restoran/paketlerim`, `/restoran/iptaller`, `/restoran/iptal-onizleme`, `POST /paket/:id/iptal`, `POST /restoran/iptal-tamam` |
 | **Rapor** | **Paket \| Ödeme** sekmeleri · Bugün/Hafta/Ay/Tümü/**Aralık** · Paket: KPI + bölge grafiği · Ödeme: KPI + **kurye kartları** → **kurye dökümü** + **Tümünü ödendi** | `/restoran/rapor`, `/restoran/odemeler`, `/restoran/odemeler/kurye`, `POST /restoran/odeme` |
-| **Sistem** | Çalışma saatleri · **Bölgeler** (salt okunur) · **Kurallar** metni · fiyat özeti | `/api/sistem` |
+| **Sistem** | Çalışma saatleri (açılış/kapanış/limit/öncelik) · **Bölgeler** (salt okunur) · **Fiyatlandırma tablosu** (km aralıkları + 10 km üzeri ek) · **Ödeme tipleri** · **Kurallar tam metni** | `/api/sistem` |
 | **Profil** | Hesap bilgisi + **PIN değiştir** | `/api/oturum`, `POST /api/pin/degistir` |
 | **Destek** | Yönetici kartları + **Ara** | `GET /api/destek` |
 

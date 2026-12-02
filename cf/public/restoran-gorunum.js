@@ -82,12 +82,38 @@
         '<div class="rs-alt">' +
           '<button class="p-btn" id="rs-ekle">+ Paket ekle</button>' +
           '<span class="sp"></span>' +
+          '<button class="p-btn" id="rs-qr-goster">🔳 QR / PIN göster</button>' +
           '<button class="p-btn pri" id="rs-cagir">🛵 Kurye Çağır</button>' +
         '</div>' +
       '</div><div id="rs-sonuc"></div>';
     var kap = RP.$('rs-satirlar');
     satirlariCiz(kap);
     RP.$('rs-ekle').onclick = function () { satirEkle(kap); };
+
+    // Aynı satırlar için QR/PIN üret: kapıdaki kurye okutup paketi hemen alır
+    RP.$('rs-qr-goster').onclick = function () {
+      var liste = doluSatirlar();
+      if (!liste.length) { RP.toast('En az bir paket girin (bölge veya ödeme seçin)', 'hata'); return; }
+      var btn = RP.$('rs-qr-goster');
+      btn.disabled = true;
+      Promise.all(liste.map(function (s2) {
+        return RP.istek('POST', '/api/restoran/atama-ac', {
+          region: s2.region || '', payment: s2.payment || '', note: s2.note || '',
+        });
+      })).then(function (sonuc) {
+        btn.disabled = false;
+        RP.$('rs-sonuc').innerHTML =
+          '<div class="card" style="padding:12px"><b>🔳 Kurye okutabilir · ' + sonuc.length + ' paket</b>' +
+          '<p class="note" style="margin:4px 0 0">Kurye QR’ı okutur veya 4 haneli kodu girer; ' +
+          'kabul edince kart yeşile döner ve paket ona atanır.</p></div>' +
+          '<div class="rs-kartlar" id="rs-qrlar"></div>';
+        RP.qrKartlar(RP.$('rs-qrlar'), sonuc);
+      }).catch(function (e) {
+        btn.disabled = false;
+        RP.toast(e.message || 'QR oluşturulamadı', 'hata');
+      });
+    };
+
     RP.$('rs-cagir').onclick = function () {
       var liste = doluSatirlar();
       if (!liste.length) { RP.toast('En az bir paket girin (bölge veya ödeme seçin)', 'hata'); return; }
@@ -136,19 +162,7 @@
       });
       Promise.all(istekler).then(function (sonuc) {
         RP.$('rs-qr').disabled = false;
-        var kart = RP.$('rs-qrlar');
-        kart.innerHTML = sonuc.map(function (c, i) {
-          return '<div class="rs-kart" id="qr-' + c.claim_id + '">' +
-            '<b>Paket ' + (i + 1) + '</b>' +
-            '<div class="kod">' + esc(c.code) + '</div>' +
-            '<div class="qr" id="qrimg-' + c.claim_id + '"></div>' +
-            '<small>Kurye QR okutur veya 4 haneli kodu girer · 30 dk geçerli</small>' +
-            '<small id="qrs-' + c.claim_id + '">bekliyor…</small></div>';
-        }).join('');
-        sonuc.forEach(function (c) {
-          qrBas(RP.$('qrimg-' + c.claim_id), c.qr_link || c.code);
-        });
-        izle(sonuc.map(function (c) { return c.claim_id; }));
+        RP.qrKartlar(RP.$('rs-qrlar'), sonuc);
       }).catch(function (e) {
         RP.$('rs-qr').disabled = false;
         RP.toast(e.message || 'QR oluşturulamadı', 'hata');
@@ -157,7 +171,7 @@
   };
 
   /** QR çiz: vendor/qrcode.min.js (qrcode-generator) veya QRCode nesnesi. */
-  function qrBas(el, metin) {
+  RP.qrBas = function (el, metin) {
     if (!el) return;
     try {
       if (typeof window.qrcode === 'function') {
@@ -173,10 +187,10 @@
       }
     } catch (e) { /* aşağıda metin gösterilir */ }
     el.textContent = String(metin);
-  }
+  };
 
   /** QR kartlarını canlı izle (kurye kabul etti mi?). */
-  function izle(ids) {
+  RP.qrIzle = function (ids) {
     if (RP._qrZaman) clearInterval(RP._qrZaman);
     var kalan = ids.slice();
     RP._qrZaman = setInterval(function () {
@@ -200,7 +214,35 @@
       });
       if (!kalan.length) clearInterval(RP._qrZaman);
     }, 4000);
-  }
+  };
+
+  /** QR/PIN kartlarını çiz (Kurye Çağır + QR sekmesi ortak). */
+  RP.qrKartlar = function (kap, sonuc) {
+    kap.innerHTML = sonuc.map(function (c, i) {
+      return '<div class="rs-kart" id="qr-' + c.claim_id + '">' +
+        '<b>Paket ' + (i + 1) + '</b>' +
+        '<div class="kod">' + esc(c.code) + '</div>' +
+        '<div class="qr" id="qrimg-' + c.claim_id + '"></div>' +
+        '<small>Kurye QR okutur veya 4 haneli kodu girer · 30 dk geçerli</small>' +
+        '<small id="qrs-' + c.claim_id + '">bekliyor…</small>' +
+        '<button class="p-btn" data-qr-iptal="' + c.claim_id + '" style="margin-top:6px">İptal</button></div>';
+    }).join('');
+    sonuc.forEach(function (c) { RP.qrBas(RP.$('qrimg-' + c.claim_id), c.qr_link || c.code); });
+    Array.prototype.forEach.call(kap.querySelectorAll('[data-qr-iptal]'), function (b) {
+      b.onclick = function () {
+        var id = Number(b.getAttribute('data-qr-iptal'));
+        RP.istek('POST', '/api/restoran/atama-iptal', { claim_id: id }).then(function () {
+          var kart = RP.$('qr-' + id);
+          var st = RP.$('qrs-' + id);
+          if (st) st.textContent = 'iptal edildi';
+          if (kart) kart.classList.remove('ok');
+          if (b) b.disabled = true;
+          RP.toast('QR iptal edildi');
+        }).catch(function (e) { RP.toast(e.message, 'hata'); });
+      };
+    });
+    RP.qrIzle(sonuc.map(function (c) { return c.claim_id; }));
+  };
 
   /* Paketlerim · Rapor · Sistem · Profil · Destek → restoran-paket/rapor/menu.js */
 })();

@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v279 — 02.12.2026 (Restoran: Kurye Çağır içinde QR/PIN + Sistem tam veri)
+- **Kurye Çağır sayfasına “🔳 QR / PIN göster”** eklendi: aynı satırlar için 4 haneli kod + QR üretilir; kurye okutur/kodu girer, **kabul edince kart yeşile döner** (canlı izleme 4 sn), kartta **İptal** (`/restoran/atama-iptal`). QR yardımcıları ortaklaştırıldı (`RP.qrBas`, `RP.qrKartlar`, `RP.qrIzle`) — QR sekmesi de aynısını kullanıyor.
+- **Sistem sayfası tamamlandı (senkron)**: Çalışma saatleri (açılış/kapanış/limit/öncelik) · Bölgeler · **Fiyatlandırma tablosu** (`tariff` + `tariff_intervals` → 0–3 … >9–10 km ve >10 km ücreti) · **10 km üzeri her km ek ücreti** · **Ödeme tipleri** · **Kurallar tam metni** (mesafeler · teslimat süresi · iptal durumları · cihaz · sabit) — hepsi `/api/sistem` ile yönetici ayarlarından.
+- Küçük ekran eşiği 560 px'e çekildi (etiket/değer satırları 800 px'te bozulmuyor).
+- **Test**: e2e **462/462** (Kurye Çağır QR/PIN kontrolü) · cron 15/15 · tutarlılık temiz · `tsc` temiz.
+- **Canlı yayın**: `79e3d0ee-cb8a-43b2-af37-5b6f8401eb30` · asset **v279**.
+
 ## v276 — 02.12.2026 (Restoran paneli = mobil parite)
 - **Web restoran paneli mobil Mini App'in tamamını kapsıyor**:
   - **Paketlerim**: 7 filtre (Tümü/Açık/Bekleyen/Yolda/Teslim/Ödenmemiş/Kapalı) + **satıra tıkla → paket kartı** (talep, kurye, bölge, ödeme, km, ücret, tüm zamanlar, notlar) + **İptal** (gerekçe seçimi + `iptal-onizleme` ile hakediş önizleme → onay).

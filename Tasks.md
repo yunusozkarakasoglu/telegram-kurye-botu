@@ -240,6 +240,7 @@
 
 ## 02.12.2026 — kapanış
 - [x] **Restoran web paneli** (v275): `/restoran` (kurye çağır · QR ile çağır + canlı onay) — canlıda.
+- [x] **Kurye Çağır içinde QR/PIN + Sistem tam veri** (v279): QR sekmesi yardımcıları ortak, fiyat tablosu/ödeme tipleri/kurallar `/api/sistem` ile senkron.
 - [x] **Mobil parite** (v276): Paketlerim (kart · iptal · iptal bildirimleri) · Rapor (Paket|Ödeme · aralık · kurye dökümü · toplu ödeme) · Sistem/Profil/Destek — 7 menü sayfası.
 - [x] Test sağlamlaştırma: TR hafta/gün yardımcıları, gece penceresi slotu, `vardiya_aktif=0` başlangıç güvenliği → e2e **457/457**.
 

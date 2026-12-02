@@ -79,7 +79,16 @@ body.adm2 .rs-tablo .kucuk{color:var(--p-t2);font-size:11px}
 .rs-kurye-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;flex-wrap:wrap}
 .rs-kurye-hd b{font-weight:500}
 .rs-kurye-bd{padding:0 12px 12px}
-@media (max-width:820px){
+@media (max-width:560px){
   .rs-det{flex-direction:column;gap:2px}
   .rs-det b{text-align:left}
 }
+
+/* ---------- Sistem: fiyat tablosu + kural metinleri ---------- */
+.rs-fiyatlar{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.rs-fiyat b{color:var(--p-ac);font-variant-numeric:tabular-nums}
+.rs-kural{border-top:1px solid #23272b;padding:8px 0}
+.rs-kural:first-child{border-top:0;padding-top:0}
+.rs-kural b{display:block;font-weight:500;font-size:12.5px;color:#c9ced3;margin-bottom:3px}
+.rs-kural p{margin:0;font-size:12px;color:#9aa0a6;white-space:pre-wrap;line-height:1.55}
+@media (max-width:560px){ .rs-fiyatlar{grid-template-columns:1fr} }

@@ -16,27 +16,52 @@
   RP.gorunumler.sistem = function (hedef, alt) {
     RP.baslik('Sistem', alt);
     var a = RP.ayar || {};
+
+    /* 1) Çalışma saatleri + limit */
+    var saatKart = kart('Çalışma saatleri',
+      '<div class="rs-det"><span>Açılış</span><b>' + esc(a.open_time || '—') + '</b></div>' +
+      '<div class="rs-det"><span>Kapanış</span><b>' + esc(a.close_time || '—') + '</b></div>' +
+      '<div class="rs-det"><span>Paket başına limit</span><b>' + esc(a.limit || 3) + '</b></div>' +
+      '<div class="rs-det"><span>Öncelik penceresi</span><b>' + esc(a.priority_seconds || 10) + ' sn</b></div>');
+
+    /* 2) Bölgeler */
     var bolgeler = (a.regions || []).map(function (b) {
       return '<span class="p-badge">' + esc(b) + '</span>';
     }).join(' ');
+    var bolgeKart = kart('Bölgeler',
+      '<div class="vchips">' + (bolgeler || '<span class="note">Tanımlı değil</span>') + '</div>' +
+      '<p class="note" style="margin:8px 0 0">Bölgeleri yalnız yönetici düzenler; restoran panelinde salt okunur.</p>');
+
+    /* 3) Fiyatlandırma — km aralıkları + ücretler (yönetici tarifesiyle senkron) */
+    var tarife = a.tariff || [];
+    var araliklar = a.tariff_intervals || [];
+    var satirlar = tarife.map(function (tl, i) {
+      var etiket = araliklar[i] || (i === 0 ? '0–3' : '> ' + i + ' km');
+      return '<div class="rs-det rs-fiyat"><span>' + esc(etiket) + ' km</span><b>' + esc(tl) + ' TL</b></div>';
+    }).join('');
+    var fiyatKart = kart('Fiyatlandırma (km aralıkları)',
+      '<div class="rs-fiyatlar">' + (satirlar || '<p class="note">Tarife tanımlı değil</p>') + '</div>' +
+      '<div class="rs-det" style="margin-top:8px;border-top:1px solid #2a2f34;padding-top:8px">' +
+        '<span>10 km üzeri (her km)</span><b>+ ' + esc(a.extra_per_km != null ? a.extra_per_km : 0) + ' TL</b></div>' +
+      '<p class="note" style="margin:8px 0 0">Kesin ücret, kurye kilometreyi girdiğinde bu tarifeden hesaplanır: ' +
+      'taban ücret + (10 km üzeri her tam km × ek ücret).</p>');
+
+    /* 4) Ödeme tipleri */
+    var odemeKart = kart('Ödeme tipleri',
+      '<div class="vchips">' + (a.payments || []).map(function (o) {
+        return '<span class="p-badge">' + esc(o) + '</span>';
+      }).join(' ') + '</div>');
+
+    /* 5) Kurallar — tam metin (yönetici metinleriyle senkron) */
     var k = a.rules || {};
-    var kural = function (ad, metin) {
-      if (!metin) return '';
-      return '<div class="rs-det"><span>' + esc(ad) + '</span><b style="white-space:pre-wrap;text-align:right;max-width:70%">' +
-        esc(metin) + '</b></div>';
-    };
-    hedef.innerHTML =
-      kart('Çalışma saatleri',
-        '<p class="note" style="margin:0">Açılış <b>' + esc(a.open_time || '—') + '</b> · Kapanış <b>' +
-        esc(a.close_time || '—') + '</b> · Paket başına limit <b>' + esc(a.limit || 3) + '</b></p>') +
-      kart('Bölgeler', '<div class="vchips">' + (bolgeler || '<span class="note">Tanımlı değil</span>') + '</div>',
-        '<p class="note">Bölgeleri yalnız yönetici düzenler; burada salt okunur.</p>') +
-      kart('Kurallar',
-        (kural('Mesafeler', k.mesafeler) + kural('İptal durumları', k.iptal) + kural('Telefon', k.telefon) +
-          kural('Genel', k.genel)) || '<p class="note">Kural metni tanımlı değil</p>') +
-      kart('Fiyatlandırma',
-        '<p class="note" style="margin:0">0–3 km <b>' + esc(a.base_tl || 0) + ' TL</b> · 10 km üzeri her km <b>' +
-        esc(a.extra_per_km || 0) + ' TL</b>. Kesin ücret, kurye km girdiğinde tarifeden hesaplanır.</p>');
+    var ADLAR = [['mesafeler', 'Mesafeler'], ['teslimat', 'Teslimat süresi'], ['iptal', 'İptal durumları'],
+      ['cihaz', 'Cihaz / ekipman'], ['sabit', 'Sabit kurallar']];
+    var kuralHTML = ADLAR.filter(function (x) { return k[x[0]]; }).map(function (x) {
+      return '<div class="rs-kural"><b>' + esc(x[1]) + '</b><p>' + esc(k[x[0]]) + '</p></div>';
+    }).join('');
+    var kuralKart = kart('Kurallar', kuralHTML || '<p class="note">Kural metni tanımlı değil</p>');
+
+    hedef.innerHTML = saatKart + bolgeKart + fiyatKart + odemeKart + kuralKart;
   };
 
   /* ---------------- Profil ---------------- */

@@ -1168,23 +1168,23 @@ def senaryo_vardiya_bildirim(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya bildirimleri: 2 saat içindeki vardiya → kuryeye hatırlatma (tekrar korumalı)."""
     T.bolum("VARDİYA · BİLDİRİM (hatırlatma)")
     admin, k1 = o["admin"], o["k1"]
-    # şimdiden ~1 saat sonra başlayan slot
+    # şimdiden ~1 saat sonra başlayan slot (saat dilimine göre pencereyi geçici ayarlar)
     simdi = int(time.time())
     tr = time.gmtime(simdi + 3 * 3600)
-    saat = tr.tm_hour + 1
+    ws, gun_idx = _tr_gun_hafta(0)
+    saat = (tr.tm_hour + 1) % 24
     saatler_yedek = (api.cagir("GET", "/api/yonetim/vardiya/saatler", token=admin.token) or {}).get("saatler") or []
-    if saat >= 24:
-        # 23:xx → ertesi gün 00:00; gece penceresi gerekiyor (geçici olarak kapanış 04:00)
-        # gece penceresi: bugünün 01:00 hücresi ertesi güne (bu geceye) denk gelir
-        ws, gun_idx = _tr_gun_hafta(0)
-        saat = 1
-        if saatler_yedek:
-            api.cagir("POST", "/api/yonetim/vardiya/saatler",
-                      {"saatler": [{"day": x["day"], "open": x["open"],
-                                    "close": "04:00" if int(x["day"]) == gun_idx else x["close"]}
-                                   for x in saatler_yedek]}, token=admin.token)
-    else:
-        ws, gun_idx = _tr_gun_hafta(0)
+    if saatler_yedek and (tr.tm_hour >= 22 or tr.tm_hour < 6):
+        # gece kenarı: 22–23 → gece penceresi (07:00–04:00) · 00–05 → erken pencere (00:00–04:00)
+        def _yeni(x):
+            d = int(x["day"])
+            if d != gun_idx:
+                return {"day": d, "open": x["open"], "close": x["close"]}
+            if tr.tm_hour >= 22:
+                return {"day": d, "open": "07:00", "close": "04:00"}
+            return {"day": d, "open": "00:00", "close": "04:00"}
+        api.cagir("POST", "/api/yonetim/vardiya/saatler",
+                  {"saatler": [_yeni(x) for x in saatler_yedek]}, token=admin.token)
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
     # Bildirim yalnız Telegram'ı bağlı hesaplara gider → test kuryesini bağla
     sql(f"UPDATE accounts SET tg_chat_id=id WHERE id={k1.kimlik}")
@@ -1846,6 +1846,8 @@ def senaryo_on_yuz(api: Api) -> None:
          and all(x in rsg for x in ("restoran/talep", "atama-ac")),
          f"{len(rsjs)}+{len(rsg)} bayt")
     T.ok("restoran paneli: sipariş + QR", "restoran/talep" in rsg and "atama-ac" in rsg)
+    T.ok("restoran paneli: Kurye Çağır içinde QR/PIN",
+         "rs-qr-goster" in rsg and "qrKartlar" in rsg and "atama-iptal" in rsg)
     # Mobil parite: Paketlerim + kart/iptal, Rapor (Paket|Ödeme + kurye döküm), Sistem/Profil/Destek
     for ad, anahtar in (("restoran-paket.js", ["/api/restoran/paketlerim", "iptal-onizleme", "/iptal", "iptaller"]),
                         ("restoran-rapor.js", ["/api/restoran/rapor", "/api/restoran/odemeler", "odemeler/kurye", "restoran/odeme"]),
