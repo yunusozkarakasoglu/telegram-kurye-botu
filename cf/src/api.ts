@@ -684,7 +684,13 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       }
       await forms.submit(bot, user.id, selected, payments, notes);
       const batch = await bot.db.first<{ id: number }>("SELECT max(id) AS id FROM batches");
-      return json({ ok: true, req_no: batch?.id ?? 0, count: items.length });
+      // Tek sayfa kurye çağır ekranı paket bazlı takip yapar → oluşan paketleri döndür.
+      const pkgs = await bot.db.all<{ id: number; number: number }>(
+        "SELECT id, number FROM packages WHERE batch=? ORDER BY number", batch?.id ?? 0);
+      return json({
+        ok: true, req_no: batch?.id ?? 0, count: items.length,
+        packages: pkgs.map((p) => ({ id: Number(p.id), number: Number(p.number) })),
+      });
     }
 
 

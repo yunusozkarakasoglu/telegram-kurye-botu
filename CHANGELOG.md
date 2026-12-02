@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v282 — 03.12.2026 (Restoran: TEK SAYFA “Kurye Çağır”)
+- **“Kurye Çağır” + “QR ile Çağır” tek sayfada birleşti** (menüde QR sekmesi kaldırıldı → 6 sayfa).
+- **Sol panel (Yeni Paket)**: Bölge · Ödeme · Not + iki büyük buton → **HAVUZA AT** (yeşil) ve **KURYEYE AT (QR)**. Enter → Havuza At.
+- **Sağ panel (Eklenen Paketler)**: kart ızgarası —
+  - **Havuza atılan**: “HAVUZA ATILDI” rozeti + *Havuza gidiyor…* animasyonu; kurye alınca **kart kaybolur**.
+  - **Kuryeye atılan (QR)**: 4 haneli kod + QR (büyütmek için tıkla) + **geri sayım**; kurye okutunca **kart kaybolur**.
+  - Her kartta **İptal** (havuz → paket iptali, QR → claim iptali) + üstte **Temizle**.
+- Kartlar `sessionStorage`’da tutulur (sayfa yenilenince kaybolmaz); **4 sn canlı izleme** (`paketlerim?filter=open` + `atama-durum`).
+- **API**: `POST /restoran/talep` artık `packages:[{id,number}]` döndürür (paket bazlı takip için).
+- `restoran-gorunum.js` yalnız QR yardımcılarına indirgendi; tek sayfa `restoran-cagir.js` (21 sürümlü asset).
+- **Canlı yayın**: `9f9c0ed7-2bcf-4bc0-8894-21efd0862b46` · asset **v282** · e2e **462/462** · cron 15/15 · tutarlılık temiz.
+
 ## v279 — 02.12.2026 (Restoran: Kurye Çağır içinde QR/PIN + Sistem tam veri)
 - **Kurye Çağır sayfasına “🔳 QR / PIN göster”** eklendi: aynı satırlar için 4 haneli kod + QR üretilir; kurye okutur/kodu girer, **kabul edince kart yeşile döner** (canlı izleme 4 sn), kartta **İptal** (`/restoran/atama-iptal`). QR yardımcıları ortaklaştırıldı (`RP.qrBas`, `RP.qrKartlar`, `RP.qrIzle`) — QR sekmesi de aynısını kullanıyor.
 - **Sistem sayfası tamamlandı (senkron)**: Çalışma saatleri (açılış/kapanış/limit/öncelik) · Bölgeler · **Fiyatlandırma tablosu** (`tariff` + `tariff_intervals` → 0–3 … >9–10 km ve >10 km ücreti) · **10 km üzeri her km ek ücreti** · **Ödeme tipleri** · **Kurallar tam metni** (mesafeler · teslimat süresi · iptal durumları · cihaz · sabit) — hepsi `/api/sistem` ile yönetici ayarlarından.

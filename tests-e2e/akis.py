@@ -1841,13 +1841,14 @@ def senaryo_on_yuz(api: Api) -> None:
         rsjs = y.read().decode()
     with urllib.request.urlopen(f"{api.base}/restoran-gorunum.js", timeout=30) as y:
         rsg = y.read().decode()
-    T.ok("restoran paneli: giriş + kurye çağır + QR",
-         all(x in rsjs for x in ("X-Login-Token", "girisYap"))
-         and all(x in rsg for x in ("restoran/talep", "atama-ac")),
-         f"{len(rsjs)}+{len(rsg)} bayt")
-    T.ok("restoran paneli: sipariş + QR", "restoran/talep" in rsg and "atama-ac" in rsg)
-    T.ok("restoran paneli: Kurye Çağır içinde QR/PIN",
-         "rs-qr-goster" in rsg and "qrKartlar" in rsg and "atama-iptal" in rsg)
+    T.ok("restoran paneli: giriş akışı", all(x in rsjs for x in ("X-Login-Token", "girisYap")))
+    with urllib.request.urlopen(f"{api.base}/restoran-cagir.js", timeout=30) as y:
+        rsc = y.read().decode()
+    T.ok("restoran paneli: tek sayfa Kurye Çağır (havuz + QR)",
+         all(x in rsc for x in ("HAVUZA AT", "rs-kurye", "restoran/talep", "atama-ac", "atama-iptal")),
+         f"{len(rsc)} bayt")
+    T.ok("restoran paneli: kartlar kaybolur (canlı izleme)",
+         "paketlerim?filter=open" in rsc and "atama-durum" in rsc and "sessionStorage" in rsc)
     # Mobil parite: Paketlerim + kart/iptal, Rapor (Paket|Ödeme + kurye döküm), Sistem/Profil/Destek
     for ad, anahtar in (("restoran-paket.js", ["/api/restoran/paketlerim", "iptal-onizleme", "/iptal", "iptaller"]),
                         ("restoran-rapor.js", ["/api/restoran/rapor", "/api/restoran/odemeler", "odemeler/kurye", "restoran/odeme"]),
@@ -1855,8 +1856,9 @@ def senaryo_on_yuz(api: Api) -> None:
         with urllib.request.urlopen(f"{api.base}/{ad}", timeout=30) as y:
             icerik = y.read().decode()
         T.ok(f"restoran paneli: {ad}", all(k in icerik for k in anahtar), f"{len(icerik)} bayt")
-    T.ok("restoran paneli: menüde 7 sayfa",
-         all(f"'{x}'" in rsjs for x in ("siparis", "qr", "paketler", "rapor", "sistem", "profil", "destek")))
+    T.ok("restoran paneli: menüde 6 sayfa (QR tek sayfada)",
+         all(f"'{x}'" in rsjs for x in ("siparis", "paketler", "rapor", "sistem", "profil", "destek"))
+         and "'qr'" not in rsjs)
 
     T.ok("kurye vardiya JS: sekmeler + aktarım onayı",
          all(x in vdjs for x in ("onayEkrani", "kuryeSec", "secimiEkle")), f"{len(vdjs)} bayt")

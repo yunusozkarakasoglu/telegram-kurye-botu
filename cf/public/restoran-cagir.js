@@ -1,0 +1,261 @@
+/* ==========================================================================
+   restoran-cagir.js — TEK SAYFA "Kurye Çağır"
+   Sol: yeni paket formu (bölge · ödeme · not) + HAVUZA AT / KURYEYE AT (QR)
+   Sağ: bekleyen paket kartları — havuza gidince/kurye alınca KAYBOLUR
+   ========================================================================== */
+(function () {
+  'use strict';
+  var RP = window.RP;
+  var esc = RP.esc;
+
+  var KART_KEY = 'rs_cards';
+  var kartlar = [];      // {kid, tip:'havuz'|'qr', region, payment, note, batch, number, pkg, claim, kod, son, durum}
+
+  function yukle() {
+    try { kartlar = JSON.parse(sessionStorage.getItem(KART_KEY) || '[]'); } catch (e) { kartlar = []; }
+    if (!Array.isArray(kartlar)) kartlar = [];
+  }
+  function kaydet() {
+    try { sessionStorage.setItem(KART_KEY, JSON.stringify(kartlar)); } catch (e) {}
+  }
+  function kid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /* ---------------- kart çizimi ---------------- */
+  function kartHTML(k) {
+    var bas = '<button class="rs-x" data-sil="' + k.kid + '" title="Kartı kaldır">✕</button>' +
+      '<div class="rs-region">' + esc(k.region || 'Bölge yok') + '</div>' +
+      '<div class="rs-meta">' + esc(k.payment || 'Ödeme yok') + (k.note ? ' · ' + esc(k.note) : '') + '</div>';
+
+    if (k.tip === 'qr') {
+      var kalan = Math.max(0, Number(k.son || 0) - Math.floor(Date.now() / 1000));
+      return '<div class="rs-card rs-qr" data-k="' + k.kid + '">' + bas +
+        '<span class="rs-badge qr">KURYEYE ATILDI · QR OKUT</span>' +
+        '<div class="rs-qrbox" data-buyut="' + k.kid + '"><div class="rs-qr-img" id="qi-' + k.kid + '"></div>' +
+          '<div class="rs-pin">' + esc(k.kod || '----') + '</div></div>' +
+        '<div class="rs-timer" id="qt-' + k.kid + '">' + sayac(kalan) + '</div>' +
+        '<div class="rs-ip"><button class="p-btn dng" data-iptal="' + k.kid + '">İptal</button></div></div>';
+    }
+    return '<div class="rs-card rs-havuz" data-k="' + k.kid + '">' + bas +
+      '<span class="rs-badge havuz">HAVUZA ATILDI</span>' +
+      '<div class="rs-gidiyor">Havuza gidiyor…</div><div class="rs-prog"><i></i></div>' +
+      '<div class="rs-ip"><button class="p-btn dng" data-iptal="' + k.kid + '">İptal</button></div></div>';
+  }
+
+  /** expires_at saniye ya da ms gelebilir → saniyeye indir. */
+  function sonSaniye(v) {
+    var n = Number(v || 0);
+    if (!isFinite(n) || n <= 0) return Math.floor(Date.now() / 1000) + 1800;
+    if (n > 1e12) n = n / 1000;            // ms
+    return Math.floor(n);
+  }
+
+  function sayac(sn) {
+    var m = Math.floor(sn / 60), s = sn % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function cizKartlar() {
+    var kap = RP.$('rs-grid');
+    if (!kap) return;
+    RP.$('rs-sayac').textContent = kartlar.length ? '(' + kartlar.length + ')' : '';
+    kap.innerHTML = kartlar.length
+      ? kartlar.map(kartHTML).join('')
+      : '<div class="rs-empty">Henüz paket yok — soldan bölge ve ödeme seçip <b>Havuza At</b> veya <b>Kuryeye At</b>.</div>';
+    kartlar.filter(function (k) { return k.tip === 'qr'; }).forEach(function (k) {
+      RP.qrBas(RP.$('qi-' + k.kid), k.qr || k.kod);
+    });
+    bagla();
+  }
+
+  /* ---------------- etkileşim ---------------- */
+  function bagla() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sil]'), function (b) {
+      b.onclick = function () { kaldir(b.getAttribute('data-sil')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-iptal]'), function (b) {
+      b.onclick = function () { iptal(b.getAttribute('data-iptal')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-buyut]'), function (el) {
+      el.onclick = function () {
+        var k = bul(el.getAttribute('data-buyut'));
+        if (!k) return;
+        RP.modal('<h2>Paket QR · ' + esc(k.kod) + '</h2><div class="rs-buyukqr" id="rs-bq"></div>' +
+          '<p class="note">Kurye okutur veya 4 haneli kodu girer.</p>' +
+          '<div class="acts"><button class="p-btn" id="rs-bq-kapat">Kapat</button></div>');
+        RP.qrBas(RP.$('rs-bq'), k.qr || k.kod);
+        RP.$('rs-bq-kapat').onclick = RP.modalKapat;
+      };
+    });
+  }
+
+  function bul(id) { return kartlar.filter(function (k) { return k.kid === id; })[0]; }
+  function kaldir(id) { kartlar = kartlar.filter(function (k) { return k.kid !== id; }); kaydet(); cizKartlar(); }
+
+  function iptal(id) {
+    var k = bul(id);
+    if (!k) return;
+    if (!confirm('Bu paket iptal edilsin mi?')) return;
+    var istek = k.tip === 'qr' && k.claim
+      ? RP.istek('POST', '/api/restoran/atama-iptal', { claim_id: k.claim })
+      : (k.pkg ? RP.istek('POST', '/api/paket/' + k.pkg + '/iptal', { reason: (RP.ayar.reasons || ['Diğer'])[0] })
+        : Promise.resolve({}));
+    istek.then(function () { kaldir(id); RP.toast('İptal edildi'); })
+      .catch(function (e) { RP.toast(e.message || 'İptal edilemedi', 'hata'); });
+  }
+
+  /* ---------------- gönderme ---------------- */
+  function formDeger() {
+    return {
+      region: (RP.$('rs-bolge') || {}).value || '',
+      payment: (RP.$('rs-odeme') || {}).value || '',
+      note: ((RP.$('rs-not') || {}).value || '').trim(),
+    };
+  }
+  function formTemizle() {
+    if (RP.$('rs-bolge')) RP.$('rs-bolge').value = '';
+    if (RP.$('rs-odeme')) RP.$('rs-odeme').value = '';
+    if (RP.$('rs-not')) RP.$('rs-not').value = '';
+  }
+
+  function havuzaAt() {
+    var f = formDeger();
+    if (!f.region && !f.payment) { RP.toast('Bölge veya ödeme seçin', 'hata'); return; }
+    RP.$('rs-havuz').disabled = true;
+    RP.istek('POST', '/api/restoran/talep', { packages: [f] }).then(function (r) {
+      RP.$('rs-havuz').disabled = false;
+      var paketler = r.packages || [];
+      if (!paketler.length) { RP.toast('Paket oluşmadı', 'hata'); return; }
+      paketler.forEach(function (p) {
+        kartlar.push({
+          kid: kid(), tip: 'havuz', region: f.region, payment: f.payment, note: f.note,
+          batch: r.req_no, number: p.number, pkg: p.id, durum: 'bekliyor',
+        });
+      });
+      kaydet(); cizKartlar(); formTemizle();
+      RP.toast('Havuza gönderildi · kurye bekleniyor');
+      izle();
+    }).catch(function (e) {
+      RP.$('rs-havuz').disabled = false;
+      RP.toast(e.message || 'Gönderilemedi', 'hata');
+    });
+  }
+
+  function kuryeyeAt() {
+    var f = formDeger();
+    if (!f.region && !f.payment) { RP.toast('Bölge veya ödeme seçin', 'hata'); return; }
+    RP.$('rs-kurye').disabled = true;
+    RP.istek('POST', '/api/restoran/atama-ac', { region: f.region, payment: f.payment, note: f.note }).then(function (c) {
+      RP.$('rs-kurye').disabled = false;
+      kartlar.push({
+        kid: kid(), tip: 'qr', region: f.region, payment: f.payment, note: f.note,
+        claim: c.claim_id, kod: c.code, qr: c.qr_link, son: sonSaniye(c.expires_at), durum: 'bekliyor',
+      });
+      kaydet(); cizKartlar(); formTemizle();
+      RP.toast('QR hazır · kurye okutabilir');
+      izle();
+    }).catch(function (e) {
+      RP.$('rs-kurye').disabled = false;
+      RP.toast(e.message || 'QR oluşturulamadı', 'hata');
+    });
+  }
+
+  /* ---------------- canlı izleme ---------------- */
+  var zaman = null;
+  function izle() {
+    if (zaman) return;
+    zaman = setInterval(kontrol, 4000);
+  }
+  function kontrol() {
+    if (!kartlar.length) { clearInterval(zaman); zaman = null; return; }
+    if (document.hidden) return;
+
+    // 1) Havuz kartları: kurye aldıysa / iptal edildiyse kaybolur
+    var havuza = kartlar.filter(function (k) { return k.tip === 'havuz' && k.pkg; });
+    if (havuza.length) {
+      RP.istek('GET', '/api/restoran/paketlerim?filter=open').then(function (d) {
+        var acik = {};
+        (d.items || []).forEach(function (p) { acik[Number(p.id)] = p; });
+        var degisti = false;
+        havuza.forEach(function (k) {
+          var p = acik[Number(k.pkg)];
+          if (!p) {
+            kartlar = kartlar.filter(function (x) { return x.kid !== k.kid; });
+            degisti = true;
+            RP.toast('Kurye paketi aldı · #' + k.batch + '-' + k.number);
+            return;
+          }
+          if (p.courier_name && k.durum !== 'kuryede') {
+            k.durum = 'kuryede';
+            kartlar = kartlar.filter(function (x) { return x.kid !== k.kid; });
+            degisti = true;
+            RP.toast('Kurye aldı: ' + p.courier_name + ' · #' + k.batch + '-' + k.number);
+          }
+        });
+        if (degisti) { kaydet(); cizKartlar(); }
+      }).catch(function () {});
+    }
+
+    // 2) QR kartları: kurye okuttuysa kaybolur, süresi dolduysa işaretlenir
+    kartlar.filter(function (k) { return k.tip === 'qr' && k.claim; }).forEach(function (k) {
+      var kalan = Math.max(0, Number(k.son || 0) - Math.floor(Date.now() / 1000));
+      var el = RP.$('qt-' + k.kid);
+      if (el) el.textContent = sayac(kalan);
+      RP.istek('GET', '/api/restoran/atama-durum?claim_id=' + k.claim).then(function (d) {
+        if (d && d.state === 'done') {
+          kartlar = kartlar.filter(function (x) { return x.kid !== k.kid; });
+          kaydet(); cizKartlar();
+          RP.toast('Kurye QR ile aldı' + (d.courier_name ? ': ' + d.courier_name : ''));
+        } else if (d && (d.state === 'cancelled' || d.state === 'expired')) {
+          kartlar = kartlar.filter(function (x) { return x.kid !== k.kid; });
+          kaydet(); cizKartlar();
+        }
+      }).catch(function () {});
+    });
+  }
+
+  /* ---------------- ekran ---------------- */
+  RP.gorunumler.siparis = function (hedef, alt) {
+    RP.baslik('Kurye Çağır', alt || 'Paket gir → Havuza At veya Kuryeye At (QR)');
+    yukle();
+    var a = RP.ayar || {};
+    hedef.innerHTML =
+      '<div class="rs-cagir">' +
+        '<div class="rs-sol">' +
+          '<b class="rs-h2">Yeni Paket</b>' +
+          '<label class="rs-lbl">Bölge</label><select class="rs-in" id="rs-bolge">' +
+            '<option value="">Bölge seç…</option>' + (a.regions || []).map(function (b) {
+              return '<option>' + esc(b) + '</option>';
+            }).join('') + '</select>' +
+          '<label class="rs-lbl">Ödeme</label><select class="rs-in" id="rs-odeme">' +
+            '<option value="">Ödeme seç…</option>' + (a.payments || []).map(function (o) {
+              return '<option>' + esc(o) + '</option>';
+            }).join('') + '</select>' +
+          '<label class="rs-lbl">Not (opsiyonel)</label>' +
+          '<input class="rs-in" id="rs-not" maxlength="200" placeholder="Not ekle…">' +
+          '<div class="rs-btnrow">' +
+            '<button class="rs-big pri" id="rs-havuz">HAVUZA AT</button>' +
+            '<button class="rs-big" id="rs-kurye">KURYEYE AT<br><small>QR</small></button>' +
+          '</div>' +
+          '<p class="rs-ipuc">Bölge veya ödeme seçip Havuza At ya da Kuryeye At. ' +
+            'Havuza atılan paket kurye alınca, QR ise okutulunca listeden kaybolur.</p>' +
+        '</div>' +
+        '<div class="rs-sag">' +
+          '<div class="rs-sag-hd"><b>Eklenen Paketler <span id="rs-sayac"></span></b>' +
+            '<button class="p-btn" id="rs-temizle">Temizle</button></div>' +
+          '<div class="rs-grid" id="rs-grid"></div>' +
+        '</div>' +
+      '</div>';
+    cizKartlar();
+    izle();
+    RP.$('rs-havuz').onclick = havuzaAt;
+    RP.$('rs-kurye').onclick = kuryeyeAt;
+    RP.$('rs-not').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); havuzaAt(); }
+    });
+    RP.$('rs-temizle').onclick = function () {
+      if (!kartlar.length) { RP.toast('Liste boş'); return; }
+      if (!confirm('Tüm kartlar listeden kaldırılsın mı? (Havuzdaki/QR’daki paketler iptal EDİLMEZ)')) return;
+      kartlar = []; kaydet(); cizKartlar();
+    };
+  };
+})();

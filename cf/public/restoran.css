@@ -92,3 +92,57 @@ body.adm2 .rs-tablo .kucuk{color:var(--p-t2);font-size:11px}
 .rs-kural b{display:block;font-weight:500;font-size:12.5px;color:#c9ced3;margin-bottom:3px}
 .rs-kural p{margin:0;font-size:12px;color:#9aa0a6;white-space:pre-wrap;line-height:1.55}
 @media (max-width:560px){ .rs-fiyatlar{grid-template-columns:1fr} }
+
+/* ---------- TEK SAYFA: Kurye Çağır ---------- */
+.rs-cagir{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+.rs-sol{background:var(--p-card);border:1px solid var(--p-line2);border-radius:10px;padding:14px;position:sticky;top:56px}
+.rs-h2{font-size:13px;font-weight:500;display:block;margin-bottom:4px}
+.rs-lbl{display:block;font-size:11px;color:var(--p-t2);margin:10px 0 5px}
+.rs-in{width:100%;height:38px;background:#121416;border:1px solid var(--p-line2);border-radius:6px;
+  color:var(--p-tx);padding:0 10px;font-size:13px;outline:none}
+.rs-in:focus{border-color:var(--p-acl)}
+.rs-btnrow{display:flex;gap:8px;margin-top:14px}
+.rs-big{flex:1;min-height:58px;border-radius:8px;border:1px solid var(--p-line2);background:var(--p-in);
+  color:var(--p-tx);font-size:13px;font-weight:500;line-height:1.2;cursor:pointer}
+.rs-big small{display:block;font-size:10px;opacity:.65;font-weight:400}
+.rs-big.pri{flex:1.6;background:var(--p-acb);border-color:var(--p-acl);color:var(--p-tx)}
+.rs-big:disabled{opacity:.55}
+.rs-ipuc{color:var(--p-t3);font-size:11px;margin:10px 0 0;line-height:1.5}
+
+.rs-sag{min-width:0}
+.rs-sag-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rs-sag-hd b{font-size:13px;font-weight:500}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rs-empty{grid-column:1/-1;border:1px dashed var(--p-line2);border-radius:10px;padding:34px;text-align:center;
+  color:var(--p-t3);font-size:12px}
+
+.rs-card{position:relative;background:var(--p-card);border:1px solid var(--p-line2);border-radius:10px;
+  padding:12px;min-height:250px;display:flex;flex-direction:column}
+.rs-card.rs-qr{border-color:#3a4a3e}
+.rs-region{font-size:16px;font-weight:500}
+.rs-meta{font-size:12px;color:var(--p-t2);margin-top:4px}
+.rs-badge{display:inline-block;font-size:10px;font-weight:500;padding:3px 8px;border-radius:99px;margin-top:8px}
+.rs-badge.havuz{background:#1e2a22;color:var(--p-ac);border:1px solid #2f4438}
+.rs-badge.qr{background:var(--p-in);color:#c9ced3;border:1px solid var(--p-line2)}
+.rs-x{position:absolute;right:8px;top:8px;background:transparent;border:0;color:var(--p-t3);font-size:15px;
+  min-height:0;padding:2px 4px;cursor:pointer}
+.rs-x:hover{color:var(--p-tx)}
+.rs-gidiyor{font-size:11px;color:var(--p-t2);margin-top:auto}
+.rs-prog{height:5px;background:var(--p-line);border-radius:99px;overflow:hidden;margin-top:6px}
+.rs-prog i{display:block;height:100%;width:35%;background:var(--p-ac);animation:rs-prog 1.4s ease-in-out infinite}
+@keyframes rs-prog{0%{margin-left:-35%}100%{margin-left:100%}}
+.rs-qrbox{background:#fff;border-radius:8px;padding:10px;margin-top:10px;display:flex;flex-direction:column;
+  align-items:center;cursor:zoom-in}
+.rs-qr-img{width:110px;height:110px}
+.rs-qr-img img,.rs-qr-img canvas{width:100%;height:100%;display:block}
+.rs-pin{font-size:20px;font-weight:500;letter-spacing:6px;color:#111;margin-top:6px;font-variant-numeric:tabular-nums}
+.rs-timer{font-size:16px;font-weight:500;margin-top:10px;color:var(--p-amber)}
+.rs-ip{margin-top:auto;display:flex;justify-content:flex-end;padding-top:10px}
+.rs-buyukqr{background:#fff;border-radius:10px;padding:14px;width:260px;height:260px;margin:6px auto}
+.rs-buyukqr img,.rs-buyukqr canvas{width:100%;height:100%}
+
+@media (max-width:900px){
+  .rs-cagir{grid-template-columns:1fr}
+  .rs-sol{position:static}
+  .rs-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+}

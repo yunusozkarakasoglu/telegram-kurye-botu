@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   var RP = window.RP = {};
+  RP.gorunumler = {};   // ekranlar ayrı dosyalarda buraya kaydolur
   var T = { login: '', pin: '' };
 
   RP.$ = function (id) { return document.getElementById(id); };
@@ -115,7 +116,6 @@
   /* ---------------- kabuk / menü ---------------- */
   var MENU = [
     ['siparis', 'Kurye Çağır', '🛵'],
-    ['qr', 'QR ile Çağır', '🔳'],
     ['paketler', 'Paketlerim', '📦'],
     ['rapor', 'Rapor', '📊'],
     ['sistem', 'Sistem', '⚙'],
@@ -173,8 +173,7 @@
   };
 
   var GORUNUM_ALT = {
-    siparis: 'Paketleri gir, tek tuşla kurye çağır',
-    qr: 'Kurye QR okutur veya kodu girer',
+    siparis: 'Paket gir → Havuza At veya Kuryeye At (QR)',
     paketler: 'Bugün ve geçmiş paketler',
     rapor: 'Paket, km ve ödeme özeti',
     sistem: 'Bölgeler, kurallar, fiyatlandırma (salt okunur)',
