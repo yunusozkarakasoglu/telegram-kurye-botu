@@ -78,6 +78,29 @@
     if (opts.onMount) opts.onMount(ovl.querySelector('.sh'));
     return ovl.querySelector('.sh');
   }
+  /** Uygulama içi onay penceresi (tarayıcı confirm YOK). Promise<boolean> döner. */
+  function onay(baslik, metin, etiket) {
+    return new Promise(function (resolve) {
+      var sh = openSheet(
+        '<h2>' + String(baslik || 'Onay') + '</h2>' +
+        '<p style="white-space:pre-wrap">' + String(metin || '') + '</p>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button id="on-no" style="flex:1">Vazgeç</button>' +
+          '<button class="p" id="on-yes" style="flex:1">' + String(etiket || 'Onayla') + '</button>' +
+        '</div>');
+      var bitti = false;
+      function bitir(deger) {
+        if (bitti) return;
+        bitti = true;
+        closeSheet();
+        resolve(deger);
+      }
+      sh.querySelector('#on-yes').onclick = function () { bitir(true); };
+      sh.querySelector('#on-no').onclick = function () { bitir(false); };
+      sh.querySelector('#ov').onclick = function (e) { if (e.target.id === 'ov') bitir(false); };
+    });
+  }
+
   function closeSheet() {
     var ovl = document.getElementById('ovl');
     if (ovl) ovl.innerHTML = '';
@@ -97,6 +120,6 @@
   window.UI = {
     esc: esc, money: money, km: km, dt: dt, clock: clock,
     statusTag: statusTag, STATUS: STATUS,
-    toast: toast, openSheet: openSheet, closeSheet: closeSheet, sheetOpen: sheetOpen, $: $
+    toast: toast, openSheet: openSheet, closeSheet: closeSheet, sheetOpen: sheetOpen, onay: onay, $: $
   };
 })();

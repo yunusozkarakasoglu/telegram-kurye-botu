@@ -174,11 +174,14 @@
         });
         var top = RP.$('rs-toplu');
         if (top) top.onclick = function () {
-          if (!confirm('Bu aralıktaki tüm ödenmemiş paketler "ödendi" işaretlenecek. Onaylıyor musunuz?')) return;
-          RP.istek('POST', '/api/restoran/odeme', { all: true }).then(function (r) {
-            RP.toast((r.count || 0) + ' paket ödendi işaretlendi');
-            RP.gorunumler.rapor(hedef, alt);
-          }).catch(function (e) { RP.toast(e.message || 'İşaretlenemedi', 'hata'); });
+          RP.onay('Toplu ödeme', 'Bu aralıktaki tüm ödenmemiş paketler "ödendi" işaretlenecek. Onaylıyor musunuz?', 'İşaretle')
+            .then(function (evet) {
+              if (!evet) return;
+              RP.istek('POST', '/api/restoran/odeme', { all: true }).then(function (r) {
+                RP.toast((r.count || 0) + ' paket ödendi işaretlendi');
+                RP.gorunumler.rapor(hedef, alt);
+              }).catch(function (e) { RP.toast(e.message || 'İşaretlenemedi', 'hata'); });
+            });
         };
         if (acikKurye) kuryeDokum(acikKurye);
       });

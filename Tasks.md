@@ -240,6 +240,7 @@
 
 ## 02.12.2026 — kapanış
 - [x] **Restoran web paneli** (v275): `/restoran` (kurye çağır · QR ile çağır + canlı onay) — canlıda.
+- [x] **Uygulama içi onaylar** (v286): panel/restoran/vardiya'da `confirm/alert/prompt` kaldırıldı → `UI.onay` / `RP.onay` / sheet.
 - [x] **Tek sayfa Kurye Çağır** (v282): sol form (Havuza At / Kuryeye At QR) + sağ kart ızgarası (canlı izleme, kurye alınca/okutunca kaybolur, iptal, temizle).
 - [x] **Kurye Çağır içinde QR/PIN + Sistem tam veri** (v279): QR sekmesi yardımcıları ortak, fiyat tablosu/ödeme tipleri/kurallar `/api/sistem` ile senkron.
 - [x] **Mobil parite** (v276): Paketlerim (kart · iptal · iptal bildirimleri) · Rapor (Paket|Ödeme · aralık · kurye dökümü · toplu ödeme) · Sistem/Profil/Destek — 7 menü sayfası.

@@ -124,13 +124,15 @@
   function iptal(id) {
     var k = bul(id);
     if (!k) return;
-    if (!confirm('Bu paket iptal edilsin mi?')) return;
-    var istek = k.tip === 'qr' && k.claim
+    RP.onay('Paketi iptal et', 'Bu paket iptal edilsin mi?', 'İptal et').then(function (evet) {
+      if (!evet) return;
+      var istek = k.tip === 'qr' && k.claim
       ? RP.istek('POST', '/api/restoran/atama-iptal', { claim_id: k.claim })
       : (k.pkg ? RP.istek('POST', '/api/paket/' + k.pkg + '/iptal', { reason: (RP.ayar.reasons || ['Diğer'])[0] })
         : Promise.resolve({}));
-    istek.then(function () { kaldir(id); RP.toast('İptal edildi'); })
-      .catch(function (e) { RP.toast(e.message || 'İptal edilemedi', 'hata'); });
+      istek.then(function () { kaldir(id); RP.toast('İptal edildi'); })
+        .catch(function (e) { RP.toast(e.message || 'İptal edilemedi', 'hata'); });
+    });
   }
 
   /* ---------------- gönderme ---------------- */
@@ -287,8 +289,11 @@
     });
     RP.$('rs-temizle').onclick = function () {
       if (!kartlar.length && !gonderilen.length) { RP.toast('Liste boş'); return; }
-      if (!confirm('Liste temizlensin mi? (Havuzdaki/QR’daki paketler iptal EDİLMEZ)')) return;
-      kartlar = []; gonderilen = []; kaydet(); cizKartlar();
+      RP.onay('Listeyi temizle', 'Liste temizlensin mi? (Havuzdaki/QR’daki paketler iptal EDİLMEZ)', 'Temizle')
+        .then(function (evet) {
+          if (!evet) return;
+          kartlar = []; gonderilen = []; kaydet(); cizKartlar();
+        });
     };
   };
 })();

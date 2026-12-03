@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v286 — 03.12.2026 (Panel: tarayıcı popup'ı yok — tüm onaylar uygulama içi)
+- **Hiçbir panelde `confirm()` / `alert()` / `prompt()` kalmadı.** Onaylar uygulama içi pencerede:
+  - **Yönetici paneli**: `UI.onay(baslik, metin, etiket)` → sheet tabanlı onay (Promise). Toplu hesap durumu, hesap silme, bildirim temizleme.
+  - **Vardiya editörü**: hafta yapıştır / haftayı temizle / saati sil / günü kopyala → `UI.onay`.
+  - **Restoran paneli**: `RP.onay(...)` modal — paket iptali, listeyi temizle, toplu ödeme.
+  - **Kurye `/vardiya`**: sheet tabanlı `onay()` — iptal/havuza bırakma.
+- **Test**: e2e **464/464** (+2: tüm panel JS'lerinde popup yasağı, uygulama içi onay yardımcıları).
+- **Canlı yayın**: `61bb86f9-0ba4-4003-9f69-4db8f9625067` · asset **v286**.
+
 ## v285 — 03.12.2026 (Restoran: havuza düşen kart anında kalkar)
 - **Havuza At**: kart sağ panele eklenir (“HAVUZA GÖNDERİLİYOR · Talep #x-y”), **paket havuzda göründüğü an kart kalkar**; talep numarası **“Son gönderilenler”** listesinde kalır (`Havuzda → Kurye aldı`). Kurye bizden önce alırsa kart yine kalkar ve “Kurye aldı: X” bildirimi gelir.
 - **QR kartı**: kod + QR + geri sayım + “Talep no: kurye okutunca atanır”; kurye okutunca kart kalkar.

@@ -159,6 +159,20 @@
     ov.hidden = false;
     RP.$('rs-modal-ic').innerHTML = html;
   };
+  /** Uygulama içi onay (tarayıcı confirm YOK). Promise<boolean>. */
+  RP.onay = function (baslik, metin, etiket) {
+    return new Promise(function (resolve) {
+      RP.modal('<h2>' + RP.esc(baslik || 'Onay') + '</h2>' +
+        '<p class="note" style="white-space:pre-wrap;color:#c9ced3">' + RP.esc(metin || '') + '</p>' +
+        '<div class="acts"><button class="p-btn dng" id="rs-on-yes">' + RP.esc(etiket || 'Onayla') + '</button>' +
+        '<button class="p-btn" id="rs-on-no">Vazgeç</button></div>');
+      var bitti = false;
+      function bitir(v) { if (bitti) return; bitti = true; RP.modalKapat(); resolve(v); }
+      RP.$('rs-on-yes').onclick = function () { bitir(true); };
+      RP.$('rs-on-no').onclick = function () { bitir(false); };
+    });
+  };
+
   RP.modalKapat = function () {
     var ov = RP.$('rs-modal');
     if (ov) { ov.hidden = true; RP.$('rs-modal-ic').innerHTML = ''; }

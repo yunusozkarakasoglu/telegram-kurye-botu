@@ -315,12 +315,28 @@
   }
 
   function birak(ids, havuz) {
-    if (!confirm(ids.length + ' saat ' + (havuz ? 'havuza bırakılsın' : 'iptal edilsin') + ' mi?')) return;
-    istek('POST', '/api/vardiya/birak', { slot: ids, havuz: havuz }).then(function (r) {
-      kapat(); S.secili = {};
-      toast((r.birakilan || []).length + ' saat ' + (havuz ? 'havuza bırakıldı' : 'iptal edildi'));
-      yukle();
-    }).catch(function (e) { toast(e.message, 'error'); });
+    onay('Onay', ids.length + ' saat ' + (havuz ? 'havuza bırakılsın' : 'iptal edilsin') + ' mi?', 'Onayla')
+      .then(function (evet) {
+        if (!evet) return;
+        istek('POST', '/api/vardiya/birak', { slot: ids, havuz: havuz }).then(function (r) {
+          kapat(); S.secili = {};
+          toast((r.birakilan || []).length + ' saat ' + (havuz ? 'havuza bırakıldı' : 'iptal edildi'));
+          yukle();
+        }).catch(function (e) { toast(e.message, 'error'); });
+      });
+  }
+
+  /** Uygulama içi onay (tarayıcı confirm YOK). */
+  function onay(baslik, metin, etiket) {
+    return new Promise(function (resolve) {
+      sheet('<h2>' + esc(baslik) + '</h2><p style="white-space:pre-wrap">' + esc(metin) + '</p>' +
+        '<div class="acts"><button class="pri" id="on-yes">' + esc(etiket || 'Onayla') + '</button>' +
+        '<button id="on-no">Vazgeç</button></div>');
+      var bitti = false;
+      function bitir(v) { if (bitti) return; bitti = true; kapat(); resolve(v); }
+      $('on-yes').onclick = function () { bitir(true); };
+      $('on-no').onclick = function () { bitir(false); };
+    });
   }
 
   function kuryeSec(ids) {

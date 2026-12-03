@@ -1182,7 +1182,9 @@ def senaryo_vardiya_bildirim(api: Api, o: dict[str, Oturum]) -> None:
                 return {"day": d, "open": x["open"], "close": x["close"]}
             if tr.tm_hour >= 22:
                 return {"day": d, "open": "07:00", "close": "04:00"}
-            return {"day": d, "open": "00:00", "close": "04:00"}
+            # erken saat: başlangıç hour+1 pencere içinde kalsın
+            kapanis = min(23, tr.tm_hour + 3)
+            return {"day": d, "open": "00:00", "close": "%02d:00" % kapanis}
         api.cagir("POST", "/api/yonetim/vardiya/saatler",
                   {"saatler": [_yeni(x) for x in saatler_yedek]}, token=admin.token)
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
@@ -1876,6 +1878,17 @@ def senaryo_on_yuz(api: Api) -> None:
     except Exception as _e:  # noqa: BLE001
         _kod = str(_e)
     T.esit("panel host → /admin yönlendirme", 302, _kod)
+
+    # Tarayıcı bildirim popup'ı YASAK: tüm onaylar uygulama içi (UI.onay / RP.onay / sheet)
+    yasak = []
+    for ad in ("admin.js", "admin-vardiya.js", "restoran.js", "restoran-cagir.js",
+               "restoran-rapor.js", "vardiya.js", "app.js"):
+        with urllib.request.urlopen(f"{api.base}/{ad}", timeout=30) as y:
+            kod = y.read().decode()
+        if "confirm(" in kod or "alert(" in kod or "prompt(" in kod:
+            yasak.append(ad)
+    T.esit("panel: tarayıcı popup'ı yok (confirm/alert/prompt)", [], yasak)
+    T.ok("panel: uygulama içi onay yardımcısı", "UI.onay" in admin_js and "RP.onay" in rsjs)
 
     T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
          "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html

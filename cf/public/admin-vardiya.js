@@ -166,16 +166,22 @@
     if (ya) ya.onclick = function () {
       var p = pano();
       if (!p) return;
-      if (!confirm('“' + p.etiket + '” haftası bu haftaya yapıştırılsın mı? Mevcut slotlar silinir, kurye atamaları temizlenir.')) return;
-      API.yonetim('vardiyaHaftaKopya', { kaynak: p.week, hedef: S.week }).then(function (r) {
-        UI.toast((r.kopyalanan || 0) + ' slot yapıştırıldı', 'success'); yukle(panel, head, (r.kopyalanan || 0) + ' slot yapıştırıldı');
-      }).catch(hata);
+      UI.onay('Haftayı yapıştır', '“' + p.etiket + '” haftası bu haftaya yapıştırılsın mı?\nMevcut slotlar silinir, kurye atamaları temizlenir.', 'Yapıştır')
+        .then(function (evet) {
+          if (!evet) return;
+          API.yonetim('vardiyaHaftaKopya', { kaynak: p.week, hedef: S.week }).then(function (r) {
+            UI.toast((r.kopyalanan || 0) + ' slot yapıştırıldı', 'success'); yukle(panel, head, (r.kopyalanan || 0) + ' slot yapıştırıldı');
+          }).catch(hata);
+        });
     };
     document.getElementById('v-temizle').onclick = function () {
-      if (!confirm('Bu haftanın tüm slotları, kurye atamaları ve bekleyen aktarımları silinsin mi?')) return;
-      API.yonetim('vardiyaHaftaTemizle', { week: S.week }).then(function (r) {
-        UI.toast((r.silinen || 0) + ' slot silindi', 'success'); yukle(panel, head, (r.silinen || 0) + ' slot silindi');
-      }).catch(hata);
+      UI.onay('Haftayı temizle', 'Bu haftanın tüm slotları, kurye atamaları ve bekleyen aktarımları silinsin mi?', 'Temizle')
+        .then(function (evet) {
+          if (!evet) return;
+          API.yonetim('vardiyaHaftaTemizle', { week: S.week }).then(function (r) {
+            UI.toast((r.silinen || 0) + ' slot silindi', 'success'); yukle(panel, head, (r.silinen || 0) + ' slot silindi');
+          }).catch(hata);
+        });
     };
   }
 
@@ -350,10 +356,12 @@
         }).catch(hata);
       };
       document.getElementById('vs-sil').onclick = function () {
-        if (!confirm('Bu saat silinsin mi? Kurye atamaları da silinir.')) return;
-        API.yonetim('vardiyaSlotSil', { id: id }).then(function () {
-          UI.closeSheet(); UI.toast('Silindi', 'success'); yukle(panel, head, 'Slot silindi');
-        }).catch(hata);
+        UI.onay('Saati sil', 'Bu saat silinsin mi? Kurye atamaları da silinir.', 'Sil').then(function (evet) {
+          if (!evet) return;
+          API.yonetim('vardiyaSlotSil', { id: id }).then(function () {
+            UI.closeSheet(); UI.toast('Silindi', 'success'); yukle(panel, head, 'Slot silindi');
+          }).catch(hata);
+        });
       };
     }
     cizSheet();
@@ -386,12 +394,14 @@
       document.getElementById('vk-no').onclick = function () { UI.closeSheet(); };
       document.getElementById('vk-ok').onclick = function () {
         if (!hedefler.length) { UI.toast('Hedef gün seçin', 'error'); return; }
-        if (!confirm(hedefler.map(function (i) { return GUN[i]; }).join(', ') + ' günündeki slotlar silinip ' +
-          GUN[kaynak] + ' günü kopyalanacak. Onaylıyor musunuz?')) return;
-        API.yonetim('vardiyaGunKopya', { week: S.week, kaynak: kaynak, hedefler: hedefler }).then(function (r) {
-          UI.closeSheet(); UI.toast((r.kopyalanan || 0) + ' slot kopyalandı', 'success');
-          yukle(panel, head, (r.kopyalanan || 0) + ' slot kopyalandı');
-        }).catch(hata);
+        UI.onay('Günü kopyala', hedefler.map(function (i) { return GUN[i]; }).join(', ') + ' günündeki slotlar silinip ' +
+          GUN[kaynak] + ' günü kopyalanacak. Onaylıyor musunuz?', 'Kopyala').then(function (evet) {
+          if (!evet) return;
+          API.yonetim('vardiyaGunKopya', { week: S.week, kaynak: kaynak, hedefler: hedefler }).then(function (r) {
+            UI.closeSheet(); UI.toast((r.kopyalanan || 0) + ' slot kopyalandı', 'success');
+            yukle(panel, head, (r.kopyalanan || 0) + ' slot kopyalandı');
+          }).catch(hata);
+        });
       };
     }
     cizSheet();

@@ -185,7 +185,8 @@
         btn.onclick = function () {
           var ids = secilen();
           if (!ids.length) return;
-          if (!confirm(ids.length + ' hesap için durum değiştirilsin mi?')) return;
+          UI.onay('Hesap durumu', ids.length + ' hesap için durum değiştirilsin mi?', 'Değiştir').then(function (evet) {
+          if (!evet) { btn.disabled = false; return; }
           btn.disabled = true;
           var sira = Promise.resolve(), n = 0;
           ids.forEach(function (id) {
@@ -195,6 +196,7 @@
           });
           sira.then(function () { UI.toast(n + ' hesap güncellendi', 'success'); render(); })
             .catch(function (e) { UI.toast(e.message || 'İşlem başarısız', 'error'); btn.disabled = false; });
+          });
         };
       });
     }
@@ -1328,7 +1330,15 @@
       b.onclick = function () {
         var act = b.getAttribute('data-act');
         var id = Number(b.getAttribute('data-acc'));
-        if (act === 'delete' && !confirm('Hesap silinsin mi? (soft delete)')) return;
+        if (act === 'delete') {
+          UI.onay('Hesap silinsin mi?', 'Soft delete: kayıtlar korunur, hesap pasifleşir.', 'Sil').then(function (evet) {
+            if (!evet) return;
+            API.yonetim('hesap', { id: id, action: act }).then(function () {
+              UI.toast('Kaydedildi', 'success'); render();
+            }).catch(function (e) { UI.toast(e.message || 'İşlem başarısız', 'error'); });
+          });
+          return;
+        }
         API.yonetim('hesap', { id: id, action: act }).then(function () {
           UI.toast('Kaydedildi', 'success'); render();
         }).catch(function (e) { UI.toast(e.message || 'İşlem başarısız', 'error'); });
@@ -2044,9 +2054,11 @@
     }
     loadHistory();
     $('m-clear').onclick = function () {
-      if (!confirm('Tüm bildirimler silinsin mi?')) return;
-      API.yonetim('bildirimTemizle').then(function () { UI.toast('Bildirimler temizlendi', 'success'); })
-        .catch(function (e) { UI.toast(e.message || 'Temizlenemedi', 'error'); });
+      UI.onay('Bildirimler', 'Tüm bildirimler silinsin mi?', 'Sil').then(function (evet) {
+        if (!evet) return;
+        API.yonetim('bildirimTemizle').then(function () { UI.toast('Bildirimler temizlendi', 'success'); })
+          .catch(function (e) { UI.toast(e.message || 'Temizlenemedi', 'error'); });
+      });
     };
     $('m-send').onclick = function () {
       var text = $('m-text').value.trim();
