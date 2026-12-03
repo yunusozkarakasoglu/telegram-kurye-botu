@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v297 — 03.12.2026 (Market dışı dağıtım: Android APK + iPhone ana ekranı)
+- **Yeni: `mobile/` Capacitor projesi** (`com.packonexpress.kurye`, ad **Kurye Paket Servis**, `server.url` → canlı `/kurye`, tam ekran).
+- **İmzalı APK** üretimi: `.github/workflows/android-apk.yml` (JDK 21 + Android SDK 35, `assembleRelease`, keystore repo secret'ları) → ilk çalışma **2 dk 15 sn, success** (3,0 MB).
+- **Yeni sayfa `/indir`**: Android **APK indir** + kurulum adımları (bilinmeyen kaynak izni) · iPhone için **Safari → Paylaş → Ana Ekrana Ekle** talimatı · sürüm/sha256 bilgisi.
+- **Yeni dosyalar**: `cf/public/indir/kurye.apk` (3 153 175 bayt), `indir/surum.json`, `cf/public/indir.html`; `_headers`'ta `application/vnd.android.package-archive` + `attachment`.
+- **Yeni araç**: `tools/apk-yayinla.sh` — CI'dan APK indirir, `cf/public/indir/`'e koyar, sha256/boyut/kod yazar.
+- **PWA iyileştirmeleri (v296)**: 192/512 PNG + `apple-touch-icon` (180) + maskable ikonlar · `apple-mobile-web-app-*` meta · safe-area (çentik/home indicator) · service worker `no-cache` + bildirime tıklayınca açık pencereye odaklanma.
+- **Test**: e2e **501/501** (+3: `/indir` içerik, `surum.json`, APK gerçekten indirilebiliyor — boyut + `PK` + content-type) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `0c015871` · `/indir` 200 · `/indir/kurye.apk` 200 (3 153 175 bayt).
+- **Sınır**: APK içinde arka plan bildirimi Web Push ile **çalışmaz** (Capacitor WebView) → FCM ya da TWA sonraki adım. iPhone'da dosya kurulumu **Apple kısıtı**; ana ekrana ekleme tek ücretsiz yol.
+
 ## v295 — 03.12.2026 (🔴 sürüm sigortası hatası: `?v=` artmıyordu)
 - **Hata**: `tools/surum-kontrol.py --muhurle` her çağrıda mevcut `?v=` ile **yeniden mühürlüyordu** → v290–v294'te JS/CSS içeriği değiştiği hâlde HTML hâlâ `?v=289` diyordu. Immutable cache yüzünden kullanıcılar **eski dosyaları** alabilirdi (ör. yeni `kurye.js`, `restoran.js`, `api.js`).
 - **Düzeltme**: `--muhurle` artık mühürlü `sha256` ile karşılaştırır; içerik değişmişse **`?v=N+1`'e otomatik artırır** (tüm HTML'lerde tek seferde) ve ondan sonra mühürler. `_degisenler()` / `_surum_artir()` eklendi.
