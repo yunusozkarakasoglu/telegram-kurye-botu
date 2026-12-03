@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v311 — 03.12.2026 (Gerçek cihaz: giriş + push doğrulandı; TWA URL çubuğu için kanıt)
+- **Giriş**: test kuryesi (`05071112233` / PIN 1234) gerçek cihazda giriş yaptı, havuz ekranı açıldı.
+- **Push**: giriş sonrası **2/2** gönderim; cihazda `push_ok=6`, `last_error=null`; uygulama **kapalıyken** de bildirim geliyor.
+- **TWA**: Chrome varsayılan yapıldı; buna rağmen URL çubuğu var. Logcat kanıtı:
+  `content_relationship_verification/digital_asset_links_handler.cc:198] Statement failure matching fingerprint`.
+  assetlinks imzası ile cihazdaki APK imzası **birebir aynı** (5A:CB:B2:E2…5C:2C:B6) ve Google API doğrulaması geçiyor → hata cihaz tarafı doğrulama durumu.
+  Denenecek: **APK kaldır → yeniden kur** (temiz doğrulama); olmazsa URL çubuğu kabul edilir (işlevsel engel yok).
+- **Emülatör notu**: 3 GB RAM'de bile Chrome açılışı "System UI isn't responding" verdi → emülatör **işlevsel doğrulama** için, hız için gerçek cihaz kullanılmalı.
+- Test: e2e 534/534 · `test_js_yukleme` 3/3 · cron 15/15.
+
 ## v310 — 03.12.2026 (🔴 gerçek cihaz saha testi: hayati JS hatası düzeltildi, push doğrulandı)
 - **🔴 Kritik hata**: `kurye.js` içinde `KY.pushAbone = pushAbone;` satırı **`var KY` tanımından önce** duruyordu → `TypeError: Cannot set properties of undefined` → **tüm script duruyor**, sayfa “Yükleniyor…”da kalıyordu (gerçek Xiaomi'de de emülatörde de). **Düzeltildi** (atama `KY` tanımından sonra).
 - **Regresyon testi**: `tests/test_js_yukleme.py` — `kurye.js`, `kurye-paket.js`, `api.js` node ile tarayıcı taklidi üzerinde yüklenir; erken atama/tanımsız değişken hataları CI'da yakalanır.

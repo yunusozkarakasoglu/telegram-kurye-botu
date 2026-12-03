@@ -26,14 +26,17 @@ Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hes
 ## 3. TWA doğrulaması
 - [x] `assetlinks.json` **Google API ile doğrulandı** (`statements:list` → paket + imza eşleşiyor)
 - [ ] Uygulama açılışta **tam ekran** → ❌ **URL çubuğu göründü** — SEBEP: cihazın varsayılan tarayıcısı **Brave**; TWA doğrulaması Chrome'a bağlı, Brave Custom Tab'a düşüyor
-- [ ] Çözüm: varsayılan tarayıcıyı **Chrome** yap (Ayarlar → Uygulamalar → Varsayılan uygulamalar) veya URL çubuğunu kabul et
+- [x] Varsayılan tarayıcı **Chrome** yapıldı → **URL çubuğu hâlâ görünüyor**
+- Logcat kanıtı: `content_relationship_verification/digital_asset_links_handler.cc:198] Statement failure matching fingerprint`
+- assetlinks ve APK imzası **birebir aynı** (5A:CB:B2:E2…5C:2C:B6), Google API doğrulaması da geçiyor → hata **cihaz tarafındaki doğrulama önbelleği/Chrome sürümü** kaynaklı
+- Denenecek: APK'yı **kaldır → yeniden kur** (temiz doğrulama) · olmazsa URL çubuğu kabul edilir
 - [ ] Geri tuşu davranışı doğru (sayfa içi geri, uygulamadan çıkış)
 - [ ] Çentik / durum çubuğu ile içerik çakışmıyor (safe-area)
 
 ## 4. Akış kontrolü
 | Adım | Sonuç | Not |
 |---|---|---|
-| Giriş (telefon+PIN) | | |
+| Giriş (telefon+PIN) | ✅ | test kuryesi `05071112233` / PIN 1234 |
 | Havuzdan paket kabul | | |
 | KM gir → Teslim et | | |
 | Vardiya seçimi (`/vardiya`) | | |
@@ -46,7 +49,7 @@ Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hes
 |---|---|---|---|
 | 1 | **`kurye.js` erken atama hatası** (`KY.pushAbone` KY tanımından önce) → sayfa “Yükleniyor…”da kalıyordu | 🔴 Kritik | **Düzeltildi**, `tests/test_js_yukleme.py` ile regresyon testi eklendi |
 | 2 | Cihazın varsayılan tarayıcısı **Brave** → TWA tam ekran olmuyor (URL çubuğu) | 🟡 Orta | Chrome'u varsayılan yap VEYA kabul et |
-| 3 | Push: gerçek cihazda **3/3**, kapalıyken de geliyor, p50 **613 ms** | ✅ | — |
+| 3 | Push: gerçek cihazda **3/3** (+ giriş sonrası 2/2), kapalıyken de geliyor, p50 **613–801 ms**, cihazda `push_ok=6` | ✅ | — |
 | 4 | Menüde **bildirim tanı satırı** (`izin/SW/Push/abone`) eklendi | ✅ | Destek için kullanışlı |
 | 5 | Emülatör 2 GB RAM'de Chrome açılışı çok yavaş | 🟡 | 3 GB RAM + Digital Wellbeing kapalı (script güncel) |
 
