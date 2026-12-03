@@ -20,7 +20,8 @@ Telegram yalnız *opsiyonel yedek kanal* olarak kalabilir.
 | **F0** | **Bildirim katmanı**: `bildir()` → push → telegram; `devices` + `/api/cihaz` | ✅ | v287 |
 | **F1** | **Kurye PWA `/kurye`**: giriş, Havuz (kabul), Paketlerim (KM/teslim), Geçmiş+Kazanç, Vardiyalarım, Destek · manifest + service worker | ✅ | v288 |
 | **F2** | Kimlik sertleştirme: refresh 7 gün + rotation/jti iptal + HttpOnly çerez + **erişim 15 dk** + **rotation toleransı 120 sn** + **CSRF Origin kontrolü** + istemci otomatik yenileme ✅ · kalan: initData varsayılan kapalı | ✅ | v290 |
-| **F3** | Capacitor (APK/iOS) + **FCM/APNs** push + arka plan konum | ⏳ | — |
+| **F3-web** | **Web Push (VAPID + aes128gcm)** — PWA'ya gerçek bildirim, sağlayıcı hesabı gerekmez | ✅ | v291 |
+| **F3-native** | Capacitor (APK/iOS) + **FCM/APNs** + arka plan konum (Firebase + Apple hesabı şart) | ⏳ | — |
 | **F4** | Telegram sökümü: **`TELEGRAM_KAPALI=1` bayrağı** (webhook 410, bildirim atlar, initData reddedilir) ✅ · kalan: kodu silmek + `t.me` linklerini değiştirmek | 🟡 | v289 |
 | **F5** | **PWA manifest** (`/admin`, `/restoran`) ✅ · kalan: rötuş/tur | 🟡 | v289 |
 
@@ -35,3 +36,10 @@ Telegram yalnız *opsiyonel yedek kanal* olarak kalabilir.
 1. **F2**: `/api/refresh` + `refresh_tokens(jti)`; web'de `HttpOnly` çerez; kurye PWA'da bearer; CSRF.
 2. **F3**: Capacitor sarmalama → `devices.platform = android|ios`; FCM/APNs gönderimi `pushGonder()` içine.
 3. **F4**: `index.ts` webhook dalı ve `telegram.ts` kaldırılır; davet/QR linkleri kendi alan adımıza döner.
+4. **F3-native**: Firebase projesi + Apple Developer → `pushGonder()` içindeki TODO yeri doldurulur.
+
+## Web Push (v291) — nasıl çalışır
+1. Kurye `/kurye` → menü → **🔔 Bildirimleri aç** → izin + abonelik.
+2. Abonelik `devices` tablosuna (`platform='web'`, token = abonelik JSON'u) yazılır.
+3. Sunucu `bildir()` → `pushGonder()` → VAPID imzalı `aes128gcm` gövde → push servisi.
+4. 404/410 dönen abonelik **otomatik silinir**; push gitmezse **Telegram yedeği** devreye girer.

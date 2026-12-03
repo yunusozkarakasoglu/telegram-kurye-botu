@@ -19,6 +19,7 @@
     return new Date(Number(ts) * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   };
 
+  KY.pushAbone = pushAbone;
   var KY = window.KY = {
     $: $, esc: esc, money: money, saat: saat,
     S: { sekme: 'havuz', secili: {}, durum: null, veri: null, session: null },
@@ -194,6 +195,8 @@
         '<button data-m="gecmis">📜 Geçmiş ve kazanç</button>' +
         '<button data-m="vardiya">📅 Vardiyalarım</button>' +
         '<button data-m="destek">☎ Destek</button>' +
+        (window.Notification && Notification.permission !== 'granted'
+          ? '<button data-m="bildirim">🔔 Bildirimleri aç</button>' : '') +
         '<div class="sep"></div>' +
         '<button data-m="cikis">⏻ Çıkış</button>' +
       '</div>';
@@ -202,6 +205,7 @@
       b.onclick = function () {
         var m = b.getAttribute('data-m');
         if (m === 'cikis') { cikis(); return; }
+        if (m === 'bildirim') { kapat(); pushAbone(); return; }
         if (m === 'gecmis' || m === 'vardiya' || m === 'destek') {
           kapat(); KY.S.sekme = m; ciz(); return;
         }
@@ -235,7 +239,38 @@
   };
 
   /* ---------------- başlat ---------------- */
-  /** Cihazı bildirim için kaydet (Web Push/FCM hazır olduğunda kullanılacak). */
+  function b64uBytes(b) {
+    var p = (b + '='.repeat((4 - (b.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(p), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  /** Web Push aboneliği kur → sunucuya cihaz olarak kaydet. */
+  function pushAbone() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      KY.toast('Bu tarayıcı bildirimi desteklemiyor', true); return Promise.resolve(false);
+    }
+    return Notification.requestPermission().then(function (izin) {
+      if (izin !== 'granted') { KY.toast('Bildirim izni verilmedi', true); return false; }
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return KY.istek('GET', '/api/cihaz').then(function (j) {
+          var anahtar = j && j.vapid;
+          if (!anahtar) { KY.toast('Sunucuda bildirim anahtarı yok', true); return false; }
+          return reg.pushManager.getSubscription().then(function (eski) {
+            if (eski) return eski;
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(anahtar) });
+          });
+        });
+      }).then(function (sub) {
+        if (!sub) return false;
+        return KY.istek('POST', '/api/cihaz', { platform: 'web', token: JSON.stringify(sub.toJSON()) })
+          .then(function () { KY.toast('Bildirimler açıldı ✓'); return true; });
+      });
+    }).catch(function (e) { KY.toast('Bildirim kurulamadı: ' + e.message, true); return false; });
+  }
+
+  /** Cihazı bildirim için kaydet (push yoksa sessiz kimlik kaydı). */
   function cihazKaydet() {
     var t = tok('ky_cihaz');
     if (!t) {

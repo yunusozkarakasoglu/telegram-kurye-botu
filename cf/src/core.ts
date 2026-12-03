@@ -38,7 +38,15 @@ export class Bot {
     }
   }
 
-  async send(chat: number, text: string, markup?: unknown, parseMode?: "HTML") {
+  /** `pushYok=true` → push atlanır (bildir() kendi push'unu yaptıysa). */
+  async send(chat: number, text: string, markup?: unknown, parseMode?: "HTML", pushYok = false) {
+    if (!pushYok) {
+      try {
+        const { pushGonder } = await import("./bildirim");
+        const n = await pushGonder(this, chat, text);
+        if (n > 0) return -1;                 // push gitti → Telegram'a gerek yok
+      } catch { /* push hatası akışı bozmaz */ }
+    }
     const hedef = await this.chatId(chat);
     if (hedef == null) return null;
     const payload: Record<string, unknown> = { chat_id: hedef, text };
@@ -81,6 +89,19 @@ export class Bot {
     let gonderilen = 0;
     for (const r of rows) {
       try {
+        const yuk = JSON.parse(r.payload) as { text?: string; chat_id?: number };
+        try {
+          const { pushGonder } = await import("./bildirim");
+          if (yuk.text) {
+            const hesap = await this.db.first<Account>(
+              "SELECT * FROM accounts WHERE tg_chat_id=? AND deleted=0 LIMIT 1", Number(yuk.chat_id ?? 0));
+            if (hesap && (await pushGonder(this, hesap.id, yuk.text)) > 0) {
+              await this.db.run("DELETE FROM notify_outbox WHERE id=?", r.id);
+              gonderilen++;
+              continue;
+            }
+          }
+        } catch { /* push yoksa telegram yolu */ }
         await this.tg.call("sendMessage", JSON.parse(r.payload));
         await this.db.run("DELETE FROM notify_outbox WHERE id=?", r.id);
         gonderilen++;

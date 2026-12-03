@@ -209,6 +209,19 @@ export async function adminRoutes(
     return json({ counts: { yeni: sayac?.yeni ?? 0, olu: sayac?.olu ?? 0, toplam: sayac?.toplam ?? 0 }, dead: olu, pending: bekleyen });
   }
 
+  // Bildirim testi (yönetici) — hangi kanalın çalıştığını ölçer
+  if (path === "/yonetim/bildirim-test" && method === "POST") {
+    const body = await readBody(request);
+    const metin = String(body.metin || "Test bildirimi — kanal çalışıyor.").slice(0, 300);
+    const hedef = Number(body.account || 0);
+    if (!hedef) return fail("Hesap gerekli.", 422, "account");
+    const hesap = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=? AND deleted=0", hedef);
+    if (!hesap) return fail("Hesap bulunamadı.", 404, "not_found");
+    const { bildir, kanalDurumu } = await import("./bildirim");
+    const sonuc = await bildir(bot, hedef, metin);
+    return json({ ok: true, sonuc, kanallar: kanalDurumu((bot as unknown as { env?: Record<string, unknown> }).env) });
+  }
+
   if (path === "/yonetim/kuyruk/tekrar" && method === "POST") {
     const body = await readBody(request);
     const id = Number(body.id || 0);

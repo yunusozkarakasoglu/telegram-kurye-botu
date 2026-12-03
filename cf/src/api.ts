@@ -604,7 +604,11 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     }
     if (path === "/cihaz" && method === "GET") {
       const list = await cihazlar(bot, user.id);
-      return json({ devices: list.map((d) => ({ platform: d.platform })), count: list.length, kanallar: kanalDurumu(env as unknown as Record<string, unknown>) });
+      return json({
+        devices: list.map((d) => ({ platform: d.platform })), count: list.length,
+        kanallar: kanalDurumu(env as unknown as Record<string, unknown>),
+        vapid: String((env as unknown as Record<string, unknown>).VAPID_PUBLIC || ""),
+      });
     }
 
     if (path === "/sistem" && method === "GET") {

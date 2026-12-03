@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v291 — 03.12.2026 (F3-web: gerçek Web Push — VAPID + aes128gcm, sağlayıcı hesabı gerekmez)
+- **`src/webpush.ts`**: VAPID **ES256 JWT** + **RFC 8291/8188 `aes128gcm`** şifreleme (WebCrypto, ek bağımlılık yok).
+- **`bildirim.ts → pushGonder()`**: `platform='web'` cihazlar için gerçek gönderim; **404/410 → cihaz temizlenir**; `kanalDurumu.webpush`.
+- **`Bot.send()`**: önce push, gitti ise Telegram'a **hiç** gitmez (Telegram yükü düşer) · **`drainOutbox()`** de push'u dener.
+- **`POST /api/yonetim/bildirim-test`** (yönetici): hesaba test bildirimi → kanal ölçümü (push/telegram sayacı).
+- **Kurye PWA**: menüde **🔔 Bildirimleri aç** → izin + `pushManager.subscribe` + abonelik `/api/cihaz`'a kaydı; `GET /api/cihaz` artık **`vapid`** anahtarını verir.
+- **Env**: `VAPID_PUBLIC`, `VAPID_PRIVATE`, `VAPID_SUBJECT` (canlıya secret olarak eklendi; yerel `.dev.vars`).
+- **Test**: e2e **485/485** (+6: abonelik, VAPID/kanal, sayaç, sahte push servisine ulaşma, `aes128gcm`+`vapid t=` başlığı, **şifre çözülüp payload doğrulandı**) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `fe2e430a-baa5-485f-b598-14a342320e91` · asset **v291**.
+- Not: Android Chrome PWA + iOS 16.4+ (ana ekrana eklenmiş) çalışır; **native APK/iOS için F3-native (FCM/APNs)** hâlâ hesap gerektirir.
+
 ## v290 — 03.12.2026 (F2 tamam: 15 dk erişim + rotation toleransı + CSRF)
 - **Erişim token'ı 15 dk** (`loginToken` ttl), **refresh 7 gün**; istemciler 401'de bir kez `/api/refresh` deneyip isteği tekrarlar, yenileme de başarısızsa **oturum kapatılır + giriş ekranı**.
 - **Rotation toleransı (120 sn)**: iptal edilmiş refresh, çoklu sekme yarışında 120 sn içinde kabul edilir; **çıkış** ise **sert iptal** (`revoked=now, expires=0`) — anında geçersiz.

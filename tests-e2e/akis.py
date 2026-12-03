@@ -26,7 +26,9 @@ Test yalnız yerel veritabanında çalışır; canlıya dokunmaz.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
+import os
 import subprocess
 import sys
 import time
@@ -1208,6 +1210,106 @@ def senaryo_vardiya_bildirim(api: Api, o: dict[str, Oturum]) -> None:
     api.cagir("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin.token)
 
 
+# ---------------- F3: Web Push (VAPID + aes128gcm) ----------------
+def _b64u(b: bytes) -> str:
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def _b64u_coz(x: str) -> bytes:
+    return base64.urlsafe_b64decode(x + "=" * (-len(x) % 4))
+
+
+def _h(key: bytes, data: bytes) -> bytes:
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.hmac import HMAC
+    m = HMAC(key, hashes.SHA256())
+    m.update(data)
+    return m.finalize()
+
+
+def _push_coz(govde: bytes, ua_priv, auth: bytes) -> dict:
+    """RFC 8188/8291 gövdesini çöz — test doğrulaması."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    salt = govde[:16]
+    idlen = govde[20]
+    as_pub = govde[21:21 + idlen]
+    sifreli = govde[21 + idlen:]
+    ua_pub = ua_priv.public_key().public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    ortak = ua_priv.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), as_pub))
+    prk_key = _h(auth, ortak)
+    ikm = _h(prk_key, b"WebPush: info\x00" + ua_pub + as_pub + b"\x01")
+    prk = _h(salt, ikm[:32])
+    cek = _h(prk, b"Content-Encoding: aes128gcm\x00" + b"\x01")[:16]
+    nonce = _h(prk, b"Content-Encoding: nonce\x00" + b"\x01")[:12]
+    duz = AESGCM(cek).decrypt(nonce, sifreli, None)
+    if duz.endswith(b"\x02"):
+        duz = duz[:-1]
+    return json.loads(duz.decode())
+
+
+def senaryo_webpush(api: "Api", o: dict[str, "Oturum"]) -> None:
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    alinan: list[dict] = []
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            n = int(self.headers.get("Content-Length") or 0)
+            alinan.append({"yol": self.path, "b": dict(self.headers), "govde": self.rfile.read(n)})
+            self.send_response(201)
+            self.end_headers()
+
+        def log_message(self, *a):  # noqa: D102
+            return
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+
+    ua = ec.generate_private_key(ec.SECP256R1())
+    p256 = ua.public_key().public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    auth = os.urandom(16)
+    abonelik = {"endpoint": f"http://127.0.0.1:{port}/push/test", "keys": {"p256dh": _b64u(p256), "auth": _b64u(auth)}}
+
+    kg = o["k1"]
+    r = api.cagir("POST", "/api/cihaz", {"platform": "web", "token": json.dumps(abonelik)}, token=kg.token)
+    T.ok("push: abonelik kaydedildi", r.get("ok") is True)
+    ch = api.cagir("GET", "/api/cihaz", token=kg.token)
+    T.ok("push: VAPID + webpush kanalı hazır",
+         bool(ch.get("vapid")) and bool((ch.get("kanallar") or {}).get("webpush")))
+
+    ad = api.cagir("POST", "/api/yonetim/bildirim-test",
+                   {"account": kg.kimlik, "metin": "Test push mesajı"}, token=o["admin"].token)
+    T.ok("push: gönderim sayacı ≥1", int(((ad.get("sonuc") or {}).get("push")) or 0) >= 1, str(ad.get("sonuc")))
+    for _ in range(40):
+        if alinan:
+            break
+        time.sleep(0.1)
+    T.esit("push: sahte servise ulaştı", 1, len(alinan))
+    if alinan:
+        bas = alinan[0]["b"]
+        T.ok("push: aes128gcm + VAPID",
+             (bas.get("Content-Encoding") or "") == "aes128gcm"
+             and (bas.get("Authorization") or "").startswith("vapid t="), str(bas)[:140])
+        try:
+            coz = _push_coz(alinan[0]["govde"], ua, auth)
+            T.ok("push: payload çözüldü", coz.get("body") == "Test push mesajı", str(coz)[:140])
+        except Exception as e:  # noqa: BLE001
+            T.ok("push: payload çözüldü", False, f"{type(e).__name__}: {e}")
+    else:
+        T.ok("push: aes128gcm + VAPID", False, "istek gelmedi")
+        T.ok("push: payload çözüldü", False, "istek gelmedi")
+    srv.shutdown()
+
+
 def _tr_gun_hafta(ek_gun: int = 0):
     """TR gün/hafta hesabı: (week_start_iso, gun_idx) · gun_idx Pzt=0."""
     gun = (int(time.time()) + 3 * 3600) // 86400 + ek_gun
@@ -1966,6 +2068,7 @@ def main() -> int:
     senaryo_kurye_iptal_bildirim(api, oturumlar, baglam)
     senaryo_aktarim_akisi(api, oturumlar, baglam)
     senaryo_vardiya(api, oturumlar)
+    senaryo_webpush(api, oturumlar)
     senaryo_vardiya_uctan_uca(api, oturumlar)
     senaryo_vardiya_bildirim(api, oturumlar)
     senaryo_vardiya_bekleme(api, oturumlar)

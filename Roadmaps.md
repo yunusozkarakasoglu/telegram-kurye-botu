@@ -101,4 +101,5 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **F1 (v288)**: **Kurye PWA `/kurye`** canlı (havuz, kabul, KM/teslim, geçmiş/kazanç, vardiya, destek; manifest + SW).
 - **F2 (v289)**: `refresh_tokens` + `/api/refresh` **rotation/jti iptal** + **HttpOnly çerez** + istemci 401-retry (access TTL/CSRF kaldı).
 - **F4 bayrak (v289)**: `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir. **F5**: `/admin` + `/restoran` PWA manifest.
-- Sıradaki: **F3** Capacitor + FCM/APNs (Firebase + Apple hesabı) → F4 kod sökümü → F5 rötuş → çoklu kullanıcı yük testi.
+- **F3-web (v291)**: gerçek **Web Push** (VAPID ES256 + aes128gcm) — PWA bildirimleri Telegram'sız çalışıyor; `Bot.send` ve `drainOutbox` önce push dener.
+- Sıradaki: **F3-native** (Capacitor + FCM/APNs, hesap gerekir) → F4 kod sökümü → F5 rötuş → çoklu kullanıcı yük testi.

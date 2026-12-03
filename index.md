@@ -4,7 +4,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`5f4f45f7`** · asset **v290** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
+| Canlı | **`fe2e430a`** · asset **v291** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
@@ -140,6 +140,7 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 | F0 | `src/bildirim.ts` (`bildir` → push/telegram) · `devices` · `/api/cihaz` | v287 |
 | F1 | **Kurye PWA `/kurye`** (havuz/kabul, KM-teslim, geçmiş+kazanç, vardiya, destek) · manifest + SW | v288 |
 | F2 | **`refresh_tokens`** + `/api/refresh` (rotation + jti iptal) + HttpOnly çerez + **erişim 15 dk** + **grace 120 sn** + **CSRF Origin** + istemci otomatik yenileme | v289–290 |
+| F3-web | **Web Push**: `src/webpush.ts` (VAPID ES256 + aes128gcm) · `Bot.send`/`drainOutbox` push-önce · `/api/yonetim/bildirim-test` · PWA **🔔 Bildirimleri aç** | v291 |
 | F4 | **`TELEGRAM_KAPALI=1`** bayrağı (webhook 410 · bildirim atlar · initData reddedilir) | v289 |
 | F5 | `panel.webmanifest` + `restoran.webmanifest` (“Ana ekrana ekle”) | v289 |
 
@@ -150,4 +151,6 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 - İstemci 401-retry **tek deneme** olmalı (sonsuz döngü koruması).
 - `TELEGRAM_KAPALI=1` iken `bildir()` Telegram'a düşmez → push sağlayıcı yoksa bildirim gitmez (**F3 şart**).
 
-**Sıradaki (compact sonrası):** F2 kalanı (access 15 dk, CSRF, initData varsayılan kapalı) → **F3 Capacitor + FCM/APNs** → F4 kod sökümü → F5 rötuş → sonra çoklu kullanıcı yük testi.
+**Web Push tuzakları:** `VAPID_*` secret'ları her ortama ayrı; `pushManager.subscribe` için `applicationServerKey` base64url→Uint8Array; RFC 8291'de `HKDF(auth_secret, ecdh)` sonra `"WebPush: info\0"||ua||as`; testte sahte push servisi + python ile şifre çözme doğrulaması.
+
+**Sıradaki:** F2 kalanı (access 15 dk, CSRF, initData varsayılan kapalı) → **F3 Capacitor + FCM/APNs** → F4 kod sökümü → F5 rötuş → sonra çoklu kullanıcı yük testi.

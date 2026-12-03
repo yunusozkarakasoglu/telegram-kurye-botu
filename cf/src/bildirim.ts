@@ -5,6 +5,7 @@
    Push sağlayıcı (FCM/APNs/WebPush) yapılandırılmadıysa sessizce Telegram'a düşer.
    ========================================================================== */
 import type { Bot } from "./core";
+import { aboneCoz, webPushGonder } from "./webpush";
 
 export type Platform = "android" | "ios" | "web";
 export type BildirimSonuc = { push: number; telegram: boolean };
@@ -53,14 +54,24 @@ export async function cihazlar(bot: Bot, account: number) {
  *   - env.FCM_SERVICE_ACCOUNT → OAuth2 access token → POST /v1/projects/{id}/messages:send
  *   - env.APNS_KEY_ID/TEAM_ID/PRIVATE_KEY → HTTP/2 jwt → api.push.apple.com
  */
-async function pushGonder(bot: Bot, account: number, metin: string): Promise<number> {
+export async function pushGonder(bot: Bot, account: number, metin: string, baslik = "Kurye Paket Servis"): Promise<number> {
+  const env = (bot as unknown as { env?: Record<string, unknown> }).env || {};
+  if (!env.VAPID_PRIVATE && !env.FCM_SERVICE_ACCOUNT && !env.APNS_KEY_ID) return 0;  // sağlayıcı yok
   const list = await cihazlar(bot, account);
   if (!list.length) return 0;
-  const env = (bot as unknown as { env?: Record<string, unknown> }).env || {};
-  const hazir = !!(env.FCM_SERVICE_ACCOUNT || env.APNS_KEY_ID);
-  if (!hazir) return 0;                      // sağlayıcı yok → Telegram'a düşecek
-  // TODO(F3): FCM/APNs istemcisi — şimdilik sayaç döner (gönderim yapılmaz)
-  return 0;
+  let gonderilen = 0;
+  for (const d of list) {
+    if (d.platform === "web") {
+      const abone = aboneCoz(d.token);
+      if (!abone) continue;
+      const r = await webPushGonder(env, abone, baslik, metin);
+      if (r.ok) { gonderilen++; continue; }
+      if (r.neden === "abone_olu") await cihazSil(bot, account, d.token);   // 404/410 → temizle
+      continue;
+    }
+    // TODO(F3-native): FCM (android) / APNs (ios) istemcisi buraya
+  }
+  return gonderilen;
 }
 
 /**
@@ -88,6 +99,7 @@ export function kanalDurumu(env: Record<string, unknown> | undefined) {
   const e = env || {};
   return {
     push: !!(e.FCM_SERVICE_ACCOUNT || e.APNS_KEY_ID),
+    webpush: !!(e.VAPID_PRIVATE && e.VAPID_PUBLIC),
     telegram: !!e.BOT_TOKEN,
     sms: !!e.SMS_API_KEY,
   };
