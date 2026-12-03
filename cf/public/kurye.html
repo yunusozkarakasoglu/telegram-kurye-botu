@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Kurye — Kurye Paket Servis</title>
+<link rel="manifest" href="kurye.webmanifest?v=288">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🛵</text></svg>">
+<link rel="stylesheet" href="vardiya.css?v=288">
+<link rel="stylesheet" href="kurye.css?v=288">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i><span>Kurye</span></div>
+  <span class="sp"></span>
+  <button class="pill" id="ky-durum" title="Durum değiştir">—</button>
+  <button class="pill" id="ky-menu" aria-label="Menü">☰</button>
+</header>
+
+<main class="wrap">
+  <div class="seg" id="ky-sekme"></div>
+  <div id="ky-govde"><div class="empty">Yükleniyor…</div></div>
+  <p class="note" id="ky-not"></p>
+</main>
+
+<div class="bar" id="ky-bar" hidden>
+  <b id="ky-sayi">0 seçili</b>
+  <span class="sp"></span>
+  <button id="ky-temizle">Temizle</button>
+  <button class="pri" id="ky-islem">Kabul et</button>
+</div>
+
+<div class="ov" id="ky-ov" hidden><div class="sh" id="ky-sh"></div></div>
+
+<!-- GİRİŞ -->
+<div class="login" id="ky-login" hidden>
+  <form id="ky-login-form" novalidate>
+    <h2>Kurye Girişi</h2>
+    <p style="color:var(--t2);font-size:12px;margin:0 0 12px">Telefon ve 4 haneli PIN</p>
+    <div class="fld"><label for="ky-tel">Telefon</label><input id="ky-tel" inputmode="tel" autocomplete="username" placeholder="05xx xxx xx xx"></div>
+    <div class="fld"><label for="ky-pin">PIN</label><input id="ky-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••"></div>
+    <div class="err" id="ky-err"></div>
+    <button class="pri" type="submit" id="ky-gir">Giriş Yap</button>
+    <p class="note">Hesabınız yoksa yöneticinizden talep edin.</p>
+  </form>
+</div>
+
+<script src="kurye.js?v=288"></script>
+<script src="kurye-paket.js?v=288"></script>
+</body>
+</html>

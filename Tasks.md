@@ -254,7 +254,7 @@
 
 ## Telegram'dan bağımsızlaştırma (F0–F5)
 - [x] **F0 Bildirim katmanı** (v287): `src/bildirim.ts` (`bildir` → push/telegram), `devices` tablosu + `/api/cihaz` uçları; vardiya bildirimleri bu kapıdan.
-- [ ] **F1 Kurye PWA `/kurye`** (havuz/kabul/km-teslim/geçmiş/vardiya · Web Push)
+- [x] **F1 Kurye PWA `/kurye`** (v288): havuz/kabul, KM/teslim, geçmiş+kazanç, vardiyalarım, destek, manifest+SW, cihaz kaydı.
 - [ ] **F2 Kimlik sertleştirme** (access 15 dk + refresh 7 gün, HttpOnly çerez, jti iptal, initData kapatma)
 - [ ] **F3 Capacitor (APK/iOS) + FCM/APNs**
 - [ ] **F4 Telegram sökümü** (`/webhook`, `telegram.ts`, `t.me` linkleri)

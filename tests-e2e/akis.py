@@ -1845,6 +1845,20 @@ def senaryo_on_yuz(api: Api) -> None:
          "vd-login" in vd and "vardiya.js" in vd and "Vardiya" in vd and "vardiya.css" in vd, f"{len(vd)} bayt")
     with urllib.request.urlopen(f"{api.base}/vardiya.js", timeout=30) as y:
         vdjs = y.read().decode()
+    with urllib.request.urlopen(f"{api.base}/kurye", timeout=30) as y:
+        kyp = y.read().decode()
+    T.ok("kurye PWA servis ediliyor",
+         "ky-login" in kyp and "kurye.js" in kyp and "kurye.webmanifest" in kyp, f"{len(kyp)} bayt")
+    for ad, anahtar in (("kurye.js", ["/api/giris", "pin/dogrula", "/api/durum", "/api/cihaz"]),
+                        ("kurye-paket.js", ["/api/kabul", "/km", "/teslim", "/api/vardiya/benim"]),
+                        ("kurye-sw.js", ["service worker", "showNotification"])):
+        with urllib.request.urlopen(f"{api.base}/{ad}", timeout=30) as y:
+            ic = y.read().decode()
+        T.ok(f"kurye PWA: {ad}", all(k.lower() in ic.lower() for k in anahtar), f"{len(ic)} bayt")
+    with urllib.request.urlopen(f"{api.base}/kurye.webmanifest", timeout=20) as y:
+        man = json.loads(y.read().decode())
+    T.ok("kurye PWA: manifest standalone", man.get("display") == "standalone" and man.get("start_url") == "/kurye")
+
     with urllib.request.urlopen(f"{api.base}/restoran", timeout=30) as y:
         rs = y.read().decode()
     T.ok("restoran paneli servis ediliyor",

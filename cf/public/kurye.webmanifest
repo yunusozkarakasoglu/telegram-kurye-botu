@@ -1,0 +1,13 @@
+{
+  "name": "Kurye Paket Servis",
+  "short_name": "Kurye",
+  "start_url": "/kurye",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f1113",
+  "theme_color": "#0f1113",
+  "lang": "tr",
+  "icons": [
+    { "src": "kurye-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

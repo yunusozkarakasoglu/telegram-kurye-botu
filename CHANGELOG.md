@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v288 — 03.12.2026 (F1 · Kurye PWA `/kurye` — Telegram'sız kurye arayüzü)
+- **Yeni kurye PWA**: `/kurye` → `kurye.html|css|js|kurye-paket.js`, `kurye.webmanifest`, `kurye-sw.js`, `kurye-icon.svg`.
+- **Giriş**: telefon + PIN (`/api/giris` → `/api/pin/dogrula`), oturum `localStorage` (`ky_login`, `ky_pin`); çıkışta temizlenir.
+- **Ekranlar**: **Havuz** (kartlar: talep no, restoran, bölge, ödeme, mesafe, not; çoklu seçim → **Kabul et**) · **Paketlerim** (📏 **KM gir** → alım işaretlenir → ✅ **Teslim ettim**) · **Geçmiş + bugünkü kazanç** · **Vardiyalarım** (bu hafta + bekleme listesi + `/vardiya` bağlantısı) · **Destek** (yönetici kartları + Ara).
+- **Menü**: Online / Meşgul / Offline (yumuşak blok 409 mesajı aynen gösterilir), çıkış.
+- **PWA**: manifest `standalone`, service worker (kabuk önbelleği + `push`/`notificationclick` altyapısı), “Ana ekrana ekle” desteği. Giriş sonrası cihaz `/api/cihaz` ile kaydedilir (Web Push hazırlığı).
+- **Test**: e2e **473/473** (+5: sayfa, `kurye.js` uçları, `kurye-paket.js` akışları, SW, manifest) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `c19297a1-6c08-444e-9886-330db0043f10` · asset **v288 (24 asset)** · `/kurye` + tüm PWA dosyaları 200.
+- Plan: `docs/Telegram-Bagimsizlik-Plani.md` (F0–F5).
+
 ## v287 — 03.12.2026 (F0 · Bildirim katmanı: Telegram'dan bağımsızlaştırma)
 - **Yeni `src/bildirim.ts`**: tek kapı `bildir(bot, hesap, metin)` → **push (kayıtlı cihaz) → Telegram (yedek)**. Push sağlayıcı (FCM/APNs) yapılandırılana kadar sessizce Telegram'a düşer (fail-soft, cron durmaz).
 - **`devices` tablosu** (`account, platform, token, active`) + uçlar: `POST /api/cihaz` (token kaydet), `DELETE /api/cihaz`, `GET /api/cihaz` (cihazlar + `kanalDurumu`).

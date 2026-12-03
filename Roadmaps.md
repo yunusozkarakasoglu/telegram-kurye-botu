@@ -95,3 +95,8 @@ Restoranlar artık kasalarındaki bilgisayardan **`/restoran`** paneliyle kurye 
 ### 03.12.2026 — sıradaki: çoklu kullanıcı yük testi
 **Faz 2 tamamlandı** (gelmedi, rapor, bildirimler, bekleme listesi — canlı v271).
 Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `docs/Coklu-Kullanici-Testi.md` (S1–S7 senaryoları, kabul kriterleri, staging hazırlığı).
+
+### 03.12.2026 — Telegram bağımlılığından kurtulma başladı
+- **F0 (v287)**: bildirim katmanı (`bildir` → push/telegram) + `devices` + `/api/cihaz`.
+- **F1 (v288)**: **Kurye PWA `/kurye`** canlı (havuz, kabul, KM/teslim, geçmiş/kazanç, vardiya, destek; manifest + SW).
+- Sıradaki: **F2** kimlik sertleştirme (access 15 dk + refresh 7 gün, HttpOnly çerez, initData kapatma) → **F3** Capacitor + FCM/APNs → **F4** Telegram sökümü.

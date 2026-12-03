@@ -1,0 +1,257 @@
+/* ==========================================================================
+   kurye.js — Kurye PWA çekirdeği (Telegram'sız)
+   Giriş: telefon + PIN → loginToken + pinToken · sekmeler: Havuz | Paketlerim
+   ========================================================================== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+  var money = function (tl) {
+    var n = Number(tl || 0);
+    return n.toLocaleString('tr-TR') + ' TL';
+  };
+  var saat = function (ts) {
+    if (!ts) return '—';
+    return new Date(Number(ts) * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  var KY = window.KY = {
+    $: $, esc: esc, money: money, saat: saat,
+    S: { sekme: 'havuz', secili: {}, durum: null, veri: null, session: null },
+  };
+  KY.gorunumler = {};
+
+  /* ---------------- oturum ---------------- */
+  function tok(ad) { try { return localStorage.getItem(ad) || ''; } catch (e) { return ''; } }
+  function sakla(ad, v) { try { localStorage.setItem(ad, v); } catch (e) {} }
+
+  KY.istek = function (method, path, body) {
+    var h = { 'Content-Type': 'application/json' };
+    var l = tok('ky_login'), p = tok('ky_pin');
+    if (l) h['X-Login-Token'] = l;
+    if (p) h['X-Pin-Token'] = p;
+    return fetch(path, {
+      method: method, headers: h, credentials: 'same-origin',
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) {
+          var e = new Error(j.error || ('Hata ' + r.status));
+          e.status = r.status; e.code = j.code;
+          throw e;
+        }
+        return j;
+      });
+    });
+  };
+
+  KY.toast = function (msg, tur) {
+    var el = $('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      document.body.appendChild(el);
+    }
+    el.className = 'ky-toast on' + (tur === 'hata' ? ' hata' : '');
+    el.textContent = msg;
+    clearTimeout(KY._toastZ);
+    KY._toastZ = setTimeout(function () { el.className = 'ky-toast'; }, 2600);
+  };
+
+  function girisYap(tel, pin) {
+    return KY.istek('POST', '/api/giris', { phone: tel, pin: pin }).then(function (r) {
+      if (r.role !== 'kurye') throw new Error('Bu sayfa yalnız kurye hesabıyla açılır.');
+      sakla('ky_login', r.token);
+      var adim = Promise.resolve();
+      if (r.pin_must_change) {
+        adim = KY.istek('POST', '/api/pin/degistir', { old_pin: pin, new_pin: pin }).catch(function () {});
+      }
+      return adim.then(function () {
+        return KY.istek('POST', '/api/pin/dogrula', { pin: pin }).then(function (p) {
+          sakla('ky_pin', p.token);
+          sakla('ky_ad', r.name || '');
+          return r;
+        });
+      });
+    });
+  }
+
+  function loginEkrani() {
+    $('ky-login').hidden = false;
+    $('ky-login-form').onsubmit = function (ev) {
+      ev.preventDefault();
+      var tel = ($('ky-tel').value || '').trim();
+      var pin = ($('ky-pin').value || '').trim();
+      var err = $('ky-err');
+      err.textContent = '';
+      if (tel.replace(/\D/g, '').length < 3) { err.textContent = 'Telefon numarasını tam girin'; return; }
+      if (!/^\d{4}$/.test(pin)) { err.textContent = 'PIN 4 haneli olmalı'; return; }
+      $('ky-gir').disabled = true;
+      girisYap(tel, pin).then(function () {
+        $('ky-gir').disabled = false;
+        $('ky-login').hidden = true;
+        basla();
+      }).catch(function (e) {
+        $('ky-gir').disabled = false;
+        err.textContent = e.message || 'Giriş yapılamadı';
+      });
+    };
+  }
+
+  function cikis() {
+    ['ky_login', 'ky_pin', 'ky_ad'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    try { localStorage.removeItem('loginToken'); localStorage.removeItem('loginTokenUser'); } catch (e) {}
+    location.reload();
+  }
+
+  /* ---------------- kabuk ---------------- */
+  var SEKME = [['havuz', 'Havuz'], ['paketlerim', 'Paketlerim']];
+
+  function durumCip() {
+    var d = (KY.S.durum || {});
+    var u = (KY.S.session || {}).user || {};
+    var el = $('ky-durum');
+    if (u.busy) { el.className = 'pill a'; el.textContent = '● Meşgul' + (u.busy_reason ? ' · ' + u.busy_reason : ''); return; }
+    if (u.online) { el.className = 'pill g'; el.textContent = '● Online'; return; }
+    el.className = 'pill r'; el.textContent = '● Offline';
+  }
+
+  function sekmeleriCiz() {
+    $('ky-sekme').innerHTML = SEKME.map(function (t) {
+      return '<button data-tab="' + t[0] + '" class="' + (KY.S.sekme === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
+    }).join('') + '<button data-menu="1">⋯ Menü</button>';
+    Array.prototype.forEach.call($('ky-sekme').querySelectorAll('[data-tab]'), function (b) {
+      b.onclick = function () { KY.S.sekme = b.getAttribute('data-tab'); KY.S.secili = {}; ciz(); };
+    });
+    $('ky-sekme').querySelector('[data-menu]').onclick = menuAc;
+  }
+
+  function cizBar() {
+    var n = Object.keys(KY.S.secili).filter(function (k) { return KY.S.secili[k]; }).length;
+    $('ky-bar').hidden = !n || KY.S.sekme !== 'havuz';
+    $('ky-sayi').textContent = n + ' paket seçildi';
+    $('ky-temizle').onclick = function () { KY.S.secili = {}; ciz(); };
+    $('ky-islem').onclick = function () { KY.gorunumler.kabul(); };
+  }
+
+  function ciz() {
+    durumCip();
+    sekmeleriCiz();
+    var fn = KY.gorunumler[KY.S.sekme];
+    if (fn) fn(); else $('ky-govde').innerHTML = '<div class="empty">Sayfa yok</div>';
+    cizBar();
+  }
+  KY.ciz = ciz;
+
+  /* ---------------- veri ---------------- */
+  KY.yukle = function () {
+    return Promise.all([
+      KY.istek('GET', '/api/durum?mine=1'),
+      KY.istek('GET', '/api/oturum').catch(function () { return null; }),
+    ]).then(function (r) {
+      KY.S.veri = r[0] || {};
+      KY.S.durum = r[0] || {};
+      if (r[1]) KY.S.session = r[1];
+      ciz();
+    }).catch(function (e) {
+      if (e.status === 401 || e.status === 403) { cikis(); return; }
+      $('ky-govde').innerHTML = '<div class="empty">Yüklenemedi: ' + esc(e.message) + '</div>';
+    });
+  };
+
+  /* ---------------- menü ---------------- */
+  function menuAc() {
+    var u = (KY.S.session || {}).user || {};
+    var h = '<h2>Menü</h2>' +
+      '<div class="ky-menu">' +
+        '<button data-m="online" class="' + (!u.busy && u.online ? 'on' : '') + '">● Online</button>' +
+        '<button data-m="busy" class="' + (u.busy ? 'on' : '') + '">● Meşgul</button>' +
+        '<button data-m="offline" class="' + (!u.online ? 'on' : '') + '">● Offline</button>' +
+        '<div class="sep"></div>' +
+        '<button data-m="gecmis">📜 Geçmiş ve kazanç</button>' +
+        '<button data-m="vardiya">📅 Vardiyalarım</button>' +
+        '<button data-m="destek">☎ Destek</button>' +
+        '<div class="sep"></div>' +
+        '<button data-m="cikis">⏻ Çıkış</button>' +
+      '</div>';
+    acSheet(h);
+    Array.prototype.forEach.call($('ky-sh').querySelectorAll('[data-m]'), function (b) {
+      b.onclick = function () {
+        var m = b.getAttribute('data-m');
+        if (m === 'cikis') { cikis(); return; }
+        if (m === 'gecmis' || m === 'vardiya' || m === 'destek') {
+          kapat(); KY.S.sekme = m; ciz(); return;
+        }
+        KY.istek('POST', '/api/durum', { status: m }).then(function () {
+          kapat(); KY.toast(m === 'online' ? 'Çevrimiçi oldunuz' : m === 'busy' ? 'Meşgul' : 'Çevrimdışı');
+          KY.yukle();
+        }).catch(function (e) {
+          kapat();
+          KY.toast(e.message || 'Durum değişmedi', 'hata');
+        });
+      };
+    });
+  }
+
+  /* ---------------- sheet ---------------- */
+  function acSheet(html) { $('ky-sh').innerHTML = html; $('ky-ov').hidden = false; }
+  function kapat() { $('ky-ov').hidden = true; $('ky-sh').innerHTML = ''; }
+  KY.sheet = acSheet;
+  KY.kapat = kapat;
+
+  KY.onay = function (baslik, metin, etiket) {
+    return new Promise(function (resolve) {
+      acSheet('<h2>' + esc(baslik) + '</h2><p style="white-space:pre-wrap">' + esc(metin) + '</p>' +
+        '<div class="acts"><button class="pri" id="ky-on-yes">' + esc(etiket || 'Onayla') + '</button>' +
+        '<button id="ky-on-no">Vazgeç</button></div>');
+      var bitti = false;
+      function bitir(v) { if (bitti) return; bitti = true; kapat(); resolve(v); }
+      $('ky-on-yes').onclick = function () { bitir(true); };
+      $('ky-on-no').onclick = function () { bitir(false); };
+    });
+  };
+
+  /* ---------------- başlat ---------------- */
+  /** Cihazı bildirim için kaydet (Web Push/FCM hazır olduğunda kullanılacak). */
+  function cihazKaydet() {
+    var t = tok('ky_cihaz');
+    if (!t) {
+      t = 'web-' + (window.crypto && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+      sakla('ky_cihaz', t);
+    }
+    return KY.istek('POST', '/api/cihaz', { platform: 'web', token: t }).catch(function () {});
+  }
+
+  function basla() {
+    cihazKaydet();
+    KY.yukle();
+    setInterval(function () { if (!document.hidden && !KY.S.seciliSeçim) KY.yukle(); }, 15000);
+  }
+
+  // PWA: service worker (offline kabuk + push altyapısı)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/kurye-sw.js').catch(function () {});
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('ky-ov').onclick = function (e) { if (e.target.id === 'ky-ov') kapat(); };
+    $('ky-menu').onclick = menuAc;
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapat(); });
+    if (tok('ky_login') && tok('ky_pin')) {
+      KY.istek('GET', '/api/oturum').then(function (s) {
+        if (!s || s.role !== 'kurye') { cikis(); return; }
+        KY.S.session = s;
+        $('ky-login').hidden = true;
+        basla();
+      }).catch(function () { cikis(); });
+    } else {
+      loginEkrani();
+    }
+  });
+})();

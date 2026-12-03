@@ -27,9 +27,10 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent.parent
 PUBLIC = KOK / "cf" / "public"
 MANIFEST = KOK / "cf" / "surum.json"
-HTML_DOSYALARI = ("index.html", "admin.html", "vardiya.html", "restoran.html")
+HTML_DOSYALARI = ("index.html", "admin.html", "vardiya.html", "restoran.html", "kurye.html")
 
-SURUMLU = ("app.js", "admin.js", "adm-login.js", "api.js", "ui.js", "theme.js", "kurallar.js", "styles.css", "adm.css", "admin-vardiya.js", "vardiya.css", "vardiya.js", "restoran.css", "restoran.js", "restoran-gorunum.js", "restoran-cagir.js", "restoran-paket.js", "restoran-rapor.js", "restoran-menu.js")
+SURUMLU = ("app.js", "admin.js", "adm-login.js", "api.js", "ui.js", "theme.js", "kurallar.js", "styles.css", "adm.css", "admin-vardiya.js", "vardiya.css", "vardiya.js", "restoran.css", "restoran.js", "restoran-gorunum.js", "restoran-cagir.js",
+            "kurye.css", "kurye.js", "kurye-paket.js", "restoran-paket.js", "restoran-rapor.js", "restoran-menu.js")
 VENDOR = ("vendor/qrcode.min.js", "vendor/telegram-web-app.js")
 
 # Tüm asset referansları: src="app.js?v=203" · href="styles.css?v=203" · src="x.js" (sürümsüz!)
