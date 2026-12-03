@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v307 — 03.12.2026 (F4 hazırlık: Telegram opsiyonel kanal)
+- **Kurulum mesajı Telegram'sız**: yeni hesap mesajı artık **APK (`/indir`)** + **iPhone “Ana Ekrana Ekle”** odaklı; Telegram satırı yalnız kanal açıkken eklenir. `install` alanı `{android: …/indir, iphone: …/kurye, telegram_kapali}`.
+- **`login_url` / `chat_url`** panel host'a çevrildi (`t.me` yalnız Telegram açıkken yedek).
+- **`TELEGRAM_KAPALI=1` uçtan uca doğrulandı** (`--var` ile yerel): `/webhook` **410**, `initData` reddedilir, bildirim yalnız push, giriş/paket/vardiya çalışmaya devam eder.
+- **Yeni doküman** `docs/Telegram-Sokum.md`: bayrak kullanımı, söküm sırası (8 adım), geri dönüş, kalan işler.
+- **Test**: e2e **529/529** (+2 onboarding: panel/APK yönlendirmesi, `install` alanı; 3 mesaj testi yeni metne uyarlandı) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: v307 · asset **v300**.
+
 ## v306 — 03.12.2026 (🔴 Güvenlik temizliği: geçici giriş ucu kapalı, `pin_plain` kaldırıldı)
 - **🔴 `GET /api/giris/kullanicilar` KALDIRILDI** — kimlik doğrulaması olmadan **tüm hesapların PIN'ini 1234 yapıyordu** (canlıda açıktı). Artık istek **401**.
 - **`pin_plain` (düz metin PIN) tamamen kaldırıldı**:

@@ -626,7 +626,7 @@ def senaryo_admin_kullanici_ekleme(api: Api, o: dict[str, Oturum]) -> None:
                   token=admin.token)
     T.ok("admin kurye oluşturdu", bool(k.get("ok")) and k.get("id", 0) > 0, f"id={k.get('id')}")
     T.esit("varsayılan PIN", "1234", k.get("pin"))
-    T.ok("giriş linki üretildi", str(k.get("login_url", "")).startswith("https://t.me/"), k.get("login_url"))
+    T.ok("giriş linki üretildi", str(k.get("login_url", "")).startswith("https://panel.packonexpress.com/"), k.get("login_url"))
 
     r = api.cagir("POST", "/api/yonetim/kullanici",
                   {"role": "restoran", "name": "Yeni Restoran", "contact_name": "Yetkili Kişi",
@@ -1789,18 +1789,17 @@ def senaryo_destek(api: Api, o: dict[str, Oturum]) -> None:
     if yeni_r.get("ok"):
         mr = yeni_r.get("mesaj") or ""
         T.ok("restoran mesajı: kurulum adımları",
-             all(x in mr for x in ("Telegram", "Botu açın", "Telefon:", "PIN:")), mr[:80])
-        T.ok("restoran mesajı: mağaza linkleri",
-             "play.google.com/store/apps/details?id=org.telegram.messenger&hl=tr" in mr
-             and "apps.apple.com/tr/app/telegram-messenger/id686449807?l=tr" in mr)
+             all(x in mr for x in ("Uygulamayı kurun", "Android (APK)", "Ana Ekrana Ekle", "Telefon:", "PIN:")), mr[:90])
+        T.ok("restoran mesajı: APK + panel bağlantısı",
+             "panel.packonexpress.com/indir" in mr and "panel.packonexpress.com/kurye" in mr)
         T.ok("restoran mesajı: menü özeti",
              all(x in mr for x in ("Sipariş Ekle", "Paketlerim", "Rapor", "Destek")), mr[-120:])
         T.ok("restoran mesajı: yetenek açıklamaları",
              all(x in mr for x in ("Sipariş Ekle", "Canlı saha", "QR veya PIN",
                                    "Hakediş", "Fiyatlandırma", "Kurallar", "Bölgeler")), mr[-260:])
-        T.ok("restoran mesajı: giriş bağlantısı", (yeni_r.get("login_url") or "").endswith("startapp=login"))
-        T.ok("mesajda yedek sohbet bağlantısı var",
-             (yeni_r.get("chat_url") or "").startswith("https://t.me/")
+        T.ok("restoran mesajı: giriş bağlantısı", (yeni_r.get("login_url") or "").endswith("/kurye"))
+        T.ok("mesajda sohbet bağlantısı (Telegram opsiyonel)",
+             (yeni_r.get("chat_url") or "").startswith(("https://t.me/", "https://panel.packonexpress.com/"))
              and (yeni_r.get("chat_url") or "") in mr and "Başlat" in mr)
         api.cagir("POST", "/api/yonetim/hesap", {"id": yeni_r["id"], "action": "delete"}, token=admin.token, bekle_hata=True)
 

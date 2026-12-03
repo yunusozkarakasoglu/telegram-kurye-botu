@@ -963,11 +963,14 @@ export async function adminRoutes(
       VALUES (?,?,?,?,?,?,?,?,?,1,1,0)`,
       id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash);
 
+    // Telegram artık OPSİYONEL kanal: birincil yol panel + APK/PWA.
+    const PANEL = "https://panel.packonexpress.com";
+    const uygulamaUrl = `${PANEL}/kurye`;
+    const kurulumUrl = `${PANEL}/indir`;
+    const tgKapali = String(bot.env.TELEGRAM_KAPALI || "") === "1";
     const username = bot.env.BOT_USERNAME || "";
-    const chatUrl = `https://t.me/${username}`;                 // her yerde çalışır (sohbeti açar)
-    const loginUrl = `https://t.me/${username}?startapp=login`; // Telegram 6.4+ doğrudan uygulamayı açar
-    const ANDROID = "https://play.google.com/store/apps/details?id=org.telegram.messenger&hl=tr";
-    const IPHONE = "https://apps.apple.com/tr/app/telegram-messenger/id686449807?l=tr";
+    const chatUrl = tgKapali ? uygulamaUrl : `https://t.me/${username}`;
+    const loginUrl = uygulamaUrl;
 
     const menuler = role === "restoran"
       ? [
@@ -1023,14 +1026,13 @@ export async function adminRoutes(
     const mesaj = [
       baslik,
       "",
-      "1) Telegram'ı yükleyin (yoksa)",
-      `• Android: ${ANDROID}`,
-      `• iPhone: ${IPHONE}`,
+      "1) Uygulamayı kurun",
+      `• Android (APK): ${kurulumUrl}`,
+      `• iPhone: Safari → ${uygulamaUrl} → Paylaş → “Ana Ekrana Ekle”`,
       "",
-      "2) Botu açın ve “Başlat”a basın",
-      `• ${chatUrl}`,
-      `• (Doğrudan uygulama: ${loginUrl})`,
-      "• Sohbet açıldıysa: alttaki **Başlat** düğmesine, sonra sağ alttaki **Kurye** menü düğmesine basın.",
+      "2) Uygulamayı açın",
+      `• ${uygulamaUrl}`,
+      ...(tgKapali ? [] : [`• Telegram (opsiyonel): ${chatUrl} → “Başlat” → sağ alttaki “Kurye” düğmesi`]),
       "",
       "3) Giriş yapın",
       `• Telefon: ${phone}`,
@@ -1048,7 +1050,7 @@ export async function adminRoutes(
       pin, pin_must_change: true,
       login_url: loginUrl,
       chat_url: chatUrl,
-      install: { android: ANDROID, iphone: IPHONE },
+      install: { android: kurulumUrl, iphone: uygulamaUrl, telegram_kapali: tgKapali },
       mesaj,
     });
   }
