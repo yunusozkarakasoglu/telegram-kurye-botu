@@ -486,7 +486,6 @@
     bildirimTemizle: function () { return req('POST', '/api/bildirimler/temizle'); },
     odeme: function (ids, all, key) { return req('POST', '/api/odeme', { ids: ids || [], all: !!all }, key); },
     giris: function (phone, pin) { return req('POST', '/api/giris', { phone: phone, pin: pin }); },
-    girisKullanicilar: function () { return req('GET', '/api/giris/kullanicilar'); },
     pinDurum: function () { return req('GET', '/api/pin/durum'); },
     pinOlustur: function (pin) { return req('POST', '/api/pin/olustur', { pin: pin }); },
     pinDogrula: function (pin) { return req('POST', '/api/pin/dogrula', { pin: pin }); },

@@ -1560,3 +1560,8 @@ Sorularınız için: Menü → Destek
 - Ayrıntı: `docs/Coklu-Kullanici-Sonuc.md`
 - **v293**: giriş p95 850 → **446 ms** (`/api/giris` `pin_token` + PIN önbelleği)
 - **v295**: 🔴 sürüm sigortası hatası düzeltildi (`?v=` otomatik artırma); asset `v=289 → 295`
+
+## 03.12.2026 — Güvenlik temizliği (v306)
+- `/api/giris/kullanicilar` → **401** (uç kaldırıldı) · oturumda `pin` alanı yok · `pin_plain` kolonu **DROP** (canlı 17 / staging 31 satır NULL'landı)
+- **e2e 529/529** · vardiya-yaris 13/13 · cron 15/15 · tutarlılık TEMİZ
+- Yeni: `POST /api/yonetim/pin-sifirla` (yalnız yönetici, denetim kaydı)

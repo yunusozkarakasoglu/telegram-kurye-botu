@@ -282,6 +282,18 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     talep = siparis_ver(api, rest, bolge, adet=2, odeme="Nakit", not_="Kapıcıya bırak")
     T.ok("restoran 2 paketlik sipariş oluşturdu", talep.get("count") == 2, f"talep #{talep.get('req_no')}")
 
+    # Güvenlik: geçici test girişi ucu KAPALI (tüm PIN'leri 1234 yapıyordu)
+    kapi = api.cagir("GET", "/api/giris/kullanicilar", bekle_hata=True)
+    T.ok("güvenlik: /api/giris/kullanicilar kapalı", kapi.get("_status") in (401, 403, 404), str(kapi.get("_status")))
+    ot = api.cagir("GET", "/api/oturum", token=o["k1"].token)
+    T.ok("güvenlik: oturumda düz metin PIN yok", "pin" not in (ot.get("user") or {}), str(list((ot.get("user") or {}))[:8]))
+    ps = api.cagir("POST", "/api/yonetim/pin-sifirla", {"id": o["k2"].kimlik, "pin": "1234", "zorunlu": False}, token=o["admin"].token)
+    T.ok("güvenlik: yönetici PIN sıfırlayabilir", ps.get("ok") is True and ps.get("pin") == "1234")
+    # sıfırlama pin_ok_until'ı temizler → kurye2 için PIN'i yeniden doğrula (kabul akışı için)
+    api.cagir("POST", "/api/pin/dogrula", {"pin": "1234"}, token=o["k2"].token)
+    yasak_pin = api.cagir("POST", "/api/yonetim/pin-sifirla", {"id": o["k2"].kimlik, "pin": "1234"}, token=o["k1"].token, bekle_hata=True)
+    T.esit("güvenlik: PIN sıfırlama yalnız yönetici", 403, yasak_pin.get("_status"))
+
     # Erken 409'lar (boş yere D1 yazımı yok): havuzda olmayan paket + kapasite dolu
     bos = api.cagir("POST", "/api/kabul", {"ids": [1]}, token=o["k1"].token, bekle_hata=True)
     T.esit("kabul: havuzda olmayan paket → 409 havuz_bos", "havuz_bos", bos.get("code"))

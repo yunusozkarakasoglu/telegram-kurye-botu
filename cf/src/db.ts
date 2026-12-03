@@ -13,7 +13,6 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
     ["tenant_id", "INTEGER NOT NULL DEFAULT 1"],
     ["tg_chat_id", "INTEGER"],
     ["pin_must_change", "INTEGER NOT NULL DEFAULT 0"],
-    ["pin_plain", "TEXT"],
     ["busy", "INTEGER NOT NULL DEFAULT 0"],
     ["busy_reason", "TEXT"],
     ["assign_lock_until", "REAL NOT NULL DEFAULT 0"],

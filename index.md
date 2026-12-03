@@ -11,6 +11,8 @@
 | Gizlilik / KVKK | `https://panel.packonexpress.com/gizlilik` |
 | Sağlık | `https://panel.packonexpress.com/saglik` |
 
+**🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
+
 **TWA APK (v305):** `mobile/twa/` (Chrome tabanlı) → **APK 2.0.0** (2,6 MB, `minSdk 21`) **Web Push destekli**, FCM gerekmez; `tools/apk-yayinla.sh --twa`. Tuzak: `androidbrowserhelper` için **appcompat** + kotlin-stdlib `jdk7/jdk8` hariç tutulmalı.
 
 **Push (v304):** FCM **zorunlu değil** — Web Push (VAPID) PWA + **TWA APK** + iOS PWA'da çalışır; `/.well-known/assetlinks.json` yayında (TWA doğrulaması).

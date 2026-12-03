@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v306 — 03.12.2026 (🔴 Güvenlik temizliği: geçici giriş ucu kapalı, `pin_plain` kaldırıldı)
+- **🔴 `GET /api/giris/kullanicilar` KALDIRILDI** — kimlik doğrulaması olmadan **tüm hesapların PIN'ini 1234 yapıyordu** (canlıda açıktı). Artık istek **401**.
+- **`pin_plain` (düz metin PIN) tamamen kaldırıldı**:
+  - Yazım: kullanıcı ekleme (kurye/restoran/yönetici), PIN oluşturma/değiştirme, PIN sıfırlama → yalnız **PBKDF2 özeti**.
+  - Okuma: `GET /api/oturum` artık `pin` alanı **döndürmüyor**; admin Profil “Mevcut PIN” alanı boş (maske yok).
+  - **Veritabanı**: canlı + staging'de `UPDATE … SET pin_plain=NULL` (canlı **17**, staging **31** satır) ve **`ALTER TABLE accounts DROP COLUMN pin_plain`** uygulandı (doğrulandı: kolon yok).
+  - `schema.sql`, `db.ts` `NEW_COLUMNS`, `types.ts` temizlendi.
+- **Yeni yönetici ucu**: `POST /api/yonetim/pin-sifirla {id, pin, zorunlu?}` — destek/test için PIN sıfırlama, `app_logs`'a denetim kaydı; **yalnız yönetici** (403 diğerleri).
+- Test araçları (`yogun.py`, `vardiya-yaris.py`) kaldırılan uca bağımlı değil artık.
+- **Test**: e2e **529/529** (+4 güvenlik: uç kapalı, oturumda PIN yok, sıfırlama çalışır, yalnız yönetici) · `vardiya-yaris` 13/13 · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `4ad0e14b`+ · asset **v300**.
+
 ## v305 — 03.12.2026 (TWA APK 2.0.0: APK içinde de Web Push — FCM'siz)
 - **Yeni TWA projesi** `mobile/twa/` (Chrome tabanlı, `androidbrowserhelper` 2.5.0 + appcompat). Paket aynı: **`com.packonexpress.kurye`** → mevcut APK'nın **üzerine güncelleme** olarak kurulur (imza aynı).
 - **CI**: `.github/workflows/android-twa.yml` → JDK 21 + Android SDK 35 + imzalı release; derleme **1 dk 14 sn** ✔ (ilk denemelerde tema/kotlin çakışması düzeltildi).

@@ -95,7 +95,6 @@ def giris(tel: str) -> dict | None:
     """{login, pin} — kurye uçları PIN token'ı da ister."""
     r = istek("POST", "/api/giris", {"phone": tel, "pin": "1234"}, bekle_hata=True)
     if r.get("_status") or not r.get("token"):
-        istek("GET", "/api/giris/kullanicilar")
         r = istek("POST", "/api/giris", {"phone": tel, "pin": "1234"}, bekle_hata=True)
     if not r.get("token"):
         return None
@@ -116,7 +115,6 @@ def kuryeleri_kur(admin_token: str) -> list[str]:
               token=admin_token, bekle_hata=True)
     # Test hesapları: ilk giriş PIN değişimi zorunluluğunu kaldır
     sql("UPDATE accounts SET pin_must_change=0 WHERE phone LIKE '0555446%'")
-    istek("GET", "/api/giris/kullanicilar")
     return [g for g in (giris(f"0555446{i:04d}") for i in range(KURYE_SAYISI)) if g]
 
 

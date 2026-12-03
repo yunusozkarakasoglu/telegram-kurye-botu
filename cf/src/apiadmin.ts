@@ -319,6 +319,22 @@ export async function adminRoutes(
     return fail("Geçersiz işlem.", 422, "invalid");
   }
 
+  // PIN sıfırlama (yalnız yönetici). Varsayılan: kullanıcı ilk girişte PIN'i değiştirir.
+  if (path === "/yonetim/pin-sifirla" && method === "POST") {
+    const body = await readBody(request);
+    const id = Number(body.id || 0);
+    const yeni = String(body.pin || "1234");
+    if (!id) return fail("Hesap seçilmedi.", 422, "id");
+    if (!validPin(yeni)) return fail("PIN 4 haneli olmalı.", 422, "invalid");
+    const hesap = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=? AND deleted=0", id);
+    if (!hesap) return fail("Hesap bulunamadı.", 404, "not_found");
+    const zorunlu = body.zorunlu === undefined ? 1 : body.zorunlu ? 1 : 0;
+    await bot.db.run("UPDATE accounts SET pin_hash=?, pin_must_change=?, pin_fail=0, pin_lock=0, pin_ok_until=0 WHERE id=?",
+      await makePinHash(yeni), zorunlu, id);
+    await bot.db.log("warn", "hesap", id, `PIN yönetici tarafından sıfırlandı (zorunlu=${zorunlu})`);
+    return json({ ok: true, id, pin: yeni, pin_must_change: !!zorunlu });
+  }
+
   if (path === "/yonetim/hesap-guncelle" && method === "POST") {
     const body = await readBody(request);
     const id = Number(body.id);
@@ -822,8 +838,8 @@ export async function adminRoutes(
 
     const pin = String(Math.floor(1000 + Math.random() * 9000));
     const hash = await makePinHash(pin);
-    await bot.db.run(`INSERT INTO accounts(id,role,name,phone,pin_hash,pin_plain,pin_must_change,active,deleted)
-      VALUES (?,?,?,?,?,?,1,1,0)`, id, "yonetici", name, phone, hash, pin);
+    await bot.db.run(`INSERT INTO accounts(id,role,name,phone,pin_hash,pin_must_change,active,deleted)
+      VALUES (?,?,?,?,?,1,1,0)`, id, "yonetici", name, phone, hash);
     return json({ ok: true, id, name, phone, pin, pin_must_change: true });
   }
 
@@ -943,9 +959,9 @@ export async function adminRoutes(
       return fail("Konum koordinatları geçersiz.", 422, "invalid");
     }
     await bot.db.run(`INSERT INTO accounts(id,role,name,phone,contact_name,latitude,longitude,map_url,
-        pin_hash,pin_plain,pin_must_change,active,deleted)
-      VALUES (?,?,?,?,?,?,?,?,?,?,1,1,0)`,
-      id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash, pin);
+        pin_hash,pin_must_change,active,deleted)
+      VALUES (?,?,?,?,?,?,?,?,?,1,1,0)`,
+      id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash);
 
     const username = bot.env.BOT_USERNAME || "";
     const chatUrl = `https://t.me/${username}`;                 // her yerde çalışır (sohbeti açar)

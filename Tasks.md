@@ -6,8 +6,9 @@
 
 ### Güvenlik / temizlik (en son aşama — kullanıcı kararı 29.11)
 - [x] **Giriş hızı** (v293): `/api/giris` `pin_token` + PIN önbelleği (p95 446 ms) · eski gevşek test girişi hâlâ açık:
-- [ ] **GEÇİCİ TEST GİRİŞİ canlıda açık**: `GET /api/giris/kullanicilar` tüm hesapların PIN'ini **1234** yapar ve listeyi döner. **Ertelendi (son aşama).**
-- [ ] `pin_plain` (düz metin PIN) canlıda duruyor; yalnız maske/göz gösterimi için. **Ertelendi (son aşama).**
+- [x] **GEÇİCİ TEST GİRİŞİ KAPATILDI** (v306): `/api/giris/kullanicilar` kaldırıldı (401) · PIN sıfırlama yalnız yönetici (`/api/yonetim/pin-sifirla`) · eski kayıt:
+- ~~**GEÇİCİ TEST GİRİŞİ canlıda açık**~~: `GET /api/giris/kullanicilar` tüm hesapların PIN'ini **1234** yapar ve listeyi döner. **Ertelendi (son aşama).**
+- [x] **`pin_plain` KALDIRILDI** (v306): kolon canlı+staging'de **DROP**, tüm yazma/okuma temizlendi, `schema`/`types`/`db` güncel.
 - [ ] D1'de kalan tenant artıkları (`tenant_id`, `tenants/tenant_*`) — zararsız; yeni projeye geçişte kullanılacak.
 
 ### Altyapı / yedek

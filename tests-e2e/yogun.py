@@ -94,7 +94,6 @@ def giris(tel: str, pin: str = "1234") -> str | None:
     r = istek("POST", "/api/giris", {"phone": tel, "pin": pin}, bekle_hata=True)
     if r.get("_status") or not r.get("token"):
         # İlk girişte PIN değiştirme zorunlu olabilir → sabit PIN'e çek ve tekrar dene
-        istek("GET", "/api/giris/kullanicilar")
         r = istek("POST", "/api/giris", {"phone": tel, "pin": "1234"}, bekle_hata=True)
     return r.get("token")
 
@@ -108,7 +107,6 @@ def hesap_kur(admin_token: str) -> None:
         istek("POST", "/api/yonetim/kullanici",
               {"role": "kurye", "name": "Yogun Kurye", "phone": tel, "pin": "1234"}, token=admin_token,
               bekle_hata=True)
-    istek("GET", "/api/giris/kullanicilar")   # tüm PIN'ler 1234 (test ucu)
     # Yeni hesaplar ilk girişte PIN değiştirmek ister; testte bu kapıyı aç
     sql_json("UPDATE accounts SET pin_must_change=0, active=1, deleted=0 WHERE role='kurye'")
 

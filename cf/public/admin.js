@@ -1542,7 +1542,7 @@
 
   function drawSifre() {
     var u = (S.session && S.session.user) || {};
-    var kilit = UI.esc(u.pin || '');
+    var kilit = '';   // düz metin PIN saklanmıyor → mevcut PIN alanı boş
     $('pf-body').innerHTML =
       '<div class="card" style="padding:14px;max-width:420px">' +
         '<b style="display:block;margin-bottom:8px">Kendi bilgilerim</b>' +
