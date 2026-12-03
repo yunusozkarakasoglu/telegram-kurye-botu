@@ -190,6 +190,7 @@
       KY.S.durum = r[0] || {};
       if (r[1]) KY.S.session = r[1];
       ciz();
+      try { bildirimTara(KY.S.veri); } catch (e) {}     // APK: yeni paket/atama → yerel bildirim
     }).catch(function (e) {
       if (e.status === 401 || e.status === 403) { cikis(); return; }
       $('ky-govde').innerHTML = '<div class="empty">Yüklenemedi: ' + esc(e.message) + '</div>';
@@ -254,6 +255,66 @@
   };
 
   /* ---------------- başlat ---------------- */
+  /* ---------------- APK (Capacitor) yerel bildirim motoru ----------------
+     WebView Web Push desteklemez → uygulama açıkken 30 sn'de bir /api/durum
+     yoklanır; yeni havuz paketi / yeni atama / vardiya hatırlatması
+     cihazda yerel bildirim olarak gösterilir (Firebase gerekmez). */
+  var native = !!(window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform());
+  var YEREL = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+  var yokSayac = 0;
+
+  function yerelBildirim(baslik, govde) {
+    if (!native || !YEREL) return;
+    try {
+      YEREL.schedule({ notifications: [{
+        id: (Date.now() % 2147483647),
+        title: baslik, body: govde,
+        smallIcon: 'ic_stat_icon_config_sample',
+        schedule: { at: new Date(Date.now() + 400) },
+      }] }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function yerelIzin() {
+    if (!native || !YEREL) return Promise.resolve(false);
+    return YEREL.requestPermissions()
+      .then(function (r) { return r.display === 'granted'; })
+      .catch(function () { return false; });
+  }
+
+  function snapOku() {
+    try { return JSON.parse(localStorage.getItem('ky_snap') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function snapYaz(s) { try { localStorage.setItem('ky_snap', JSON.stringify(s)); } catch (e) {} }
+
+  /** Sunucu verisinden yeni olay çıkar → yerel bildirim + anlık güncelleme. */
+  function bildirimTara(veri) {
+    if (!veri) return;
+    var pool = ((veri.pool || {}).packages) || [];
+    var mine = ((veri.mine || {}).packages) || [];
+    var s = snapOku();
+    var poolIds = pool.map(function (p) { return p.id; });
+    var mineIds = mine.map(function (p) { return p.id; });
+    var yeniHavuz = poolIds.filter(function (id) { return (s.pool || []).indexOf(id) < 0; });
+    var yeniBana = mineIds.filter(function (id) { return (s.mine || []).indexOf(id) < 0; });
+    if (s.hazir && yeniBana.length) {
+      var p0 = mine.filter(function (p) { return p.id === yeniBana[0]; })[0] || {};
+      yerelBildirim('Yeni paket sende', (p0.restaurant || 'Restoran') + ' · ' + (p0.region || '') + ' · #' + (p0.id || ''));
+    } else if (s.hazir && yeniHavuz.length) {
+      yerelBildirim('Havuzda ' + yeniHavuz.length + ' yeni paket', 'Dokunup paketlerine ekleyebilirsin.');
+    }
+    snapYaz({ hazir: true, pool: poolIds, mine: mineIds });
+  }
+
+  /** Uygulama açıkken 30 sn yoklama (yalnız native APK'da). */
+  function yerelYoklama() {
+    if (!native) return;
+    setInterval(function () {
+      if (document.hidden) return;
+      KY.istek('GET', '/api/durum?mine=1').then(bildirimTara).catch(function () {});
+    }, 30000);
+  }
+
   function b64uBytes(b) {
     var p = (b + '='.repeat((4 - (b.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
     var raw = atob(p), out = new Uint8Array(raw.length);
@@ -281,6 +342,12 @@
 
   /** Web Push aboneliği kur → sunucuya cihaz olarak kaydet. */
   function pushAbone() {
+    if (native) {
+      return yerelIzin().then(function (ok) {
+        KY.toast(ok ? 'Bildirimler açıldı ✓' : 'Bildirim izni verilmedi', !ok);
+        return ok;
+      });
+    }
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
       KY.toast('Bu tarayıcı bildirimi desteklemiyor', true); return Promise.resolve(false);
     }
@@ -317,6 +384,7 @@
 
   function basla() {
     cihazKaydet();
+    yerelYoklama();
     KY.yukle();
     setInterval(function () { if (!document.hidden && !KY.S.seciliSeçim) KY.yukle(); }, 15000);
   }
