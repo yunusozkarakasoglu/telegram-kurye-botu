@@ -246,7 +246,13 @@
 - [x] **Mobil parite** (v276): Paketlerim (kart · iptal · iptal bildirimleri) · Rapor (Paket|Ödeme · aralık · kurye dökümü · toplu ödeme) · Sistem/Profil/Destek — 7 menü sayfası.
 - [x] Test sağlamlaştırma: TR hafta/gün yardımcıları, gece penceresi slotu, `vardiya_aktif=0` başlangıç güvenliği → e2e **457/457**.
 
-## 03.12.2026 — çoklu kullanıcı (saha yük) testi  ⬅ SIRADAKİ
+## 03.12.2026 — kapanış
+- [x] Restoran paneli **mobil parite** (v276) · **Kurye Çağır içinde QR/PIN + Sistem tam veri** (v279)
+- [x] **Tek sayfa Kurye Çağır** (v282–v285): havuza düşen kart anında kalkar, talep no listesi
+- [x] **Tarayıcı popup'ı kaldırıldı** (v286): `UI.onay` / `RP.onay` / sheet
+- [x] Test sağlamlaştırma: TR hafta/gün, gece penceresi, cron idempotent → e2e **464/464**
+
+## ⬅ SIRADAKİ — çoklu kullanıcı (saha yük) testi
 Ayrıntı: **`docs/Coklu-Kullanici-Testi.md`**
 
 - [ ] Staging hazırlık: şema + **10 restoran + 20 kurye** + 100 paket (`tests-e2e/coklu.py --kur`)

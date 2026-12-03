@@ -115,3 +115,21 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 - Araç: yeni **`tests-e2e/coklu.py`** (`--kur` ile hazırlık) + `vardiya-yaris.py` + `tools/tutarlilik.py` + `/yonetim/kota`
 - Kabul: 0 çift atama · 0 kapasite aşımı · hata <%1 · p95 <700 ms · tutarlılık TEMİZ · `vardiya_aktif=0`
 - Çıktı: `docs/Coklu-Kullanici-Sonuc.md` (bulgular + ölçümler) → düzeltmeler → yayın
+
+### 03.12.2026 oturumu — kapanış
+| Adım | Sonuç | Sürüm |
+|---|---|---|
+| Restoran mobil parite | Paketlerim (kart/iptal/bildirim) · Rapor (Paket\|Ödeme, kurye dökümü, toplu ödeme) · Sistem/Profil/Destek | v276 |
+| Kurye Çağır içinde QR/PIN + Sistem tam veri | Fiyat tablosu, ödeme tipleri, 5 kural metni (`/api/sistem`) | v279 |
+| **Tek sayfa Kurye Çağır** | Sol form → Havuza At / Kuryeye At (QR) · sağ kart ızgarası · havuza düşen kart **anında** kalkar · talep no “Son gönderilenler” | v282–v285 |
+| **Tarayıcı popup'ı yok** | `UI.onay` (yönetici/vardiya) · `RP.onay` (restoran) · sheet (kurye) | v286 |
+
+**Test:** e2e **464/464** · cron **15/15** · vardiya-yaris 13/13 · tutarlılık temiz · mühür **v286 (21 asset)** · canlı `61bb86f9`.
+
+#### Bu turda öğrenilen tuzaklar
+- **`RP.gorunumler` başlatılmazsa** ekranlar sessizce kaydolmaz (`RP.gorunumler = {}` çekirdekte olmalı) → “Sayfa bulunamadı”.
+- **`expires_at` ms/saniye karışabilir** → `sonSaniye()` ile normalize et (geri sayım `15:0.548…` gibi bozulur).
+- **Havuza atılan kart beklemez**: paket `filter=open` listesinde `courier_name==null` göründüğü an kart kaldırılır; talep no ayrı “Son gönderilenler” listesinde tutulur.
+- **Testlerde `cron.py` sabit `batches.id`** kullanıyor → önceki yarım tur `UNIQUE` hatası verir; başına `DELETE` ekle (idempotent).
+- **Gece/erken saat testleri**: hatırlatma senaryosu 22–23 → gece penceresi (`07:00–04:00`), 00–05 → `00:00–(hour+3)` penceresi kurar.
+- **Panelde popup yasağı**: `confirm/alert/prompt` yerine `UI.onay`/`RP.onay`; e2e bunu tarar.
