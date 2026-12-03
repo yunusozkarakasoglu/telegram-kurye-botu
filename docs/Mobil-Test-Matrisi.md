@@ -78,6 +78,20 @@ adb -s 4fe6acb3 shell am start -n com.packonexpress.kurye/com.google.androidbrow
 
 **Kural**: UI hızı için emülatörde `-gpu swiftshader_indirect` + 3 GB RAM; gerçek push ve TWA doğrulaması **Xiaomi'de** test edilir.
 
+## 4.2 RAM hijyeni (3 AVD öncesi zorunlu)
+
+Emülatör başına ~3 GB gerekiyor. Aşağıdakiler **boşta** durup RAM yiyor (03.12 ölçümü):
+
+| Süreç | RAM | Kapatma |
+|---|---|---|
+| **Gradle daemon** (`java …gradle`) | 2,4 GB | `./gradlew --stop` veya `kill <pid>` |
+| **Kotlin compiler daemon** (`java …kotlin-compiler`) | 2,7 GB | `kill <pid>` |
+| Eski/ikinci `workerd` | 0,4 GB | `kill <pid>` (aktif 8787'yi kapatma) |
+| Headless Chrome (CDP 9222) | ~2,2 GB | `pkill -f "chrome.*9222"` |
+
+Bu dördü kapatınca kullanılabilir RAM **6,0 → 12,4 GB** oldu (3 AVD için yeterli).
+Docker (`postgres-proje`, `packon-postgres`, `packon-redis`) yalnız ~55 MB — dokunmaya gerek yok.
+
 ## 5. Bilinen sınırlar
 - Emülatörde **Google Play imajı** şart (Chrome + push altyapısı); `google_apis` (Play'siz) imajda Chrome yok → TWA açılmaz.
 - Headless + `-gpu swiftshader_indirect` yavaş ama RAM dostu; görsel kontrol için `scrcpy -s <serial>`.
