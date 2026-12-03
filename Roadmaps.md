@@ -86,6 +86,12 @@
 ### 02.12.2026 — Restoran web paneli (tamam)
 Restoranlar artık kasalarındaki bilgisayardan **`/restoran`** paneliyle kurye çağırıyor (v275, canlı). Kurye çağır + QR (canlı onay) + paketlerim + rapor + destek.
 
+### 03.12.2026 — Restoran paneli tek sayfa + popup'suz onaylar (tamam)
+- **Tek sayfa Kurye Çağır** (v282–v285): sol form (Havuza At / Kuryeye At QR), sağ kart ızgarası; **havuza düşen kart anında kalkar**, talep no **“Son gönderilenler”** listesinde (Havuzda → Kurye aldı); QR kartında kod + geri sayım + iptal; `sessionStorage` kalıcılığı, 4 sn canlı izleme.
+- **Kurye Çağır içinde QR/PIN** (v279) · **Sistem sayfası tam veri** (fiyat tablosu, ödeme tipleri, kurallar) · **mobil parite** (Paketlerim kart/iptal/bildirim, Rapor Paket|Ödeme + kurye dökümü + toplu ödeme) (v276).
+- **Tarayıcı popup'ı kaldırıldı** (v286): `UI.onay` / `RP.onay` / sheet — yönetici, vardiya, restoran, kurye.
+- **Test sağlamlaştırma**: TR hafta/gün yardımcıları, gece/erken saat pencereleri, cron testi idempotent, `vardiya_aktif=0` başlangıç güvenliği → e2e **464/464**.
+
 ### 03.12.2026 — sıradaki: çoklu kullanıcı yük testi
 **Faz 2 tamamlandı** (gelmedi, rapor, bildirimler, bekleme listesi — canlı v271).
 Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `docs/Coklu-Kullanici-Testi.md` (S1–S7 senaryoları, kabul kriterleri, staging hazırlığı).

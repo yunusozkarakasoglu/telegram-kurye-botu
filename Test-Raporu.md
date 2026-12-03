@@ -1541,3 +1541,14 @@ Sorularınız için: Menü → Destek
 | Tekrar dağıtımda bildirim yok | ✔ |
 | Panel `bekleyen` alanı | ✔ |
 | e2e toplam | **454/454** |
+
+### 03.12.2026 — Restoran paneli + onay standardı (v286)
+| Kontrol | Sonuç |
+|---|---|
+| Tek sayfa Kurye Çağır: Havuza At → kart havuzda görününce kalkar, talep no “Son gönderilenler”de | ✔ |
+| QR kartı: kod + QR + geri sayım, okutulunca kalkar | ✔ |
+| Paket kartı/iptal, kurye iptal bildirimleri, Rapor (Paket\|Ödeme, kurye dökümü, toplu ödeme) | ✔ |
+| Sistem: fiyat tablosu + 10 km ek ücret + ödeme tipleri + 5 kural metni | ✔ |
+| Panelde `confirm/alert/prompt` yok (tarama) · `UI.onay`/`RP.onay` mevcut | ✔ |
+| e2e toplam · cron | **464/464** · **15/15** |
+| Tutarlılık · sürüm sigortası | TEMİZ · v286 (21 asset) |

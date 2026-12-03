@@ -10,7 +10,9 @@
 - Destek: yöneticiler **Profil → Yöneticiler**'de eklenir; restoran/kurye **Destek** sayfasında görür (Ara).
 - **Yönetim Paneli (web, P1 tamam):** koyu tema (`cf/public/adm.css`), gruplu sol menü + sticky üst bar, **telefon/PIN giriş ekranı** (`adm-login.js`), Kuryeler/Restoranlar tablo + toplu işlem + CSV, Saha 3 kolon + sağ drawer, Raporlar (aralık + bölge grafiği + CSV), klavye kısayolları, Sistem/Profil/Bakım düzeni. Rehber: `docs/Yonetim-Paneli.md`.
 - **Vardiya modülü (V1–V6 tamam):** 1 saatlik hücre + kapasite, gün bazlı çalışma saatleri (gece penceresi), yayın kapısı, **atomik seçim**, **kısa rezervasyon (hold, 180 sn)**, aktarım (60 dk / 15 dk onay / iz kaydı), havuz, **yumuşak blok (±30 dk toparlanma)**, cron (süre dolumu + hafta devri). Rehber: `docs/Vardiya.md`.
-- Sonraki hedef: PackOn Express Faz 2 (Süper Admin paneli).
+- **Restoran web paneli** (`/restoran`, v275–v286): tek sayfa **Kurye Çağır** (bölge/ödeme/not → Havuza At veya Kuryeye At (QR); havuza düşen kart anında kalkar, talep no “Son gönderilenler”de) · Paketlerim (kart/iptal/kurye iptal bildirimi) · Rapor (Paket|Ödeme, aralık, kurye dökümü, toplu ödeme) · Sistem (fiyat tablosu, ödeme tipleri, kurallar) · Profil · Destek. Rehber: `docs/Restoran-Paneli.md`.
+- **Panel onayları uygulama içi**: hiçbir panelde `confirm/alert/prompt` yok (`UI.onay` / `RP.onay` / sheet).
+- Sonraki hedef: **çoklu kullanıcı yük testi** (10 restoran + 20 kurye) → sonra PackOn Express Faz 2.
 - Bot görünen adı: **Kurye Paket Servis** · kullanıcı adı: `@YunusKuryePilot_4862_bot` (Telegram bot username değişimini BotFather'dan kaldırdı → değiştirilemiyor).
 
 ## Proje durumu (27.11.2026)
@@ -19,7 +21,7 @@
 |---|---|
 | Durum | **Legacy / frozen** — yeni özellik eklenmez |
 | Plan | **Workers Paid $5/ay** (26.11.2026) |
-| Aktif sürüm | Cloudflare **`628e0103`** · asset **`v267`** · e2e **432/432** · cron **15/15** · yoğun 15/15 · **vardiya-yaris 13/13** · staging var |
+| Aktif sürüm | Cloudflare **`61bb86f9`** · asset **`v286`** · e2e **464/464** · cron **15/15** · yoğun 15/15 · vardiya-yaris 13/13 · staging var |
 | Yayın | `https://kurye.packonexpress.com/` (yönetici `/admin`) · kurye vardiya `/vardiya` |
 | Yeni proje | `~/Masaüstü/Kurye-Flow-Mobil` — **PackOn Express** (çok bölgeli SaaS + Android) |
 | Geri alma | tenant fazı `28c9837` → `8c55b6c` ile çıkarıldı; `cf/` = `676f01d` |
