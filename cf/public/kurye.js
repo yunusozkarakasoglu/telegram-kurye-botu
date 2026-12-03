@@ -245,8 +245,16 @@
   }
 
   /* ---------------- sheet ---------------- */
-  function acSheet(html) { $('ky-sh').innerHTML = html; $('ky-ov').hidden = false; }
-  function kapat() { $('ky-ov').hidden = true; $('ky-sh').innerHTML = ''; }
+  function acSheet(html, tam) {
+    $('ky-sh').innerHTML = html;
+    $('ky-sh').classList.toggle('tam', !!tam);
+    $('ky-ov').hidden = false;
+  }
+  function kapat() {
+    $('ky-ov').hidden = true;
+    $('ky-sh').classList.remove('tam');
+    $('ky-sh').innerHTML = '';
+  }
   KY.sheet = acSheet;
   KY.kapat = kapat;
 

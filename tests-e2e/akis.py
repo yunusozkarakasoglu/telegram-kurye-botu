@@ -2140,6 +2140,13 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("kurye: sipariş kartı akışı (kart → seçenekler)",
          all(x in kypk for x in ("siparisKarti", "notFormu", "aktarFormu", "iptalFormu", "tel:", "maps/dir", "data-a")),
          "sipariş kartı eksik")
+    T.ok("kurye: kurye satırında telefon/Ara yok",
+         "satir('Kurye', p.courier_name)" in kypk and "courier_phone" not in kypk, "kurye satırı hatalı")
+    T.ok("kurye: restoran satırında Konum + Ara",
+         "maps/search/?api=1&query=" in kypk and "📍 Konum" in kypk and "📞 Ara" in kypk, "konum pill yok")
+    T.ok("kurye: sipariş kartı bölümleri (ödeme/bölge tile, satırlar, çıkış)",
+         all(x in kypk for x in ("ky-sk-tilelar", "ÖDEME", "BÖLGE", "Oluşturma", "Hakediş", "Restoran notu", "Çıkış")),
+         "kart bölümleri eksik")
     T.ok("kurye: listede aksiyon butonu yok (yalnız bilgi + ipucu)",
          "data-notum" not in kypk and "data-iptal2" not in kypk and "ky-ipucu" in kypk)
     T.ok("kurye havuz: gruplama filtreleri + alt menü",

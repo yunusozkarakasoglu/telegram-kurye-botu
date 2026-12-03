@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v317 — 04.12.2026 (Sipariş kartı referans tasarıma eşitlendi)
+- **Kart artık tam ekran sayfa**: “SİPARİŞ KARTI” başlığı → restoran adı + durum çipi → **ÖDEME (turuncu) / BÖLGE (yeşil)** kutuları → ayrıntı kutusu → aksiyonlar → **Çıkış** (somon). Sayfaya sığacak şekilde satır aralıkları sıkılaştırıldı (`padding 3.5px`, font 12.5).
+- **Ayrıntı satırları**: Sipariş no · Yetkili · Oluşturma · Kabul · Alım · Teslim · İptal · **Kurye (yalnız ad — kurye kendini aramaz)** · **Restoran (📍 Konum + 📞 Ara)** · Mesafe · Ücret · Hakediş · **Restoran notu** / **Kurye notu** (kesikli kutu + Düzenle).
+- **Konum her zaman var**: koordinat varsa yol tarifi, `map_url` varsa o, yoksa **ada+bölgeye göre harita araması** (`maps/search`) → buton boş kalmaz.
+- **Aksiyonlar**: 🖊 KM gir (Paket aldım) · ✅ Teslim ettim (km girilmişse) · 🔁 Paketi aktar · ✕ İptal et · Çıkış. İptal edilmiş pakette yalnız Çıkış.
+- **Doğrulandı (Xiaomi/Android 15)**: kart tek ekranda sığıyor, Kurye satırında Ara yok, Restoran satırında Konum + Ara.
+- e2e **550/550** · cron 15/15 · tutarlılık temiz · asset **v315**.
+
 ## v316 — 04.12.2026 (Kurye akışı düzeltildi: kart → sipariş kartı → seçenekler)
 - **Yanlış akış düzeltildi**: Paketlerim kartlarında artık **aksiyon butonu yok**; kart yalnız bilgi gösterir + “dokun → sipariş kartı” ipucu.
 - **Sipariş kartı (sheet)**: karta dokununca açılır; içinde **durum · ödeme · mesafe · ücret**, restoran notu ve kurye notu, ardından seçenekler:

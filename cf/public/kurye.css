@@ -93,3 +93,37 @@ body.ky-app main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   background:var(--in);border:1px solid var(--line2);color:var(--tx);text-decoration:none;font-size:14px
 }
 #ky-sh .ky-menu a:active{transform:scale(.99)}
+
+/* ---------------- Sipariş kartı (tam ekran) ---------------- */
+#ky-sh.tam{max-height:97vh;overflow:auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.ky-sk{display:flex;flex-direction:column;gap:8px}
+.ky-sk-ust{font-size:10.5px;letter-spacing:1.4px;color:var(--t2);text-transform:none}
+.ky-sk-baslik{display:flex;align-items:center;gap:8px}
+.ky-sk-baslik h3{margin:0;font-size:17px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ky-sk-tilelar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ky-sk-tilelar .tile{border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px}
+.ky-sk-tilelar .tile span{font-size:9.5px;letter-spacing:1px;opacity:.75}
+.ky-sk-tilelar .tile b{font-size:14.5px;font-weight:700}
+.ky-sk-tilelar .tile.odeme{background:#f0a03c;color:#1a1207}
+.ky-sk-tilelar .tile.bolge{background:#2fb673;color:#06170e}
+.ky-sk-kutu{background:#131a1d;border:1px solid var(--line);border-radius:12px;padding:6px 11px}
+.ky-satir{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3.5px 0;font-size:12.5px}
+.ky-satir>span{color:#7d8b85;flex:none}
+.ky-satir>b{font-weight:600;text-align:right;display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.ky-satir>b i{font-style:normal}
+.ky-satir.not{flex-direction:column;align-items:stretch;gap:4px;padding-top:6px}
+.ky-satir.not>span{font-size:12px}
+.ky-satir.not .kutu{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;
+  border:1px dashed #2f3a36;border-radius:8px;padding:6px 9px;font-size:12.5px;color:var(--tx)}
+.ky-satir.not .kutu .n{color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ky-pill{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:13px;
+  background:#1e2a22;border:1px solid #3d5a46;color:var(--tx);font-size:11.5px;text-decoration:none;font-weight:500}
+.ky-pill.ara{background:#e9c15a;border-color:#e9c15a;color:#1a1405}
+.ky-satir .mini{height:26px;min-height:26px;padding:0 10px;border-radius:8px;font-size:11.5px;
+  background:#1e2a22;border:1px solid #3d5a46;color:var(--tx)}
+.ky-sk-aksiyon{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.ky-sk-aksiyon .ana{height:42px;border-radius:10px;background:#16202a;border:1px solid #26333d;color:#cfe3f5;font-size:14px}
+.ky-sk-aksiyon .ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ky-sk-aksiyon .ikili button{height:40px;border-radius:10px;background:#16202a;border:1px solid #26333d;color:#cfe3f5;font-size:13.5px}
+.ky-sk-aksiyon .tehlike{color:#e08a8a;border-color:#4a2f2f}
+.ky-sk-aksiyon .cikis{height:42px;border-radius:10px;background:#e8837f;border:1px solid #e8837f;color:#2a0d0c;font-weight:700;font-size:14px}

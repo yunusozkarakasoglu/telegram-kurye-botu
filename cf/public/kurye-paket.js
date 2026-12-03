@@ -147,41 +147,77 @@
     });
   };
 
-  /* ---------------- Sipariş kartı (detay + seçenekler) ---------------- */
+  /* ---------------- Sipariş kartı (referans tasarım) ---------------- */
+  function saatDamga(ts) {
+    if (!ts) return '—';
+    var d = new Date(Number(ts) * 1000);
+    var iki = function (n) { return (n < 10 ? '0' : '') + n; };
+    return iki(d.getDate()) + '/' + iki(d.getMonth() + 1) + '/' + iki(d.getHours()) + ':' + iki(d.getMinutes());
+  }
+
+  function satir(etiket, deger, ek) {
+    return '<div class="ky-satir"><span>' + esc(etiket) + '</span><b>' + (ek || esc(deger == null || deger === '' ? '—' : deger)) + '</b></div>';
+  }
+
   function siparisKarti(p) {
     var tel = p.restaurant_phone ? String(p.restaurant_phone).replace(/\s/g, '') : '';
-    var harita = (p.restaurant_lat != null && p.restaurant_lng != null)
+    var harita = p.restaurant_lat != null && p.restaurant_lng != null
       ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.restaurant_lat + ',' + p.restaurant_lng)
-      : (p.restaurant_map_url || '');
+      : (p.restaurant_map_url ||
+         'https://www.google.com/maps/search/?api=1&query=' +
+           encodeURIComponent([p.restaurant, p.region].filter(Boolean).join(' ') + ' İstanbul'));
     var kmVar = p.distance_km != null;
-    KY.sheet(
-      '<h2>#' + esc(p.batch) + '-' + esc(p.number) + '</h2>' +
-      '<div class="meta" style="margin-bottom:8px">' + esc(p.restaurant || '') + ' · ' + esc(p.region || '—') + '</div>' +
-      '<div class="kv">' +
-        '<div class="ky-kv"><span>DURUM</span><b>' + esc(p.status || '—') + '</b></div>' +
-        '<div class="ky-kv"><span>ÖDEME</span><b>' + esc(p.payment || '—') + '</b></div>' +
-        '<div class="ky-kv"><span>MESAFE</span><b>' + (kmVar ? esc(p.distance_km) + ' km' : '—') + '</b></div>' +
-        (p.fee_tl == null ? '' : '<div class="ky-kv"><span>ÜCRET</span><b>' + money(p.fee_tl) + '</b></div>') +
-      '</div>' +
-      (p.note ? '<div class="ky-not">📝 ' + esc(p.note) + '</div>' : '') +
-      (p.courier_note ? '<div class="ky-not">🗒 ' + esc(p.courier_note) + '</div>' : '') +
-      '<div class="ky-menu" style="margin-top:10px">' +
-        (kmVar ? '<button class="pri" data-a="teslim">✅ Teslim ettim</button>'
-               : '<button class="pri" data-a="km">📏 KM gir (paketi aldım)</button>') +
-        '<button data-a="not">📝 Not ekle / düzenle</button>' +
-        '<button data-a="aktar">🔁 Paketi aktar</button>' +
-        '<button data-a="iptal" style="color:#e08a8a">✕ İptal et</button>' +
-        (tel ? '<a class="p-btn" href="tel:' + esc(tel) + '">📞 Restoranı ara · ' + esc(p.restaurant_phone) + '</a>' : '') +
-        (harita ? '<a class="p-btn" target="_blank" rel="noopener" href="' + esc(harita) + '">📍 Restoran konumu</a>' : '') +
-      '</div>');
+    var iptalVar = !!p.cancelled_at;
 
+    var html = '<div class="ky-sk">' +
+      '<div class="ky-sk-ust">SİPARİŞ KARTI</div>' +
+      '<div class="ky-sk-baslik"><h3>' + esc(p.restaurant || '—') + '</h3>' +
+        '<span class="pill">' + esc(p.status || '') + '</span></div>' +
+
+      '<div class="ky-sk-tilelar">' +
+        '<div class="tile odeme"><span>ÖDEME</span><b>' + esc(p.payment || '—') + '</b></div>' +
+        '<div class="tile bolge"><span>BÖLGE</span><b>' + esc(p.region || '—') + '</b></div>' +
+      '</div>' +
+
+      '<div class="ky-sk-kutu">' +
+        satir('Sipariş no', p.label || ('Talep #' + p.batch + '-' + p.number), '<i>' + esc(p.label || '') + '</i>') +
+        satir('Yetkili', p.restaurant_contact) +
+        satir('Oluşturma', null, esc(saatDamga(p.created_at))) +
+        satir('Kabul', null, esc(saatDamga(p.accepted_at))) +
+        satir('Alım', null, esc(saatDamga(p.picked_up_at))) +
+        satir('Teslim', null, esc(saatDamga(p.delivered_at))) +
+        satir('İptal', null, esc(iptalVar ? saatDamga(p.cancelled_at) : '—')) +
+        satir('Kurye', p.courier_name) +   // kurye kendini aramaz → Ara yok
+        satir('Restoran', null,
+          '<a class="ky-pill" target="_blank" rel="noopener" href="' + esc(harita) + '">📍 Konum</a>' +
+          (tel ? ' <a class="ky-pill ara" href="tel:' + esc(tel) + '">📞 Ara</a>' : '')) +
+        satir('Mesafe', kmVar ? esc(p.distance_km) + ' km' : '—') +
+        satir('Ücret', p.fee_tl == null ? '—' : money(p.fee_tl)) +
+        satir('Hakediş', p.fee_tl == null ? '—' : money(p.fee_tl)) +
+        '<div class="ky-satir not"><span>Restoran notu</span><div class="kutu">' + esc(p.note || '—') + '</div></div>' +
+        '<div class="ky-satir not"><span>Kurye notu</span><div class="kutu"><span class="n">' + esc(p.courier_note || '—') + '</span>' +
+          '<button class="mini" data-a="not">Düzenle</button></div></div>' +
+      '</div>' +
+
+      '<div class="ky-sk-aksiyon">' +
+        (iptalVar ? '' : (kmVar
+          ? '<button class="ana" data-a="teslim">✅ Teslim ettim</button>'
+          : '<button class="ana" data-a="km">🖊 KM gir (Paket aldım)</button>')) +
+        (iptalVar ? '' : '<div class="ikili"><button data-a="aktar">🔁 Paketi aktar</button>' +
+                     '<button data-a="iptal" class="tehlike">✕ İptal et</button></div>') +
+        '<button class="cikis" data-a="kapat">Çıkış</button>' +
+      '</div>' +
+    '</div>';
+
+    KY.sheet(html, true);
     Array.prototype.forEach.call(KY.$('ky-sh').querySelectorAll('[data-a]'), function (b) {
       b.onclick = function () {
         var a = b.getAttribute('data-a');
-        if (a === 'km') { kmFormu(p); return; }
-        if (a === 'not') { notFormu(p); return; }
-        if (a === 'aktar') { aktarFormu(p); return; }
-        if (a === 'iptal') { iptalFormu(p); return; }
+        if (a === 'km') return kmFormu(p);
+        if (a === 'not') return notFormu(p);
+        if (a === 'aktar') return aktarFormu(p);
+        if (a === 'iptal') return iptalFormu(p);
+        if (a === 'kapat') return KY.kapat();
         if (a === 'teslim') {
           KY.onay('Teslim', 'Paket teslim edildi olarak işaretlensin mi?', 'Teslim ettim').then(function (evet) {
             if (!evet) return;
