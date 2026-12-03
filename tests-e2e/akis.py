@@ -282,6 +282,14 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     talep = siparis_ver(api, rest, bolge, adet=2, odeme="Nakit", not_="Kapıcıya bırak")
     T.ok("restoran 2 paketlik sipariş oluşturdu", talep.get("count") == 2, f"talep #{talep.get('req_no')}")
 
+    # Bot host taşıma ucu (token istemciye verilmez, Worker kendi sırrıyla çağırır)
+    bh = api.cagir("POST", "/api/yonetim/bot-host", {}, token=o["admin"].token)
+    T.ok("bot-host: uç çalışır + kanonik host", bh.get("ok") is True and bh.get("host") == "https://panel.packonexpress.com", str(bh.get("host")))
+    T.esit("bot-host: menü hedefi /kurye", "https://panel.packonexpress.com/kurye",
+           (bh.get("hedef") or {}).get("menu"))
+    yasak = api.cagir("POST", "/api/yonetim/bot-host", {}, token=o["k1"].token, bekle_hata=True)
+    T.esit("bot-host: yönetici olmayan 403", 403, yasak.get("_status"))
+
     # Eşzamanlı sipariş: batch kimliği çakışmamalı (yük testinde bulunan hata — v292)
     import threading
     sonuc_liste: list[dict] = []

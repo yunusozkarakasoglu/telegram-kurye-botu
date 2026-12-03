@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Telegram botunu kanonik alan adına taşır: menü düğmesi + webhook.
+#
+# ÖNERİLEN (token gerekmez — Worker kendi BOT_TOKEN sırrıyla çağırır):
+#   curl -X POST https://panel.packonexpress.com/api/yonetim/bot-host \
+#        -H "X-Login-Token: <yönetici token>" -H 'Content-Type: application/json' \
+#        -d '{"webhook":true}'
+#
+# Bu script ise token'ı doğrudan kullanır (yerel/CI):
 #   BOT_TOKEN=123:abc ./tools/bot-host-guncelle.sh              # sadece menü düğmesi
-#   BOT_TOKEN=123:abc ./tools/bot-host-guncelle.sh --webhook    # webhook'u da taşı
-# Token yoksa: Cloudflare → Worker → Settings → Variables → BOT_TOKEN (değer gizli, okunamaz)
+#   BOT_TOKEN=123:abc WEBHOOK_SECRET=xyz ./tools/bot-host-guncelle.sh --webhook
 set -euo pipefail
 HOST="https://panel.packonexpress.com"
 TOKEN="${BOT_TOKEN:-}"

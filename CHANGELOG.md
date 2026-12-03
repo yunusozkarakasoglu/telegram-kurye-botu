@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v300 — 03.12.2026 (Bot kanonik host'a taşındı — token istemciye verilmeden)
+- **Yeni uç** `POST /api/yonetim/bot-host` (yalnız yönetici): Worker **kendi `BOT_TOKEN` sırrıyla** Telegram API'yi çağırır →
+  `setChatMenuButton` (**`panel.packonexpress.com/kurye`**), `setMyDescription`, opsiyonel `setWebhook` (`{"webhook":true}`, `WEBHOOK_SECRET` ile) + `getChatMenuButton`/`getWebhookInfo` raporu. Yanıtta token **yok**; `hedef` alanı ne taşındığını gösterir.
+- **Canlıda çalıştırıldı**: menü düğmesi `https://panel.packonexpress.com/kurye` · webhook `https://panel.packonexpress.com/webhook` (hata yok, `pending_update_count=0`) · bot açıklaması güncel.
+- `tools/bot-host-guncelle.sh` başlığı: önce panel ucunu önerir (token elle taşınmasın).
+- **Test**: e2e **514/514** (+3: uç çalışır/kanonik host, menü hedefi `/kurye`, yönetici olmayan **403**) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `26ccd1a5`+ · `/webhook` her iki hostta 403 (secret doğrulaması çalışıyor).
+
 ## v299 — 03.12.2026 (Panel URL düzenlemesi: eksiksiz kapanış)
 - **Tüm referanslar kanonikleştirildi** (18 dosya): `Mimari.md`, `Project_info.md`, `Roadmaps.md`, `Tasks.md`, `Test-Raporu.md`, `docs/*` (Cacheleme, Kapasite, Kesinti-Runbook, Restoran-Paneli, Sistem-Raporu, VPS-Yedek, Yayin-Proseduru, Yedek-ve-Geri-Yukleme, Mobil-Yayin-Gereksinimleri), `tools/yuk-testi.py`, 3 GitHub Actions (`izleme`, `geri-yukle`, `zaman-yolculugu` → `/saglik` panel host), `mobile/www/index.html`.
 - **SEO/paylaşım**: 6 HTML'e `<link rel="canonical">` + `robots.txt` (panel/uygulama yolları kapalı).

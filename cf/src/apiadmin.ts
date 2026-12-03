@@ -222,6 +222,46 @@ export async function adminRoutes(
     return json({ ok: true, sonuc, kanallar: kanalDurumu((bot as unknown as { env?: Record<string, unknown> }).env) });
   }
 
+  /**
+   * Bot'u kanonik alan adına taşır (menü düğmesi + açıklama + webhook).
+   * Token'ı istemciye vermeden, Worker kendi `BOT_TOKEN` sırrıyla Telegram API'yi çağırır.
+   */
+  if (path === "/yonetim/bot-host" && method === "POST") {
+    const body = await readBody(request).catch(() => ({} as Record<string, unknown>));
+    const env = (bot as unknown as { env: Record<string, string> }).env || {};
+    const token = String(env.BOT_TOKEN || "");
+    if (!token || !token.includes(":")) return fail("BOT_TOKEN tanımlı değil.", 422, "bot_token");
+    const HOST = "https://panel.packonexpress.com";
+    const api = async (method: string, govde?: unknown) => {
+      const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: govde ? JSON.stringify(govde) : undefined,
+      });
+      return r.json() as Promise<{ ok: boolean; result?: unknown; description?: string }>;
+    };
+
+    const sonuc: Record<string, unknown> = {
+      host: HOST,
+      hedef: { menu: `${HOST}/kurye`, webhook: body.webhook === true ? `${HOST}/webhook` : null },
+    };
+    sonuc.menu = await api("setChatMenuButton", {
+      menu_button: { type: "web_app", text: "Kurye", web_app: { url: `${HOST}/kurye` } },
+    });
+    sonuc.aciklama = await api("setMyDescription", {
+      description: `Kurye paket takibi. Uygulama: ${HOST}/kurye · Panel: ${HOST}/admin`,
+    });
+    if (body.webhook === true && env.WEBHOOK_SECRET) {
+      sonuc.webhook = await api("setWebhook", {
+        url: `${HOST}/webhook`,
+        secret_token: env.WEBHOOK_SECRET,
+        allowed_updates: ["message", "callback_query"],
+      });
+    }
+    sonuc.mevcut_menu = await api("getChatMenuButton");
+    sonuc.webhook_bilgi = await api("getWebhookInfo");
+    return json({ ok: true, ...sonuc });
+  }
+
   if (path === "/yonetim/kuyruk/tekrar" && method === "POST") {
     const body = await readBody(request);
     const id = Number(body.id || 0);

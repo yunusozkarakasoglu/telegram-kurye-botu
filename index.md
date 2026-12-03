@@ -10,6 +10,8 @@
 | Kurulum (APK + iPhone) | `https://panel.packonexpress.com/indir` |
 | Sağlık | `https://panel.packonexpress.com/saglik` |
 
+**Bot (v300):** menü düğmesi ve webhook artık **panel** host'ta; taşıma **`POST /api/yonetim/bot-host`** ile yapılır (Worker kendi `BOT_TOKEN` sırrını kullanır, token istemciye verilmez).
+
 **Tuzak (edge):** `panel./app` ve `/app/` **Cloudflare kenarında** 302 → `/admin` dönüyor (kodda böyle bir kural yok; eski Telegram Mini App yolu). `/app` artık kullanılmıyor (bot menüsü `/kurye`), F4'te kalkacak.
 
 **Eski `kurye.packonexpress.com`**: sayfa istekleri **301 → panel**; **`/api/*`, `/webhook`, `/saglik`, asset'ler yönlendirilmez** (kurulu APK/eski PWA çalışmaya devam eder). Push aboneliği **origin'e bağlı** → panel'de 🔔 yeniden açılmalı. APK **1.1.0** (`server.url` → panel).
