@@ -41,7 +41,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`2f1f9dbf`** · asset **v296** · **market dışı APK** `/indir` · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
+| Canlı | **`29cee77e`** · asset **v302** · `/admin` `/restoran` `/kurye` `/indir` `/gizlilik` **200** · TWA APK **2.0.0** · gerçek cihaz push **3/3 (p50 613 ms)** |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
