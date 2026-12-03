@@ -221,3 +221,16 @@ CREATE TABLE IF NOT EXISTS shift_waitlist (
 );
 CREATE INDEX IF NOT EXISTS shift_waitlist_slot ON shift_waitlist(slot, state);
 CREATE INDEX IF NOT EXISTS shift_waitlist_courier ON shift_waitlist(courier, state);
+
+-- Bildirim cihazları (Telegram'dan bağımsız kanal: FCM/APNs/WebPush)
+CREATE TABLE IF NOT EXISTS devices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account INTEGER NOT NULL,
+  platform TEXT NOT NULL,          -- android | ios | web
+  token TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  last_seen REAL NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  UNIQUE(account, token)
+);
+CREATE INDEX IF NOT EXISTS devices_account ON devices(account, active);

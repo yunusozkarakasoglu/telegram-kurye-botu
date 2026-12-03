@@ -6,6 +6,7 @@
 import type { Bot } from "./core";
 import { dk, geceKaydir, gunEpoch, isoGun, saatlerOku, tarihYaz } from "./vardiya";
 import { gridOku } from "./vardiyaatama";
+import { bildir } from "./bildirim";
 
 export type Bekleme = { slot: number; courier: number; at: number; state: string };
 
@@ -107,7 +108,7 @@ export async function beklemeDagit(bot: Bot, now: number) {
       const gun = tarihYaz(isoGun(gunEpoch(s.week_start) + (Number(s.day) + kay) * 86400));
       const bit = String((Math.floor(dk(s.start) / 60) + 1) % 24).padStart(2, "0") + ":00";
       try {
-        await bot.send(Number(w.courier),
+        await bildir(bot, Number(w.courier),
           `🔔 Vardiyada yer açıldı\n${gun} · ${s.start}–${bit}\n` +
           `${BILDIRIM_DK} dakika içinde alabilirsin (ilk gelen alır).\n` +
           `kurye.packonexpress.com/vardiya`);

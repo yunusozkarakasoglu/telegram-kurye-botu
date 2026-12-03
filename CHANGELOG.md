@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v287 — 03.12.2026 (F0 · Bildirim katmanı: Telegram'dan bağımsızlaştırma)
+- **Yeni `src/bildirim.ts`**: tek kapı `bildir(bot, hesap, metin)` → **push (kayıtlı cihaz) → Telegram (yedek)**. Push sağlayıcı (FCM/APNs) yapılandırılana kadar sessizce Telegram'a düşer (fail-soft, cron durmaz).
+- **`devices` tablosu** (`account, platform, token, active`) + uçlar: `POST /api/cihaz` (token kaydet), `DELETE /api/cihaz`, `GET /api/cihaz` (cihazlar + `kanalDurumu`).
+- **Vardiya bildirimleri** (hatırlatma · boş slot · yönetici doluluk · bekleme listesi) artık `bildir()` üzerinden → ileride push eklendiğinde kod değişmeyecek.
+- **Test**: e2e **468/468** (+4: token kaydı, geçersiz platform 422, liste/kanal durumu, silme) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `2d4d8bf8-62be-4ea2-947f-6a10d7c8ee5a` · canlı şemaya `devices` eklendi (82 sorgu).
+
 ## v286 — 03.12.2026 (Panel: tarayıcı popup'ı yok — tüm onaylar uygulama içi)
 - **Hiçbir panelde `confirm()` / `alert()` / `prompt()` kalmadı.** Onaylar uygulama içi pencerede:
   - **Yönetici paneli**: `UI.onay(baslik, metin, etiket)` → sheet tabanlı onay (Promise). Toplu hesap durumu, hesap silme, bildirim temizleme.

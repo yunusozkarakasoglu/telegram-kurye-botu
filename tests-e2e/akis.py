@@ -1341,6 +1341,16 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     serbest = api.cagir("POST", "/api/durum", {"status": "online"}, token=k1.token)
     T.ok("vardiya: kural kapalıyken online serbest", serbest.get("ok") is True, str(serbest))
 
+    # Bildirim cihazı (Telegram'dan bağımsız kanal — F0)
+    c1 = api.cagir("POST", "/api/cihaz", {"platform": "android", "token": "test-token-android-123"}, token=k1.token)
+    T.ok("cihaz: push token kaydedildi", c1.get("ok") is True and int(c1.get("devices") or 0) >= 1, str(c1))
+    c2 = api.cagir("POST", "/api/cihaz", {"platform": "masaustu", "token": "x-test-token"}, token=k1.token, bekle_hata=True)
+    T.esit("cihaz: geçersiz platform 422", 422, c2.get("_status"))
+    cl = api.cagir("GET", "/api/cihaz", token=k1.token)
+    T.ok("cihaz: liste + kanal durumu", int(cl.get("count") or 0) >= 1 and "kanallar" in cl, str(cl.get("kanallar")))
+    cd = api.cagir("DELETE", "/api/cihaz", {"token": "test-token-android-123"}, token=k1.token)
+    T.ok("cihaz: silindi", cd.get("ok") is True)
+
     # Gün sonu raporunda "gelmedi" alanı
     gs = api.cagir("GET", "/api/yonetim/gun-sonu", token=admin.token)
     T.ok("vardiya: gün sonu özetinde gelmedi", "gelmedi" in (gs.get("ozet") or {}), str((gs.get("ozet") or {}).get("gelmedi")))

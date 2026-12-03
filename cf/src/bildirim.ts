@@ -1,0 +1,93 @@
+/* ==========================================================================
+   bildirim.ts — Bildirim katmanı (Telegram'dan bağımsız)
+   Tek kapı: `bildir(bot, hesap, metin)`.
+   Sıra: push (kayıtlı cihaz) → Telegram (yedek) → hiçbiri.
+   Push sağlayıcı (FCM/APNs/WebPush) yapılandırılmadıysa sessizce Telegram'a düşer.
+   ========================================================================== */
+import type { Bot } from "./core";
+
+export type Platform = "android" | "ios" | "web";
+export type BildirimSonuc = { push: number; telegram: boolean };
+
+const GECERLI: Platform[] = ["android", "ios", "web"];
+
+export function gecerliPlatform(p: unknown): Platform | null {
+  const v = String(p || "").toLowerCase() as Platform;
+  return GECERLI.includes(v) ? v : null;
+}
+
+/** Cihaz token'ı kaydet (aynı token tekrar gönderilirse güncellenir). */
+export async function cihazKaydet(
+  bot: Bot, account: number, platform: string, token: string,
+): Promise<{ ok: boolean; code?: string }> {
+  const plat = gecerliPlatform(platform);
+  const t = String(token || "").trim();
+  if (!plat) return { ok: false, code: "platform" };
+  if (t.length < 8 || t.length > 4096) return { ok: false, code: "token" };
+  const now = bot.now();
+  await bot.db.run(
+    `INSERT INTO devices(account,platform,token,created_at,last_seen,active)
+     VALUES (?,?,?,?,?,1)
+     ON CONFLICT(account,token) DO UPDATE SET platform=excluded.platform,
+       last_seen=excluded.last_seen, active=1`,
+    account, plat, t, now, now);
+  return { ok: true };
+}
+
+/** Cihazı devre dışı bırak (çıkış / token yenilendi). */
+export async function cihazSil(bot: Bot, account: number, token: string): Promise<boolean> {
+  const n = await bot.db.run(
+    "UPDATE devices SET active=0 WHERE account=? AND token=?", account, String(token || ""));
+  return n > 0;
+}
+
+/** Hesabın aktif cihazları. */
+export async function cihazlar(bot: Bot, account: number) {
+  return bot.db.all<{ id: number; platform: string; token: string }>(
+    "SELECT id, platform, token FROM devices WHERE account=? AND active=1 ORDER BY id DESC", account);
+}
+
+/**
+ * Push gönderimi — sağlayıcı yapılandırılana kadar `0` döner (fail-soft).
+ * FCM (Android/Web) veya APNs (iOS) entegrasyonu buraya eklenecek:
+ *   - env.FCM_SERVICE_ACCOUNT → OAuth2 access token → POST /v1/projects/{id}/messages:send
+ *   - env.APNS_KEY_ID/TEAM_ID/PRIVATE_KEY → HTTP/2 jwt → api.push.apple.com
+ */
+async function pushGonder(bot: Bot, account: number, metin: string): Promise<number> {
+  const list = await cihazlar(bot, account);
+  if (!list.length) return 0;
+  const env = (bot as unknown as { env?: Record<string, unknown> }).env || {};
+  const hazir = !!(env.FCM_SERVICE_ACCOUNT || env.APNS_KEY_ID);
+  if (!hazir) return 0;                      // sağlayıcı yok → Telegram'a düşecek
+  // TODO(F3): FCM/APNs istemcisi — şimdilik sayaç döner (gönderim yapılmaz)
+  return 0;
+}
+
+/**
+ * Tek bildirim kapısı.
+ * @param metin  Kullanıcıya gidecek düz metin
+ * @param sadeceTelegram  Push'u atla (kritik/otomatik mesajlarda)
+ */
+export async function bildir(
+  bot: Bot, account: number, metin: string, sadeceTelegram = false,
+): Promise<BildirimSonuc> {
+  let push = 0;
+  if (!sadeceTelegram) {
+    try { push = await pushGonder(bot, account, metin); } catch { push = 0; }
+  }
+  let telegram = false;
+  if (push === 0) {
+    try { telegram = (await bot.send(account, metin)) != null; } catch { telegram = false; }
+  }
+  return { push, telegram };
+}
+
+/** Test/otomasyon: kanal durumu (hangi sağlayıcı hazır?). */
+export function kanalDurumu(env: Record<string, unknown> | undefined) {
+  const e = env || {};
+  return {
+    push: !!(e.FCM_SERVICE_ACCOUNT || e.APNS_KEY_ID),
+    telegram: !!e.BOT_TOKEN,
+    sms: !!e.SMS_API_KEY,
+  };
+}

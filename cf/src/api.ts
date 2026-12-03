@@ -8,6 +8,7 @@ export { json, fail } from "./apidto";
 import * as apiCourier from "./apicourier";
 import { vardiyaCourierRoutes } from "./vardiyakuryeapi";
 import { vardiyaEngel } from "./vardiyaaktarim";
+import { cihazKaydet, cihazSil, cihazlar, kanalDurumu } from "./bildirim";
 import * as forms from "./forms";
 import * as acceptFlow from "./accept";
 import { dialNumber, validFullName, validPhone } from "./util";
@@ -506,6 +507,22 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         await bot.db.run("DELETE FROM notif_read WHERE account=?", user.id);
       }
       return json({ ok: true });
+    }
+
+    // Bildirim cihazı (FCM/APNs/WebPush token) — Telegram'dan bağımsız kanal
+    if (path === "/cihaz" && method === "POST") {
+      const body = await readBody(request);
+      const r = await cihazKaydet(bot, user.id, String(body.platform || ""), String(body.token || ""));
+      if (!r.ok) return fail(r.code === "platform" ? "Geçersiz platform." : "Geçersiz token.", 422, "invalid");
+      return json({ ok: true, devices: (await cihazlar(bot, user.id)).length });
+    }
+    if (path === "/cihaz" && method === "DELETE") {
+      const body = await readBody(request);
+      return json({ ok: await cihazSil(bot, user.id, String(body.token || "")) });
+    }
+    if (path === "/cihaz" && method === "GET") {
+      const list = await cihazlar(bot, user.id);
+      return json({ devices: list.map((d) => ({ platform: d.platform })), count: list.length, kanallar: kanalDurumu(env as unknown as Record<string, unknown>) });
     }
 
     if (path === "/sistem" && method === "GET") {

@@ -252,6 +252,14 @@
 - [x] **Tarayıcı popup'ı kaldırıldı** (v286): `UI.onay` / `RP.onay` / sheet
 - [x] Test sağlamlaştırma: TR hafta/gün, gece penceresi, cron idempotent → e2e **464/464**
 
+## Telegram'dan bağımsızlaştırma (F0–F5)
+- [x] **F0 Bildirim katmanı** (v287): `src/bildirim.ts` (`bildir` → push/telegram), `devices` tablosu + `/api/cihaz` uçları; vardiya bildirimleri bu kapıdan.
+- [ ] **F1 Kurye PWA `/kurye`** (havuz/kabul/km-teslim/geçmiş/vardiya · Web Push)
+- [ ] **F2 Kimlik sertleştirme** (access 15 dk + refresh 7 gün, HttpOnly çerez, jti iptal, initData kapatma)
+- [ ] **F3 Capacitor (APK/iOS) + FCM/APNs**
+- [ ] **F4 Telegram sökümü** (`/webhook`, `telegram.ts`, `t.me` linkleri)
+- [ ] **F5 Restoran/yönetici web rötuş + PWA manifest**
+
 ## ⬅ SIRADAKİ — çoklu kullanıcı (saha yük) testi
 Ayrıntı: **`docs/Coklu-Kullanici-Testi.md`**
 

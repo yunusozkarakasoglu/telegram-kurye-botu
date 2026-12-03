@@ -7,6 +7,7 @@
    ========================================================================== */
 import type { Bot } from "./core";
 import { gunEpoch, haftaEkle, haftaEtiket, haftaBasi, hucreZaman, isoGun, saatlerOku, tarihYaz } from "./vardiya";
+import { bildir } from "./bildirim";
 import { ayarlar, gridOku, haftaOzet, secimAcik, type Ayarlar } from "./vardiyaatama";
 
 const HATIRLATMA_DK = 120;
@@ -55,7 +56,7 @@ export async function vardiyaBildirimleri(bot: Bot, now: number): Promise<Bildir
     const metin = `⏰ Vardiya hatırlatma\n${gun} · ${aralik(r.start)}\n` +
       `Yaklaşık ${Math.round(kalan / 60)} saat sonra başlıyor. Hazır olmayı unutma.\n` +
       `Vardiya sayfası: kurye.packonexpress.com/vardiya`;
-    try { await bot.send(Number(r.courier), metin); } catch { /* Telegram hatası cron'u durdurmasın */ }
+    try { await bildir(bot, Number(r.courier), metin); } catch { /* kanal hatası cron'u durdurmasın */ }
     await isaretle(bot, "hatirlatma", r.week_start, Number(r.slot), Number(r.courier), now);
     sonuc.hatirlatma++;
   }
@@ -74,7 +75,7 @@ export async function vardiyaBildirimleri(bot: Bot, now: number): Promise<Bildir
            WHERE p.courier=? AND p.state='aktif' AND s.week_start=?`, Number(k.id), gelecek);
         if (varMi) continue;   // zaten seçim yapmış
         try {
-          await bot.send(Number(k.id),
+          await bildir(bot, Number(k.id),
             `📅 Gelecek hafta vardiyası\n${haftaEtiket(gelecek)} için ${o.bos} boş vardiya saati var.\n` +
             `Şimdi seçebilirsin: kurye.packonexpress.com/vardiya`);
         } catch { /* sessiz */ }
@@ -92,7 +93,7 @@ export async function vardiyaBildirimleri(bot: Bot, now: number): Promise<Bildir
     for (const y of yoneticiler) {
       if (await bildirildi(bot, "yonetici_doluluk", gelecek, 0, Number(y.id))) continue;
       try {
-        await bot.send(Number(y.id),
+        await bildir(bot, Number(y.id),
           `⚠️ Vardiya doluluğu düşük\n${haftaEtiket(gelecek)}: ${oG.dolu}/${oG.kapasite} dolu (%` +
           `${Math.round((oG.dolu / oG.kapasite) * 100)}), ${oG.bos} boş.\nPaylaşım için: kurye.packonexpress.com/vardiya`);
       } catch { /* sessiz */ }
