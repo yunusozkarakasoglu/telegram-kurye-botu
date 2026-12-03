@@ -785,14 +785,15 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         payments.push(payment || null);
         notes.push(note || null);
       }
-      await forms.submit(bot, user.id, selected, payments, notes);
-      const batch = await bot.db.first<{ id: number }>("SELECT max(id) AS id FROM batches");
-      // Tek sayfa kurye çağır ekranı paket bazlı takip yapar → oluşan paketleri döndür.
+      // submit() kendi batch kimliğini döndürür → eşzamanlı siparişlerde başka restoranın
+      // talebi gösterilmez (eski `SELECT max(id)` yarışı kaldırıldı).
+      const { batchId, ids } = await forms.submit(bot, user.id, selected, payments, notes);
       const pkgs = await bot.db.all<{ id: number; number: number }>(
-        "SELECT id, number FROM packages WHERE batch=? ORDER BY number", batch?.id ?? 0);
+        "SELECT id, number FROM packages WHERE batch=? ORDER BY number", batchId);
       return json({
-        ok: true, req_no: batch?.id ?? 0, count: items.length,
-        packages: pkgs.map((p) => ({ id: Number(p.id), number: Number(p.number) })),
+        ok: true, req_no: batchId, count: items.length,
+        packages: pkgs.length ? pkgs.map((p) => ({ id: Number(p.id), number: Number(p.number) }))
+                              : ids.map((id, i) => ({ id, number: i + 1 })),
       });
     }
 
@@ -1135,6 +1136,11 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     return fail("Bulunamadı", 404, "not_found");
   } catch (e: any) {
     console.error("api error", e);
+    // Sunucu hatası izi (Sistem → Günlükler) — teşhis için ilk 400 karakter
+    try {
+      const b = new Bot(env);
+      await b.db.log("error", "api", null, `${new URL(request.url).pathname} → ${String(e?.message || e)}`);
+    } catch { /* log yazımı isteği bozmaz */ }
     return fail("Sunucu hatası", 500, "server_error");
   }
 }

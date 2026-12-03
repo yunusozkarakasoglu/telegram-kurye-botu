@@ -246,3 +246,9 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
   ua TEXT
 );
 CREATE INDEX IF NOT EXISTS refresh_tokens_account ON refresh_tokens(account, expires);
+
+-- Eşzamanlı sipariş üretiminde atomik kimlik dağıtımı (UNIQUE çakışmasını önler)
+CREATE TABLE IF NOT EXISTS counters (
+  name TEXT PRIMARY KEY,
+  value INTEGER NOT NULL DEFAULT 0
+);

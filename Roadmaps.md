@@ -102,4 +102,5 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **F2 (v289)**: `refresh_tokens` + `/api/refresh` **rotation/jti iptal** + **HttpOnly çerez** + istemci 401-retry (access TTL/CSRF kaldı).
 - **F4 bayrak (v289)**: `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir. **F5**: `/admin` + `/restoran` PWA manifest.
 - **F3-web (v291)**: gerçek **Web Push** (VAPID ES256 + aes128gcm) — PWA bildirimleri Telegram'sız çalışıyor; `Bot.send` ve `drainOutbox` önce push dener.
-- Sıradaki: **F3-native** (Capacitor + FCM/APNs, hesap gerekir) → F4 kod sökümü → F5 rötuş → çoklu kullanıcı yük testi.
+- **Yük testi (v292)**: 10 restoran + 20 kurye + 100 paket → **çift atama 0, kapasite 60/60, sipariş hatası 0**; `batches.id` yarışı + talep no sızıntısı + D1 retry düzeltildi (sonuç: `docs/Coklu-Kullanici-Sonuc.md`).
+- Sıradaki: **F3-native** (Capacitor + FCM/APNs, hesap gerekir) → F4 kod sökümü → F5 rötuş.

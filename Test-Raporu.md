@@ -1552,3 +1552,9 @@ Sorularınız için: Menü → Destek
 | Panelde `confirm/alert/prompt` yok (tarama) · `UI.onay`/`RP.onay` mevcut | ✔ |
 | e2e toplam · cron | **464/464** · **15/15** |
 | Tutarlılık · sürüm sigortası | TEMİZ · v286 (21 asset) |
+
+## 03.12.2026 — Yük testi (staging, 10 restoran + 20 kurye + 100 paket)
+- e2e **489/489** · cron 15/15 · tutarlılık **TEMİZ** · mühür **v292**
+- **Bulunan/düzeltilen**: `batches.id` UNIQUE yarışı (10 paralel siparişte 9/10 hata) · talep no sızıntısı · D1 geçici hata retry'i · 500 hata günlüğü · `vardiya_afif` ayar ucu
+- **Ölçüm**: çift atama **0** · kapasite **60/60** · sipariş hatası **0** · panel p50 **282–355 ms** · ⚠️ giriş p95 **~850 ms**, kabul p95 **950 ms**
+- Ayrıntı: `docs/Coklu-Kullanici-Sonuc.md`

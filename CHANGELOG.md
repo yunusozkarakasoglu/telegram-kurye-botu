@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v292 — 03.12.2026 (Yük testi + eşzamanlılık düzeltmeleri: atomik kimlik, D1 retry)
+- **Yeni test aracı** `tests-e2e/coklu.py`: 1 yönetici + 10 restoran + 20 kurye + 100 paket; S1 giriş, S2 sipariş/kabul, S5 vardiya bloğu, S7 panel ölçümü; `--kur`, `--es`, `--json`.
+- **🔴 `batches.id` yarışı düzeltildi**: `nextIds()` `SELECT max(id)`+`INSERT` yerine **`counters` tablosu + `UPDATE … RETURNING`** (atomik blok). 10 paralel siparişte 9/10 → **500 UNIQUE** hatası bitti.
+- **Talep no sızıntısı düzeltildi**: `/api/restoran/talep` artık `SELECT max(id)` yerine `submit()`'in döndürdüğü **kendi `batchId`**'sini kullanır (eşzamanlı restoranlar birbirinin talebini görmez).
+- **D1 dayanıklılığı**: `Db.run/all/first/batch` → `dene()` ile **3 deneme + jitter'lı geri çekilme** (locked/busy/timeout/network).
+- **Hata izi**: API 500'lerinde mesaj **`app_logs`**'a yazılır (Sistem → Günlükler).
+- **Yeni uç**: `GET/PUT /api/yonetim/vardiya/ayar` — `vardiya_aktif`, tolerans, seçim günleri, hold/aktarım/onay süreleri artık SQL'siz.
+- **Test**: e2e **489/489** (+3: eşzamanlı 4 sipariş başarılı/benzersiz/kendi paketi) · cron 15/15 · tutarlılık temiz.
+- **Yük testi sonucu** (`docs/Coklu-Kullanici-Sonuc.md`): çift atama **0**, kapasite **60/60**, sipariş hatası **0**, panel p50 **282–355 ms**; ⚠️ giriş p95 **~850 ms** (2× PBKDF2), kabul p95 **950 ms**.
+- **Canlı**: `52c4ec24-8ccb-45f2-8198-10821a7a4c08` · asset **v292** · `counters` tablosu canlı+staging.
+
 ## v291 — 03.12.2026 (F3-web: gerçek Web Push — VAPID + aes128gcm, sağlayıcı hesabı gerekmez)
 - **`src/webpush.ts`**: VAPID **ES256 JWT** + **RFC 8291/8188 `aes128gcm`** şifreleme (WebCrypto, ek bağımlılık yok).
 - **`bildirim.ts → pushGonder()`**: `platform='web'` cihazlar için gerçek gönderim; **404/410 → cihaz temizlenir**; `kanalDurumu.webpush`.

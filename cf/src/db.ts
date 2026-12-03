@@ -81,14 +81,36 @@ export class Db {
     }
   }
   async all<T = Record<string, unknown>>(sql: string, ...params: unknown[]): Promise<T[]> {
-    const res = await this.d1.prepare(sql).bind(...params).all<T>();
+    const res = await this.dene(() => this.d1.prepare(sql).bind(...params).all<T>());
     return (res.results || []) as T[];
   }
   async first<T = Record<string, unknown>>(sql: string, ...params: unknown[]): Promise<T | null> {
-    return (await this.d1.prepare(sql).bind(...params).first<T>()) ?? null;
+    return (await this.dene(() => this.d1.prepare(sql).bind(...params).first<T>())) ?? null;
   }
+  /**
+   * Geçici D1 hatalarında (kilit/timeout/bağlantı) kısa geri çekilmeyle tekrar dener.
+   * Yoğun anlarda (10 restoran aynı saniyede sipariş) 500 yerine başarı döner.
+   */
+  private async dene<T>(fn: () => Promise<T>, deneme = 3): Promise<T> {
+    let sonHata: unknown;
+    for (let i = 0; i < deneme; i++) {
+      try {
+        return await fn();
+      } catch (e) {
+        sonHata = e;
+        const m = String((e as Error)?.message || e).toLowerCase();
+        const gecici = m.includes("locked") || m.includes("busy") || m.includes("timeout")
+          || m.includes("network connection lost") || m.includes("internal error")
+          || m.includes("d1_error") || m.includes("too many");
+        if (!gecici || i === deneme - 1) throw e;
+        await new Promise((r) => setTimeout(r, 25 + Math.random() * 60 * (i + 1)));
+      }
+    }
+    throw sonHata;
+  }
+
   async run(sql: string, ...params: unknown[]): Promise<number> {
-    const res = await this.d1.prepare(sql).bind(...params).run();
+    const res = await this.dene(() => this.d1.prepare(sql).bind(...params).run());
     return res.meta?.changes ?? 0;
   }
   /** Uygulama günlüğü (hata/olay). Sessiz: log yazımı isteği bozmaz. */
@@ -100,7 +122,7 @@ export class Db {
   }
 
   async batch(statements: D1PreparedStatement[]): Promise<void> {
-    if (statements.length) await this.d1.batch(statements);
+    if (statements.length) await this.dene(() => this.d1.batch(statements));
   }
   async ensureSeeds(regions: string[]) {
     await this.ensureColumns();

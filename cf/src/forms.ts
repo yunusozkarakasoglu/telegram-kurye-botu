@@ -111,14 +111,25 @@ async function closeForm(bot: Bot, draft: any, text: string) {
   }
 }
 
+/**
+ * Atomik kimlik bloğu: `counters` satırı `UPDATE ... RETURNING` ile artırılır.
+ * Eşzamanlı 10 restoran aynı anda sipariş açtığında `batches.id` çakışması olmaz.
+ */
 async function nextIds(bot: Bot, table: "batches" | "packages", count: number) {
   const floor = await bot.db.first<{ value: number }>("SELECT value FROM settings WHERE key=?", `${table}_id_floor`);
-  const max = await bot.db.first<{ n: number }>(`SELECT coalesce(max(id),0) AS n FROM ${table}`);
-  const start = Math.max(max?.n ?? 0, floor?.value ?? 0) + 1;
-  return Array.from({ length: count }, (_, i) => start + i);
+  await bot.db.run(
+    `INSERT OR IGNORE INTO counters(name,value) VALUES (?, (SELECT coalesce(max(id),0) FROM ${table}))`, table);
+  if (floor?.value) {
+    await bot.db.run("UPDATE counters SET value=? WHERE name=? AND value<?", floor.value, table, floor.value);
+  }
+  const row = await bot.db.first<{ value: number }>(
+    "UPDATE counters SET value=value+? WHERE name=? RETURNING value", Math.max(1, count), table);
+  const bitis = Number(row?.value ?? 0);
+  const bas = bitis - Math.max(1, count) + 1;
+  return Array.from({ length: count }, (_, i) => bas + i);
 }
 
-export async function submit(bot: Bot, chat: number, selected: (string | null)[], payments: (string | null)[], notes: (string | null)[] = []) {
+export async function submit(bot: Bot, chat: number, selected: (string | null)[], payments: (string | null)[], notes: (string | null)[] = []): Promise<{ batchId: number; ids: number[] }> {
   const [batchId] = await nextIds(bot, "batches", 1);
   const ids = await nextIds(bot, "packages", selected.length);
   await bot.db.run("INSERT INTO batches(id,owner,created_at) VALUES (?,?,?)", batchId, chat, bot.now());
@@ -129,12 +140,14 @@ export async function submit(bot: Bot, chat: number, selected: (string | null)[]
   }
   await bot.db.batch(stmts);
   await bot.db.run("DELETE FROM drafts WHERE owner=?", chat);
+  const sonuc = { batchId, ids };
   const couriers = await bot.db.all<{ id: number }>("SELECT id FROM accounts WHERE role='kurye' AND online=1 AND busy=0 AND locked=0 AND active=1 AND deleted=0 AND pin_ok_until > ?", bot.now());
   for (const c of couriers) {
     const rows = await bot.packages("p.batch=?", [batchId]);
     for (const row of rows) await bot.send(c.id, await (await import("./views")).details(bot.db, row, false), (await import("./pool")).cardMarkup(bot, row, "kurye"), "HTML");
   }
   await closeForm(bot, { owner: chat, message: null }, `Talep #${batchId} oluşturuldu. ${selected.length} paket bekliyor.`);
+  return sonuc;
 }
 
 /** Restoran, paketi havuza düşürmeden doğrudan bir kuryeye gönderir (kabul edildi sayılır). */

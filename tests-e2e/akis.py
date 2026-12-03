@@ -282,6 +282,34 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     talep = siparis_ver(api, rest, bolge, adet=2, odeme="Nakit", not_="Kapıcıya bırak")
     T.ok("restoran 2 paketlik sipariş oluşturdu", talep.get("count") == 2, f"talep #{talep.get('req_no')}")
 
+    # Eşzamanlı sipariş: batch kimliği çakışmamalı (yük testinde bulunan hata — v292)
+    import threading
+    sonuc_liste: list[dict] = []
+    kilit = threading.Lock()
+
+    def _talep() -> None:
+        try:
+            r = api.cagir("POST", "/api/restoran/talep",
+                          {"packages": [{"region": bolge, "payment": "Nakit", "distance_km": 2, "fee": 120}]},
+                          token=rest.token)
+        except Exception as e:  # noqa: BLE001
+            r = {"_hata": f"{type(e).__name__}: {e}"}
+        with kilit:
+            sonuc_liste.append(r)
+
+    ipler = [threading.Thread(target=_talep) for _ in range(4)]
+    for i in ipler:
+        i.start()
+    for i in ipler:
+        i.join()
+    T.ok("eşzamanlı sipariş: 4/4 başarılı", len(sonuc_liste) == 4 and all(r.get("ok") for r in sonuc_liste),
+         str([r.get("_status") for r in sonuc_liste]))
+    talepler = [r.get("req_no") for r in sonuc_liste]
+    T.ok("eşzamanlı sipariş: talep no'ları benzersiz", len(set(talepler)) == 4, str(talepler))
+    T.ok("eşzamanlı sipariş: her talep kendi paketini döndürür",
+         all(len(r.get("packages") or []) == 1 for r in sonuc_liste), str([len(r.get("packages") or []) for r in sonuc_liste]))
+
+
     rest_pk = restoran_paketleri(api, rest)
     benim = [p for p in rest_pk if p["batch"] == talep["req_no"]]
     T.esit("restoran paketlerimde 2 kayıt", 2, len(benim))
@@ -1299,6 +1327,24 @@ def senaryo_webpush(api: "Api", o: dict[str, "Oturum"]) -> None:
         T.ok("push: aes128gcm + VAPID",
              (bas.get("Content-Encoding") or "") == "aes128gcm"
              and (bas.get("Authorization") or "").startswith("vapid t="), str(bas)[:140])
+        # VAPID JWT imzasını doğrula (ES256 + aud/exp/sub)
+        try:
+            from cryptography.hazmat.primitives import hashes
+            from cryptography.hazmat.primitives.asymmetric import ec as _ec
+            from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+            yetki = bas.get("Authorization") or ""
+            jwt = yetki.split("t=")[1].split(",")[0].strip()
+            hdr, gov, imza = jwt.split(".")
+            pub = _b64u_coz(ch.get("vapid") or "")
+            anahtar = _ec.EllipticCurvePublicKey.from_encoded_point(_ec.SECP256R1(), pub)
+            ham = _b64u_coz(imza)
+            der = encode_dss_signature(int.from_bytes(ham[:32], "big"), int.from_bytes(ham[32:], "big"))
+            anahtar.verify(der, f"{hdr}.{gov}".encode(), _ec.ECDSA(hashes.SHA256()))
+            iddia = json.loads(_b64u_coz(gov))
+            T.ok("push: VAPID JWT geçerli", iddia.get("aud", "").startswith("http") and iddia.get("sub", "").startswith(("mailto:", "https:")), str(iddia)[:100])
+        except Exception as e:  # noqa: BLE001
+            T.ok("push: VAPID JWT geçerli", False, f"{type(e).__name__}: {e}")
+
         try:
             coz = _push_coz(alinan[0]["govde"], ua, auth)
             T.ok("push: payload çözüldü", coz.get("body") == "Test push mesajı", str(coz)[:140])

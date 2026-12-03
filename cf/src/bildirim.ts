@@ -66,6 +66,7 @@ export async function pushGonder(bot: Bot, account: number, metin: string, basli
       if (!abone) continue;
       const r = await webPushGonder(env, abone, baslik, metin);
       if (r.ok) { gonderilen++; continue; }
+      console.warn("[push] hata", JSON.stringify({ id: d.id, status: r.status, neden: r.neden }));
       if (r.neden === "abone_olu") await cihazSil(bot, account, d.token);   // 404/410 → temizle
       continue;
     }

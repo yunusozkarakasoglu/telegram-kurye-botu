@@ -177,6 +177,30 @@ export async function vardiyaAdminRoutes(request: Request, bot: Bot, user: Accou
     return json({ saatler: await saatlerKaydet(bot, list) });
   }
 
+  // Vardiya kuralları (SQL'e gerek kalmadan panelden/otomasyondan aç-kapat)
+  if (path === "/yonetim/vardiya/ayar" && method === "GET") {
+    const m = await ayarlar(bot);
+    return json({ ayar: m });
+  }
+
+  if (path === "/yonetim/vardiya/ayar" && method === "PUT") {
+    const b = await govde(request);
+    const yaz = async (k: string, v: unknown) =>
+      bot.db.run("INSERT OR REPLACE INTO settings(key,value) VALUES (?,?)", k, String(v));
+    if (b.aktif !== undefined) await yaz("vardiya_aktif", b.aktif ? 1 : 0);
+    if (b.tolerans_dk !== undefined) {
+      const n = Number(b.tolerans_dk);
+      if (!Number.isInteger(n) || n < 0 || n > 240) return fail("Tolerans 0–240 dk olmalı.", 422, "invalid");
+      await yaz("vardiya_tolerans_dk", n);
+    }
+    if (b.secim_gunleri !== undefined) await yaz("vardiya_secim_gunleri", String(b.secim_gunleri));
+    for (const k of ["vardiya_aktarim_dk", "vardiya_onay_dk", "vardiya_hold_dk", "vardiya_hold_max"]) {
+      const v = (b as Record<string, unknown>)[k.replace("vardiya_", "")];
+      if (v !== undefined) await yaz(k, Number(v));
+    }
+    return json({ ok: true, ayar: await ayarlar(bot) });
+  }
+
   if (path === "/yonetim/vardiya/devri" && method === "POST") {
     return json(await haftaDevri(bot, now));
   }
