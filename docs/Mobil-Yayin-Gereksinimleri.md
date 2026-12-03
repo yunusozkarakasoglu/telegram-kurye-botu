@@ -11,7 +11,7 @@ ve **Cloudflare hesabı** (domain, HTTPS, cron, D1). Başka hiçbir şey yok.
 
 | Platform | Ne var | Nerede |
 |---|---|---|
-| **Android** | **İmzalı APK** (3 MB, `com.packonexpress.kurye`) — indir, kur, tam ekran | `https://kurye.packonexpress.com/indir` → `/indir/kurye.apk` |
+| **Android** | **İmzalı APK** (3 MB, `com.packonexpress.kurye`) — indir, kur, tam ekran | `https://panel.packonexpress.com/indir` → `/indir/kurye.apk` |
 | **iPhone** | Safari → Paylaş → **Ana Ekrana Ekle** (bildirim dâhil) | aynı sayfada anlatım |
 
 Kurulum/dağıtım ayrıntısı: `docs/Mobil-Kurulum.md` · APK derleme: GitHub Actions `android-apk.yml`
@@ -46,7 +46,7 @@ Kurulum/dağıtım ayrıntısı: `docs/Mobil-Kurulum.md` · APK derleme: GitHub 
 | Web Push (VAPID) | ✅ var |
 | **Yeni hesap / ödeme** | **Gerekmiyor** |
 
-Kurye: Chrome → `kurye.packonexpress.com/kurye` → menü → **Ana ekrana ekle** → 🔔 Bildirimleri aç.
+Kurye: Chrome → `panel.packonexpress.com/kurye` → menü → **Ana ekrana ekle** → 🔔 Bildirimleri aç.
 
 ### 1.B — Google Play’de APK/AAB (mağaza)
 | # | Gereksinim | Açıklama | Maliyet |

@@ -1,6 +1,6 @@
 # Mobil Kurulum — Market Dışı Dağıtım
 
-Kullanıcıya **link** verilir: `https://kurye.packonexpress.com/indir`
+Kullanıcıya **link** verilir: `https://panel.packonexpress.com/indir` · APK sürümü **1.1.0** (hedef: panel host)
 
 | Platform | Ne indirir | Durum |
 |---|---|---|
@@ -19,7 +19,7 @@ Kullanıcıya **link** verilir: `https://kurye.packonexpress.com/indir`
 |---|---|
 | Capacitor projesi | `mobile/` (`capacitor.config.json`, `www/`, `android/`) |
 | Uygulama kimliği | `com.packonexpress.kurye` · ad **Kurye Paket Servis** |
-| Açılış | `server.url = https://kurye.packonexpress.com/kurye` (canlı site, tam ekran) |
+| Açılış | `server.url = https://panel.packonexpress.com/kurye` (canlı site, tam ekran) |
 | Derleme | **GitHub Actions** → `.github/workflows/android-apk.yml` (JDK 21 + Android SDK 35) |
 | İmza | `~/.pi/packone-kurye.jks` (alias `kurye`) — şifre `~/.pi/packone-kurye-pass` |
 | CI sırları | `KEYSTORE_B64`, `KEYSTORE_PASS`, `KEY_ALIAS` (repo secrets) |
@@ -38,7 +38,7 @@ Kullanıcıya **link** verilir: `https://kurye.packonexpress.com/indir`
 
 ## 2. Android kurulum akışı (kullanıcı)
 
-1. `kurye.packonexpress.com/indir` → **APK indir**
+1. `panel.packonexpress.com/indir` → **APK indir**
 2. Bildirime dokun → “Bilinmeyen kaynaklara izin ver” → **İzin ver**
 3. **Yükle** → **Aç**
 4. Telefon + PIN ile giriş
@@ -50,7 +50,7 @@ Kurulum dosyası: `com.packonexpress.kurye` · `versionCode 1` · imza SHA-256
 
 ## 3. iPhone kurulum akışı
 
-1. Safari → `kurye.packonexpress.com/kurye`
+1. Safari → `panel.packonexpress.com/kurye`
 2. **Paylaş** (□↑) → **Ana Ekrana Ekle** → **Ekle**
 3. Simgeye dokun → menü → **🔔 Bildirimleri aç** → izin ver
 
@@ -77,7 +77,7 @@ Bu yüzden kullanıcıya öneri: **bildirim önemliyse Chrome’dan “Ana ekran
 ~/Android/Sdk/build-tools/35.0.0/apksigner verify --print-certs cf/public/indir/kurye.apk
 
 # canlı indirme
-curl -sI https://kurye.packonexpress.com/indir/kurye.apk | grep -i "content-type\|content-length"
+curl -sI https://panel.packonexpress.com/indir/kurye.apk | grep -i "content-type\|content-length"
 ```
 
 - e2e: `indir:` testleri → sayfa, `surum.json`, **APK indirilebiliyor** (boyut + `PK` imzası + content-type) ✔

@@ -26,7 +26,7 @@ Telegram yalnız *opsiyonel yedek kanal* olarak kalabilir.
 | **F5** | **PWA manifest** (`/admin`, `/restoran`) ✅ · kalan: rötuş/tur | 🟡 | v289 |
 
 ## Kurye PWA (F1) — kullanım
-- `https://kurye.packonexpress.com/kurye` → telefon + PIN
+- `https://panel.packonexpress.com/kurye` → telefon + PIN
 - Android Chrome: **“Ana ekrana ekle”** → tam ekran uygulama gibi (manifest `standalone`)
 - Sekmeler: **Havuz** (çoklu seçim → Kabul et) · **Paketlerim** (📏 KM gir → ✅ Teslim ettim)
 - Menü: Online / Meşgul / Offline · Geçmiş+Kazanç · Vardiyalarım · Destek · Çıkış

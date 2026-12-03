@@ -1,5 +1,17 @@
 # Proje yönlendirmesi
 
+### Alan adları (kanonik — 03.12 kararı)
+| Yüzey | Adres |
+|---|---|
+| Yönetici | `https://panel.packonexpress.com/admin` |
+| Restoran | `https://panel.packonexpress.com/restoran` |
+| Kurye uygulaması (PWA) | `https://panel.packonexpress.com/kurye` |
+| Vardiya | `https://panel.packonexpress.com/vardiya` |
+| Kurulum (APK + iPhone) | `https://panel.packonexpress.com/indir` |
+| Sağlık | `https://panel.packonexpress.com/saglik` |
+
+**Eski `kurye.packonexpress.com`**: sayfa istekleri **301 → panel**; **`/api/*`, `/webhook`, `/saglik`, asset'ler yönlendirilmez** (kurulu APK/eski PWA çalışmaya devam eder). Push aboneliği **origin'e bağlı** → panel'de 🔔 yeniden açılmalı. APK **1.1.0** (`server.url` → panel).
+
 ## Güncel durum (30.11.2026)
 
 | Konu | Durum |

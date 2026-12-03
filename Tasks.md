@@ -258,7 +258,8 @@
 - [x] **F1 Kurye PWA `/kurye`** (v288): havuz/kabul, KM/teslim, geçmiş+kazanç, vardiyalarım, destek, manifest+SW, cihaz kaydı.
 - [x] **F2 Kimlik sertleştirme** (v289–290): refresh 7 gün + rotation/jti iptal + HttpOnly çerez + **erişim 15 dk** + **rotation toleransı 120 sn** + **CSRF Origin** + istemci otomatik yenileme (kalan: initData varsayılan kapalı)
 - [x] **F3-web — Web Push** (v291): VAPID + aes128gcm, `Bot.send` push-önce, `/api/yonetim/bildirim-test`, PWA aboneliği (e2e 485/485)
-- [x] **Market dışı Android APK** (v297): Capacitor + imzalı APK, `https://kurye.packonexpress.com/indir` → `/indir/kurye.apk`; CI `.github/workflows/android-apk.yml`; `tools/apk-yayinla.sh`
+- [x] **Alan adı tutarlılığı** (v298): kanonik host **panel.packonexpress.com** (`/admin`,`/restoran`,`/kurye`,`/indir`), kurye.* sayfaları 301, API/webhook hariç
+- [x] **Market dışı Android APK** (v297–298, sürüm **1.1.0** hedefi panel host): Capacitor + imzalı APK, `https://kurye.packonexpress.com/indir` → `/indir/kurye.apk`; CI `.github/workflows/android-apk.yml`; `tools/apk-yayinla.sh`
 - [x] **iPhone kurulum yolu**: `/indir` sayfasında “Ana Ekrana Ekle” talimatı (dosya kurulumu Apple kısıtı)
 - [ ] **APK içinde bildirim (FCM)** — Capacitor WebView Web Push desteklemez → `@capacitor/push-notifications` + Firebase (ücretsiz) ya da TWA’ya geçiş
 - [ ] **F3-native iOS** (Apple Developer 99 USD/yıl + Mac) ⬅ mağaza kararı sonrası — gereksinim/maliyet listesi: `docs/Mobil-Yayin-Gereksinimleri.md`

@@ -7,7 +7,7 @@ Kurye/restoran Mini App'i değişmez; panel yalnız yönetici içindir.
 
 | Yol | Ne |
 |---|---|
-| `kurye.packonexpress.com/admin` | bugünkü giriş (çalışıyor) |
+| `panel.packonexpress.com/admin` | bugünkü giriş (çalışıyor) |
 | `panel.packonexpress.com` | planlanan kısa ad → kök `/admin`'e **302** yönlenir (`src/index.ts`) |
 
 `panel.` etkinleştirmek için (yayın adımında yapılır):

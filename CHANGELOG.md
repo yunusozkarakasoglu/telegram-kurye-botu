@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v298 — 03.12.2026 (Alan adı tutarlılığı: tek kanonik host `panel.packonexpress.com`)
+- **Karar**: tüm yüzeyler **`panel.packonexpress.com`** altında — `/admin`, `/restoran`, `/kurye`, `/vardiya`, `/indir`, `/saglik`.
+- **301 yönlendirme**: `kurye.packonexpress.com/{/,/admin,/restoran,/kurye,/vardiya,/indir}` → panel karşılığı.
+  **`/api/*`, `/webhook`, `/saglik` ve asset istekleri yönlendirilmez** → kurulu APK ve eski PWA bozulmadan çalışır.
+- **APK 1.1.0** (kod 2): `server.url` → `https://panel.packonexpress.com/kurye`; yeni sha256 `88a630ec…` (3,0 MB).
+- **Smoke + yayın**: `tools/yayin.sh` kanonik host'u kullanır, kök `/` 302→/admin yönlendirmesini takip eder.
+- **Metinler**: `APP_URL` varsayılanı, Bilgi kartı, vardiya bildirimleri, `/indir` sayfası → panel host.
+- **Test**: e2e **504/504** (+3: kurye./kurye → 301, kurye./admin → 301, kurye./api **yönlendirilmez**) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `0b41eed0` · asset v296 · kurye.* sayfaları 301, panel.* 200.
+- ⚠️ **Push**: abonelik origin'e bağlı → panel'de 🔔 **Bildirimleri aç** yeniden yapılmalı (eski origin aboneliği çalışmaya devam eder).
+
 ## v297 — 03.12.2026 (Market dışı dağıtım: Android APK + iPhone ana ekranı)
 - **Yeni: `mobile/` Capacitor projesi** (`com.packonexpress.kurye`, ad **Kurye Paket Servis**, `server.url` → canlı `/kurye`, tam ekran).
 - **İmzalı APK** üretimi: `.github/workflows/android-apk.yml` (JDK 21 + Android SDK 35, `assembleRelease`, keystore repo secret'ları) → ilk çalışma **2 dk 15 sn, success** (3,0 MB).
