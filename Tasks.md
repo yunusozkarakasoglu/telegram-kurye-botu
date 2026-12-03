@@ -1,5 +1,12 @@
 # Görevler
 
+## Yarın (05.12.2026) — tek iş: F4 Telegram sökümü
+- [ ] `TELEGRAM_KAPALI=1` canlıda aç → `/webhook` **410**, bildirim yalnız push, giriş/akış çalışıyor
+- [ ] Kod sökümü: `/webhook` dalı · `src/telegram.ts` · `verifyInitData` · `t.me` linkleri · `vendor/telegram-web-app.js`
+- [ ] Worker secret temizliği: `BOT_TOKEN`, `WEBHOOK_SECRET`, `BOT_USERNAME`
+- [ ] e2e + `tsc` + cron + tutarlılık → commit + push
+- [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
+
 ## Açık
 
 - **Kural:** her faz sonunda hafıza + **commit + push**.

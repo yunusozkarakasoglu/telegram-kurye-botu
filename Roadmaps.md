@@ -122,3 +122,15 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 | **Google Play** | **25 USD** tek seferlik; kişisel hesapta **12 tester × 14 gün** kapalı test şartı | **Her şey bitince** (kullanıcı kararı) |
 | **App Store** | 99 USD/yıl + Mac/bulut macOS + App Privacy/hesap silme (hazır) | **Her şey bitince** (kullanıcı kararı) |
 | **Capacitor oturum kalıcılığı** | Refresh token güvenli depoda (`@capacitor/preferences` + native keystore) → 15 dk sonra tekrar giriş istemez | Sıradaki teknik adım |
+
+## 04.12.2026 — Oturum özeti (yayınlanan)
+| Sürüm | İş |
+|---|---|
+| v305 | TWA APK 2.0.0 (Web Push) |
+| v308 | Bildirim ölçümü (cihaz sağlığı + `push-olcum.py`) |
+| v310–311 | Gerçek cihaz turu: JS hatası düzeltildi, push 3/3, TWA URL çubuğu bulgusu |
+| **v312** | **Capacitor APK 3.0.0 + FCM** (tam ekran + arka plan bildirimi) |
+| v313 | Restoran saha turu (gerçek hesapla uçtan uca) |
+| v314–316 | Kurye UX: not/aktar/iptal, alt bar, havuz gruplama, **kart → sipariş kartı** |
+
+**Yarın:** F4 Telegram sökümü → mağaza kararı → iOS (Apple Developer sonrası).
