@@ -30,6 +30,12 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
     ["target_role", "TEXT"],
   ],
   invites: [["tenant_id", "INTEGER NOT NULL DEFAULT 1"]],
+  devices: [
+    ["last_ok_at", "REAL"],
+    ["push_ok", "INTEGER NOT NULL DEFAULT 0"],
+    ["push_fail", "INTEGER NOT NULL DEFAULT 0"],
+    ["last_error", "TEXT"],
+  ],
   shift_picks: [
     ["gelmedi", "INTEGER NOT NULL DEFAULT 0"],
     ["gelmedi_at", "REAL"],

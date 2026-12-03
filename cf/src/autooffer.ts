@@ -101,8 +101,8 @@ async function createOffers(bot: Bot) {
  * `idempotency` 2 gün, `dead` bildirim kuyruğu 30 gün tutulur.
  * Saatte en fazla bir kez çalışır (`settings.last_prune` işareti).
  */
-export async function prune(bot: Bot): Promise<{ events: number; logs: number; idem: number; dead: number }> {
-  const sonuc = { events: 0, logs: 0, idem: 0, dead: 0 };
+export async function prune(bot: Bot): Promise<{ events: number; logs: number; idem: number; dead: number; cihaz: number }> {
+  const sonuc = { events: 0, logs: 0, idem: 0, dead: 0, cihaz: 0 };
   try {
     const isaret = await bot.db.first<{ value: number }>("SELECT value FROM settings WHERE key='last_prune'");
     if (isaret && bot.nowF() - isaret.value < 3600) return sonuc;
@@ -116,7 +116,11 @@ export async function prune(bot: Bot): Promise<{ events: number; logs: number; i
     sonuc.logs = await bot.db.run("DELETE FROM app_logs WHERE at<?", gun90);
     sonuc.idem = await bot.db.run("DELETE FROM idempotency WHERE at<?", gun2);
     sonuc.dead = await bot.db.run("DELETE FROM notify_outbox WHERE state='dead' AND created_at<?", gun30);
-    if (sonuc.events + sonuc.logs + sonuc.idem + sonuc.dead > 0) {
+    // Ölü push abonelikleri: 10+ hata veya 90 gündür hiç başarılı gönderim yok
+    sonuc.cihaz = await bot.db.run(
+      `UPDATE devices SET active=0
+        WHERE active=1 AND (push_fail>=10 OR (push_ok=0 AND last_seen<?))`, gun90);
+    if (sonuc.events + sonuc.logs + sonuc.idem + sonuc.dead + sonuc.cihaz > 0) {
       console.log("prune", JSON.stringify(sonuc));
     }
   } catch {

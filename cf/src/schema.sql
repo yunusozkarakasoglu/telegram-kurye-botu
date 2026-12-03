@@ -231,6 +231,10 @@ CREATE TABLE IF NOT EXISTS devices (
   created_at REAL NOT NULL,
   last_seen REAL NOT NULL,
   active INTEGER NOT NULL DEFAULT 1,
+  last_ok_at REAL,                 -- son başarılı push (ölçüm)
+  push_ok INTEGER NOT NULL DEFAULT 0,
+  push_fail INTEGER NOT NULL DEFAULT 0,
+  last_error TEXT,
   UNIQUE(account, token)
 );
 CREATE INDEX IF NOT EXISTS devices_account ON devices(account, active);

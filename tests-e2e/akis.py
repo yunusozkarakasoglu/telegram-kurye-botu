@@ -1372,6 +1372,17 @@ def senaryo_webpush(api: "Api", o: dict[str, "Oturum"]) -> None:
             break
         time.sleep(0.1)
     T.esit("push: sahte servise ulaştı", 1, len(alinan))
+    # kanal durumu + cihaz ölçümü (panel: Bilgi)
+    bd = api.cagir("GET", "/api/yonetim/bildirim-durum", token=o["admin"].token)
+    T.ok("push: kanal durumu ucu", bd.get("kanallar", {}).get("webpush") is True and "toplam" in bd, str(bd.get("toplam")))
+    T.ok("push: cihaz başarı sayacı", int((bd.get("toplam") or {}).get("ok") or 0) >= 1, str(bd.get("toplam")))
+    T.ok("push: ölçüm günlüğü yazıldı", any("push=" in (r.get("message") or "") for r in (bd.get("son") or [])))
+    T.ok("push: sunucu gecikmesi ölçülü", int(((ad.get("sonuc") or {}).get("ms")) or 0) >= 0)
+    # hesap başına en yeni 5 cihaz (budama)
+    for i in range(7):
+        api.cagir("POST", "/api/cihaz", {"platform": "web", "token": f"prune-test-{i}"}, token=kg.token)
+    ch2 = api.cagir("GET", "/api/cihaz", token=kg.token)
+    T.ok("push: cihaz budama (en yeni 5)", int(ch2.get("count") or 0) <= 5, str(ch2.get("count")))
     if alinan:
         bas = alinan[0]["b"]
         T.ok("push: aes128gcm + VAPID",

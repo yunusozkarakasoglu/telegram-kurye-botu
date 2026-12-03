@@ -11,6 +11,8 @@
 | Gizlilik / KVKK | `https://panel.packonexpress.com/gizlilik` |
 | Sağlık | `https://panel.packonexpress.com/saglik` |
 
+**Bildirim ölçümü (v308):** `devices` sağlık kolonları + `GET /api/yonetim/bildirim-durum` + `tools/push-olcum.py`; cihaz başına en yeni 5, cron ölü abonelik temizliği.
+
 **F4 hazırlık (v307):** kurulum mesajı/linkler panel+APK odaklı · `TELEGRAM_KAPALI=1` → `/webhook` 410 + `initData` reddi (doğrulandı) · söküm sırası `docs/Telegram-Sokum.md`.
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
@@ -108,6 +110,7 @@
 | Vardiya kuralları/şeması/`vardiya_aktif` prosedürü | `docs/Vardiya.md` |
 | **Android/iPhone yayın gereksinimleri (hesap, ücret, mağaza)** | `docs/Mobil-Yayin-Gereksinimleri.md` |
 | **Market dışı kurulum (APK üret/yayınla, iPhone ana ekran)** | `docs/Mobil-Kurulum.md` · `tools/apk-yayinla.sh` |
+| **Bildirim kanalları + ölçüm** | `docs/Bildirim.md` · `tools/push-olcum.py` |
 | Panel rehberi (tema, kabuk, kısayollar, `panel.` DNS adımı) | `docs/Yonetim-Paneli.md` |
 | Vardiya domain | `cf/src/vardiya.ts` · `vardiyaatama.ts` · `vardiyahold.ts` · `vardiyaaktarim.ts` |
 | Vardiya uçları | `cf/src/vardiyaapi.ts` (yönetici) · `cf/src/vardiyakuryeapi.ts` (kurye) |

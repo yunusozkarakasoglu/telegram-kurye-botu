@@ -106,6 +106,7 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Market dışı Android (v297)**: Capacitor APK (imzalı) → `/indir` sayfası + `/indir/kurye.apk`; iPhone’da “Ana Ekrana Ekle”.
 - **Alan adı (v298–299)**: tek kanonik host `panel.packonexpress.com`; `kurye.*` sayfaları 301 (API/webhook/asset hariç); canonical etiketleri, robots, proxy senkron, bot scripti.
 - **KVKK (v301)**: `/gizlilik` metni + kullanıcı kendi hesabını siler (anonimleştirme, 10 yıl finansal saklama).
+- **Bildirim ölçümü (v308)**: cihaz sağlığı, kanal raporu, gecikme ölçüm aracı, ölü abonelik temizliği.
 - **F4 hazırlık (v307)**: Telegram opsiyonel kanal — mesaj/linkler panel odaklı, bayrakla kapatma doğrulandı, söküm dokümanı.
 - **Güvenlik (v306)**: geçici giriş ucu kapatıldı, `pin_plain` kolonu kaldırıldı, yönetici PIN sıfırlama ucu.
 - **TWA (v305)**: **APK 2.0.0 yayında** — Chrome motoru sayesinde APK içinde Web Push (kapalıyken bildirim), FCM/hesap gerekmez.

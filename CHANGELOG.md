@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v308 — 03.12.2026 (Bildirim ölçümü: cihaz sağlığı + kanal raporu)
+- **`devices` ölçüm kolonları**: `last_ok_at`, `push_ok`, `push_fail`, `last_error` (şema + `ensureColumns`).
+- **`pushGonder()`**: her cihaz için başarı/hata sayacı, son başarı zamanı, son hata nedeni; **404/410 → abonelik silinir**.
+- **`bildir()`**: sonuç `{push, telegram, ms}` (sunucu gecikmesi) + `app_logs`'a `source='push'` tek satır.
+- **Yeni uç** `GET /api/yonetim/bildirim-durum`: `kanallar`, `platformlar` (adet/son başarı/hata), `toplam {cihaz, hesap, ok, hata}`, son 10 ölçüm.
+- **Cihaz yaşam döngüsü**: hesap başına **en yeni 5** cihaz (budama) · **cron** `push_fail≥10` veya 90 gündür başarısız → `active=0`.
+- **Yeni araç** `tools/push-olcum.py`: kanal durumu + hedef hesaba N test → push sayısı, sunucu/uçtan uca ms, p50/max.
+- **Yeni doküman** `docs/Bildirim.md` (kanallar, ölçüm, TWA kurulum akışı, sorun giderme tablosu).
+- **Test**: e2e **534/534** (+5 ölçüm: kanal ucu, başarı sayacı, günlük, gecikme, cihaz budama) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: v308 · asset **v300**.
+
 ## v307 — 03.12.2026 (F4 hazırlık: Telegram opsiyonel kanal)
 - **Kurulum mesajı Telegram'sız**: yeni hesap mesajı artık **APK (`/indir`)** + **iPhone “Ana Ekrana Ekle”** odaklı; Telegram satırı yalnız kanal açıkken eklenir. `install` alanı `{android: …/indir, iphone: …/kurye, telegram_kapali}`.
 - **`login_url` / `chat_url`** panel host'a çevrildi (`t.me` yalnız Telegram açıkken yedek).

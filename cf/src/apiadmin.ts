@@ -262,6 +262,27 @@ export async function adminRoutes(
     return json({ ok: true, ...sonuc });
   }
 
+  // Bildirim kanalı durumu + cihaz ölçümleri (panel: Bilgi)
+  if (path === "/yonetim/bildirim-durum" && method === "GET") {
+    await bot.db.ensureColumns();
+    const { kanalDurumu } = await import("./bildirim");
+    const platformlar = await bot.db.all<{ platform: string; adet: number; son_ok: number | null; hata: number }>(
+      `SELECT platform, count(*) AS adet, max(last_ok_at) AS son_ok, coalesce(sum(push_fail),0) AS hata
+         FROM devices WHERE active=1 GROUP BY platform`);
+    const toplam = await bot.db.first<{ cihaz: number; hesap: number; ok: number; hata: number }>(
+      `SELECT count(*) AS cihaz, count(DISTINCT account) AS hesap,
+              coalesce(sum(push_ok),0) AS ok, coalesce(sum(push_fail),0) AS hata
+         FROM devices WHERE active=1`);
+    const son = await bot.db.all<{ at: number; message: string }>(
+      "SELECT at, message FROM app_logs WHERE source='push' ORDER BY id DESC LIMIT 10");
+    return json({
+      kanallar: kanalDurumu((bot as unknown as { env?: Record<string, unknown> }).env),
+      platformlar,
+      toplam: toplam || { cihaz: 0, hesap: 0, ok: 0, hata: 0 },
+      son,
+    });
+  }
+
   if (path === "/yonetim/kuyruk/tekrar" && method === "POST") {
     const body = await readBody(request);
     const id = Number(body.id || 0);

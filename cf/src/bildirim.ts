@@ -8,7 +8,7 @@ import type { Bot } from "./core";
 import { aboneCoz, webPushGonder } from "./webpush";
 
 export type Platform = "android" | "ios" | "web";
-export type BildirimSonuc = { push: number; telegram: boolean };
+export type BildirimSonuc = { push: number; telegram: boolean; ms: number };
 
 const GECERLI: Platform[] = ["android", "ios", "web"];
 
@@ -32,6 +32,11 @@ export async function cihazKaydet(
      ON CONFLICT(account,token) DO UPDATE SET platform=excluded.platform,
        last_seen=excluded.last_seen, active=1`,
     account, plat, t, now, now);
+  // Aynı hesapta biriken eski abonelikleri buda (en yeni 5 kalsın)
+  await bot.db.run(
+    `DELETE FROM devices WHERE account=? AND id NOT IN (
+       SELECT id FROM devices WHERE account=? ORDER BY last_seen DESC, id DESC LIMIT 5)`,
+    account, account);
   return { ok: true };
 }
 
@@ -64,9 +69,18 @@ export async function pushGonder(bot: Bot, account: number, metin: string, basli
     if (d.platform === "web") {
       const abone = aboneCoz(d.token);
       if (!abone) continue;
+      const t0 = Date.now();
       const r = await webPushGonder(env, abone, baslik, metin);
-      if (r.ok) { gonderilen++; continue; }
-      console.warn("[push] hata", JSON.stringify({ id: d.id, status: r.status, neden: r.neden }));
+      const ms = Date.now() - t0;
+      if (r.ok) {
+        gonderilen++;
+        await bot.db.run("UPDATE devices SET last_ok_at=?, push_ok=push_ok+1, last_error=NULL WHERE id=?",
+          Math.floor(Date.now() / 1000), d.id);
+        continue;
+      }
+      console.warn("[push] hata", JSON.stringify({ id: d.id, status: r.status, neden: r.neden, ms }));
+      await bot.db.run("UPDATE devices SET push_fail=push_fail+1, last_error=? WHERE id=?",
+        String(r.neden || r.status || "hata").slice(0, 200), d.id);
       if (r.neden === "abone_olu") await cihazSil(bot, account, d.token);   // 404/410 → temizle
       continue;
     }
@@ -87,12 +101,21 @@ export async function bildir(
   if (!sadeceTelegram) {
     try { push = await pushGonder(bot, account, metin); } catch { push = 0; }
   }
+  const t0 = Date.now();
   let telegram = false;
   const kapali = String(((bot as unknown as { env?: Record<string, unknown> }).env || {}).TELEGRAM_KAPALI || "") === "1";
   if (push === 0 && !kapali) {
     try { telegram = (await bot.send(account, metin)) != null; } catch { telegram = false; }
   }
-  return { push, telegram };
+  const ms = Date.now() - t0;
+  if (push > 0 || !sadeceTelegram) {
+    // Ölçüm izi: panel → Bilgi → Bildirim durumu (son 10 kayıt)
+    try {
+      await bot.db.log("info", "push", account,
+        `push=${push} telegram=${telegram ? 1 : 0} ${ms}ms`);
+    } catch { /* log yazımı akışı bozmaz */ }
+  }
+  return { push, telegram, ms };
 }
 
 /** Test/otomasyon: kanal durumu (hangi sağlayıcı hazır?). */
