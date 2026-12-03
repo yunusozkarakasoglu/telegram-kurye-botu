@@ -89,7 +89,7 @@
     RP.$('rs-sayac').textContent = kartlar.length ? '(' + kartlar.length + ')' : '';
     kap.innerHTML = kartlar.length
       ? kartlar.map(kartHTML).join('')
-      : '<div class="rs-empty">Henüz paket yok — soldan bölge ve ödeme seçip <b>Havuza At</b> veya <b>Kuryeye At</b>.</div>';
+      : '<div class="rs-empty">Henüz paket yok — yukarıdaki formdan bölge ve ödeme seçip <b>Havuza At</b> veya <b>Kuryeye At</b>.</div>';
     kartlar.forEach(function (k) {
       if (k.tip === 'qr') RP.qrBas(RP.$('qi-' + k.kid), k.qr || k.kod);
     });

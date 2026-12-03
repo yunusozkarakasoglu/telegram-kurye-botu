@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v294 — 03.12.2026 (F5 rötuş: mobil panel doğrulaması)
+-  (390×844) ve  (390×844) mobil görünüm **tarayıcıda doğrulandı**: Saha 2 kolon KPI kartları + geçiken listesi, Kurye Çağır tek kolon form, giriş ekranları taşma yok.
+- Restoran boş durum metni mobil için düzeltildi ("soldan" → "yukarıdaki formdan").
+- **Canlı**: `?` · asset **v294**.
+
 ## v293 — 03.12.2026 (giriş hızı: tek PBKDF2 + PIN önbelleği)
 - **`/api/giris` yanıtına `pin_token`** eklendi (PIN zaten orada doğrulanıyor) → istemci `/api/pin/dogrula` çağrısını **atlar**.
 - **`checkPinHash` 60 sn önbellek** (isolate belleği, en fazla 200 kayıt): aynı PIN tekrar doğrulanırken PBKDF2 çalışmaz.

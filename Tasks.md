@@ -260,7 +260,7 @@
 - [x] **F3-web — Web Push** (v291): VAPID + aes128gcm, `Bot.send` push-önce, `/api/yonetim/bildirim-test`, PWA aboneliği (e2e 485/485)
 - [ ] **F3-native Capacitor (APK/iOS) + FCM/APNs** ⬅ sıradaki (Firebase + Apple hesabı gerekir)
 - [x] **F4 Telegram kapatma bayrağı** (v289): `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir · kalan: kodu silmek + linkler
-- [x] **F5 PWA manifest** (v289): `/admin`, `/restoran` · kalan: rötuş
+- [x] **F5** (v289–294): `/admin` + `/restoran` PWA manifest **ve mobil rötuş** (390×844 doğrulandı)
 
 ## ⬅ SIRADAKİ — çoklu kullanıcı (saha yük) testi
 Ayrıntı: **`docs/Coklu-Kullanici-Testi.md`**
