@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "953731048334",
+    "project_id": "packonexpress-kurye",
+    "storage_bucket": "packonexpress-kurye.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:953731048334:android:9b5ad73d2e8ce8a438fadf",
+        "android_client_info": {
+          "package_name": "com.packonexpress.kurye"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBysDvGuJ_W4tLdB-F6HHfPlzvQh-4QTzc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
