@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kurye Paket Servis</string>
+    <string name="launch_url">https://panel.packonexpress.com/kurye</string>
+</resources>
