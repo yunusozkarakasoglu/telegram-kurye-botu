@@ -46,6 +46,17 @@ jobs:
         working-directory: mobile
         run: npx cap sync android
 
+      - name: Firebase yapılandırması (varsa)
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GS" ]; then
+            echo "$GS" > mobile/android/app/google-services.json
+            echo "✔ google-services.json yazıldı"
+          else
+            echo "⚠ GOOGLE_SERVICES_JSON yok → FCM derlemesi devre dışı"
+          fi
+
       - name: İmza anahtarını çöz
         run: |
           echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/kurye.jks"

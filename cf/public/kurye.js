@@ -263,6 +263,33 @@
      cihazda yerel bildirim olarak gösterilir (Firebase gerekmez). */
   var native = !!(window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform());
   var YEREL = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+  var ANLIK = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications) || null;
+
+  /** Capacitor APK: FCM token'ını al → /api/cihaz'a 'android' olarak kaydet. */
+  function fcmAbone() {
+    if (!native || !ANLIK) return Promise.resolve(false);
+    return ANLIK.requestPermissions()
+      .then(function (r) { return r.receive === 'granted'; })
+      .then(function (ok) {
+        if (!ok) { KY.toast('Bildirim izni verilmedi', true); return false; }
+        var kayit = new Promise(function (resolve) {
+          ANLIK.addListener('registration', function (t) {
+            KY.istek('POST', '/api/cihaz', { platform: 'android', token: t.value })
+              .then(function () { KY.toast('Bildirimler açıldı ✓'); resolve(true); })
+              .catch(function () { resolve(false); });
+          });
+          ANLIK.addListener('registrationError', function () { resolve(false); });
+        });
+        ANLIK.register();
+        // Bildirime dokununca ilgili sayfaya git
+        ANLIK.addListener('pushNotificationActionPerformed', function (e) {
+          var u = (e && e.notification && e.notification.data && e.notification.data.url) || '/kurye';
+          try { location.href = u; } catch (x) {}
+        });
+        return kayit;
+      })
+      .catch(function () { return false; });
+  }
   var yokSayac = 0;
 
   function yerelBildirim(baslik, govde) {
@@ -363,6 +390,7 @@
 
   /** Web Push aboneliği kur → sunucuya cihaz olarak kaydet. */
   function pushAbone() {
+    if (native && ANLIK) return fcmAbone();
     if (native) {
       return yerelIzin().then(function (ok) {
         KY.toast(ok ? 'Bildirimler açıldı ✓' : 'Bildirim izni verilmedi', !ok);

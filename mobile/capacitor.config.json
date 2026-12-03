@@ -12,5 +12,14 @@
     "allowMixedContent": false,
     "backgroundColor": "#0f1113",
     "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
   }
 }

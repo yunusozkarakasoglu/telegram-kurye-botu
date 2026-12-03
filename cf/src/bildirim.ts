@@ -6,6 +6,7 @@
    ========================================================================== */
 import type { Bot } from "./core";
 import { aboneCoz, webPushGonder } from "./webpush";
+import { fcmGonder, servisHesabi } from "./fcm";
 
 export type Platform = "android" | "ios" | "web";
 export type BildirimSonuc = { push: number; telegram: boolean; ms: number };
@@ -62,6 +63,7 @@ export async function cihazlar(bot: Bot, account: number) {
 export async function pushGonder(bot: Bot, account: number, metin: string, baslik = "Kurye Paket Servis"): Promise<number> {
   const env = (bot as unknown as { env?: Record<string, unknown> }).env || {};
   if (!env.VAPID_PRIVATE && !env.FCM_SERVICE_ACCOUNT && !env.APNS_KEY_ID) return 0;  // sağlayıcı yok
+  const fcmVar = !!servisHesabi(env);
   const list = await cihazlar(bot, account);
   if (!list.length) return 0;
   let gonderilen = 0;
@@ -84,7 +86,22 @@ export async function pushGonder(bot: Bot, account: number, metin: string, basli
       if (r.neden === "abone_olu") await cihazSil(bot, account, d.token);   // 404/410 → temizle
       continue;
     }
-    // TODO(F3-native): FCM (android) / APNs (ios) istemcisi buraya
+    // Android/iOS native (Capacitor + FCM): cihaz token'ı doğrudan FCM token'ıdır
+    if ((d.platform === "android" || d.platform === "ios") && fcmVar) {
+      const t0n = Date.now();
+      const r = await fcmGonder(env, d.token, baslik, metin);
+      if (r.ok) {
+        gonderilen++;
+        await bot.db.run("UPDATE devices SET last_ok_at=?, push_ok=push_ok+1, last_error=NULL WHERE id=?",
+          Math.floor(Date.now() / 1000), d.id);
+        continue;
+      }
+      console.warn("[fcm] hata", JSON.stringify({ id: d.id, status: r.status, neden: r.neden, ms: Date.now() - t0n }));
+      await bot.db.run("UPDATE devices SET push_fail=push_fail+1, last_error=? WHERE id=?",
+        String(r.neden || r.status || "hata").slice(0, 200), d.id);
+      if (r.token_olu) await cihazSil(bot, account, d.token);
+      continue;
+    }
   }
   return gonderilen;
 }
@@ -124,6 +141,7 @@ export function kanalDurumu(env: Record<string, unknown> | undefined) {
   return {
     push: !!(e.FCM_SERVICE_ACCOUNT || e.APNS_KEY_ID),
     webpush: !!(e.VAPID_PRIVATE && e.VAPID_PUBLIC),
+    fcm: !!e.FCM_SERVICE_ACCOUNT,
     telegram: !!e.BOT_TOKEN,
     sms: !!e.SMS_API_KEY,
   };
