@@ -66,6 +66,18 @@ adb -s 4fe6acb3 shell am start -n com.packonexpress.kurye/com.google.androidbrow
 5. **TWA kontrolü** (gerçek cihaz): uygulama tam ekran mı (URL çubuğu yok) → `assetlinks` doğrulandı.
 6. Notlar → `docs/Saha-Gozlem-1.md` (gecikme, hata, ekran görüntüsü).
 
+## 4.1 İlk gözlem (03.12 — emülatör `kurye1`, 2 GB RAM)
+
+| Bulgu | Detay |
+|---|---|
+| Emülatör | **37.3.10** kuruldu, 3 AVD oluşturuldu (`kurye1`, `kurye2`, `restoran`) |
+| TWA kurulumu | `adb install` ✔ · `LauncherActivity` açıldı ✔ |
+| **URL çubuğu görünüyor** | İlk açılışta doğrulama (assetlinks) tamamlanmamış → Chrome sekmesi gibi açıldı. Doğrulama Play Services'te asenkron; **gerçek cihaz kesin sonuç** verir |
+| Sayfa | Başlık + “Yükleniyor…” göründü, giriş formu 2 dk içinde gelmedi → **2 GB RAM + yazılım GPU** aşırı yavaş; AVD RAM **3 GB**'a çıkarıldı ve Digital Wellbeing/animasyonlar kapatıldı |
+| Ağ | `panel.packonexpress.com` erişilebilir (sayfa yüklendi) |
+
+**Kural**: UI hızı için emülatörde `-gpu swiftshader_indirect` + 3 GB RAM; gerçek push ve TWA doğrulaması **Xiaomi'de** test edilir.
+
 ## 5. Bilinen sınırlar
 - Emülatörde **Google Play imajı** şart (Chrome + push altyapısı); `google_apis` (Play'siz) imajda Chrome yok → TWA açılmaz.
 - Headless + `-gpu swiftshader_indirect` yavaş ama RAM dostu; görsel kontrol için `scrcpy -s <serial>`.

@@ -23,7 +23,7 @@ IMG="system-images;android-35;google_apis_playstore;x86_64"
 AVDLER=(kurye1 kurye2 restoran)
 APK="${APK:-$ANDROID_HOME/../Masaüstü/telegram kurye paket restoran/cf/public/indir/kurye.apk}"
 PAKET="com.packonexpress.kurye"
-EMU_RAM=2048
+EMU_RAM=${EMU_RAM:-3072}   # 2 GB'da Chrome/TWA çok yavaş kalıyor
 
 bilgi() { printf "\033[1;36m▸ %s\033[0m\n" "$*"; }
 hata() { printf "\033[1;31m✘ %s\033[0m\n" "$*"; exit 1; }
@@ -32,8 +32,14 @@ bos_ram_gb() { awk '/MemAvailable/ {printf "%d", $2/1024/1024}' /proc/meminfo; }
 
 kur() {
   [[ -x "$SDKM" ]] || hata "sdkmanager yok: $SDKM"
-  bilgi "emulator + sistem imajı kontrol ediliyor"
-  yes | "$SDKM" "emulator" "$IMG" >/dev/null || hata "sdkmanager indirme hatası"
+  local imaj_dizin="$ANDROID_HOME/system-images/android-35/google_apis_playstore/x86_64"
+  if [[ -x "$EMU" && -f "$imaj_dizin/system.img" ]]; then
+    bilgi "emulator + sistem imajı kurulu"
+  else
+    bilgi "emulator + sistem imajı indiriliyor (~3 GB)…"
+    yes | "$SDKM" "emulator" "$IMG" >/dev/null || true
+    [[ -f "$imaj_dizin/system.img" ]] || hata "sistem imajı indirilemedi"
+  fi
   for ad in "${AVDLER[@]}"; do
     if "$AVDM" list avd 2>/dev/null | grep -q "Name: $ad"; then
       bilgi "$ad zaten var"
@@ -87,6 +93,11 @@ apk_kur() {
     bilgi "$s → APK kuruluyor"
     "$ADB" -s "$s" install -r "$APK" >/dev/null && echo "  ✔ kuruldu"
     "$ADB" -s "$s" shell pm grant "$PAKET" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+    # Emülatörü hızlandır: Digital Wellbeing + animasyonlar kapat
+    "$ADB" -s "$s" shell pm disable-user --user 0 com.google.android.apps.wellbeing >/dev/null 2>&1 || true
+    for a in window_animation_scale transition_animation_scale animator_duration_scale; do
+      "$ADB" -s "$s" shell settings put global "$a" 0 >/dev/null 2>&1 || true
+    done
     "$ADB" -s "$s" shell am start -n "$PAKET/com.google.androidbrowserhelper.trusted.LauncherActivity" >/dev/null 2>&1 || true
   done
 }
