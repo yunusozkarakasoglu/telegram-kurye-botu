@@ -112,3 +112,13 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **TWA (v305)**: **APK 2.0.0 yayında** — Chrome motoru sayesinde APK içinde Web Push (kapalıyken bildirim), FCM/hesap gerekmez.
 - **Mağaza planı (ileride)**: Android Play 25 USD + 12 tester/14 gün · iOS Apple 99 USD/yıl + Mac → ayrıntı `docs/Mobil-Yayin-Gereksinimleri.md`.
 - Sıradaki: **APK içi bildirim (FCM)** → **F4 kod sökümü** → mağaza kararı.
+
+## 04.12.2026 — iOS ve mağaza planı (karar)
+
+| İş | Karar | Ne zaman |
+|---|---|---|
+| **iOS kullanıcıları** | Şimdilik **Safari → Paylaş → Ana Ekrana Ekle** (PWA). Web Push iOS 16.4+ ile çalışıyor; kurye/restoran paneli aynı adresler | **Şimdi** (ek ücret yok) |
+| **iOS native uygulama** | Apple Developer Program (**99 USD/yıl**) + **APNs Auth Key (.p8)** Firebase'e yüklenir + Capacitor iOS derlemesi | Hesap açıldıktan sonra |
+| **Google Play** | **25 USD** tek seferlik; kişisel hesapta **12 tester × 14 gün** kapalı test şartı | **Her şey bitince** (kullanıcı kararı) |
+| **App Store** | 99 USD/yıl + Mac/bulut macOS + App Privacy/hesap silme (hazır) | **Her şey bitince** (kullanıcı kararı) |
+| **Capacitor oturum kalıcılığı** | Refresh token güvenli depoda (`@capacitor/preferences` + native keystore) → 15 dk sonra tekrar giriş istemez | Sıradaki teknik adım |

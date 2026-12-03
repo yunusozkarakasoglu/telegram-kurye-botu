@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v313 — 04.12.2026 (Restoran saha turu: uçtan uca gerçek hesap)
+- **Gerçek restoran hesabı** açıldı (`Saha Restoran 01` · 05071112244) ve tur koşuldu:
+  restoran paneli → **Talep #900061-1** (Kurtköy · Nakit · 4.2 km) → kurye APK'da havuzda göründü →
+  seç + **Kabul et** → **KM 4.2** → **Teslim** → restoran panelinde **“Teslim edildi”** · kurye **Saha Test 01** · kazanç **190 TL**.
+- **iOS kararı**: şimdilik **Safari → Ana Ekrana Ekle (PWA)**; native iOS uygulaması Apple Developer (99 USD/yıl) + APNs anahtarı sonrası → `Roadmaps.md`.
+- **Mağaza başvuruları** kullanıcı kararıyla **her şey bitince** yapılacak → `Roadmaps.md`.
+- **Takip**: Capacitor WebView'de **oturum yenileme** (refresh çerezi) kalıcı değil → 15 dk sonra tekrar giriş istenebiliyor; çözüm sıradaki adımlarda (güvenli depoda refresh token).
+- Test: e2e 534/534 · `test_js_yukleme` 3/3 · cron 15/15 · tutarlılık temiz.
+
 ## v312 — 04.12.2026 (Capacitor APK 3.0.0 + FCM: tam ekran ve arka plan bildirimi)
 - **Firebase kuruldu**: proje **`packonexpress-kurye`** (packonexpress@gmail.com), Android app `com.packonexpress.kurye`, servis hesabı `firebase-adminsdk-fbsvc@…`.
 - **`cf/src/fcm.ts`** (yeni): servis hesabı → RS256 JWT → OAuth2 (55 dk önbellek) → `messages:send`; `UNREGISTERED/INVALID_ARGUMENT` → token ölü işaretlenir. `bildirim.ts` `platform='android'|'ios'` için FCM kullanır; `kanallar.fcm`.

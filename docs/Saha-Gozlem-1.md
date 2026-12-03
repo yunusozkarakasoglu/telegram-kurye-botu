@@ -71,3 +71,22 @@ Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hes
 | Gecikme | p50 **751 ms** |
 | İlk açılış notu | Girişten hemen sonra bir kez “Yükleniyor…” görüldü; uygulama yeniden açılınca düzeldi (WebView ilk kurulum/SW ısınması) |
 | Emülatör | 3 GB'da Chrome açılışı “System UI isn't responding” → emülatör yalnız işlevsel doğrulama |
+
+## 8. Restoran saha turu (04.12.2026) — ✅ TAMAM
+
+| Adım | Nerede | Sonuç |
+|---|---|---|
+| Restoran girişi | web (masaüstü panel) + Android tarayıcı | ✅ `Saha Restoran 01` |
+| Paket oluştur (havuza) | restoran paneli | ✅ **Talep #900061-1** · Kurtköy · Nakit · 4.2 km |
+| Havuzda görme | kurye APK (Android 15) | ✅ kart: “Saha Restoran 01 · Kurtköy · Saha turu paketi” |
+| Seç + kabul | kurye APK | ✅ “Kabul et” → onay → **Kuryede** |
+| KM gir | kurye APK | ✅ **4.2 km** → “KM kaydedildi” |
+| Teslim | kurye APK | ✅ teslim onayı |
+| Restoran doğrulaması | panel | ✅ **Teslim edildi** · 4.2 km · kurye **Saha Test 01** |
+| Kurye kazancı | `/api/kazanc` | ✅ **190 TL** (4–5 km tarifesi) · 1 paket · 4.2 km |
+
+> Uçtan uca (restoran → havuz → kurye kabul → KM → teslim → rapor/kazanç) **gerçek hesaplarla** doğrulandı.
+
+### Bu turda görülen küçük not
+- Uygulama ilk kurulumdan sonra bir kez “Yükleniyor…” gösterebildi; yeniden açınca düzeldi (WebView ilk ısınma).
+- Oturum: 15 dk erişim + 7 gün yenileme; kurye uygulamasında **tekrar giriş** istendi (yenileme çerezi WebView'de tutulmadı) → **takip maddesi**: Capacitor'da kalıcı oturum (refresh token'ı güvenli depoda tut).
