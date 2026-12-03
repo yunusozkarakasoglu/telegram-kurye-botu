@@ -54,3 +54,15 @@ Notlar:
 - Cloudflare, varsayılan **`Python-urllib` UA'sını 403** ile engelliyor → script `User-Agent: kurye-yuk-testi/1.0` gönderir.
 - Staging'de `BOT_TOKEN`/`WEBHOOK_SECRET` secret'ları yoksa `/api/giris` **500** verir (HMAC anahtarı yok).
 - Staging D1 boştu → yönetici hesabı (`6005170703`) canlı ile aynı `pin_hash` kopyalanarak kuruldu.
+
+## 5. Takip (v302) — erken 409'lar ve etkisi
+
+| Durum | Ölçüm |
+|---|---|
+| Kabul denemesi (10 eşzamanlı, 100 paket) | **240 → 32** (%87 boşa D1 yazımı yok) |
+| Kapasite dolu / havuz boş | artık **409 `kapasite_dolu` / `havuz_bos`** + `Retry-After` (istemci 3–5 sn bekler) |
+| Çevrimdışı/meşgul | **409 `musait_degil`** (anında geri bildirim) |
+| Çift atama / sipariş hatası | **0 / 0** (değişmedi) |
+
+Not: sentetik testte kabul p95 örneklemi küçüldüğü için **duyarlı değil** (yalnız başarılı kabuller ölçülüyor);
+gerçek kullanıcıda kazanç "boşuna deneme yok" + anında geri bildirim.

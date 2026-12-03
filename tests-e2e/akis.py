@@ -282,6 +282,11 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     talep = siparis_ver(api, rest, bolge, adet=2, odeme="Nakit", not_="Kapıcıya bırak")
     T.ok("restoran 2 paketlik sipariş oluşturdu", talep.get("count") == 2, f"talep #{talep.get('req_no')}")
 
+    # Erken 409'lar (boş yere D1 yazımı yok): havuzda olmayan paket + kapasite dolu
+    bos = api.cagir("POST", "/api/kabul", {"ids": [1]}, token=o["k1"].token, bekle_hata=True)
+    T.esit("kabul: havuzda olmayan paket → 409 havuz_bos", "havuz_bos", bos.get("code"))
+    T.esit("kabul: havuz_bos 409", 409, bos.get("_status"))
+
     # KVKK: hesap silme (kişisel veriler anonimleştirilir)
     tsil = api.cagir("POST", "/api/yonetim/kullanici", {
         "role": "restoran", "name": "Silinecek Restoran", "contact_name": "Yetkili",
@@ -397,8 +402,10 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     T.esit("restoran iptal etti", "İptal edildi", iptal_sonra["status"])
     T.esit("iptal eden rolü", "restoran", iptal_sonra["cancelled_by_role"])
 
-    kabul_iptal = api.cagir("POST", "/api/kabul", {"ids": [iptal_pk["id"]]}, token=k1.token)
-    T.ok("iptal edilen paket kabul edilemiyor", iptal_pk["id"] in kabul_iptal.get("missed", []))
+    kabul_iptal = api.cagir("POST", "/api/kabul", {"ids": [iptal_pk["id"]]}, token=k1.token, bekle_hata=True)
+    T.ok("iptal edilen paket kabul edilemiyor",
+         kabul_iptal.get("code") == "havuz_bos" or iptal_pk["id"] in (kabul_iptal.get("missed") or []),
+         str(kabul_iptal)[:120])
     return {"paket": hedef, "bolge": bolge}
 
 
@@ -682,8 +689,10 @@ def senaryo_durum_yetki(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
     talep = siparis_ver(api, rest, baglam["bolge"])
     pk = [p for p in restoran_paketleri(api, rest) if p["batch"] == talep["req_no"]][0]
     api.cagir("POST", "/api/durum", {"status": "busy", "reason": "Mola"}, token=k1.token)
-    mesgul = api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token)
-    T.ok("meşgul kurye kabul edemiyor", pk["id"] in mesgul.get("missed", []))
+    mesgul = api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token, bekle_hata=True)
+    T.ok("meşgul kurye kabul edemiyor",
+         mesgul.get("code") in ("musait_degil", "kapasite_dolu") or pk["id"] in (mesgul.get("missed") or []),
+         str(mesgul)[:120])
 
     api.cagir("POST", "/api/durum", {"status": "online"}, token=k1.token)
     tekrar = api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token)

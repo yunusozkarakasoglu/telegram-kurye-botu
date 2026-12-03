@@ -42,6 +42,16 @@
       }).catch(function () { return false; });
   }
 
+  // 409 havuz_bos/kapasite_dolu → istemci boşuna tekrar denemesin (sunucu retry-after verir)
+  var _bekle = 0;
+  function bekleGerek(e) {
+    if (!e || e.status !== 409) return false;
+    if (e.code !== 'havuz_bos' && e.code !== 'kapasite_dolu') return false;
+    _bekle = Date.now() + (e.code === 'kapasite_dolu' ? 5000 : 3000);
+    return true;
+  }
+  KY.bekliyor = function () { return Date.now() < _bekle; };
+
   KY.istek = function (method, path, body) {
     var h = { 'Content-Type': 'application/json' };
     var l = tok('ky_login'), p = tok('ky_pin');
@@ -62,6 +72,7 @@
         if (!r.ok) {
           var e = new Error(j.error || ('Hata ' + r.status));
           e.status = r.status; e.code = j.code;
+          bekleGerek(e);
           throw e;
         }
         return j;

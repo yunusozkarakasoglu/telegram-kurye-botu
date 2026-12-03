@@ -466,6 +466,32 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       if (await hizAsildi(bot, user.id)) return fail("Çok hızlı işlem. Birkaç saniye sonra tekrar deneyin.", 429, "rate_limited");
       const engel = await vardiyaEngel(bot, user.id, bot.now());
       if (engel.engel) return fail(engel.mesaj || "Vardiyanız yok.", 409, engel.kod || "vardiya_yok");
+      // Kapasite doluysa hiç yazma denemesi yapma (boş yere D1 yazımı/kilit üretmesin)
+      if (!user.online || user.busy) {
+        const y = fail(user.busy ? "Meşgul görünüyorsunuz. Durumu güncelleyin." : "Çevrimdışısınız. Durumu güncelleyin.", 409, "musait_degil");
+        y.headers.set("retry-after", "5");
+        return y;
+      }
+      const serbest = await bot.capacity(user.id);
+      if (serbest <= 0) {
+        const y = fail("Kapasiteniz dolu. Önce teslim edin.", 409, "kapasite_dolu");
+        y.headers.set("retry-after", "5");
+        return y;
+      }
+      // Erişilebilir paket yoksa (havuzda değil, teklif/rezervasyon yok) erken 409 — D1 yazımı boşa gitmesin
+      const yer = ids.map(() => "?").join(",");
+      const musait = await env.DB.prepare(
+        `SELECT count(*) AS n FROM packages p
+          WHERE p.delivered_at IS NULL AND p.cancelled_at IS NULL AND p.id IN (${yer})
+            AND (p.courier IS NULL
+                 OR EXISTS (SELECT 1 FROM reservations r WHERE r.package=p.id AND r.courier=?)
+                 OR EXISTS (SELECT 1 FROM claim_offers c WHERE c.package=p.id AND c.courier=? AND c.expires>?))`)
+        .bind(...ids, user.id, user.id, Math.floor(Date.now() / 1000)).first<{ n: number }>();
+      if (Number(musait?.n ?? 0) === 0) {
+        const y = fail("Bu paketler artık havuzda değil.", 409, "havuz_bos");
+        y.headers.set("retry-after", "3");
+        return y;
+      }
       const idemKey = request.headers.get("idempotency-key") || "";
       const out = await idemJson(bot, user.id, "kabul", idemKey, () => apiCourier.acceptPackages(bot, user, ids));
       return json(out);

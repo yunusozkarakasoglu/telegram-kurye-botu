@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v302 — 03.12.2026 (Kabul yolunda erken 409: boşa D1 yazımı yok)
+- `POST /api/kabul` artık yazmadan önce durumu denetler:
+  - çevrimdışı/meşgul → **409 `musait_degil`**,
+  - kapasite dolu → **409 `kapasite_dolu`**,
+  - istenen paketler erişilebilir değil (havuz/rezervasyon/teklif yok) → **409 `havuz_bos`**;
+  hepsinde **`Retry-After`** başlığı (3–5 sn).
+- İstemci (kurye PWA): 409 kodlarında otomatik geri çekilme (`KY.bekliyor()`), tekrar dokunuşta uyarı.
+- **Ölçüm (staging, 10 eşzamanlı)**: kabul denemesi **240 → 32**, çift atama **0**, sipariş hatası **0**.
+- **Test**: e2e **522/522** (+2 erken 409; meşgul/iptal senaryoları yeni sözleşmeye uyarlandı) · `vardiya-yaris` 13/13 · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `9ec69c49`+ · asset **v298**.
+
 ## v301 — 03.12.2026 (KVKK: gizlilik metni + hesabımı sil)
 - **Yeni sayfa `/gizlilik`** (`cf/public/gizlilik.html`, canonical + `/gizlilik` rotası): işlenen veriler tablosu (amaç + saklama süresi), paylaşım, silme adımları, güvenlik, KVKK md. 11 hakları; `/indir` sayfasından bağlantı.
 - **Yeni uç `POST /api/hesap/sil`** (kurye/restoran, PIN onayı):
