@@ -5,6 +5,7 @@
 - **Kural:** her faz sonunda hafıza + **commit + push**.
 
 ### Güvenlik / temizlik (en son aşama — kullanıcı kararı 29.11)
+- [x] **Giriş hızı** (v293): `/api/giris` `pin_token` + PIN önbelleği (p95 446 ms) · eski gevşek test girişi hâlâ açık:
 - [ ] **GEÇİCİ TEST GİRİŞİ canlıda açık**: `GET /api/giris/kullanicilar` tüm hesapların PIN'ini **1234** yapar ve listeyi döner. **Ertelendi (son aşama).**
 - [ ] `pin_plain` (düz metin PIN) canlıda duruyor; yalnız maske/göz gösterimi için. **Ertelendi (son aşama).**
 - [ ] D1'de kalan tenant artıkları (`tenant_id`, `tenants/tenant_*`) — zararsız; yeni projeye geçişte kullanılacak.

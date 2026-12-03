@@ -216,6 +216,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         tg_chat_id=coalesce(?, tg_chat_id) WHERE id=?`)
       .bind(now + 24 * 3600, tg, match.id).run();
     const t = await loginToken(env, match.id);
+    // PIN doğrulaması burada zaten yapıldı → istemci ikinci PBKDF2 çağrısı yapmasın
+    const pt = await pinToken(env, match.id);
     // F2: yenileme token'ı (7 gün, rotation) + HttpOnly çerez
     const rt = await refreshToken(env, match.id);
     await rtKaydet(env.DB, match.id, rt.jti, rt.exp, request.headers.get("user-agent") || "");
@@ -224,6 +226,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       id: match.id, phone: match.phone, pin_must_change: !!match.pin_must_change,
       tg_linked: !!(tg || match.tg_chat_id),
       refresh: rt.token, refresh_exp: rt.exp,
+      pin_token: pt.token, pin_exp: pt.exp,
     });
     yanit.headers.append("set-cookie", rtCerez(rt.token, 7 * 24 * 3600));
     return yanit;

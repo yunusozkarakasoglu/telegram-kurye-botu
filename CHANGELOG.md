@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v293 — 03.12.2026 (giriş hızı: tek PBKDF2 + PIN önbelleği)
+- **`/api/giris` yanıtına `pin_token`** eklendi (PIN zaten orada doğrulanıyor) → istemci `/api/pin/dogrula` çağrısını **atlar**.
+- **`checkPinHash` 60 sn önbellek** (isolate belleği, en fazla 200 kayıt): aynı PIN tekrar doğrulanırken PBKDF2 çalışmaz.
+- Kurye PWA ve restoran paneli hızlı yolu kullanır (mini app/panel eski yola düşse de çalışır).
+- **Ölçüm (staging, 31 eşzamanlı giriş)**: p50 **370 ms**, p95 **446 ms** (önce p95 ~850 ms).
+- **Test**: e2e **489/489** · yük testi staging `--es 10`: çift atama 0, sipariş hatası 0.
+- **Canlı**: v293 · asset **v293**.
+
 ## v292 — 03.12.2026 (Yük testi + eşzamanlılık düzeltmeleri: atomik kimlik, D1 retry)
 - **Yeni test aracı** `tests-e2e/coklu.py`: 1 yönetici + 10 restoran + 20 kurye + 100 paket; S1 giriş, S2 sipariş/kabul, S5 vardiya bloğu, S7 panel ölçümü; `--kur`, `--es`, `--json`.
 - **🔴 `batches.id` yarışı düzeltildi**: `nextIds()` `SELECT max(id)`+`INSERT` yerine **`counters` tablosu + `UPDATE … RETURNING`** (atomik blok). 10 paralel siparişte 9/10 → **500 UNIQUE** hatası bitti.

@@ -91,6 +91,8 @@
         adim = KY.istek('POST', '/api/pin/degistir', { old_pin: pin, new_pin: pin }).catch(function () {});
       }
       return adim.then(function () {
+        // Sunucu PIN'i zaten doğruladı → ikinci PBKDF2 çağrısı yapılmaz
+        if (r.pin_token) { sakla('ky_pin', r.pin_token); sakla('ky_ad', r.name || ''); return r; }
         return KY.istek('POST', '/api/pin/dogrula', { pin: pin }).then(function (p) {
           sakla('ky_pin', p.token);
           sakla('ky_ad', r.name || '');

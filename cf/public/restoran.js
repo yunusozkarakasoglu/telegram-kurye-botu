@@ -89,6 +89,16 @@
         adim = RP.istek('POST', '/api/pin/degistir', { old_pin: pin, new_pin: pin }).catch(function () {});
       }
       return adim.then(function () {
+        if (r.pin_token) {                       // sunucu PIN'i doğruladı → ek çağrı yok
+          T.pin = r.pin_token;
+          try {
+            localStorage.setItem('rs_login', r.token);
+            localStorage.setItem('rs_pin', T.pin);
+            localStorage.setItem('rs_ad', r.name || '');
+            localStorage.setItem('rs_id', String(r.id));
+          } catch (e) {}
+          return r;
+        }
         return RP.istek('POST', '/api/pin/dogrula', { pin: pin }).then(function (p) {
           T.pin = p.token;
           try {

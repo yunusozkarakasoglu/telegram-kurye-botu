@@ -12,8 +12,8 @@ Yük: **1 yönetici + 10 restoran + 20 kurye + 100 paket** (her restoran 10 pake
 | Kapasite aşımı (kurye limiti 3) | 0 | **60/60** (20×3) | ✅ |
 | Vardiya bloğu (`vardiya_aktif=1`) | 409 | **409** (online + kabul), kapatınca **200** | ✅ |
 | Panel uçları p50 | < 700 ms | 282–355 ms | ✅ |
-| Giriş p95 | < 400 ms | **809–866 ms** | ⚠️ |
-| Havuz kabul p95 | < 700 ms | **950 ms** | ⚠️ |
+| Giriş p95 | < 400 ms | **446 ms** (p50 370) — `pin_token` tek çağrı | ✅ |
+| Havuz kabul p95 | < 700 ms | **925 ms** (p50 438) | ⚠️ |
 | Test sonrası tutarlılık | TEMİZ | TEMİZ | ✅ |
 
 > Sayılar `--es 10` (10 eşzamanlı) staging koşusudur. Yerel workerd tek izlek olduğu için
@@ -34,8 +34,8 @@ Bu 4 düzeltme **canlıya** çıktı (v292) — yani yük testi gerçek bir üre
 
 | Konu | Ölçüm | Öneri |
 |---|---|---|
-| Giriş p95 ~810–866 ms | Her girişte **2× PBKDF2-100k** (`/api/giris` + `/api/pin/dogrula`) | PBKDF2 iterasyonunu 100k → 60k'ya çek **veya** `/api/giris` içinde PIN doğrulamasını birleştir (tek PBKDF2) |
-| Havuz kabul p95 950 ms | 240 kabul denemesi / 100 paket; kalan denemeler boş dönüyor | İstemci `mine.summary.free` bitince 5 sn beklesin (kurye PWA'da var) · sunucuda boş havuz için erken 409 `havuz_bos` |
+| ~~Giriş p95 ~810–866 ms~~ **çözüldü** | Her girişte **2× PBKDF2-100k** vardı | `/api/giris` artık **`pin_token`** döndürür → istemci ikinci çağrıyı atlar + 60 sn **PIN doğrulama önbelleği** (isolate) |
+| Havuz kabul p95 925 ms | 240 kabul denemesi / 100 paket; kurye limiti dolunca denemeler boş dönüyor | İstemci `mine.summary.free` bitince 5 sn beklesin (kurye PWA'da var) · sunucuda boş havuz için erken 409 `havuz_bos` |
 | Yüksek eşzamanlılık | `--es 10` üstü ölçülmedi | Gerekirse `--es 15` ile tekrar; D1 yazma eşiği izlenir |
 
 ## 4. Koşum komutları

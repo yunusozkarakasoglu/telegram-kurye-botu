@@ -69,8 +69,12 @@ class Api:
         if g.get("pin_must_change"):
             self.cagir("POST", "/api/pin/degistir", {"old_pin": PIN, "new_pin": PIN}, token=g["token"])
             g = self.cagir("POST", "/api/giris", {"phone": tel, "pin": PIN})
-        p = self.cagir("POST", "/api/pin/dogrula", {"pin": PIN}, token=g["token"])
-        return {"kimlik": g["id"], "ad": g["name"], "rol": g["role"], "token": g["token"], "pin": p.get("token")}
+        # sunucu PIN'i doğruladıysa pin_token döner → ikinci PBKDF2 çağrısı yok
+        if g.get("pin_token"):
+            pin = g["pin_token"]
+        else:
+            pin = self.cagir("POST", "/api/pin/dogrula", {"pin": PIN}, token=g["token"]).get("token")
+        return {"kimlik": g["id"], "ad": g["name"], "rol": g["role"], "token": g["token"], "pin": pin}
 
 
 def rest_tel(i: int) -> str:

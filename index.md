@@ -4,7 +4,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`52c4ec24`** · asset **v292** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
+| Canlı | **`e3703bba`** · asset **v293** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
@@ -150,6 +150,8 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 - Refresh rotation'da **önce eski `jti` iptal**, sonra yeni token yaz (yarış/tekrar kullanım engeli).
 - İstemci 401-retry **tek deneme** olmalı (sonsuz döngü koruması).
 - `TELEGRAM_KAPALI=1` iken `bildir()` Telegram'a düşmez → push sağlayıcı yoksa bildirim gitmez (**F3 şart**).
+
+**Giriş hızı (v293):** `/api/giris` artık **`pin_token`** döndürür (istemci `/api/pin/dogrula` çağırmaz) + `checkPinHash` 60 sn isolate önbelleği → p95 850 ms → **446 ms**. Eski istemciler ikinci çağrıyı yapmaya devam edebilir (geriye uyumlu).
 
 **Yük testi (03.12) tuzakları:** `nextIds` artık `counters`+`RETURNING` (max(id) yarışı YASAK) · `/api/restoran/talep` `submit()`'in `batchId`'sini kullanır · D1 geçici hatalarda `dene()` 3 deneme · Cloudflare **`Python-urllib` UA'sını 403** ile engelliyor (testte `User-Agent` gönder) · staging'de `BOT_TOKEN` yoksa `/api/giris` 500 · yeni hesap ilk girişte `pin_must_change` → testte aynı PIN'e çevir.
 

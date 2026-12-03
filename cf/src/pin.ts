@@ -19,7 +19,25 @@ export async function makePinHash(pin: string): Promise<string> {
   const hash = await pbkdf2(pin, salt);
   return `v1$${ITER}$${hex(salt.buffer)}$${hash}`;
 }
+/** Aynı PIN/hash çifti 60 sn içinde tekrar doğrulanırsa PBKDF2 atlanır (giriş hızı).
+ *  Anahtar `hash|pin` — isolate belleği, D1'e yazılmaz; 200 kayıtla sınırlı. */
+const pinOnbellek = new Map<string, number>();
+const PIN_CACHE_SN = 60;
+
 export async function checkPinHash(pin: string, stored: string): Promise<boolean> {
+  const anahtar = `${stored}|${pin}`;
+  const simdi = Math.floor(Date.now() / 1000);
+  const kayit = pinOnbellek.get(anahtar);
+  if (kayit && simdi - kayit < PIN_CACHE_SN) return true;
+  const sonuc = await checkPinHashYavas(pin, stored);
+  if (sonuc) {
+    if (pinOnbellek.size > 200) pinOnbellek.clear();
+    pinOnbellek.set(anahtar, simdi);
+  }
+  return sonuc;
+}
+
+async function checkPinHashYavas(pin: string, stored: string): Promise<boolean> {
   const parts = stored.split("$");
   if (parts.length !== 4) return false;
   const salt = new Uint8Array(parts[2].match(/../g)!.map((h) => parseInt(h, 16)));
