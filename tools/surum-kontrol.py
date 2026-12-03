@@ -70,11 +70,46 @@ def uygulama_surumu(html: dict[str, dict[str, int]]) -> tuple[int | None, list[s
     return (max(surumler) if surumler else None), hatalar
 
 
+def _onceki_manifest() -> dict:
+    try:
+        return json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def _degisenler(dosyalar: dict[str, str]) -> list[str]:
+    """Mühürlü sha256'dan farklı olan dosyalar."""
+    eski = _onceki_manifest().get("dosyalar") or {}
+    return sorted(ad for ad, h in dosyalar.items()
+                  if (eski.get(ad) or {}).get("sha256") not in (None, h))
+
+
+def _surum_artir(eski: int) -> int:
+    """Tüm HTML'lerdeki ?v=eski → ?v=eski+1 (tek yerden, tutarlı)."""
+    yeni = eski + 1
+    for ad in HTML_DOSYALARI:
+        yol = PUBLIC / ad
+        if not yol.exists():
+            continue
+        s = yol.read_text(encoding="utf-8")
+        yol.write_text(s.replace(f"?v={eski}", f"?v={yeni}"), encoding="utf-8")
+    return yeni
+
+
 def muhurle() -> int:
     html = html_assetleri()
     surum, hatalar = uygulama_surumu(html)
     if hatalar or surum is None:
         return _hata(hatalar or ["HTML'de sürümlü asset bulunamadı"])
+
+    # İçerik değişmişse sürüm OTOMATİK artırılır: bayat immutable cache'e karşı sigorta.
+    guncel = {ad: sha256(PUBLIC / ad) for ad in SURUMLU + VENDOR if (PUBLIC / ad).exists()}
+    degisen = _degisenler(guncel)
+    if degisen and _onceki_manifest():
+        eski_surum = surum
+        surum = _surum_artir(eski_surum)
+        print(f"SÜRÜM ARTIRILDI · v{eski_surum} → v{surum} · değişen: {', '.join(degisen)}")
+        html = html_assetleri()
 
     manifest: dict[str, object] = {"surum": surum, "dosyalar": {}}
     dosyalar: dict[str, dict[str, object]] = manifest["dosyalar"]  # type: ignore[assignment]

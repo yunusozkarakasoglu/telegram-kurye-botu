@@ -1558,3 +1558,5 @@ Sorularınız için: Menü → Destek
 - **Bulunan/düzeltilen**: `batches.id` UNIQUE yarışı (10 paralel siparişte 9/10 hata) · talep no sızıntısı · D1 geçici hata retry'i · 500 hata günlüğü · `vardiya_afif` ayar ucu
 - **Ölçüm**: çift atama **0** · kapasite **60/60** · sipariş hatası **0** · panel p50 **282–355 ms** · ⚠️ giriş p95 **~850 ms**, kabul p95 **950 ms**
 - Ayrıntı: `docs/Coklu-Kullanici-Sonuc.md`
+- **v293**: giriş p95 850 → **446 ms** (`/api/giris` `pin_token` + PIN önbelleği)
+- **v295**: 🔴 sürüm sigortası hatası düzeltildi (`?v=` otomatik artırma); asset `v=289 → 295`

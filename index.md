@@ -4,7 +4,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`7b0d7b0d`** · asset **v294** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
+| Canlı | **`0eaf853c`** · asset **v295** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
@@ -150,6 +150,8 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 - Refresh rotation'da **önce eski `jti` iptal**, sonra yeni token yaz (yarış/tekrar kullanım engeli).
 - İstemci 401-retry **tek deneme** olmalı (sonsuz döngü koruması).
 - `TELEGRAM_KAPALI=1` iken `bildir()` Telegram'a düşmez → push sağlayıcı yoksa bildirim gitmez (**F3 şart**).
+
+**🔴 Sürüm sigortası (v295):** `surum-kontrol.py --muhurle` **içerik değiştiyse `?v=`'yi otomatik artırır** (eski davranış: aynı sürümle yeniden mühürlüyordu → bayat immutable cache). Asset değiştirdikten sonra **sadece** `python3 tools/surum-kontrol.py --muhurle` çalıştırmak yeterli.
 
 **Giriş hızı (v293):** `/api/giris` artık **`pin_token`** döndürür (istemci `/api/pin/dogrula` çağırmaz) + `checkPinHash` 60 sn isolate önbelleği → p95 850 ms → **446 ms**. Eski istemciler ikinci çağrıyı yapmaya devam edebilir (geriye uyumlu).
 

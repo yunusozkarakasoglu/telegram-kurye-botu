@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v295 — 03.12.2026 (🔴 sürüm sigortası hatası: `?v=` artmıyordu)
+- **Hata**: `tools/surum-kontrol.py --muhurle` her çağrıda mevcut `?v=` ile **yeniden mühürlüyordu** → v290–v294'te JS/CSS içeriği değiştiği hâlde HTML hâlâ `?v=289` diyordu. Immutable cache yüzünden kullanıcılar **eski dosyaları** alabilirdi (ör. yeni `kurye.js`, `restoran.js`, `api.js`).
+- **Düzeltme**: `--muhurle` artık mühürlü `sha256` ile karşılaştırır; içerik değişmişse **`?v=N+1`'e otomatik artırır** (tüm HTML'lerde tek seferde) ve ondan sonra mühürler. `_degisenler()` / `_surum_artir()` eklendi.
+- **Bu sürüm**: `?v=289 → 295` toplu düzeltme + mühür; canlıda `admin.html` artık `v=295` servis ediyor.
+- **Test**: e2e **489/489** · sürüm sigortası **TEMİZ** · tutarlılık temiz.
+- **Canlı**: `0eaf853c` · asset **v295**.
+
 ## v294 — 03.12.2026 (F5 rötuş: mobil panel doğrulaması)
 -  (390×844) ve  (390×844) mobil görünüm **tarayıcıda doğrulandı**: Saha 2 kolon KPI kartları + geçiken listesi, Kurye Çağır tek kolon form, giriş ekranları taşma yok.
 - Restoran boş durum metni mobil için düzeltildi ("soldan" → "yukarıdaki formdan").
