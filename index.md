@@ -75,6 +75,7 @@
 | İş | Nerede |
 |---|---|
 | Vardiya kuralları/şeması/`vardiya_aktif` prosedürü | `docs/Vardiya.md` |
+| **Android/iPhone yayın gereksinimleri (hesap, ücret, mağaza)** | `docs/Mobil-Yayin-Gereksinimleri.md` |
 | Panel rehberi (tema, kabuk, kısayollar, `panel.` DNS adımı) | `docs/Yonetim-Paneli.md` |
 | Vardiya domain | `cf/src/vardiya.ts` · `vardiyaatama.ts` · `vardiyahold.ts` · `vardiyaaktarim.ts` |
 | Vardiya uçları | `cf/src/vardiyaapi.ts` (yönetici) · `cf/src/vardiyakuryeapi.ts` (kurye) |

@@ -258,7 +258,11 @@
 - [x] **F1 Kurye PWA `/kurye`** (v288): havuz/kabul, KM/teslim, geçmiş+kazanç, vardiyalarım, destek, manifest+SW, cihaz kaydı.
 - [x] **F2 Kimlik sertleştirme** (v289–290): refresh 7 gün + rotation/jti iptal + HttpOnly çerez + **erişim 15 dk** + **rotation toleransı 120 sn** + **CSRF Origin** + istemci otomatik yenileme (kalan: initData varsayılan kapalı)
 - [x] **F3-web — Web Push** (v291): VAPID + aes128gcm, `Bot.send` push-önce, `/api/yonetim/bildirim-test`, PWA aboneliği (e2e 485/485)
-- [ ] **F3-native Capacitor (APK/iOS) + FCM/APNs** ⬅ sıradaki (Firebase + Apple hesabı gerekir)
+- [ ] **F3-native Capacitor (APK/iOS) + FCM/APNs** ⬅ sıradaki — gereksinim/maliyet listesi: `docs/Mobil-Yayin-Gereksinimleri.md`
+  - Android: Play 25 USD (tek sefer) + Firebase/FCM (ücretsiz) + keystore + mağaza görselleri + 12 tester/14 gün
+  - iOS: Apple Developer 99 USD/yıl + Mac/bulut macOS + APNs .p8 + App Store görselleri + inceleme
+  - Ortak: gizlilik politikası (`/gizlilik`), **hesap silme ucu**, destek adresi
+- [ ] **Mağaza öncesi zorunlular**: `/gizlilik` sayfası + `POST /api/hesap/sil` (iki mağaza da şart koşuyor)
 - [x] **F4 Telegram kapatma bayrağı** (v289): `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir · kalan: kodu silmek + linkler
 - [x] **F5** (v289–294): `/admin` + `/restoran` PWA manifest **ve mobil rötuş** (390×844 doğrulandı)
 
