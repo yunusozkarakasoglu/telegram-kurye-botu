@@ -1,5 +1,5 @@
 /* kurye-sw.js — Kurye PWA service worker (offline kabuk + push altyapısı) */
-const CACHE = 'kurye-v1';
+const CACHE = 'kurye-v2';
 const KABUK = ['/kurye', '/kurye.css', '/vardiya.css', '/kurye.js', '/kurye-paket.js'];
 
 self.addEventListener('install', (e) => {
@@ -33,5 +33,11 @@ self.addEventListener('push', (e) => {
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.openWindow('/kurye'));
+  const hedef = (() => { try { return JSON.parse(e.notification.data ? JSON.stringify(e.notification.data) : '{}').url || '/kurye'; } catch (x) { return '/kurye'; } })();
+  e.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const acik = list.find((c) => c.url.includes('/kurye'));
+    if (acik) { await acik.focus(); return; }          // açıksa öne getir
+    await self.clients.openWindow(hedef);
+  })());
 });

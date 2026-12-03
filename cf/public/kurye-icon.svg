@@ -1,4 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="40" fill="#0f1113"/>
-  <text x="96" y="132" font-size="104" text-anchor="middle">🛵</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#0f1113"/>
+  <circle cx="256" cy="256" r="168" fill="#1b2a20"/>
+  <!-- paket -->
+  <rect x="196" y="196" width="128" height="112" rx="14" fill="#8fc79a"/>
+  <rect x="196" y="228" width="128" height="16" fill="#0f1113" opacity=".55"/>
+  <path d="M260 196v112" stroke="#0f1113" stroke-width="12" opacity=".55"/>
+  <!-- hız çizgileri -->
+  <g stroke="#8fc79a" stroke-width="18" stroke-linecap="round" opacity=".9">
+    <path d="M112 236h56"/><path d="M96 280h72"/><path d="M120 324h48"/>
+  </g>
+  <!-- teker -->
+  <circle cx="212" cy="356" r="26" fill="#8fc79a"/>
+  <circle cx="316" cy="356" r="26" fill="#8fc79a"/>
+  <circle cx="212" cy="356" r="10" fill="#0f1113"/>
+  <circle cx="316" cy="356" r="10" fill="#0f1113"/>
 </svg>

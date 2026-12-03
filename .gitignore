@@ -19,3 +19,13 @@ backups/
 
 # Çalışma notları / ham ekran görüntüleri (token içerebilir)
 files/
+
+# Mobil (Capacitor) — derleme çıktıları ve sırlar
+mobile/node_modules/
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/capacitor-cordova-android-plugins/
+*.jks
+*.keystore

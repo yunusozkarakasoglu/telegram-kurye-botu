@@ -1,0 +1,16 @@
+{
+  "appId": "com.packonexpress.kurye",
+  "appName": "Kurye Paket Servis",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://kurye.packonexpress.com/kurye",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0f1113",
+    "webContentsDebuggingEnabled": false
+  }
+}

@@ -2025,6 +2025,17 @@ def senaryo_on_yuz(api: Api) -> None:
     with urllib.request.urlopen(f"{api.base}/kurye.webmanifest", timeout=20) as y:
         man = json.loads(y.read().decode())
     T.ok("kurye PWA: manifest standalone", man.get("display") == "standalone" and man.get("start_url") == "/kurye")
+    ikonlar = {i.get("sizes") for i in man.get("icons") or []}
+    T.ok("kurye PWA: 192 + 512 ikon (mağaza/launcher kurulumu)", {"192x192", "512x512"} <= ikonlar, str(sorted(ikonlar)))
+    for dosya in ("kurye-icon-192.png", "kurye-icon-512.png", "apple-touch-icon.png",
+                  "panel-icon-192.png", "panel-icon-512.png", "panel-touch-icon.png"):
+        with urllib.request.urlopen(f"{api.base}/{dosya}", timeout=20) as y:
+            T.ok(f"kurye PWA: {dosya} servis ediliyor", y.status == 200 and y.headers.get("content-type", "").startswith("image/png"))
+    T.ok("kurye PWA: iOS apple-touch-icon + web-app meta",
+         "apple-touch-icon" in kyp and "apple-mobile-web-app-capable" in kyp)
+    with urllib.request.urlopen(f"{api.base}/kurye-sw.js", timeout=20) as y:
+        cc = (y.headers.get("cache-control") or "").lower()
+    T.ok("kurye PWA: service worker no-cache", "no-cache" in cc, cc)
 
     with urllib.request.urlopen(f"{api.base}/restoran", timeout=30) as y:
         rs = y.read().decode()

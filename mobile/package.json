@@ -1,0 +1,18 @@
+{
+  "name": "kurye-mobil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kurye Paket Servis — Android/iOS kabuk (Capacitor)",
+  "scripts": {
+    "ekle": "cap add android",
+    "senkron": "cap sync android",
+    "ac": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

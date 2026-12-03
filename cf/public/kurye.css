@@ -32,3 +32,15 @@
   font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:90;max-width:90vw}
 .ky-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .ky-toast.hata{border-color:var(--redl);color:#f0c9c9}
+
+/* ---------------- PWA (standalone) güvenli alanlar ----------------
+   iOS çentik / Android status bar + alt home indicator: içerik kesilmez. */
+body.ky-app .top{padding-top:calc(8px + env(safe-area-inset-top));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+.ky-bar-sheet{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#ky-govde{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.ky-toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+/* standalone modda Telegram için ayrılmış boşlukları sıfırla */
+@media (display-mode: standalone){
+  body.ky-app{overscroll-behavior-y:contain}
+  .ky-bar-sheet .acts{position:sticky;bottom:calc(4px + env(safe-area-inset-bottom))}
+}

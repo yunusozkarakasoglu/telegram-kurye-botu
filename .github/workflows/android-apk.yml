@@ -1,0 +1,70 @@
+name: Android APK (mağazasız dağıtım)
+
+# Elle tetiklenir: Actions → "Android APK" → Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Sürüm adı (ör. 1.0.0)"
+        required: false
+        default: "1.0.0"
+      surum_kodu:
+        description: "Sürüm kodu (tam sayı, her yüklemede artırılmalı)"
+        required: false
+        default: "1"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Bağımlılıklar
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Capacitor senkron
+        working-directory: mobile
+        run: npx cap sync android
+
+      - name: İmza anahtarını çöz
+        run: |
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/kurye.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/kurye.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASS=${{ secrets.KEYSTORE_PASS }}" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=${{ secrets.KEY_ALIAS }}" >> "$GITHUB_ENV"
+
+      - name: Sürüm alanları
+        working-directory: mobile/android
+        run: |
+          sed -i "s/versionCode .*/versionCode ${{ inputs.surum_kodu }}/" app/build.gradle
+          sed -i "s/versionName .*/versionName \"${{ inputs.surum }}\"/" app/build.gradle
+
+      - name: APK derle
+        working-directory: mobile/android
+        run: chmod +x gradlew && ./gradlew assembleRelease --console=plain
+
+      - name: APK'yı hazırla
+        run: |
+          mkdir -p cikti
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk "cikti/kurye-${{ inputs.surum }}.apk"
+          cd cikti && sha256sum *.apk > sha256.txt && ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kurye-apk
+          path: cikti/*
+          retention-days: 30
