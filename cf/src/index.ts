@@ -91,6 +91,17 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
   // Not: kurye-proxy Host'u workers.dev'e çevirdiği için orijinal host X-Forwarded-Host'ta gelir.
   const istekHost = request.headers.get("x-forwarded-host") || url.hostname;
   const panelHost = /^panel\./i.test(istekHost);
+
+  // Kanonik alan adı: panel.packonexpress.com — eski kurye.<alan> sayfaları 301 ile taşınır.
+  // API / webhook / sağlık / asset istekleri YÖNLENDİRİLMEZ: kurulu APK ve eski PWA çalışmaya devam eder.
+  const SAYFA_YOLLARI = new Set([
+    "/", "/index.html", "/app", "/app/",
+    "/admin", "/admin.html", "/restoran", "/restoran.html",
+    "/kurye", "/kurye.html", "/indir", "/indir/", "/vardiya", "/vardiya.html",
+  ]);
+  if (/^kurye\./i.test(istekHost) && SAYFA_YOLLARI.has(url.pathname)) {
+    return Response.redirect(`https://panel.packonexpress.com${url.pathname}${url.search}`, 301);
+  }
   if (panelHost && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/app" || url.pathname === "/app/")) {
     return Response.redirect(new URL("/admin", url).toString(), 302);
   }

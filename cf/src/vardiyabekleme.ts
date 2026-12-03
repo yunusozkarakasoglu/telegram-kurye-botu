@@ -111,7 +111,7 @@ export async function beklemeDagit(bot: Bot, now: number) {
         await bildir(bot, Number(w.courier),
           `🔔 Vardiyada yer açıldı\n${gun} · ${s.start}–${bit}\n` +
           `${BILDIRIM_DK} dakika içinde alabilirsin (ilk gelen alır).\n` +
-          `kurye.packonexpress.com/vardiya`);
+          `panel.packonexpress.com/vardiya`);
       } catch { /* sessiz */ }
       await bot.db.run("UPDATE shift_waitlist SET state='bildirildi', notified_at=? WHERE id=?", now, w.id);
       bildirilen++;

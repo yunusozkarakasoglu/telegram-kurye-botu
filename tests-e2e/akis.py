@@ -2033,6 +2033,25 @@ def senaryo_on_yuz(api: Api) -> None:
             T.ok(f"kurye PWA: {dosya} servis ediliyor", y.status == 200 and y.headers.get("content-type", "").startswith("image/png"))
     T.ok("kurye PWA: iOS apple-touch-icon + web-app meta",
          "apple-touch-icon" in kyp and "apple-mobile-web-app-capable" in kyp)
+    # Alan adı tutarlılığı: eski kurye.* sayfaları → panel.* 301 (API hariç)
+    def _host_dene(yol: str) -> tuple[int, str]:
+        r = urllib.request.Request(f"{api.base}{yol}", method="GET")
+        r.add_header("X-Forwarded-Host", "kurye.packonexpress.com")
+        sinif = urllib.request.build_opener(type("Yon", (urllib.request.HTTPRedirectHandler,), {
+            "redirect_request": lambda *a, **k: None})())
+        try:
+            with sinif.open(r, timeout=30) as y:
+                return y.status, y.headers.get("location") or ""
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers.get("location") or ""
+
+    kod, yer = _host_dene("/kurye")
+    T.ok("alan adı: kurye./kurye → panel./kurye (301)", kod == 301 and yer == "https://panel.packonexpress.com/kurye", f"{kod} {yer}")
+    kod2, yer2 = _host_dene("/admin")
+    T.ok("alan adı: kurye./admin → panel./admin (301)", kod2 == 301 and yer2 == "https://panel.packonexpress.com/admin", f"{kod2} {yer2}")
+    kod3, _ = _host_dene("/api/sistem")
+    T.ok("alan adı: kurye./api yönlendirilmez (kurulu APK çalışır)", kod3 not in (301, 302), str(kod3))
+
     # Kurulum sayfası + APK (mağazasız dağıtım)
     with urllib.request.urlopen(f"{api.base}/indir", timeout=30) as y:
         ind = y.read().decode()

@@ -55,7 +55,7 @@ export async function vardiyaBildirimleri(bot: Bot, now: number): Promise<Bildir
     const gun = tarihYaz(isoGun(gunEpoch(r.week_start) + Number(r.day) * 86400));
     const metin = `⏰ Vardiya hatırlatma\n${gun} · ${aralik(r.start)}\n` +
       `Yaklaşık ${Math.round(kalan / 60)} saat sonra başlıyor. Hazır olmayı unutma.\n` +
-      `Vardiya sayfası: kurye.packonexpress.com/vardiya`;
+      `Vardiya sayfası: panel.packonexpress.com/vardiya`;
     try { await bildir(bot, Number(r.courier), metin); } catch { /* kanal hatası cron'u durdurmasın */ }
     await isaretle(bot, "hatirlatma", r.week_start, Number(r.slot), Number(r.courier), now);
     sonuc.hatirlatma++;
@@ -77,7 +77,7 @@ export async function vardiyaBildirimleri(bot: Bot, now: number): Promise<Bildir
         try {
           await bildir(bot, Number(k.id),
             `📅 Gelecek hafta vardiyası\n${haftaEtiket(gelecek)} için ${o.bos} boş vardiya saati var.\n` +
-            `Şimdi seçebilirsin: kurye.packonexpress.com/vardiya`);
+            `Şimdi seçebilirsin: panel.packonexpress.com/vardiya`);
         } catch { /* sessiz */ }
         await isaretle(bot, "bos_slot", gelecek, 0, Number(k.id), now);
         sonuc.bos++;
@@ -95,7 +95,7 @@ export async function vardiyaBildirimleri(bot: Bot, now: number): Promise<Bildir
       try {
         await bildir(bot, Number(y.id),
           `⚠️ Vardiya doluluğu düşük\n${haftaEtiket(gelecek)}: ${oG.dolu}/${oG.kapasite} dolu (%` +
-          `${Math.round((oG.dolu / oG.kapasite) * 100)}), ${oG.bos} boş.\nPaylaşım için: kurye.packonexpress.com/vardiya`);
+          `${Math.round((oG.dolu / oG.kapasite) * 100)}), ${oG.bos} boş.\nPaylaşım için: panel.packonexpress.com/vardiya`);
       } catch { /* sessiz */ }
       await isaretle(bot, "yonetici_doluluk", gelecek, 0, Number(y.id), now);
       sonuc.yonetici++;

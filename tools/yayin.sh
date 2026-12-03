@@ -13,7 +13,8 @@ set -euo pipefail
 KOK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CF="$KOK/cf"
 STAGING_URL="https://telegram-kurye-botu-staging.packonexpress.workers.dev"
-CANLI_URL="https://kurye.packonexpress.com"
+# Kanonik alan adı: panel.* (kurye.* sayfaları 301 ile buraya gelir)
+CANLI_URL="https://panel.packonexpress.com"
 
 SADECE_STAGING=0
 HIZLI=0
@@ -90,12 +91,15 @@ renk "3/5 · STAGING"
 npx wrangler deploy --env staging 2>&1 | grep -E "Uploaded|Current Version ID|workers.dev" | sed 's/^/  /'
 smoke() { # $1=url  $2=etiket
   local url="$1" et="$2" hata=0
-  for yol in /saglik / /admin; do
+  # Not: kanonik host'ta kök "/" → 302 /admin (panel şeması); yönlendirme takip edilerek doğrulanır.
+  for yol in /saglik /admin; do
     kod=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$url$yol" || echo 000)
     [[ "$kod" == "200" ]] || { uyar "$et$yol → $kod"; hata=1; }
   done
-  [[ $hata -eq 0 ]] && ok "$et smoke (/, /admin, /saglik)"
-  cc=$(curl -sI -m 20 "$url/" | tr 'A-Z' 'a-z' | grep -c 'cache-control: no-store' || true)
+  kok=$(curl -s -o /dev/null -w '%{http_code}' -m 20 -L "$url/" || echo 000)
+  [[ "$kok" == "200" ]] || { uyar "$et/ (yönlendirme sonrası) → $kok"; hata=1; }
+  [[ $hata -eq 0 ]] && ok "$et smoke (/ → /admin, /admin, /saglik)"
+  cc=$(curl -sIL -m 20 "$url/" | tr 'A-Z' 'a-z' | grep -c 'cache-control: no-store' || true)
   [[ "$cc" -ge 1 ]] || uyar "$et HTML no-store başlığı yok"
   cc2=$(curl -sI -m 20 "$url/app.js?v=204" | tr 'A-Z' 'a-z' | grep -c 'immutable' || true)
   [[ "$cc2" -ge 1 ]] || uyar "$et asset immutable başlığı yok"

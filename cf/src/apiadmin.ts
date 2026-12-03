@@ -518,9 +518,9 @@ export async function adminRoutes(
         zaman_dilimi: "Europe/Istanbul (TR sabit +03:00)",
       },
       alan_adi: {
-        canli: "kurye.packonexpress.com",
-        yonetici: "kurye.packonexpress.com/admin",
-        saglik: "kurye.packonexpress.com/saglik",
+        canli: "panel.packonexpress.com",
+        yonetici: "panel.packonexpress.com/admin",
+        saglik: "panel.packonexpress.com/saglik",
         staging: "telegram-kurye-botu-staging.packonexpress.workers.dev",
         zone_sahibi: "Yunusozkarakasoglu@gmail.com (packonexpress.com)",
       },
