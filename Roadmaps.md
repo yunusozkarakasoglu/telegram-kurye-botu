@@ -103,4 +103,6 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **F4 bayrak (v289)**: `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir. **F5**: `/admin` + `/restoran` PWA manifest.
 - **F3-web (v291)**: gerçek **Web Push** (VAPID ES256 + aes128gcm) — PWA bildirimleri Telegram'sız çalışıyor; `Bot.send` ve `drainOutbox` önce push dener.
 - **Yük testi (v292)**: 10 restoran + 20 kurye + 100 paket → **çift atama 0, kapasite 60/60, sipariş hatası 0**; `batches.id` yarışı + talep no sızıntısı + D1 retry düzeltildi (sonuç: `docs/Coklu-Kullanici-Sonuc.md`).
-- Sıradaki: **F3-native** (Capacitor + FCM/APNs, hesap gerekir) → F4 kod sökümü → F5 rötuş.
+- **Market dışı Android (v297)**: Capacitor APK (imzalı) → `/indir` sayfası + `/indir/kurye.apk`; iPhone’da “Ana Ekrana Ekle”.
+- **Mağaza planı (ileride)**: Android Play 25 USD + 12 tester/14 gün · iOS Apple 99 USD/yıl + Mac → ayrıntı `docs/Mobil-Yayin-Gereksinimleri.md`.
+- Sıradaki: **APK içi bildirim (FCM)** → **F4 kod sökümü** → mağaza kararı.

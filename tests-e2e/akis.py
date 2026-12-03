@@ -2033,6 +2033,21 @@ def senaryo_on_yuz(api: Api) -> None:
             T.ok(f"kurye PWA: {dosya} servis ediliyor", y.status == 200 and y.headers.get("content-type", "").startswith("image/png"))
     T.ok("kurye PWA: iOS apple-touch-icon + web-app meta",
          "apple-touch-icon" in kyp and "apple-mobile-web-app-capable" in kyp)
+    # Kurulum sayfası + APK (mağazasız dağıtım)
+    with urllib.request.urlopen(f"{api.base}/indir", timeout=30) as y:
+        ind = y.read().decode()
+    T.ok("indir: APK + iPhone talimatı",
+         "indir/kurye.apk" in ind and "Ana Ekrana Ekle" in ind and "com.packonexpress.kurye" in ind)
+    with urllib.request.urlopen(f"{api.base}/indir/surum.json", timeout=20) as y:
+        vs = json.loads(y.read().decode())
+    T.ok("indir: sürüm bilgisi", bool(vs.get("surum")) and int(vs.get("boyut") or 0) > 1_000_000)
+    istek = urllib.request.Request(f"{api.base}/indir/kurye.apk", method="GET")
+    with urllib.request.urlopen(istek, timeout=60) as y:
+        apk = y.read()
+    T.ok("indir: APK indirilebiliyor",
+         len(apk) == int(vs.get("boyut") or 0) and apk[:2] == b"PK",
+         f"{len(apk)} bayt · {y.headers.get('content-type')} · {y.headers.get('content-disposition')}")
+
     with urllib.request.urlopen(f"{api.base}/kurye-sw.js", timeout=20) as y:
         cc = (y.headers.get("cache-control") or "").lower()
     T.ok("kurye PWA: service worker no-cache", "no-cache" in cc, cc)

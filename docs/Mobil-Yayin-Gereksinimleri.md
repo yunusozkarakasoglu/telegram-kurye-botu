@@ -7,6 +7,20 @@ ve **Cloudflare hesabı** (domain, HTTPS, cron, D1). Başka hiçbir şey yok.
 
 ---
 
+## ✅ Bugün HAZIR: market dışı kurulum (link ile)
+
+| Platform | Ne var | Nerede |
+|---|---|---|
+| **Android** | **İmzalı APK** (3 MB, `com.packonexpress.kurye`) — indir, kur, tam ekran | `https://kurye.packonexpress.com/indir` → `/indir/kurye.apk` |
+| **iPhone** | Safari → Paylaş → **Ana Ekrana Ekle** (bildirim dâhil) | aynı sayfada anlatım |
+
+Kurulum/dağıtım ayrıntısı: `docs/Mobil-Kurulum.md` · APK derleme: GitHub Actions `android-apk.yml`
+
+> ⚠️ iPhone’da **dosya indirip kurmak mümkün değil** (Apple kısıtı). Gerçek `.ipa` için
+> Apple Developer (99 USD/yıl) + ad-hoc cihaz kaydı veya TestFlight şart. Market dışı tek ücretsiz yol: ana ekrana ekleme.
+
+---
+
 ## 0. Bugün hazır olan (0 TL, 0 hesap)
 
 | Yetenek | Durum |

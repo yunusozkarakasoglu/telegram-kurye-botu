@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1113">
+<title>Kurye uygulamasını kur — Kurye Paket Servis</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kurye">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="kurye-icon-192.png">
+<style>
+:root{--bg:#0f1113;--card:#161a1d;--line:#262c31;--tx:#e6eae7;--t2:#9aa5a0;--ac:#8fc79a;--ac2:#1e2a22;--red:#e08a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:620px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:26px 0 10px}
+p{color:var(--t2);margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:11px;
+  background:#24352a;border:1px solid #3d5a46;color:#dcefe0;font-size:16px;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--ac)}
+.btn.alt{background:#1b1f22;border-color:var(--line);color:var(--tx);font-weight:500}
+.meta{font-size:12px;color:var(--t2);margin-top:10px;word-break:break-all}
+ol{padding-left:20px;color:var(--t2)} ol li{margin:6px 0}
+b{color:var(--tx)}
+.tag{display:inline-block;font-size:11px;letter-spacing:.4px;text-transform:uppercase;
+  background:var(--ac2);color:var(--ac);border:1px solid #3d5a46;border-radius:6px;padding:2px 7px;margin-bottom:8px}
+.warn{border-color:#4a3b2a;background:#221c14;color:#e8d0a8;font-size:13px}
+code{background:#1b1f22;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kurye uygulamasını kur</h1>
+  <p>Market gerekmez. Android’de APK indirilir, iPhone’da ana ekrana eklenir.</p>
+
+  <div class="card">
+    <span class="tag">Android</span>
+    <h2 style="margin-top:0">APK indir ve kur</h2>
+    <a class="btn" id="apk" href="indir/kurye.apk" download>⬇︎ Kurye uygulamasını indir (APK)</a>
+    <p class="meta" id="apk-meta">yükleniyor…</p>
+    <ol>
+      <li>Yukarıdaki bağlantıya dokun → <b>İndir</b>.</li>
+      <li>İndirme bildirimine dokun; “<b>Bilinmeyen kaynaklara izin ver</b>” sorusuna <b>İzin ver</b> de.</li>
+      <li><b>Yükle</b> → <b>Aç</b>. Uygulama tam ekran açılır.</li>
+      <li>Telefon numarası + 4 haneli PIN ile giriş yap.</li>
+    </ol>
+    <p class="meta">Kurulum dosyası <code>com.packonexpress.kurye</code> · imzalı sürüm · güncelleme: yeni APK’yı aynı şekilde kur.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">iPhone / iPad</span>
+    <h2 style="margin-top:0">Ana ekrana ekle (uygulama gibi)</h2>
+    <ol>
+      <li>Safari’de <b>kurye.packonexpress.com/kurye</b> adresini aç.</li>
+      <li>Alt ortadaki <b>Paylaş</b> düğmesine (□↑) dokun.</li>
+      <li><b>Ana Ekrana Ekle</b> → <b>Ekle</b>.</li>
+      <li>Ekrandaki <b>Kurye</b> simgesine dokun → menüden <b>🔔 Bildirimleri aç</b>.</li>
+    </ol>
+    <p class="meta">iOS 16.4+ ve “ana ekrana eklenmiş” uygulamada bildirim çalışır. Apple, market dışı dosya kurulumuna izin vermediği için iPhone’da kurulum bu yolla yapılır.</p>
+  </div>
+
+  <div class="card warn">
+    <b>Neden iPhone’da APK gibi dosya yok?</b>
+    <p style="color:inherit">Apple, yalnızca App Store / TestFlight (ücretli geliştirici hesabı) üzerinden kuruluma izin verir. Bu yüzden iPhone’da tek ücretsiz yol “Ana Ekrana Ekle”dir — bildirim dâhil tüm özellikler çalışır.</p>
+  </div>
+
+  <p class="meta" style="margin-top:22px">
+    Sorun olursa: <a href="/" style="color:var(--ac)">kurye.packonexpress.com</a> · destek@packonexpress.com
+  </p>
+</div>
+<script>
+(function () {
+  fetch('indir/surum.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    var mb = (j.boyut / 1048576).toFixed(1);
+    document.getElementById('apk-meta').innerHTML =
+      'Sürüm <b>' + j.surum + '</b> · ' + mb + ' MB · sha256 <code>' + String(j.sha256).slice(0, 16) + '…</code>';
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

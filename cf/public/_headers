@@ -32,3 +32,9 @@
 
 /*.webmanifest
   Cache-Control: public, max-age=600
+
+# APK indirme (mağazasız dağıtım)
+/indir/kurye.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="kurye.apk"
+  Cache-Control: public, max-age=300

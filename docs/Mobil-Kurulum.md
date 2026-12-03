@@ -1,0 +1,84 @@
+# Mobil Kurulum — Market Dışı Dağıtım
+
+Kullanıcıya **link** verilir: `https://kurye.packonexpress.com/indir`
+
+| Platform | Ne indirir | Durum |
+|---|---|---|
+| **Android** | **APK** (3 MB, imzalı) → kurulur, tam ekran açılır | ✅ **Hazır ve canlı** |
+| **iPhone / iPad** | Dosya **yok** (Apple izin vermiyor) → **Safari → Paylaş → Ana Ekrana Ekle** | ✅ Aynı sayfada anlatılıyor |
+
+> iPhone’da market dışı kurulum (APK benzeri) **mümkün değil**; tek ücretsiz yol ana ekrana ekleme
+> (iOS 16.4+ bildirim dâhil çalışır). Gerçek `.ipa` için Apple Developer hesabı (99 USD/yıl)
+> + cihaz kaydı (ad-hoc) veya TestFlight gerekir.
+
+---
+
+## 1. Android APK — nasıl üretildi
+
+| Parça | Yer |
+|---|---|
+| Capacitor projesi | `mobile/` (`capacitor.config.json`, `www/`, `android/`) |
+| Uygulama kimliği | `com.packonexpress.kurye` · ad **Kurye Paket Servis** |
+| Açılış | `server.url = https://kurye.packonexpress.com/kurye` (canlı site, tam ekran) |
+| Derleme | **GitHub Actions** → `.github/workflows/android-apk.yml` (JDK 21 + Android SDK 35) |
+| İmza | `~/.pi/packone-kurye.jks` (alias `kurye`) — şifre `~/.pi/packone-kurye-pass` |
+| CI sırları | `KEYSTORE_B64`, `KEYSTORE_PASS`, `KEY_ALIAS` (repo secrets) |
+| Yayın dosyası | `cf/public/indir/kurye.apk` + `surum.json` (sha256, boyut) |
+
+**Yeni sürüm yayınlama:**
+1. `Actions → Android APK → Run workflow` → `surum` (ör. 1.1.0), `surum_kodu` **artırılarak** (2, 3…).
+2. Bitince: `gh run download <run-id> -D /tmp/apk` → `cp /tmp/apk/kurye-apk/*.apk cf/public/indir/kurye.apk`
+3. `python3 - <<'PY' …` ile `indir/surum.json` sha256/boyut güncelle (veya `tools/apk-yayinla.sh`).
+4. `python3 tools/surum-kontrol.py --muhurle && ./tools/yayin.sh --hizli`
+
+> ⚠️ **İmza anahtarı kaybolursa** yeni APK eskisinin üzerine kurulamaz (kullanıcı önce kaldırmak zorunda).
+> `~/.pi/packone-kurye.jks` yedekte (private repo) tutulmalıdır.
+
+---
+
+## 2. Android kurulum akışı (kullanıcı)
+
+1. `kurye.packonexpress.com/indir` → **APK indir**
+2. Bildirime dokun → “Bilinmeyen kaynaklara izin ver” → **İzin ver**
+3. **Yükle** → **Aç**
+4. Telefon + PIN ile giriş
+
+Kurulum dosyası: `com.packonexpress.kurye` · `versionCode 1` · imza SHA-256
+`5bacb2e2…5c2cb6` · Play Protect, imzasız/yanlış imzalı APK’ları zaten engeller.
+
+---
+
+## 3. iPhone kurulum akışı
+
+1. Safari → `kurye.packonexpress.com/kurye`
+2. **Paylaş** (□↑) → **Ana Ekrana Ekle** → **Ekle**
+3. Simgeye dokun → menü → **🔔 Bildirimleri aç** → izin ver
+
+Kısıtlar (iOS PWA): arka planda sürekli konum yok, push yalnız ana ekrana ekliyken, mağaza güncellemesi yok (her açılışta ağdan yüklenir).
+
+---
+
+## 4. APK içinde bildirim durumu (önemli)
+
+Capacitor WebView **Web Push desteklemez**. Bu yüzden:
+- **Bildirim (arka plan)** → şimdilik **PWA** kanalı (Chrome) üzerinden çalışıyor.
+- APK içinde **anlık bildirim** için **FCM** (Firebase, ücretsiz) + `@capacitor/push-notifications` gerekir → sonraki faz.
+- Alternatif: APK’yı **TWA** (Chrome tabanlı) yapmak → Web Push APK içinde de çalışır (`assetlinks.json` gerekir).
+
+Bu yüzden kullanıcıya öneri: **bildirim önemliyse Chrome’dan “Ana ekrana ekle” (PWA)**, pratik erişim için APK.
+
+---
+
+## 5. Doğrulama
+
+```bash
+# paket bilgisi + imza
+~/Android/Sdk/build-tools/35.0.0/aapt dump badging cf/public/indir/kurye.apk | head -3
+~/Android/Sdk/build-tools/35.0.0/apksigner verify --print-certs cf/public/indir/kurye.apk
+
+# canlı indirme
+curl -sI https://kurye.packonexpress.com/indir/kurye.apk | grep -i "content-type\|content-length"
+```
+
+- e2e: `indir:` testleri → sayfa, `surum.json`, **APK indirilebiliyor** (boyut + `PK` imzası + content-type) ✔
+- İndirme `application/vnd.android.package-archive` + `attachment` başlığıyla servis edilir (`cf/public/_headers`).
