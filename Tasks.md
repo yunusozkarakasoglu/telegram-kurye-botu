@@ -263,7 +263,8 @@
 - [x] **Alan adı tutarlılığı** (v298): kanonik host **panel.packonexpress.com** (`/admin`,`/restoran`,`/kurye`,`/indir`), kurye.* sayfaları 301, API/webhook hariç
 - [x] **Market dışı Android APK** (v297–298, sürüm **1.1.0** hedefi panel host): Capacitor + imzalı APK, `https://panel.packonexpress.com/indir` → `/indir/kurye.apk`; CI `.github/workflows/android-apk.yml`; `tools/apk-yayinla.sh`
 - [x] **iPhone kurulum yolu**: `/indir` sayfasında “Ana Ekrana Ekle” talimatı (dosya kurulumu Apple kısıtı)
-- [ ] **APK içinde bildirim (FCM)** — Capacitor WebView Web Push desteklemez → `@capacitor/push-notifications` + Firebase (ücretsiz) ya da TWA’ya geçiş
+- [x] **APK içi bildirim — paket 1** (v303): `@capacitor/local-notifications` + 30 sn yoklama (havuz/atama) · APK **1.2.0** canlıda
+- [ ] **APK içi bildirim — paket 2**: uygulama **kapalıyken** bildirim → FCM (Firebase, ücretsiz) veya TWA
 - [ ] **F3-native iOS** (Apple Developer 99 USD/yıl + Mac) ⬅ mağaza kararı sonrası — gereksinim/maliyet listesi: `docs/Mobil-Yayin-Gereksinimleri.md`
   - Android: Play 25 USD (tek sefer) + Firebase/FCM (ücretsiz) + keystore + mağaza görselleri + 12 tester/14 gün
   - iOS: Apple Developer 99 USD/yıl + Mac/bulut macOS + APNs .p8 + App Store görselleri + inceleme

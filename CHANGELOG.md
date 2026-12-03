@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v303 — 03.12.2026 (APK içinde bildirim: yerel bildirim motoru, Firebase'siz)
+- **Sorun**: Capacitor WebView **Web Push desteklemez** → APK'da bildirim yoktu.
+- **Çözüm (paket 1)**: `@capacitor/local-notifications` + uygulama açıkken **30 sn yoklama** (`/api/durum?mine=1`):
+  - **Havuzda yeni paket** → “Havuzda N yeni paket”
+  - **Bana yeni atama** → “Yeni paket sende · Restoran · Bölge · #id”
+  - Anlık görüntü `localStorage.ky_snap` ile karşılaştırılır (tekrar bildirim yok).
+- **Menü**: APK'da **🔔 Bildirimleri aç** → `LocalNotifications.requestPermissions()` (Android 13+ `POST_NOTIFICATIONS`), PWA'da eskisi gibi Web Push.
+- **APK 1.2.0** (kod 3, 3,0 MB, sha256 `52aed8c4…`): CI'da derlendi (2 dk 29 sn), `/indir/kurye.apk` güncellendi; `POST_NOTIFICATIONS` izni APK'da doğrulandı.
+- **Test**: e2e **523/523** (+1: yerel bildirim motoru kancaları) · cron 15/15 · tutarlılık temiz · asset **v299**.
+- **Canlı**: `db055345`+.
+- **Sınır (sonraki paket)**: uygulama kapalıyken bildirim için **FCM** (Firebase, ücretsiz) veya TWA gerekir — `docs/Mobil-Kurulum.md` §4 güncel.
+
 ## v302 — 03.12.2026 (Kabul yolunda erken 409: boşa D1 yazımı yok)
 - `POST /api/kabul` artık yazmadan önce durumu denetler:
   - çevrimdışı/meşgul → **409 `musait_degil`**,

@@ -1,8 +1,8 @@
 {
-  "surum": "1.1.0",
-  "kod": 2,
-  "boyut": 3153187,
-  "sha256": "88a630ec1ef379f248c1c512b5bfad7765dadf447352b2eca88beabe194c817c",
+  "surum": "1.2.0",
+  "kod": 3,
+  "boyut": 3167970,
+  "sha256": "52aed8c40d067fd6fd636ba861d2c00deacbd08f1088b5258c605017dc8f0772",
   "dosya": "kurye.apk",
   "paket": "com.packonexpress.kurye",
   "guncelleme": "2026-12-03"

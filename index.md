@@ -11,6 +11,8 @@
 | Gizlilik / KVKK | `https://panel.packonexpress.com/gizlilik` |
 | Sağlık | `https://panel.packonexpress.com/saglik` |
 
+**APK bildirim (v303):** `@capacitor/local-notifications` + 30 sn yoklama; APK **1.2.0** (`/indir`). Uygulama kapalıyken bildirim → FCM/TWA (sıradaki).
+
 **Kabul (v302):** `POST /api/kabul` yazmadan önce **409 `musait_degil`/`kapasite_dolu`/`havuz_bos`** + `Retry-After` → boşa D1 yazımı yok (staging: 240 → 32 deneme).
 
 **KVKK (v301):** `POST /api/hesap/sil` — PIN onaylı; `deleted=1` + ad/telefon/PIN/konum/cihaz temizliği, paket-ödeme kaydı **10 yıl** anonim. Açık paket varsa **409**, yönetici **403**. Asset sürümü artık **otomatik** artıyor (v297).

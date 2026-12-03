@@ -58,14 +58,15 @@ Kısıtlar (iOS PWA): arka planda sürekli konum yok, push yalnız ana ekrana ek
 
 ---
 
-## 4. APK içinde bildirim durumu (önemli)
+## 4. APK içinde bildirim durumu
 
-Capacitor WebView **Web Push desteklemez**. Bu yüzden:
-- **Bildirim (arka plan)** → şimdilik **PWA** kanalı (Chrome) üzerinden çalışıyor.
-- APK içinde **anlık bildirim** için **FCM** (Firebase, ücretsiz) + `@capacitor/push-notifications` gerekir → sonraki faz.
-- Alternatif: APK’yı **TWA** (Chrome tabanlı) yapmak → Web Push APK içinde de çalışır (`assetlinks.json` gerekir).
+Capacitor WebView **Web Push desteklemez**; bu yüzden APK'da **yerel bildirim motoru** var (v1.2.0):
+- Uygulama **açıkken** 30 sn'de bir `/api/durum?mine=1` yoklanır.
+- Havuzda **yeni paket** → “Havuzda N yeni paket”; **bana yeni atama** → “Yeni paket sende · Restoran · Bölge · #id”.
+- Menü → **🔔 Bildirimleri aç** → Android izin isteği (`POST_NOTIFICATIONS`).
+- **Uygulama kapalıyken** bildirim için: **FCM** (Firebase, ücretsiz) + `@capacitor/push-notifications` **veya** TWA'ya geçiş (`assetlinks.json`) — sıradaki paket.
 
-Bu yüzden kullanıcıya öneri: **bildirim önemliyse Chrome’dan “Ana ekrana ekle” (PWA)**, pratik erişim için APK.
+Öneri: kritik bildirim için **PWA (Chrome → Ana ekrana ekle)** kanalı şu an en güvenilir; APK pratik erişim + açıkken anlık bildirim sağlar.
 
 ---
 
