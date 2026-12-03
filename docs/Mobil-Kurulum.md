@@ -64,7 +64,10 @@ Capacitor WebView **Web Push desteklemez**; bu yüzden APK'da **yerel bildirim m
 - Uygulama **açıkken** 30 sn'de bir `/api/durum?mine=1` yoklanır.
 - Havuzda **yeni paket** → “Havuzda N yeni paket”; **bana yeni atama** → “Yeni paket sende · Restoran · Bölge · #id”.
 - Menü → **🔔 Bildirimleri aç** → Android izin isteği (`POST_NOTIFICATIONS`).
-- **Uygulama kapalıyken** bildirim için: **FCM** (Firebase, ücretsiz) + `@capacitor/push-notifications` **veya** TWA'ya geçiş (`assetlinks.json`) — sıradaki paket.
+- **Uygulama kapalıyken** bildirim için iki yol var (FCM **zorunlu değil**):
+  1. **TWA** (Chrome tabanlı APK): Web Push APK içinde de çalışır → **Firebase gerekmez**. `/.well-known/assetlinks.json`
+     yayınlandı (paket `com.packonexpress.kurye` + imza `5A:CB:B2:E2…`); APK'yı TWA olarak derlemek kaldı.
+  2. **FCM** + `@capacitor/push-notifications`: Chrome olmayan cihazlarda da çalışır, Firebase projesi (ücretsiz) gerekir.
 
 Öneri: kritik bildirim için **PWA (Chrome → Ana ekrana ekle)** kanalı şu an en güvenilir; APK pratik erişim + açıkken anlık bildirim sağlar.
 

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.packonexpress.kurye",
+      "sha256_cert_fingerprints": [
+        "5A:CB:B2:E2:47:68:DF:04:E2:D2:B9:DB:4A:3A:0E:52:FF:77:08:DD:48:25:01:B7:C7:81:D1:7D:1E:5C:2C:B6"
+      ]
+    }
+  }
+]

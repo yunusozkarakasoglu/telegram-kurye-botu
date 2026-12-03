@@ -105,7 +105,7 @@ Kurye: Chrome → `panel.packonexpress.com/kurye` → menü → **Ana ekrana ekl
 
 | Konu | Gereksinim | Maliyet |
 |---|---|---|
-| **Push altyapısı** | FCM (Android + iOS’a da FCM üzerinden gönderilebilir) · APNs anahtarı | 0 |
+| **Push altyapısı** | **Zorunlu değil**: Web Push (VAPID, Cloudflare'da hazır) → PWA + TWA APK + iOS 16.4+ PWA. FCM/APNs yalnız Chrome'suz cihaz veya native iOS uygulaması için | 0 |
 | **Konum izni** | Android: `ACCESS_FINE_LOCATION` + arka plan için ayrı izin; iOS: “Uygulama açıkken” yeterli | 0 |
 | **Gizlilik / KVKK** | Aydınlatma metni + gizlilik politikası sayfası (`/gizlilik`) | 0 |
 | **Hesap silme** | Uygulama içinde “Hesabımı sil” (iki mağaza da zorunlu tutuyor) | 0 |

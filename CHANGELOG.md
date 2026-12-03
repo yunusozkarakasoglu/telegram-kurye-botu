@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v304 — 03.12.2026 (FCM zorunlu değil: TWA yolu + assetlinks)
+- **Karar**: bildirim altyapısı **Cloudflare üzerinde kalıyor** — Web Push (VAPID) PWA, TWA APK ve iOS 16.4+ PWA'da çalışıyor; **Firebase/FCM zorunlu değil**.
+- **`/.well-known/assetlinks.json`** yayınlandı: `com.packonexpress.kurye` + imza `5A:CB:B2:E2…5C:2C:B6` → TWA APK'yı alan adıyla doğrulamak için gerekli (Digital Asset Links).
+- `_headers`: `application/json` + 5 dk önbellek. Panel ve kurye host'larında **200**.
+- **Test**: e2e **524/524** (+1: assetlinks paket + imza eşleşmesi) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `41e64fb8`+ · asset **v299**.
+- **Sıradaki**: TWA APK derleme (Chrome tabanlı, Web Push destekli, hesap gerekmez). FCM yalnız Chrome'suz cihazlar/native iOS için opsiyonel.
+
 ## v303 — 03.12.2026 (APK içinde bildirim: yerel bildirim motoru, Firebase'siz)
 - **Sorun**: Capacitor WebView **Web Push desteklemez** → APK'da bildirim yoktu.
 - **Çözüm (paket 1)**: `@capacitor/local-notifications` + uygulama açıkken **30 sn yoklama** (`/api/durum?mine=1`):

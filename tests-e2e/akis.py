@@ -2062,6 +2062,14 @@ def senaryo_on_yuz(api: Api) -> None:
         T.ok(f"kurye PWA: {ad}", all(k.lower() in ic.lower() for k in anahtar), f"{len(ic)} bayt")
     with urllib.request.urlopen(f"{api.base}/kurye.js", timeout=20) as y:
         kyj = y.read().decode()
+    with urllib.request.urlopen(f"{api.base}/.well-known/assetlinks.json", timeout=20) as y:
+        al = json.loads(y.read().decode())
+    hedef = (al[0].get("target") or {}) if al else {}
+    T.ok("twa: assetlinks.json paket + imza eşleşiyor",
+         hedef.get("package_name") == "com.packonexpress.kurye"
+         and any("5A:CB:B2:E2" in f for f in (hedef.get("sha256_cert_fingerprints") or [])),
+         str(hedef)[:120])
+
     T.ok("kurye PWA: APK yerel bildirim motoru",
          "LocalNotifications" in kyj and "bildirimTara" in kyj and "isNativePlatform" in kyj)
 
