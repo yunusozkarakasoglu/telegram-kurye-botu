@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v310 — 03.12.2026 (🔴 gerçek cihaz saha testi: hayati JS hatası düzeltildi, push doğrulandı)
+- **🔴 Kritik hata**: `kurye.js` içinde `KY.pushAbone = pushAbone;` satırı **`var KY` tanımından önce** duruyordu → `TypeError: Cannot set properties of undefined` → **tüm script duruyor**, sayfa “Yükleniyor…”da kalıyordu (gerçek Xiaomi'de de emülatörde de). **Düzeltildi** (atama `KY` tanımından sonra).
+- **Regresyon testi**: `tests/test_js_yukleme.py` — `kurye.js`, `kurye-paket.js`, `api.js` node ile tarayıcı taklidi üzerinde yüklenir; erken atama/tanımsız değişken hataları CI'da yakalanır.
+- **Bildirim tanısı**: kurye menüsüne `Bildirim: izin=… · SW=… · Push=… · abone=…` satırı eklendi (destek için).
+- **Gerçek cihaz ölçümü (Xiaomi · Android 15 · Brave)**: push **3/3**, p50 **613 ms**, max 1232 ms; **uygulama kapalıyken** de bildirim geldi; ikon ve metin doğru.
+- **TWA not**: `assetlinks.json` Google API ile **doğrulandı**; ancak cihazın varsayılan tarayıcısı **Brave** olduğu için TWA tam ekran olmuyor (URL çubuğu). Çözüm: Chrome'u varsayılan yapmak.
+- **Saha raporu**: `docs/Saha-Gozlem-1.md` (ölçüm + 5 bulgu + karar).
+- **Test**: e2e **534/534** · cron 15/15 · tutarlılık temiz · `test_js_yukleme` 3/3.
+- Asset **v302** · canlı `694c6a73`+.
+
 ## v308 — 03.12.2026 (Bildirim ölçümü: cihaz sağlığı + kanal raporu)
 - **`devices` ölçüm kolonları**: `last_ok_at`, `push_ok`, `push_fail`, `last_error` (şema + `ensureColumns`).
 - **`pushGonder()`**: her cihaz için başarı/hata sayacı, son başarı zamanı, son hata nedeni; **404/410 → abonelik silinir**.

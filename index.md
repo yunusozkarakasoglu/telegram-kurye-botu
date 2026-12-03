@@ -17,6 +17,10 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**🔴 JS yükleme kuralı (v310):** `KY.*` atamaları **`var KY = window.KY` tanımından SONRA** yazılmalı — erken atama tüm script'i durdurur, sayfa “Yükleniyor…”da kalır. Koruması: `tests/test_js_yukleme.py` (node ile require).
+
+**Gerçek cihaz (v310):** Xiaomi/Android 15/Brave → push **3/3**, p50 **613 ms**, kapalıyken ✔ · **Brave varsayılan tarayıcı olduğu için TWA tam ekran değil** (assetlinks Google API'de doğru).
+
 **TWA APK (v305):** `mobile/twa/` (Chrome tabanlı) → **APK 2.0.0** (2,6 MB, `minSdk 21`) **Web Push destekli**, FCM gerekmez; `tools/apk-yayinla.sh --twa`. Tuzak: `androidbrowserhelper` için **appcompat** + kotlin-stdlib `jdk7/jdk8` hariç tutulmalı.
 
 **Push (v304):** FCM **zorunlu değil** — Web Push (VAPID) PWA + **TWA APK** + iOS PWA'da çalışır; `/.well-known/assetlinks.json` yayında (TWA doğrulaması).
@@ -112,6 +116,7 @@
 | **Market dışı kurulum (APK üret/yayınla, iPhone ana ekran)** | `docs/Mobil-Kurulum.md` · `tools/apk-yayinla.sh` |
 | **Bildirim kanalları + ölçüm** | `docs/Bildirim.md` · `tools/push-olcum.py` |
 | **Mobil test matrisi (gerçek cihaz/emülatör/script)** | `docs/Mobil-Test-Matrisi.md` · `tools/emulator-coklu.sh` |
+| **Gerçek cihaz saha gözlemi** | `docs/Saha-Gozlem-1.md` |
 | Panel rehberi (tema, kabuk, kısayollar, `panel.` DNS adımı) | `docs/Yonetim-Paneli.md` |
 | Vardiya domain | `cf/src/vardiya.ts` · `vardiyaatama.ts` · `vardiyahold.ts` · `vardiyaaktarim.ts` |
 | Vardiya uçları | `cf/src/vardiyaapi.ts` (yönetici) · `cf/src/vardiyakuryeapi.ts` (kurye) |

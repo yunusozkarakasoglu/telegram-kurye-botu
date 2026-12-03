@@ -19,12 +19,12 @@
     return new Date(Number(ts) * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   };
 
-  KY.pushAbone = pushAbone;
   var KY = window.KY = {
     $: $, esc: esc, money: money, saat: saat,
     S: { sekme: 'havuz', secili: {}, durum: null, veri: null, session: null },
   };
   KY.gorunumler = {};
+  KY.pushAbone = pushAbone;          // NOT: KY tanımından SONRA atanmalı (erken atama tüm script'i durdurur)
 
   /* ---------------- oturum ---------------- */
   function tok(ad) { try { return localStorage.getItem(ad) || ''; } catch (e) { return ''; } }
@@ -214,8 +214,10 @@
           ? '<button data-m="bildirim">🔔 Bildirimleri aç</button>' : '') +
         '<div class="sep"></div>' +
         '<button data-m="cikis">⏻ Çıkış</button>' +
+        '<div class="ky-tani" id="ky-tani">bildirim durumu …</div>' +
       '</div>';
     acSheet(h);
+    bildirimTani();
     Array.prototype.forEach.call($('ky-sh').querySelectorAll('[data-m]'), function (b) {
       b.onclick = function () {
         var m = b.getAttribute('data-m');
@@ -338,6 +340,25 @@
         setTimeout(function () { cikis(); }, 1400);
       }).catch(function (e) { KY.toast(e.message || 'Silinemedi', 'hata'); });
     };
+  }
+
+  /** Menüde gösterilen kısa tanı: izin / SW / PushManager / mevcut abonelik. */
+  function bildirimTani() {
+    var el = $('ky-tani');
+    if (!el) return;
+    var izin = (window.Notification && Notification.permission) || 'yok';
+    var sw = ('serviceWorker' in navigator) ? 'var' : 'yok';
+    var pm = ('PushManager' in window) ? 'var' : 'yok';
+    var satir = 'Bildirim: izin=' + izin + ' · SW=' + sw + ' · Push=' + pm;
+    if (sw === 'var') {
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription();
+      }).then(function (sub) {
+        el.textContent = satir + ' · abone=' + (sub ? 'var' : 'yok');
+      }).catch(function () { el.textContent = satir + ' · abone=?'; });
+    } else {
+      el.textContent = satir;
+    }
   }
 
   /** Web Push aboneliği kur → sunucuya cihaz olarak kaydet. */

@@ -10,18 +10,23 @@
 | Emülatörler | `kurye1`, `kurye2`, `restoran` (Pixel 6 · Android 15 · Play imajı) |
 | Sunucu | `https://panel.packonexpress.com` |
 
-## 2. Push ölçümü (gerçek FCM)
+## 2. Push ölçümü (gerçek cihaz — Brave motoru)
 | Deneme | push | Sunucu ms | Uçtan uca ms | Not |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| **p50 / max** | | | | |
+| 1 | 1 | 0 | 587 | bildirim geldi ✔ |
+| 2 | 1 | 0 | 613 | ✔ |
+| 3 | 1 | 0 | 1232 | ✔ |
+| **p50 / max** | **3/3** | 0 | **613 / 1232 ms** | ikon + başlık doğru |
+
+**Arka plan testi**: uygulama **kapalıyken** gönderim → bildirim geldi (`push=1`) ✔
+Bildirim görünümü: “Kurye P… · pa… · <metin>” + bizim ikon (kurye logosu).
 
 Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hesap <kurye_id> --tekrar 3`
 
 ## 3. TWA doğrulaması
-- [ ] Uygulama açılışta **tam ekran** (URL çubuğu yok) → `assetlinks` doğrulandı
+- [x] `assetlinks.json` **Google API ile doğrulandı** (`statements:list` → paket + imza eşleşiyor)
+- [ ] Uygulama açılışta **tam ekran** → ❌ **URL çubuğu göründü** — SEBEP: cihazın varsayılan tarayıcısı **Brave**; TWA doğrulaması Chrome'a bağlı, Brave Custom Tab'a düşüyor
+- [ ] Çözüm: varsayılan tarayıcıyı **Chrome** yap (Ayarlar → Uygulamalar → Varsayılan uygulamalar) veya URL çubuğunu kabul et
 - [ ] Geri tuşu davranışı doğru (sayfa içi geri, uygulamadan çıkış)
 - [ ] Çentik / durum çubuğu ile içerik çakışmıyor (safe-area)
 
@@ -39,9 +44,13 @@ Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hes
 ## 5. Bulgular
 | # | Bulgu | Önem | Aksiyon |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+| 1 | **`kurye.js` erken atama hatası** (`KY.pushAbone` KY tanımından önce) → sayfa “Yükleniyor…”da kalıyordu | 🔴 Kritik | **Düzeltildi**, `tests/test_js_yukleme.py` ile regresyon testi eklendi |
+| 2 | Cihazın varsayılan tarayıcısı **Brave** → TWA tam ekran olmuyor (URL çubuğu) | 🟡 Orta | Chrome'u varsayılan yap VEYA kabul et |
+| 3 | Push: gerçek cihazda **3/3**, kapalıyken de geliyor, p50 **613 ms** | ✅ | — |
+| 4 | Menüde **bildirim tanı satırı** (`izin/SW/Push/abone`) eklendi | ✅ | Destek için kullanışlı |
+| 5 | Emülatör 2 GB RAM'de Chrome açılışı çok yavaş | 🟡 | 3 GB RAM + Digital Wellbeing kapalı (script güncel) |
 
 ## 6. Karar
-- [ ] Canlı kullanıma hazır
-- [ ] Düzeltme gerekli (madde: …)
+- [x] **Kurye akışı canlı kullanıma hazır** (giriş, havuz, push — gerçek cihazda doğrulandı)
+- [ ] Restoran paneli gerçek kullanıcıyla saha turu (sonraki adım)
+- [ ] TWA tam ekran için Chrome varsayılan tarayıcı yapılmalı
