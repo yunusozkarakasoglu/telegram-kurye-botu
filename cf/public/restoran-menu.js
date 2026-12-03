@@ -74,6 +74,11 @@
         '<div class="rs-det"><span>Ad</span><b>' + esc(ad || '—') + '</b></div>' +
         '<div class="rs-det"><span>Telefon</span><b>' + esc((RP.ayar || {}).__telefon || '—') + '</b></div>' +
         '<p class="note">Telefon/ad değişikliği için yöneticinize başvurun.</p>') +
+      kart('Hesabımı sil',
+        '<p class="note" style="margin:0 0 8px">Hesabınız kapatılır, ad/telefon/PIN gibi kişisel veriler anonimleştirilir. ' +
+        'Geçmiş paket ve ödeme kayıtları yasal saklama süresi boyunca (10 yıl) tutulur.</p>' +
+        '<div class="fld"><label>PIN (onay için)</label><input class="p-in" id="rs-delpin" type="password" inputmode="numeric" maxlength="4"></div>' +
+        '<button class="p-btn" id="rs-del" style="border-color:#5a3b3b;color:#e08a8a">Hesabımı kalıcı olarak sil</button>') +
       kart('PIN değiştir',
         '<div class="fld"><label>Mevcut PIN</label><input class="p-in" id="rs-p0" type="password" inputmode="numeric" maxlength="4"></div>' +
         '<div class="fld"><label>Yeni PIN</label><input class="p-in" id="rs-p1" type="password" inputmode="numeric" maxlength="4"></div>' +
@@ -91,6 +96,17 @@
           try { localStorage.setItem('rs_pin', r.token); } catch (e) {}
         });
       }).catch(function (e) { RP.toast(e.message || 'PIN değişmedi', 'hata'); });
+    };
+    RP.$('rs-del').onclick = function () {
+      var pin = (RP.$('rs-delpin').value || '').trim();
+      if (!/^\d{4}$/.test(pin)) { RP.toast('PIN 4 haneli olmalı', 'hata'); return; }
+      RP.onay('Hesabı sil', 'Hesabınız silinecek ve kişisel verileriniz anonimleştirilecek. Bu işlem geri alınamaz.', 'Kalıcı sil').then(function (ok) {
+        if (!ok) return;
+        RP.istek('POST', '/api/hesap/sil', { pin: pin }).then(function (r) {
+          RP.toast((r && r.mesaj) || 'Hesabınız silindi');
+          setTimeout(function () { try { RP.cikis(); } catch (e) { location.reload(); } }, 1200);
+        }).catch(function (e) { RP.toast(e.message || 'Silinemedi', 'hata'); });
+      });
     };
     RP.istek('GET', '/api/oturum').then(function (s) {
       var u = (s && s.user) || {};

@@ -268,7 +268,7 @@
   - Android: Play 25 USD (tek sefer) + Firebase/FCM (ücretsiz) + keystore + mağaza görselleri + 12 tester/14 gün
   - iOS: Apple Developer 99 USD/yıl + Mac/bulut macOS + APNs .p8 + App Store görselleri + inceleme
   - Ortak: gizlilik politikası (`/gizlilik`), **hesap silme ucu**, destek adresi
-- [ ] **Mağaza öncesi zorunlular**: `/gizlilik` sayfası + `POST /api/hesap/sil` (iki mağaza da şart koşuyor)
+- [x] **Mağaza öncesi zorunlular** (v301): `/gizlilik` sayfası + `POST /api/hesap/sil` (PIN onaylı, açık pakette 409) + panel bağlantıları
 - [x] **F4 Telegram kapatma bayrağı** (v289): `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir · kalan: kodu silmek + linkler
 - [x] **F5** (v289–294): `/admin` + `/restoran` PWA manifest **ve mobil rötuş** (390×844 doğrulandı)
 

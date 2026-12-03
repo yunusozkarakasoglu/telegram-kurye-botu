@@ -601,6 +601,42 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       if (!r.ok) return fail(r.code === "platform" ? "Geçersiz platform." : "Geçersiz token.", 422, "invalid");
       return json({ ok: true, devices: (await cihazlar(bot, user.id)).length });
     }
+    // KVKK / mağaza şartı: kullanıcı kendi hesabını silebilir (kişisel veriler anonimleştirilir).
+    if (path === "/hesap/sil" && method === "POST") {
+      const body = await readBody(request);
+      if (user.role === "yonetici") return fail("Yönetici hesabı bu yoldan silinemez.", 403, "yonetici_silinemez");
+      if (!user.pin_hash) return fail("PIN tanımlı değil.", 409, "pin_setup");
+      if (!(await checkPinHash(String(body.pin || ""), user.pin_hash))) {
+        return fail("PIN hatalı.", 401, "wrong_pin");
+      }
+      // Açık iş varsa silme reddedilir (para/teslim kaydı yarım kalmasın)
+      const acik = user.role === "kurye"
+        ? await env.DB.prepare(
+            "SELECT count(*) AS n FROM packages WHERE courier=? AND delivered_at IS NULL AND cancelled_at IS NULL")
+            .bind(user.id).first<{ n: number }>()
+        : await env.DB.prepare(
+            `SELECT count(*) AS n FROM packages WHERE delivered_at IS NULL AND cancelled_at IS NULL
+               AND batch IN (SELECT id FROM batches WHERE owner=?)`).bind(user.id).first<{ n: number }>();
+      if (Number(acik?.n ?? 0) > 0) {
+        return fail(`Üzerinizde ${acik?.n} açık paket var. Teslim/iptal ettikten sonra tekrar deneyin.`, 409, "acik_paket");
+      }
+      const simdi = Math.floor(Date.now() / 1000);
+      const anonim = `Silinmiş #${user.id}`;
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE accounts SET deleted=1, active=0, online=0, busy=0, name=?, phone=?,
+            contact_name=NULL, latitude=NULL, longitude=NULL, map_url=NULL,
+            pin_hash=NULL, pin_plain=NULL, tg_chat_id=NULL, pin_ok_until=0, pin_fail=0, pin_lock=0,
+            pin_must_change=0 WHERE id=?`).bind(anonim, `silinmis-${user.id}`, user.id),
+        env.DB.prepare("DELETE FROM devices WHERE account=?").bind(user.id),
+        env.DB.prepare("UPDATE refresh_tokens SET revoked=?, expires=0 WHERE account=?").bind(simdi, user.id),
+        env.DB.prepare("DELETE FROM shift_picks WHERE courier=?").bind(user.id),
+        env.DB.prepare("DELETE FROM shift_waitlist WHERE courier=?").bind(user.id),
+        env.DB.prepare("DELETE FROM shift_holds WHERE courier=?").bind(user.id),
+      ]);
+      await bot.db.log("warn", "hesap", user.id, "Kullanıcı kendi hesabını sildi (kişisel veriler anonimleştirildi)");
+      return json({ ok: true, silindi: user.id, mesaj: "Hesabınız silindi. Finansal kayıtlar yasal saklama süresi boyunca tutulur." });
+    }
+
     if (path === "/cihaz" && method === "DELETE") {
       const body = await readBody(request);
       return json({ ok: await cihazSil(bot, user.id, String(body.token || "")) });

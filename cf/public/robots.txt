@@ -7,3 +7,5 @@ Disallow: /vardiya
 Disallow: /indir
 Disallow: /api/
 Allow: /$
+Allow: /gizlilik
+Allow: /indir

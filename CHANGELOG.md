@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v301 — 03.12.2026 (KVKK: gizlilik metni + hesabımı sil)
+- **Yeni sayfa `/gizlilik`** (`cf/public/gizlilik.html`, canonical + `/gizlilik` rotası): işlenen veriler tablosu (amaç + saklama süresi), paylaşım, silme adımları, güvenlik, KVKK md. 11 hakları; `/indir` sayfasından bağlantı.
+- **Yeni uç `POST /api/hesap/sil`** (kurye/restoran, PIN onayı):
+  - yanlış PIN → **401**, yönetici hesabı → **403 `yonetici_silinemez`**, **açık paket varsa → 409 `acik_paket`**.
+  - silme: `deleted=1`, ad → `Silinmiş #id`, telefon → `silinmis-<id>` (numara serbest kalır), iletişim/konum/PIN/`tg_chat_id` temizlenir; `devices` silinir, `refresh_tokens` sert iptal, vardiya kayıt/hold/bekleme silinir; `app_logs`'a denetim kaydı.
+  - finansal kayıtlar (paket/ödeme) **10 yıl** anonim olarak korunur (metinde açık).
+- **İstemci**: kurye menüsü **🗑 Hesabımı sil** (sheet + PIN) · restoran **Profil → Hesabımı sil** (`RP.onay` + PIN).
+- `robots.txt`: `/gizlilik` ve `/indir` açık; panel/uygulama yolları kapalı.
+- **Test**: e2e **520/520** (+6: geçici hesap, yanlış PIN 401, silme, silinen hesapla giriş 401, eski token 403, yönetici 403) · cron 15/15 · tutarlılık temiz.
+- **Asset**: sürüm sigortası ilk kez **otomatik artırdı** (v296 → **v297**) — `kurye.js`, `restoran-menu.js` değişti.
+- **Canlı**: `30c268ac`+ · `/gizlilik` 200 (kurye.* → 301).
+
 ## v300 — 03.12.2026 (Bot kanonik host'a taşındı — token istemciye verilmeden)
 - **Yeni uç** `POST /api/yonetim/bot-host` (yalnız yönetici): Worker **kendi `BOT_TOKEN` sırrıyla** Telegram API'yi çağırır →
   `setChatMenuButton` (**`panel.packonexpress.com/kurye`**), `setMyDescription`, opsiyonel `setWebhook` (`{"webhook":true}`, `WEBHOOK_SECRET` ile) + `getChatMenuButton`/`getWebhookInfo` raporu. Yanıtta token **yok**; `hedef` alanı ne taşındığını gösterir.

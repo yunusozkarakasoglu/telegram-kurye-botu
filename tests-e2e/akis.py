@@ -282,6 +282,27 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     talep = siparis_ver(api, rest, bolge, adet=2, odeme="Nakit", not_="Kapıcıya bırak")
     T.ok("restoran 2 paketlik sipariş oluşturdu", talep.get("count") == 2, f"talep #{talep.get('req_no')}")
 
+    # KVKK: hesap silme (kişisel veriler anonimleştirilir)
+    tsil = api.cagir("POST", "/api/yonetim/kullanici", {
+        "role": "restoran", "name": "Silinecek Restoran", "contact_name": "Yetkili",
+        "phone": "05057000099", "pin": "1234"}, token=o["admin"].token)
+    T.ok("hesap silme: geçici restoran açıldı", tsil.get("ok") is True or tsil.get("_status") == 409, str(tsil)[:100])
+    gs = api.cagir("POST", "/api/giris", {"phone": "05057000099", "pin": "1234"})
+    if gs.get("pin_must_change"):
+        api.cagir("POST", "/api/pin/degistir", {"old_pin": "1234", "new_pin": "1234"}, token=gs.get("token") or "")
+        gs = api.cagir("POST", "/api/giris", {"phone": "05057000099", "pin": "1234"})
+    sil_token = gs.get("pin_token") or api.cagir("POST", "/api/pin/dogrula", {"pin": "1234"}, token=gs.get("token") or "").get("token")
+    yanlis = api.cagir("POST", "/api/hesap/sil", {"pin": "9999"}, token=gs.get("token") or "", bekle_hata=True)
+    T.esit("hesap silme: yanlış PIN 401", 401, yanlis.get("_status"))
+    ok_sil = api.cagir("POST", "/api/hesap/sil", {"pin": "1234"}, token=gs.get("token") or "")
+    T.ok("hesap silme: kendi hesabını sildi", ok_sil.get("ok") is True and ok_sil.get("silindi") == gs.get("id"), str(ok_sil)[:120])
+    tekrar = api.cagir("POST", "/api/giris", {"phone": "05057000099", "pin": "1234"}, bekle_hata=True)
+    T.ok("hesap silme: silinen hesapla giriş yapılamaz", tekrar.get("_status") in (401, 403), str(tekrar.get("_status")))
+    eski_oturum = api.cagir("GET", "/api/oturum", token=gs.get("token") or "", bekle_hata=True)
+    T.esit("hesap silme: eski token geçersiz", 403, eski_oturum.get("_status"))
+    yon = api.cagir("POST", "/api/hesap/sil", {"pin": "1234"}, token=o["admin"].token, bekle_hata=True)
+    T.esit("hesap silme: yönetici hesabı silinemez", 403, yon.get("_status"))
+
     # Bot host taşıma ucu (token istemciye verilmez, Worker kendi sırrıyla çağırır)
     bh = api.cagir("POST", "/api/yonetim/bot-host", {}, token=o["admin"].token)
     T.ok("bot-host: uç çalışır + kanonik host", bh.get("ok") is True and bh.get("host") == "https://panel.packonexpress.com", str(bh.get("host")))

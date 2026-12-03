@@ -105,5 +105,6 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Yük testi (v292)**: 10 restoran + 20 kurye + 100 paket → **çift atama 0, kapasite 60/60, sipariş hatası 0**; `batches.id` yarışı + talep no sızıntısı + D1 retry düzeltildi (sonuç: `docs/Coklu-Kullanici-Sonuc.md`).
 - **Market dışı Android (v297)**: Capacitor APK (imzalı) → `/indir` sayfası + `/indir/kurye.apk`; iPhone’da “Ana Ekrana Ekle”.
 - **Alan adı (v298–299)**: tek kanonik host `panel.packonexpress.com`; `kurye.*` sayfaları 301 (API/webhook/asset hariç); canonical etiketleri, robots, proxy senkron, bot scripti.
+- **KVKK (v301)**: `/gizlilik` metni + kullanıcı kendi hesabını siler (anonimleştirme, 10 yıl finansal saklama).
 - **Mağaza planı (ileride)**: Android Play 25 USD + 12 tester/14 gün · iOS Apple 99 USD/yıl + Mac → ayrıntı `docs/Mobil-Yayin-Gereksinimleri.md`.
 - Sıradaki: **APK içi bildirim (FCM)** → **F4 kod sökümü** → mağaza kararı.

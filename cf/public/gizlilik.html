@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1113">
+<link rel="canonical" href="https://panel.packonexpress.com/gizlilik">
+<title>Gizlilik ve Kişisel Veriler — Kurye Paket Servis</title>
+<link rel="icon" type="image/png" sizes="192x192" href="kurye-icon-192.png">
+<style>
+:root{--bg:#0f1113;--card:#161a1d;--line:#262c31;--tx:#e6eae7;--t2:#9aa5a0;--ac:#8fc79a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:23px;margin:0 0 6px}
+h2{font-size:16px;margin:24px 0 8px;color:var(--ac)}
+p,li{color:var(--t2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--tx);font-weight:600}
+a{color:var(--ac)}
+code{background:#1b1f22;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px}
+.meta{font-size:12px;color:var(--t2);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gizlilik ve Kişisel Verilerin Korunması</h1>
+  <p>Bu metin, <b>PackOn Express — Kurye Paket Servis</b> uygulamasında (panel.packonexpress.com) işlenen
+  kişisel verileri, amaçlarını, saklama sürelerini ve haklarınızı açıklar. 6698 sayılı KVKK kapsamında
+  <b>veri sorumlusu</b>: PackOn Express.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">1. Hangi veriler işleniyor?</h2>
+    <table>
+      <tr><th>Veri</th><th>Amaç</th><th>Saklama</th></tr>
+      <tr><td>Ad, telefon numarası</td><td>Hesap tanımı, giriş, iletişim</td><td>Hesap açık olduğu sürece</td></tr>
+      <tr><td>4 haneli PIN (yalnız özet/hash)</td><td>Kimlik doğrulama</td><td>Hesap açık olduğu sürece</td></tr>
+      <tr><td>Bildirim cihaz anahtarı (push token)</td><td>Paket/vardiya bildirimi</td><td>Abonelik aktif olduğu sürece</td></tr>
+      <tr><td>Paket bilgileri (bölge, mesafe, ücret, not)</td><td>Operasyon ve ödeme</td><td>Finansal kayıt: 10 yıl</td></tr>
+      <tr><td>Vardiya seçimleri</td><td>Planlama</td><td>Plan haftası + 1 hafta</td></tr>
+      <tr><td>Konum (restoran adresi, verilirse)</td><td>Harita/rota gösterimi</td><td>Hesap açık olduğu sürece</td></tr>
+      <tr><td>İşlem günlükleri (hata/denetim)</td><td>Güvenlik ve teşhis</td><td>30 gün</td></tr>
+    </table>
+    <p style="margin-bottom:0">Konum <b>arka planda sürekli izlenmez</b>; yalnız restoran konumu ve paket bölgesi kullanılır.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">2. Kimlerle paylaşılır?</h2>
+    <ul>
+      <li><b>Restoran ↔ kurye:</b> Paketin teslimi için ad, telefon, bölge ve not bilgisi karşı tarafa gösterilir.</li>
+      <li><b>Altyapı sağlayıcıları:</b> Cloudflare (barındırma/veritabanı), Google (Android bildirim), Apple (iOS bildirim), Telegram (yalnız yedek bildirim kanalı).</li>
+      <li>Reklam/analitik amaçlı üçüncü taraf paylaşımı <b>yapılmaz</b>; veri satılmaz.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">3. Hesabınızı silme (KVKK md. 7)</h2>
+    <p>Uygulama içinden <b>Menü → Hesabımı sil</b> (kurye) veya <b>Profil → Hesabımı sil</b> (restoran) ile
+    hesabınızı PIN onayıyla kendiniz silebilirsiniz. Silmede:</p>
+    <ul>
+      <li>Ad, telefon, PIN, adres/konum ve bildirim cihazları <b>silinir</b>; hesap <code>Silinmiş #id</code> olarak anonimleştirilir.</li>
+      <li>Üzerinizde açık paket varsa silme işlemi <b>reddedilir</b> (teslim/iptal sonrası tekrar denenebilir).</li>
+      <li>Geçmiş paket ve ödeme kayıtları <b>yasal saklama süresi (10 yıl)</b> boyunca anonim olarak tutulur.</li>
+      <li>Yönetici hesapları bu yoldan silinemez; işletme sahibine başvurun.</li>
+    </ul>
+    <p style="margin-bottom:0">Yazılı başvuru: <a href="mailto:destek@packonexpress.com">destek@packonexpress.com</a></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">4. Güvenlik</h2>
+    <ul>
+      <li>Tüm trafik HTTPS; PIN’ler yalnız geri döndürülemez özet (PBKDF2) olarak saklanır.</li>
+      <li>Oturum: 15 dakika erişim anahtarı + 7 gün yenileme (her kullanımda döner), web’de <code>HttpOnly</code> çerez.</li>
+      <li>Veritabanı yedeği günlük alınır, özel (private) depoda tutulur.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">5. Haklarınız (KVKK md. 11)</h2>
+    <p style="margin-bottom:0">Verilerinize erişme, düzeltme, silme, işlemeye itiraz etme ve zararın giderilmesini talep etme
+    haklarınız vardır. Talebinizi <a href="mailto:destek@packonexpress.com">destek@packonexpress.com</a> adresine iletebilirsiniz;
+    en geç 30 gün içinde yanıtlanır.</p>
+  </div>
+
+  <p class="meta">Son güncelleme: 03.12.2026 · Sürüm 1.0 · <a href="/indir">Kurulum</a> · <a href="/">Uygulamaya git</a></p>
+</div>
+</body>
+</html>
