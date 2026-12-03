@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v305 — 03.12.2026 (TWA APK 2.0.0: APK içinde de Web Push — FCM'siz)
+- **Yeni TWA projesi** `mobile/twa/` (Chrome tabanlı, `androidbrowserhelper` 2.5.0 + appcompat). Paket aynı: **`com.packonexpress.kurye`** → mevcut APK'nın **üzerine güncelleme** olarak kurulur (imza aynı).
+- **CI**: `.github/workflows/android-twa.yml` → JDK 21 + Android SDK 35 + imzalı release; derleme **1 dk 14 sn** ✔ (ilk denemelerde tema/kotlin çakışması düzeltildi).
+- **APK 2.0.0** (kod 4, **2,6 MB**, sha256 `55d4c2ab…`): `minSdk 21`, `targetSdk 35`, `DEFAULT_URL = panel…/kurye`, durum/navigasyon çubuğu `#0F1113`, yön **portrait**, `FALLBACK_STRATEGY=customtabs`.
+- **Kazanç**: TWA Chrome motorunu kullandığı için **Web Push (VAPID) APK içinde çalışır** → uygulama **kapalıyken** de bildirim; **Firebase/FCM gerekmez**. `/.well-known/assetlinks.json` imzayla eşleşiyor → URL çubuğu görünmez.
+- **Araç**: `tools/apk-yayinla.sh --twa [run-id] [sürüm]` — TWA iş akışından APK indirip `cf/public/indir/`'e yayınlar.
+- **`/indir`**: “Chrome motoru → kapalıyken de bildirim; Chrome yoksa normal sekme” notu.
+- **Test**: e2e **525/525** (+1 TWA/Chrome + sürüm kodu) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `e0364af5`+ · `/indir/kurye.apk` 200 (**2 675 972 bayt**, sha256 `55d4c2ab…`).
+
 ## v304 — 03.12.2026 (FCM zorunlu değil: TWA yolu + assetlinks)
 - **Karar**: bildirim altyapısı **Cloudflare üzerinde kalıyor** — Web Push (VAPID) PWA, TWA APK ve iOS 16.4+ PWA'da çalışıyor; **Firebase/FCM zorunlu değil**.
 - **`/.well-known/assetlinks.json`** yayınlandı: `com.packonexpress.kurye` + imza `5A:CB:B2:E2…5C:2C:B6` → TWA APK'yı alan adıyla doğrulamak için gerekli (Digital Asset Links).

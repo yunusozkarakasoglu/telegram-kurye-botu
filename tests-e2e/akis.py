@@ -2133,6 +2133,7 @@ def senaryo_on_yuz(api: Api) -> None:
     with urllib.request.urlopen(f"{api.base}/indir/surum.json", timeout=20) as y:
         vs = json.loads(y.read().decode())
     T.ok("indir: sürüm bilgisi", bool(vs.get("surum")) and int(vs.get("boyut") or 0) > 1_000_000)
+    T.ok("indir: TWA/Chrome notu", "Chrome" in ind and vs.get("kod", 0) >= 4, f'sürüm {vs.get("surum")} kod {vs.get("kod")}')
     istek = urllib.request.Request(f"{api.base}/indir/kurye.apk", method="GET")
     with urllib.request.urlopen(istek, timeout=60) as y:
         apk = y.read()

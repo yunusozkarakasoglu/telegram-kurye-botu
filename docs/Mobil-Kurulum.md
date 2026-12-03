@@ -58,7 +58,19 @@ Kısıtlar (iOS PWA): arka planda sürekli konum yok, push yalnız ana ekrana ek
 
 ---
 
-## 4. APK içinde bildirim durumu
+## 4. İki APK türü (v2.0.0'dan itibaren **TWA** yayında)
+
+| | TWA (2.0.0 · güncel) | Capacitor (1.2.0 · eski) |
+|---|---|---|
+| Motor | **Chrome** (Android'de hazır) | Kendi WebView'i |
+| Push | **Web Push (VAPID) — kapalıyken de gelir** | Yalnız uygulama açıkken (30 sn yoklama) |
+| Hesap | Gerekmez | Gerekmez (FCM istersen Firebase) |
+| Boyut | **2,6 MB** | 3,0 MB |
+| Proje | `mobile/twa/` | `mobile/` |
+
+`/indir/kurye.apk` artık **TWA 2.0.0**'ı verir; aynı paket adı + imza olduğu için önceki APK'nın **üzerine günceller**.
+
+## 5. APK içinde bildirim durumu
 
 Capacitor WebView **Web Push desteklemez**; bu yüzden APK'da **yerel bildirim motoru** var (v1.2.0):
 - Uygulama **açıkken** 30 sn'de bir `/api/durum?mine=1` yoklanır.

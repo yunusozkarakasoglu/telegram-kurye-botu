@@ -106,6 +106,6 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Market dışı Android (v297)**: Capacitor APK (imzalı) → `/indir` sayfası + `/indir/kurye.apk`; iPhone’da “Ana Ekrana Ekle”.
 - **Alan adı (v298–299)**: tek kanonik host `panel.packonexpress.com`; `kurye.*` sayfaları 301 (API/webhook/asset hariç); canonical etiketleri, robots, proxy senkron, bot scripti.
 - **KVKK (v301)**: `/gizlilik` metni + kullanıcı kendi hesabını siler (anonimleştirme, 10 yıl finansal saklama).
-- **TWA (v304 hazırlık)**: `assetlinks.json` yayında → Chrome tabanlı APK ile APK içinde de Web Push (FCM gerekmez).
+- **TWA (v305)**: **APK 2.0.0 yayında** — Chrome motoru sayesinde APK içinde Web Push (kapalıyken bildirim), FCM/hesap gerekmez.
 - **Mağaza planı (ileride)**: Android Play 25 USD + 12 tester/14 gün · iOS Apple 99 USD/yıl + Mac → ayrıntı `docs/Mobil-Yayin-Gereksinimleri.md`.
 - Sıradaki: **APK içi bildirim (FCM)** → **F4 kod sökümü** → mağaza kararı.

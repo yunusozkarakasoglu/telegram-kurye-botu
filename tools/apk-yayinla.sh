@@ -6,11 +6,15 @@
 set -euo pipefail
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="yunusozkarakasoglu/telegram-kurye-botu"
+TWA=0
+[[ "${1:-}" == "--twa" ]] && { TWA=1; shift; }
+WF="android-apk.yml"
+[[ "$TWA" == "1" ]] && WF="android-twa.yml"
 RUN_ID="${1:-}"
 SURUM="${2:-}"
 
 if [[ -z "$RUN_ID" ]]; then
-  RUN_ID=$(gh run list --repo "$REPO" --workflow=android-apk.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+  RUN_ID=$(gh run list --repo "$REPO" --workflow "$WF" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
 fi
 [[ -n "$RUN_ID" && "$RUN_ID" != "null" ]] || { echo "başarılı APK çalışması yok"; exit 1; }
 [[ -z "$SURUM" ]] && SURUM=$(gh run view "$RUN_ID" --repo "$REPO" --json displayTitle --jq '.displayTitle' >/dev/null 2>&1 && echo "1.0.0" || echo "1.0.0")

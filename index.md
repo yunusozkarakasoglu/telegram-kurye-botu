@@ -11,6 +11,8 @@
 | Gizlilik / KVKK | `https://panel.packonexpress.com/gizlilik` |
 | Sağlık | `https://panel.packonexpress.com/saglik` |
 
+**TWA APK (v305):** `mobile/twa/` (Chrome tabanlı) → **APK 2.0.0** (2,6 MB, `minSdk 21`) **Web Push destekli**, FCM gerekmez; `tools/apk-yayinla.sh --twa`. Tuzak: `androidbrowserhelper` için **appcompat** + kotlin-stdlib `jdk7/jdk8` hariç tutulmalı.
+
 **Push (v304):** FCM **zorunlu değil** — Web Push (VAPID) PWA + **TWA APK** + iOS PWA'da çalışır; `/.well-known/assetlinks.json` yayında (TWA doğrulaması).
 
 **APK bildirim (v303):** `@capacitor/local-notifications` + 30 sn yoklama; APK **1.2.0** (`/indir`). Uygulama kapalıyken bildirim → FCM/TWA (sıradaki).
