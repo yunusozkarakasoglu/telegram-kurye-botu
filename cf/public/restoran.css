@@ -146,3 +146,19 @@ body.adm2 .rs-tablo .kucuk{color:var(--p-t2);font-size:11px}
   .rs-sol{position:static}
   .rs-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 }
+
+/* ---------- Son gönderilenler (talep no + durum) ---------- */
+.rs-sent{margin-top:14px}
+.rs-sent:empty{display:none}
+.rs-sent-hd{font-size:11px;letter-spacing:.4px;color:var(--p-t3);margin-bottom:6px}
+.rs-sent-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--p-line2);
+  border-radius:6px;background:var(--p-in);margin-bottom:6px;font-size:12px}
+.rs-sent-row b{font-weight:500;font-variant-numeric:tabular-nums}
+.rs-sent-b{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--p-line2);color:#c9ced3}
+.rs-sent-b.havuzda{color:var(--p-amber);border-color:#3a331f;background:#2b2718}
+.rs-sent-b.kuryede{color:var(--p-blue);border-color:#2b3742;background:#1d252c}
+.rs-sent-b.teslim{color:var(--p-ac);border-color:#2f4438;background:#22302a}
+.rs-sent-b.iptal{color:var(--p-red);border-color:var(--p-redl);background:var(--p-redb)}
+.rs-sent-k{color:var(--p-t2)}
+.rs-sent-t{margin-left:auto;color:var(--p-t3);font-size:11px}
+.rs-talep{font-size:11px;color:var(--p-t3);margin-top:4px}

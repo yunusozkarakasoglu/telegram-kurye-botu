@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v285 — 03.12.2026 (Restoran: havuza düşen kart anında kalkar)
+- **Havuza At**: kart sağ panele eklenir (“HAVUZA GÖNDERİLİYOR · Talep #x-y”), **paket havuzda göründüğü an kart kalkar**; talep numarası **“Son gönderilenler”** listesinde kalır (`Havuzda → Kurye aldı`). Kurye bizden önce alırsa kart yine kalkar ve “Kurye aldı: X” bildirimi gelir.
+- **QR kartı**: kod + QR + geri sayım + “Talep no: kurye okutunca atanır”; kurye okutunca kart kalkar.
+- Sayfa yenilenince bekleyen kartlar korunur (`sessionStorage`); “Son gönderilenler” son 8 kayıt.
+- **Canlı yayın**: `8200c87c-fc93-4faa-bb1c-a0b2c5fdd05a` · asset **v285** · e2e 462/462 · cron 15/15 · tutarlılık temiz.
+
 ## v282 — 03.12.2026 (Restoran: TEK SAYFA “Kurye Çağır”)
 - **“Kurye Çağır” + “QR ile Çağır” tek sayfada birleşti** (menüde QR sekmesi kaldırıldı → 6 sayfa).
 - **Sol panel (Yeni Paket)**: Bölge · Ödeme · Not + iki büyük buton → **HAVUZA AT** (yeşil) ve **KURYEYE AT (QR)**. Enter → Havuza At.

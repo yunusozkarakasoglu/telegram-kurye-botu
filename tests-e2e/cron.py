@@ -110,6 +110,10 @@ def main() -> int:
     # --- 3) Bekleyen paket uyarısı (warnWaiting)
     bolum("CRON · BEKLEYEN PAKET UYARISI")
     sql("DELETE FROM settings WHERE key='last_wait_warn'")
+    # idempotent: önceki yarım kalan turdan kalan kayıtları temizle
+    sql("DELETE FROM packages WHERE id=900010 OR batch=900010")
+    sql("DELETE FROM auto_offers WHERE package=900010")
+    sql("DELETE FROM batches WHERE id=900010")
     sql(f"""INSERT INTO batches(id,owner,created_at) VALUES (900010,{REST},{simdi - 3600})""")
     sql("""INSERT INTO packages(id,batch,number,region,payment,courier,delivered_at,cancelled_at)
             VALUES (900010,900010,1,'Kadıköy','Nakit',NULL,NULL,NULL)""")
@@ -122,6 +126,9 @@ def main() -> int:
     # --- 4) Otomatik teklif üretimi (createOffers) — eşik: 20 dk
     bolum("CRON · OTOMATİK TEKLİF ÜRETİMİ")
     sql("UPDATE accounts SET online=1, active=1, deleted=0, locked=0 WHERE id IN (910002,910004)")
+    sql("DELETE FROM packages WHERE id=900020 OR batch=900020")
+    sql("DELETE FROM auto_offers WHERE package=900020")
+    sql("DELETE FROM batches WHERE id=900020")
     sql(f"""INSERT INTO batches(id,owner,created_at) VALUES (900020,{REST},{simdi - 1800})""")
     sql("""INSERT INTO packages(id,batch,number,region,payment,courier,delivered_at,cancelled_at)
             VALUES (900020,900020,1,'Kadıköy','Nakit',NULL,NULL,NULL)""")

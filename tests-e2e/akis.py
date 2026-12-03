@@ -1847,8 +1847,9 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("restoran paneli: tek sayfa Kurye Çağır (havuz + QR)",
          all(x in rsc for x in ("HAVUZA AT", "rs-kurye", "restoran/talep", "atama-ac", "atama-iptal")),
          f"{len(rsc)} bayt")
-    T.ok("restoran paneli: kartlar kaybolur (canlı izleme)",
-         "paketlerim?filter=open" in rsc and "atama-durum" in rsc and "sessionStorage" in rsc)
+    T.ok("restoran paneli: havuza atılan kart kalkar + talep no listesi",
+         "rs-sent" in rsc and "Havuzda" in rsc and "paketlerim?filter=open" in rsc
+         and "atama-durum" in rsc and "sessionStorage" in rsc)
     # Mobil parite: Paketlerim + kart/iptal, Rapor (Paket|Ödeme + kurye döküm), Sistem/Profil/Destek
     for ad, anahtar in (("restoran-paket.js", ["/api/restoran/paketlerim", "iptal-onizleme", "/iptal", "iptaller"]),
                         ("restoran-rapor.js", ["/api/restoran/rapor", "/api/restoran/odemeler", "odemeler/kurye", "restoran/odeme"]),
