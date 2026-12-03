@@ -41,8 +41,9 @@ export async function validPinToken(env: Env, account: number, token: string): P
   if (!exp || !sig || exp < Math.floor(Date.now() / 1000)) return false;
   return (await hmac(env.BOT_TOKEN, `${account}:${exp}`)) === sig;
 }
-export async function loginToken(env: Env, account: number): Promise<{ token: string; exp: number }> {
-  const exp = Math.floor(Date.now() / 1000) + 24 * 3600;
+/** Erişim token'ı — kısa ömür (15 dk), süresi dolunca `/api/refresh` ile yenilenir. */
+export async function loginToken(env: Env, account: number, ttlSn = 15 * 60): Promise<{ token: string; exp: number }> {
+  const exp = Math.floor(Date.now() / 1000) + ttlSn;
   const sig = await hmac(env.BOT_TOKEN, `${account}:${exp}`);
   return { token: `${account}.${exp}.${sig}`, exp };
 }

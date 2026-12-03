@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v290 — 03.12.2026 (F2 tamam: 15 dk erişim + rotation toleransı + CSRF)
+- **Erişim token'ı 15 dk** (`loginToken` ttl), **refresh 7 gün**; istemciler 401'de bir kez `/api/refresh` deneyip isteği tekrarlar, yenileme de başarısızsa **oturum kapatılır + giriş ekranı**.
+- **Rotation toleransı (120 sn)**: iptal edilmiş refresh, çoklu sekme yarışında 120 sn içinde kabul edilir; **çıkış** ise **sert iptal** (`revoked=now, expires=0`) — anında geçersiz.
+- **CSRF**: `/api/refresh` `Origin` başlığı varsa aynı host olmalı → aksi hâlde **403 `bad_origin`**.
+- **Test**: e2e **479/479** (+rotation grace, bozuk token 401) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `5f4f45f7-0352-49ec-bad0-564adbdf5a91` · asset **v290**.
+
 ## v289 — 03.12.2026 (F2 auth yenileme · F4 Telegram bayrağı · F5 PWA manifest)
 - **F2 — oturum yenileme (rotation + iptal)**:
   - Yeni tablo **`refresh_tokens`** (`account, jti, created, expires, revoked, ua`) — canlı + staging şemasına uygulandı.

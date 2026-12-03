@@ -405,8 +405,18 @@
         if (!r.ok && r.status === 401 && !_yenilendi && path.indexOf('/api/refresh') < 0 && path.indexOf('/api/giris') < 0 && path.indexOf('/api/cikis') < 0) {
           _yenilendi = true;
           return yenile().then(function (ok) {
-            if (!ok) { var e1 = new Error(j.error || 'Oturum süresi doldu'); e1.status = 401; e1.code = j.code; throw e1; }
-            return req(method, path, body, idem, deneme + 1);
+            if (ok) return req(method, path, body, idem, deneme + 1);
+            // yenileme başarısız → oturumu kapat, giriş ekranına dön
+            try {
+              localStorage.removeItem('loginToken');
+              localStorage.removeItem('loginTokenUser');
+              localStorage.removeItem('pinToken');
+              localStorage.removeItem('pinTokenUser');
+            } catch (e2) {}
+            var e1 = new Error(j.error || 'Oturum süresi doldu, tekrar giriş yapın');
+            e1.status = 401; e1.code = 'login_required';
+            setTimeout(function () { location.reload(); }, 800);
+            throw e1;
           });
         }
         if (!r.ok) {

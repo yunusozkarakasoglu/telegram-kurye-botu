@@ -4,7 +4,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`706e8f2a`** · asset **v289** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
+| Canlı | **`5f4f45f7`** · asset **v290** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
@@ -139,7 +139,7 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 |---|---|---|
 | F0 | `src/bildirim.ts` (`bildir` → push/telegram) · `devices` · `/api/cihaz` | v287 |
 | F1 | **Kurye PWA `/kurye`** (havuz/kabul, KM-teslim, geçmiş+kazanç, vardiya, destek) · manifest + SW | v288 |
-| F2 | **`refresh_tokens`** + `POST /api/refresh` (rotation + jti iptal) + **HttpOnly çerez** + istemci 401-retry | v289 |
+| F2 | **`refresh_tokens`** + `/api/refresh` (rotation + jti iptal) + HttpOnly çerez + **erişim 15 dk** + **grace 120 sn** + **CSRF Origin** + istemci otomatik yenileme | v289–290 |
 | F4 | **`TELEGRAM_KAPALI=1`** bayrağı (webhook 410 · bildirim atlar · initData reddedilir) | v289 |
 | F5 | `panel.webmanifest` + `restoran.webmanifest` (“Ana ekrana ekle”) | v289 |
 

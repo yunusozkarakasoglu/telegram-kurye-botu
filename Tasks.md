@@ -255,7 +255,7 @@
 ## Telegram'dan bağımsızlaştırma (F0–F5)
 - [x] **F0 Bildirim katmanı** (v287): `src/bildirim.ts` (`bildir` → push/telegram), `devices` tablosu + `/api/cihaz` uçları; vardiya bildirimleri bu kapıdan.
 - [x] **F1 Kurye PWA `/kurye`** (v288): havuz/kabul, KM/teslim, geçmiş+kazanç, vardiyalarım, destek, manifest+SW, cihaz kaydı.
-- [x] **F2 Kimlik sertleştirme (çekirdek)** (v289): refresh 7 gün + **rotation + jti iptal** + **HttpOnly çerez** + istemci 401-retry · kalan: access 15 dk, CSRF, initData varsayılan kapalı
+- [x] **F2 Kimlik sertleştirme** (v289–290): refresh 7 gün + rotation/jti iptal + HttpOnly çerez + **erişim 15 dk** + **rotation toleransı 120 sn** + **CSRF Origin** + istemci otomatik yenileme (kalan: initData varsayılan kapalı)
 - [ ] **F3 Capacitor (APK/iOS) + FCM/APNs** ⬅ sıradaki (Firebase + Apple hesabı gerekir)
 - [x] **F4 Telegram kapatma bayrağı** (v289): `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir · kalan: kodu silmek + linkler
 - [x] **F5 PWA manifest** (v289): `/admin`, `/restoran` · kalan: rötuş

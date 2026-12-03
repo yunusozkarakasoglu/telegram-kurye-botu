@@ -135,15 +135,31 @@ async function rtKaydet(db: D1Database, account: number, jti: string, exp: numbe
   // eski/süresi geçmiş kayıtları buda
   await db.prepare("DELETE FROM refresh_tokens WHERE expires < ?").bind(now - 86400).run();
 }
+/** Rotation toleransı: iptal edilmiş token 120 sn içinde hâlâ kabul edilir (çoklu sekme yarışı). */
+const RT_GRACE_SN = 120;
 async function rtGecerli(db: D1Database, account: number, jti: string): Promise<boolean> {
   const row = await db.prepare("SELECT revoked, expires FROM refresh_tokens WHERE account=? AND jti=?")
     .bind(account, jti).first<{ revoked: number | null; expires: number }>();
   if (!row) return false;
-  if (row.revoked) return false;
-  return Number(row.expires) > Math.floor(Date.now() / 1000);
+  const now = Math.floor(Date.now() / 1000);
+  if (Number(row.expires) <= now) return false;
+  if (row.revoked && now - Number(row.revoked) > RT_GRACE_SN) return false;
+  return true;
 }
-async function rtIptal(db: D1Database, jti: string) {
-  await db.prepare("UPDATE refresh_tokens SET revoked=? WHERE jti=?").bind(Math.floor(Date.now() / 1000), jti).run();
+/** CSRF: Origin varsa aynı host olmalı. */
+function kokenUygun(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try { return new URL(origin).host === new URL(request.url).host; } catch { return false; }
+}
+/** sert=true → tolerans penceresi olmadan anında iptal (çıkış/şüpheli kullanım). */
+async function rtIptal(db: D1Database, jti: string, sert = false) {
+  const now = Math.floor(Date.now() / 1000);
+  if (sert) {
+    await db.prepare("UPDATE refresh_tokens SET revoked=?, expires=0 WHERE jti=?").bind(now, jti).run();
+    return;
+  }
+  await db.prepare("UPDATE refresh_tokens SET revoked=? WHERE jti=?").bind(now, jti).run();
 }
 
 export async function handleApi(request: Request, env: Env): Promise<Response> {
@@ -214,6 +230,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   }
   // F2: erişim token'ı yenile (cookie veya gövdedeki refresh) — rotation
   if (url.pathname === "/api/refresh" && request.method === "POST") {
+    if (!kokenUygun(request)) return fail("Geçersiz kaynak.", 403, "bad_origin");
     const body = await readBody(request).catch(() => ({} as any));
     const gelen = cerezOku(request, RT_COOKIE) || String(body.refresh || "");
     const okunan = await validRefreshToken(env, gelen);
@@ -237,7 +254,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     const body = await readBody(request).catch(() => ({} as any));
     const gelen = cerezOku(request, RT_COOKIE) || String(body.refresh || "");
     const okunan = await validRefreshToken(env, gelen);
-    if (okunan) await rtIptal(env.DB, okunan.jti);
+    if (okunan) await rtIptal(env.DB, okunan.jti, true);
     const y = json({ ok: true });
     y.headers.append("set-cookie", rtCerez("", 0));
     return y;
