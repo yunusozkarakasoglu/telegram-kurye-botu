@@ -1434,6 +1434,49 @@ def tr_yarin():
 KG_TEL = PHONES[K1]
 
 
+def senaryo_kurye_paket_aksiyonlari(api: "Api", o: dict[str, "Oturum"], baglam: dict) -> None:
+    """Kurye kartı aksiyonları: not ekleme · havuza aktarma · iptal (tam ücret)."""
+    T.bolum("KURYE KART AKSİYONLARI: NOT · AKTAR · İPTAL")
+    rest, k1, k2 = o["rest"], o["k1"], o["k2"]
+    bolge = baglam["bolge"]
+
+    def talep_et() -> dict:
+        r = siparis_ver(api, rest, bolge)
+        return [p for p in restoran_paketleri(api, rest) if p["batch"] == r["req_no"]][0]
+
+    pk = talep_et()
+    api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token)
+
+    # 1) Not ekleme
+    n = api.cagir("POST", f"/api/paket/{pk['id']}/not", {"note": "Kapıcıya bırakıldı"}, token=k1.token)
+    T.ok("kurye notu kaydedildi", n.get("courier_note") == "Kapıcıya bırakıldı", str(n)[:80])
+    mine = api.cagir("GET", "/api/durum?mine=1", token=k1.token)["mine"]["packages"]
+    kart = next((x for x in mine if x["id"] == pk["id"]), {})
+    T.esit("kartta not görünüyor", "Kapıcıya bırakıldı", kart.get("courier_note"))
+    T.ok("kartta restoran iletişim/konum alanları var",
+         "restaurant_phone" in kart and ("restaurant_lat" in kart or "restaurant_map_url" in kart),
+         str(sorted(set(kart) & {"restaurant_phone", "restaurant_lat", "restaurant_lng", "restaurant_map_url"})))
+
+    # 2) Havuza aktarma
+    a = api.cagir("POST", f"/api/paket/{pk['id']}/aktar", {"hedef": "havuz"}, token=k1.token)
+    T.ok("paket havuza bırakıldı", a.get("ok") is True, str(a)[:80])
+    havuz = api.cagir("GET", "/api/durum?mine=1", token=k2.token)["pool"]["packages"]
+    T.ok("paket yeniden havuzda", any(x["id"] == pk["id"] for x in havuz))
+    T.ok("kurye1'den düştü", not any(x["id"] == pk["id"] for x in api.cagir("GET", "/api/durum?mine=1", token=k1.token)["mine"]["packages"]))
+
+    # 3) Kurye iptali (kendi iptal ederse tam ücret)
+    api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k2.token)
+    api.cagir("POST", f"/api/paket/{pk['id']}/km", {"km": "5"}, token=k2.token)
+    ipt = api.cagir("POST", f"/api/paket/{pk['id']}/iptal", {"reason": "Müşteriye ulaşılamadı"}, token=k2.token)
+    T.ok("kurye iptal etti", ipt.get("ok") is True, str(ipt)[:100])
+    durum = paket_bul(restoran_paketleri(api, rest), pk["id"])
+    T.esit("iptal durumu", "İptal edildi", durum["status"])
+    T.esit("iptal eden rolü kurye", "kurye", durum.get("cancelled_by_role"))
+    kazanc = api.cagir("GET", "/api/kazanc?range=today", token=k2.token)
+    satir = next((x for x in kazanc.get("items") or [] if x.get("id") == pk["id"]), {})
+    T.ok("kurye iptalinde hakediş var", float(satir.get("fee_tl") or 0) > 0, str(satir.get("fee_tl")))
+
+
 def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya: şema + yönetici editörü + kurye seçimi (atomik) + aktarım."""
     T.bolum("VARDİYA · SLOT / SEÇİM / AKTARIM")
@@ -2092,6 +2135,10 @@ def senaryo_on_yuz(api: Api) -> None:
          and any("5A:CB:B2:E2" in f for f in (hedef.get("sha256_cert_fingerprints") or [])),
          str(hedef)[:120])
 
+    T.ok("kurye kartı: köşe ikonları (ara/konum) + not/aktar/iptal",
+         all(x in kyj for x in ("ky-ikon-btn", "tel:", "maps/dir", "data-notum", "data-aktar", "data-iptal2")),
+         "kart aksiyonları eksik")
+
     T.ok("kurye PWA: APK yerel bildirim motoru",
          "LocalNotifications" in kyj and "bildirimTara" in kyj and "isNativePlatform" in kyj)
 
@@ -2254,6 +2301,7 @@ def main() -> int:
     senaryo_toplu_odeme(api, oturumlar)
     senaryo_kurye_iptal_bildirim(api, oturumlar, baglam)
     senaryo_aktarim_akisi(api, oturumlar, baglam)
+    senaryo_kurye_paket_aksiyonlari(api, oturumlar, baglam)
     senaryo_vardiya(api, oturumlar)
     senaryo_webpush(api, oturumlar)
     senaryo_vardiya_uctan_uca(api, oturumlar)

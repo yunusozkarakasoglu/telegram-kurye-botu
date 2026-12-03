@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v314 — 04.12.2026 (Kurye kartı parite: not · aktar · iptal · ara/konum ikonları)
+- **Eksik kurye aksiyonları eklendi** (`kurye-paket.js`): kart altında **📝 Not**, **🔁 Aktar** (havuza / kuryeye teklif), **✕ İptal** (9 gerekçe, “kendi iptalde tam ücret” uyarısı, onay).
+- **Kart köşesi ikonları**: sağ-alt **📞 Restoranı ara** (`tel:`) ve **📍 Konum** (`maps/dir`) — 46 px yuvarlak, parmakla basılabilir; satır içi küçük butonlar kaldırıldı. Konum yoksa yalnız telefon gösterilir.
+- **Oturum kalıcılığı**: refresh token artık **localStorage**’da (`ky_refresh` / `rs_refresh`) → WebView çerezi kalıcı olmadığı için 15 dk sonra tekrar giriş sorunu giderildi; `/api/refresh` gövdeden token kabul ediyor.
+- **e2e**: yeni senaryo **“not · aktar · iptal”** (kurye notu kaydı, havuza bırakma, kurye iptali → tam ücret hakedişi) + kart sözleşme testi → **544/544**.
+- cron 15/15 · tutarlılık temiz · asset **v307**.
+
 ## v313 — 04.12.2026 (Restoran saha turu: uçtan uca gerçek hesap)
 - **Gerçek restoran hesabı** açıldı (`Saha Restoran 01` · 05071112244) ve tur koşuldu:
   restoran paneli → **Talep #900061-1** (Kurtköy · Nakit · 4.2 km) → kurye APK'da havuzda göründü →

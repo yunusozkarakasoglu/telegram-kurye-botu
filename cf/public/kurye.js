@@ -32,11 +32,14 @@
 
   var _yenilendi = false;
   function yenile() {
-    return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{}' })
+    var rt = tok('ky_refresh');
+    return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+      body: JSON.stringify(rt ? { refresh: rt } : {}) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         if (!j || !j.token) return false;
         sakla('ky_login', j.token);
+        if (j.refresh) sakla('ky_refresh', j.refresh);
         _yenilendi = false;
         return true;
       }).catch(function () { return false; });
@@ -97,6 +100,7 @@
     return KY.istek('POST', '/api/giris', { phone: tel, pin: pin }).then(function (r) {
       if (r.role !== 'kurye') throw new Error('Bu sayfa yalnız kurye hesabıyla açılır.');
       sakla('ky_login', r.token);
+      if (r.refresh) sakla('ky_refresh', r.refresh);   // APK/WebView: çerez yerine kalıcı yenileme
       var adim = Promise.resolve();
       if (r.pin_must_change) {
         adim = KY.istek('POST', '/api/pin/degistir', { old_pin: pin, new_pin: pin }).catch(function () {});

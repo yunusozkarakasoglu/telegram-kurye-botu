@@ -89,4 +89,4 @@ Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hes
 
 ### Bu turda görülen küçük not
 - Uygulama ilk kurulumdan sonra bir kez “Yükleniyor…” gösterebildi; yeniden açınca düzeldi (WebView ilk ısınma).
-- Oturum: 15 dk erişim + 7 gün yenileme; kurye uygulamasında **tekrar giriş** istendi (yenileme çerezi WebView'de tutulmadı) → **takip maddesi**: Capacitor'da kalıcı oturum (refresh token'ı güvenli depoda tut).
+- ~~Oturum: tekrar giriş istendi~~ → **çözüldü (v314)**: refresh token `localStorage`’da tutuluyor, `/api/refresh` gövdeden kabul ediyor.

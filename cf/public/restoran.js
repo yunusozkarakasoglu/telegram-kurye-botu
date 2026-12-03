@@ -27,11 +27,15 @@
   /** API isteği — kimlik başlıkları otomatik eklenir. */
   var _yenilendi = false;
   function yenile() {
-    return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{}' })
+    var rt = '';
+    try { rt = localStorage.getItem('rs_refresh') || ''; } catch (e) {}
+    return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+      body: JSON.stringify(rt ? { refresh: rt } : {}) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         if (!j || !j.token) return false;
         T.login = j.token;
+        if (j.refresh) { try { localStorage.setItem('rs_refresh', j.refresh); } catch (e) {} }
         try { localStorage.setItem('rs_login', j.token); } catch (e) {}
         _yenilendi = false;
         return true;
@@ -83,6 +87,7 @@
     return RP.istek('POST', '/api/giris', { phone: tel, pin: pin }).then(function (r) {
       if (r.role !== 'restoran') throw new Error('Bu panel yalnız restoran hesabıyla açılır.');
       T.login = r.token;
+      if (r.refresh) { try { localStorage.setItem('rs_refresh', r.refresh); } catch (e) {} }
       // İlk girişte PIN değişimi zorunluysa aynı PIN ile onayla (panelde PIN ekranı yok)
       var adim = Promise.resolve();
       if (r.pin_must_change) {
