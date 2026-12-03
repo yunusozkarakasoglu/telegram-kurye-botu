@@ -210,7 +210,7 @@
         '<button data-m="vardiya">📅 Vardiyalarım</button>' +
         '<button data-m="destek">☎ Destek</button>' +
         '<button data-m="hesapsil" style="color:#e08a8a">🗑 Hesabımı sil</button>' +
-        (window.Notification && Notification.permission !== 'granted'
+        ((native && ANLIK) || (window.Notification && Notification.permission !== 'granted')
           ? '<button data-m="bildirim">🔔 Bildirimleri aç</button>' : '') +
         '<div class="sep"></div>' +
         '<button data-m="cikis">⏻ Çıkış</button>' +
@@ -272,6 +272,7 @@
       .then(function (r) { return r.receive === 'granted'; })
       .then(function (ok) {
         if (!ok) { KY.toast('Bildirim izni verilmedi', true); return false; }
+        try { localStorage.setItem('ky_fcm', '1'); } catch (e) {}
         var kayit = new Promise(function (resolve) {
           ANLIK.addListener('registration', function (t) {
             KY.istek('POST', '/api/cihaz', { platform: 'android', token: t.value })
@@ -369,10 +370,17 @@
     };
   }
 
+  function izinVerildi() { try { return localStorage.getItem('ky_fcm') === '1'; } catch (e) { return false; } }
+
   /** Menüde gösterilen kısa tanı: izin / SW / PushManager / mevcut abonelik. */
   function bildirimTani() {
     var el = $('ky-tani');
     if (!el) return;
+    if (native) {
+      el.textContent = 'Bildirim: ' + (ANLIK ? 'FCM hazır' : 'FCM eklentisi yok') +
+        (izinVerildi() ? ' · izin verildi' : ' · izin bekliyor');
+      return;
+    }
     var izin = (window.Notification && Notification.permission) || 'yok';
     var sw = ('serviceWorker' in navigator) ? 'var' : 'yok';
     var pm = ('PushManager' in window) ? 'var' : 'yok';
@@ -433,6 +441,7 @@
 
   function basla() {
     cihazKaydet();
+    if (native && ANLIK) fcmAbone();     // APK: izin varsa FCM token'ı otomatik kaydolur
     yerelYoklama();
     KY.yukle();
     setInterval(function () { if (!document.hidden && !KY.S.seciliSeçim) KY.yukle(); }, 15000);

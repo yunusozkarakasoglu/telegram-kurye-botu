@@ -57,3 +57,17 @@ Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hes
 - [x] **Kurye akışı canlı kullanıma hazır** (giriş, havuz, push — gerçek cihazda doğrulandı)
 - [ ] Restoran paneli gerçek kullanıcıyla saha turu (sonraki adım)
 - [ ] TWA tam ekran için Chrome varsayılan tarayıcı yapılmalı
+
+## 7. Capacitor + FCM turu (04.12.2026)
+
+| Kontrol | Sonuç |
+|---|---|
+| APK | **3.0.0 (kod 5)** Capacitor, 3,6 MB |
+| Görünüm | **Tam ekran, URL çubuğu YOK** (TWA'daki sorun ortadan kalktı) |
+| Giriş | ✅ (05071112233 / 1234) |
+| FCM kaydı | ✅ otomatik (`platform=android`, token `cqQi4No1…`) |
+| Push (açıkken) | ✅ 2/2 |
+| Push (uygulama **kapalıyken**) | ✅ “FCM arka plan testi” bildirimi geldi |
+| Gecikme | p50 **751 ms** |
+| İlk açılış notu | Girişten hemen sonra bir kez “Yükleniyor…” görüldü; uygulama yeniden açılınca düzeldi (WebView ilk kurulum/SW ısınması) |
+| Emülatör | 3 GB'da Chrome açılışı “System UI isn't responding” → emülatör yalnız işlevsel doğrulama |

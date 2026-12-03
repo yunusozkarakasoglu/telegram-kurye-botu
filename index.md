@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**FCM (v312):** Firebase `packonexpress-kurye` · Worker secret **`FCM_SERVICE_ACCOUNT`** · APK **3.0.0 (kod 5)** Capacitor **tam ekran** + FCM arka plan bildirimi (kapalıyken ✔, p50 751 ms). `google-services.json` repoda + GitHub secret `GOOGLE_SERVICES_JSON`.
+
 **🔴 JS yükleme kuralı (v310):** `KY.*` atamaları **`var KY = window.KY` tanımından SONRA** yazılmalı — erken atama tüm script'i durdurur, sayfa “Yükleniyor…”da kalır. Koruması: `tests/test_js_yukleme.py` (node ile require).
 
 **Gerçek cihaz (v310):** Xiaomi/Android 15/Brave → push **3/3**, p50 **613 ms**, kapalıyken ✔ · **Brave varsayılan tarayıcı olduğu için TWA tam ekran değil** (assetlinks Google API'de doğru).

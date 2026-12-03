@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v312 — 04.12.2026 (Capacitor APK 3.0.0 + FCM: tam ekran ve arka plan bildirimi)
+- **Firebase kuruldu**: proje **`packonexpress-kurye`** (packonexpress@gmail.com), Android app `com.packonexpress.kurye`, servis hesabı `firebase-adminsdk-fbsvc@…`.
+- **`cf/src/fcm.ts`** (yeni): servis hesabı → RS256 JWT → OAuth2 (55 dk önbellek) → `messages:send`; `UNREGISTERED/INVALID_ARGUMENT` → token ölü işaretlenir. `bildirim.ts` `platform='android'|'ios'` için FCM kullanır; `kanallar.fcm`.
+- **Worker secret** `FCM_SERVICE_ACCOUNT` eklendi → `/api/yonetim/bildirim-durum` → **`fcm: true`**.
+- **Capacitor istemcisi**: `@capacitor/push-notifications`; giriş sonrası **otomatik** izin + `register()` → token `POST /api/cihaz {platform:'android'}`; bildirime dokun → `/kurye`. Menüde bildirim öğesi native'de her zaman görünür; tanı satırı FCM durumunu gösterir.
+- **APK 3.0.0 (kod 5)**, 3,6 MB, CI derlemesi; `google-services.json` GitHub secret ile enjekte ediliyor (yoksa derleme yine çalışır).
+- **Gerçek cihaz (Xiaomi/Android 15)**: **URL çubuğu yok (tam ekran)** · giriş ✔ · FCM otomatik kayıt ✔ · push **2/2** · **uygulama kapalıyken bildirim geldi** · p50 **751 ms**.
+- **Test**: e2e 534/534 · `test_js_yukleme` 3/3 · cron 15/15 · tutarlılık temiz.
+- Asset **v304** · APK `/indir` → 3.0.0.
+
 ## v311 — 03.12.2026 (Gerçek cihaz: giriş + push doğrulandı; TWA URL çubuğu için kanıt)
 - **Giriş**: test kuryesi (`05071112233` / PIN 1234) gerçek cihazda giriş yaptı, havuz ekranı açıldı.
 - **Push**: giriş sonrası **2/2** gönderim; cihazda `push_ok=6`, `last_error=null`; uygulama **kapalıyken** de bildirim geliyor.

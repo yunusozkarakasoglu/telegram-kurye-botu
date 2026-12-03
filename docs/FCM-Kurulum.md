@@ -1,6 +1,19 @@
 # FCM Kurulumu (Capacitor APK için) — Firebase
 
 Hedef: Capacitor APK'da **uygulama kapalıyken** bildirim (FCM HTTP v1).
+
+## ✅ Kuruldu (04.12.2026)
+| Kalem | Değer |
+|---|---|
+| Firebase projesi | `packonexpress-kurye` (no **953731048334**) · hesap **packonexpress@gmail.com** |
+| Android uygulaması | paket `com.packonexpress.kurye` · app id `1:953731048334:android:9b5ad73d2e8ce8a438fadf` |
+| `google-services.json` | `mobile/android/app/google-services.json` (repo) + GitHub secret `GOOGLE_SERVICES_JSON` |
+| Servis hesabı | `firebase-adminsdk-fbsvc@packonexpress-kurye.iam.gserviceaccount.com` → `~/.pi/fcm-service-account.json` (600) |
+| Worker secret | **`FCM_SERVICE_ACCOUNT`** (tek satır JSON) |
+| Kanal durumu | `/api/yonetim/bildirim-durum` → `kanallar.fcm: true` |
+| APK | **3.0.0 (kod 5)** Capacitor · tam ekran · FCM |
+| Doğrulama | giriş sonrası cihaz **otomatik** FCM token'ı kaydetti (`platform=android`) · arka planda bildirim geldi · p50 **751 ms** |
+
 FCM, Google'ın ücretsiz servisidir; **ücret yok**, kredi kartı gerekmez.
 
 ## 1. Firebase projesi (tek sefer, ~5 dk)
