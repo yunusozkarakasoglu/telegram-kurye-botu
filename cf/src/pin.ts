@@ -46,6 +46,23 @@ export async function loginToken(env: Env, account: number): Promise<{ token: st
   const sig = await hmac(env.BOT_TOKEN, `${account}:${exp}`);
   return { token: `${account}.${exp}.${sig}`, exp };
 }
+/** F2: yenileme token'ı — `${account}.${exp}.${jti}.${sig}` (HMAC). */
+export async function refreshToken(env: Env, account: number): Promise<{ token: string; exp: number; jti: string }> {
+  const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 3600;
+  const jti = hex(crypto.getRandomValues(new Uint8Array(12)).buffer as ArrayBuffer);
+  const sig = await hmac(env.BOT_TOKEN, `${account}:${exp}:${jti}`);
+  return { token: `${account}.${exp}.${jti}.${sig}`, exp, jti };
+}
+
+export async function validRefreshToken(env: Env, token: string): Promise<{ account: number; jti: string; exp: number } | null> {
+  const [idS, expS, jti, sig] = (token || "").split(".");
+  const account = Number(idS), exp = Number(expS);
+  if (!Number.isInteger(account) || account <= 0 || !exp || !jti || !sig) return null;
+  if (exp < Math.floor(Date.now() / 1000)) return null;
+  if ((await hmac(env.BOT_TOKEN, `${account}:${exp}:${jti}`)) !== sig) return null;
+  return { account, jti, exp };
+}
+
 export async function validLoginToken(env: Env, token: string): Promise<number | null> {
   const [idS, expS, sig] = (token || "").split(".");
   const id = Number(idS), exp = Number(expS);

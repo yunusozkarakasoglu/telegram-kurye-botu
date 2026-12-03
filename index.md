@@ -4,7 +4,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`c19297a1`** · asset **v288** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
+| Canlı | **`706e8f2a`** · asset **v289** · saha provası ✔ · Faz 2-A/D “gelmedi” + rapor ✔ · `/` `/admin` `/vardiya` `/saglik` **200** (panel teması + vardiya yayında) |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
@@ -133,3 +133,21 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 - **Testlerde `cron.py` sabit `batches.id`** kullanıyor → önceki yarım tur `UNIQUE` hatası verir; başına `DELETE` ekle (idempotent).
 - **Gece/erken saat testleri**: hatırlatma senaryosu 22–23 → gece penceresi (`07:00–04:00`), 00–05 → `00:00–(hour+3)` penceresi kurar.
 - **Panelde popup yasağı**: `confirm/alert/prompt` yerine `UI.onay`/`RP.onay`; e2e bunu tarar.
+
+### 03.12.2026 (gece) — Telegram'sızlaştırma F0–F2 (+F4 bayrak, F5 manifest)
+| Faz | Ne | Sürüm |
+|---|---|---|
+| F0 | `src/bildirim.ts` (`bildir` → push/telegram) · `devices` · `/api/cihaz` | v287 |
+| F1 | **Kurye PWA `/kurye`** (havuz/kabul, KM-teslim, geçmiş+kazanç, vardiya, destek) · manifest + SW | v288 |
+| F2 | **`refresh_tokens`** + `POST /api/refresh` (rotation + jti iptal) + **HttpOnly çerez** + istemci 401-retry | v289 |
+| F4 | **`TELEGRAM_KAPALI=1`** bayrağı (webhook 410 · bildirim atlar · initData reddedilir) | v289 |
+| F5 | `panel.webmanifest` + `restoran.webmanifest` (“Ana ekrana ekle”) | v289 |
+
+**Tuzaklar (bu tur):**
+- **Şema her ortama ayrı uygulanır**: yeni tablo (`refresh_tokens`, `devices`) → `wrangler d1 execute <db> --remote --file=src/schema.sql` (canlı **ve** staging).
+- `Set-Cookie` için `Response.headers.append` kullan; `sameSite` büyük/küçük harf duyarlı.
+- Refresh rotation'da **önce eski `jti` iptal**, sonra yeni token yaz (yarış/tekrar kullanım engeli).
+- İstemci 401-retry **tek deneme** olmalı (sonsuz döngü koruması).
+- `TELEGRAM_KAPALI=1` iken `bildir()` Telegram'a düşmez → push sağlayıcı yoksa bildirim gitmez (**F3 şart**).
+
+**Sıradaki (compact sonrası):** F2 kalanı (access 15 dk, CSRF, initData varsayılan kapalı) → **F3 Capacitor + FCM/APNs** → F4 kod sökümü → F5 rötuş → sonra çoklu kullanıcı yük testi.

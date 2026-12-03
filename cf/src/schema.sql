@@ -234,3 +234,15 @@ CREATE TABLE IF NOT EXISTS devices (
   UNIQUE(account, token)
 );
 CREATE INDEX IF NOT EXISTS devices_account ON devices(account, active);
+
+-- F2: yenileme token'ları (rotation + jti iptal)
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account INTEGER NOT NULL,
+  jti TEXT NOT NULL UNIQUE,
+  created REAL NOT NULL,
+  expires REAL NOT NULL,
+  revoked REAL,
+  ua TEXT
+);
+CREATE INDEX IF NOT EXISTS refresh_tokens_account ON refresh_tokens(account, expires);

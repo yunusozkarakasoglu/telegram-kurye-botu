@@ -375,6 +375,19 @@
       if (window.__kuryeLogs.length > 100) window.__kuryeLogs.shift();
     } catch (e) {}
   }
+  var _yenilendi = false;
+  /** F2: refresh çerezi ile erişim token'ını yenile (tek deneme). */
+  function yenile() {
+    return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{}' })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (!j || !j.token) return false;
+        try { localStorage.setItem('loginToken', j.token); } catch (e) {}
+        _yenilendi = false;
+        return true;
+      }).catch(function () { return false; });
+  }
+
   function req(method, path, body, _idem, deneme) {
     deneme = deneme || 0;
     var idem = (body && body.__idem) || _idem || '';
@@ -389,6 +402,13 @@
     }).then(function (r) {
       if (!r.ok) logLine('HTTP ' + r.status + ' ' + method + ' ' + path);
       return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok && r.status === 401 && !_yenilendi && path.indexOf('/api/refresh') < 0 && path.indexOf('/api/giris') < 0 && path.indexOf('/api/cikis') < 0) {
+          _yenilendi = true;
+          return yenile().then(function (ok) {
+            if (!ok) { var e1 = new Error(j.error || 'Oturum süresi doldu'); e1.status = 401; e1.code = j.code; throw e1; }
+            return req(method, path, body, idem, deneme + 1);
+          });
+        }
         if (!r.ok) {
           var e = new Error(j.error || ('Hata ' + r.status)); e.status = r.status; e.code = j.code;
           // Bakım modu: tekrar denemeyi UI'ya bırak (kuyruk korunur)

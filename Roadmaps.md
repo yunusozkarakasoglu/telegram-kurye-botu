@@ -99,4 +99,6 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 ### 03.12.2026 — Telegram bağımlılığından kurtulma başladı
 - **F0 (v287)**: bildirim katmanı (`bildir` → push/telegram) + `devices` + `/api/cihaz`.
 - **F1 (v288)**: **Kurye PWA `/kurye`** canlı (havuz, kabul, KM/teslim, geçmiş/kazanç, vardiya, destek; manifest + SW).
-- Sıradaki: **F2** kimlik sertleştirme (access 15 dk + refresh 7 gün, HttpOnly çerez, initData kapatma) → **F3** Capacitor + FCM/APNs → **F4** Telegram sökümü.
+- **F2 (v289)**: `refresh_tokens` + `/api/refresh` **rotation/jti iptal** + **HttpOnly çerez** + istemci 401-retry (access TTL/CSRF kaldı).
+- **F4 bayrak (v289)**: `TELEGRAM_KAPALI=1` → webhook 410, bildirim atlar, initData reddedilir. **F5**: `/admin` + `/restoran` PWA manifest.
+- Sıradaki: **F3** Capacitor + FCM/APNs (Firebase + Apple hesabı) → F4 kod sökümü → F5 rötuş → çoklu kullanıcı yük testi.

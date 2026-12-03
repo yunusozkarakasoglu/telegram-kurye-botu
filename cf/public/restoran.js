@@ -25,6 +25,19 @@
   };
 
   /** API isteği — kimlik başlıkları otomatik eklenir. */
+  var _yenilendi = false;
+  function yenile() {
+    return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{}' })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (!j || !j.token) return false;
+        T.login = j.token;
+        try { localStorage.setItem('rs_login', j.token); } catch (e) {}
+        _yenilendi = false;
+        return true;
+      }).catch(function () { return false; });
+  }
+
   RP.istek = function (method, path, body) {
     var h = { 'Content-Type': 'application/json' };
     if (T.login) h['X-Login-Token'] = T.login;
@@ -34,6 +47,13 @@
       body: body ? JSON.stringify(body) : undefined,
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok && r.status === 401 && !_yenilendi && path.indexOf('/api/giris') < 0 && path.indexOf('/api/refresh') < 0) {
+          _yenilendi = true;
+          return yenile().then(function (ok) {
+            if (!ok) { var e2 = new Error('Oturum süresi doldu'); e2.status = 401; throw e2; }
+            return RP.istek(method, path, body);
+          });
+        }
         if (!r.ok) {
           var e = new Error(j.error || ('Hata ' + r.status));
           e.status = r.status; e.code = j.code;

@@ -127,6 +127,10 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
     headers.set("cache-control", "no-store, max-age=0");
     return new Response(asset.body, { status: asset.status, headers });
   }
+  // F4: Telegram tamamen kapatılabilir (env TELEGRAM_KAPALI=1) — uygulama çalışmaya devam eder
+  if (String(env.TELEGRAM_KAPALI || "") === "1" && url.pathname.startsWith("/webhook")) {
+    return new Response("telegram disabled", { status: 410 });
+  }
   if (url.pathname !== "/webhook" || request.method !== "POST") return new Response("not found", { status: 404 });
   const secret = request.headers.get("x-telegram-bot-api-secret-token");
   if (env.WEBHOOK_SECRET && secret !== env.WEBHOOK_SECRET) return new Response("forbidden", { status: 403 });

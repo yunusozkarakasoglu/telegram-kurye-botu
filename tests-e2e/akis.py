@@ -1222,6 +1222,9 @@ def tr_yarin():
     return _tr_gun_hafta(1)
 
 
+KG_TEL = PHONES[K1]
+
+
 def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     """Vardiya: şema + yönetici editörü + kurye seçimi (atomik) + aktarım."""
     T.bolum("VARDİYA · SLOT / SEÇİM / AKTARIM")
@@ -1340,6 +1343,19 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
         sql("UPDATE settings SET value='0' WHERE key='vardiya_aktif'")
     serbest = api.cagir("POST", "/api/durum", {"status": "online"}, token=k1.token)
     T.ok("vardiya: kural kapalıyken online serbest", serbest.get("ok") is True, str(serbest))
+
+    # F2: refresh token (rotation + iptal)
+    gl = api.cagir("POST", "/api/giris", {"phone": KG_TEL, "pin": "1234"})
+    rt = gl.get("refresh") or ""
+    T.ok("auth: giriş refresh token döndürür", bool(rt) and int(gl.get("refresh_exp") or 0) > 0)
+    yen = api.cagir("POST", "/api/refresh", {"refresh": rt})
+    T.ok("auth: refresh yeni erişim + yeni refresh", bool(yen.get("token")) and bool(yen.get("refresh")) and yen.get("refresh") != rt)
+    eski = api.cagir("POST", "/api/refresh", {"refresh": rt}, bekle_hata=True)
+    T.esit("auth: eski refresh iptal (rotation)", 401, eski.get("_status"))
+    cik = api.cagir("POST", "/api/cikis", {"refresh": yen.get("refresh")})
+    T.ok("auth: çıkış", cik.get("ok") is True)
+    son = api.cagir("POST", "/api/refresh", {"refresh": yen.get("refresh")}, bekle_hata=True)
+    T.esit("auth: çıkış sonrası refresh geçersiz", 401, son.get("_status"))
 
     # Bildirim cihazı (Telegram'dan bağımsız kanal — F0)
     c1 = api.cagir("POST", "/api/cihaz", {"platform": "android", "token": "test-token-android-123"}, token=k1.token)

@@ -1,0 +1,11 @@
+{
+  "name": "Yönetim Paneli",
+  "short_name": "Panel",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f1113",
+  "theme_color": "#0f1113",
+  "lang": "tr",
+  "icons": [{ "src": "panel-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v289 — 03.12.2026 (F2 auth yenileme · F4 Telegram bayrağı · F5 PWA manifest)
+- **F2 — oturum yenileme (rotation + iptal)**:
+  - Yeni tablo **`refresh_tokens`** (`account, jti, created, expires, revoked, ua`) — canlı + staging şemasına uygulandı.
+  - `POST /api/giris` artık **`refresh` (7 gün)** döndürür ve **`Set-Cookie: rt=…; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`** yazar.
+  - **`POST /api/refresh`**: cookie (veya gövdedeki `refresh`) → eski `jti` **iptal (rotation)** → yeni erişim + yeni refresh + yeni cookie. Geçersiz/iptal → **401** (`refresh_invalid` / `refresh_revoked`).
+  - **`POST /api/cikis`**: refresh'i iptal eder, çerezi siler.
+  - İstemciler (`api.js`, `restoran.js`, `kurye.js`): 401 `login_required` alınca **bir kez** `/api/refresh` deneyip isteği tekrarlar (döngü korumalı).
+- **F4 — Telegram kapatma bayrağı**: `TELEGRAM_KAPALI=1` → `/webhook` **410**, `bildir()` Telegram'ı atlar, `initData` kimliği kabul edilmez (yalnız telefon+PIN). Uygulama çalışmaya devam eder.
+- **F5 — PWA manifest**: `panel.webmanifest` (`/admin`) ve `restoran.webmanifest` (`/restoran`) + `panel-icon.svg`; “Ana ekrana ekle” desteği.
+- **Test**: e2e **478/478** (+5 auth: refresh döner, rotation yeni token, eski refresh 401, çıkış, çıkış sonrası 401) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `706e8f2a-2f3b-4975-8bcc-341609906c57` · asset **v289** · `/`, `/kurye`, `/admin`, `/restoran`, `/vardiya`, `/saglik`, manifestler **200**.
+
 ## v288 — 03.12.2026 (F1 · Kurye PWA `/kurye` — Telegram'sız kurye arayüzü)
 - **Yeni kurye PWA**: `/kurye` → `kurye.html|css|js|kurye-paket.js`, `kurye.webmanifest`, `kurye-sw.js`, `kurye-icon.svg`.
 - **Giriş**: telefon + PIN (`/api/giris` → `/api/pin/dogrula`), oturum `localStorage` (`ky_login`, `ky_pin`); çıkışta temizlenir.

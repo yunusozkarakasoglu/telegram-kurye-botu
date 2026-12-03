@@ -12,7 +12,7 @@ import { cihazKaydet, cihazSil, cihazlar, kanalDurumu } from "./bildirim";
 import * as forms from "./forms";
 import * as acceptFlow from "./accept";
 import { dialNumber, validFullName, validPhone } from "./util";
-import { checkPinHash, loginToken, makePinHash, pinToken, validLoginToken, validPin, validPinToken } from "./pin";
+import { checkPinHash, loginToken, makePinHash, pinToken, refreshToken, validLoginToken, validPin, validPinToken, validRefreshToken } from "./pin";
 import { CANCEL_REASONS, PAYMENTS, MAX_PACKAGES, UNSPECIFIED } from "./constants";
 import * as assign from "./assign";
 import * as ops from "./ops";
@@ -118,6 +118,34 @@ async function hizAsildi(bot: Bot, account: number, limit = 30): Promise<boolean
   return false;
 }
 
+/** F2: refresh çerezi (HttpOnly) yardımcıları. */
+const RT_COOKIE = "rt";
+function cerezOku(request: Request, ad: string): string {
+  const c = request.headers.get("cookie") || "";
+  const m = c.split(";").map((x) => x.trim()).find((x) => x.startsWith(ad + "="));
+  return m ? decodeURIComponent(m.slice(ad.length + 1)) : "";
+}
+function rtCerez(token: string, maxAge: number): string {
+  return `${RT_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+}
+async function rtKaydet(db: D1Database, account: number, jti: string, exp: number, ua: string) {
+  const now = Math.floor(Date.now() / 1000);
+  await db.prepare("INSERT OR REPLACE INTO refresh_tokens(account,jti,created,expires,revoked,ua) VALUES (?,?,?,?,NULL,?)")
+    .bind(account, jti, now, exp, ua.slice(0, 120)).run();
+  // eski/süresi geçmiş kayıtları buda
+  await db.prepare("DELETE FROM refresh_tokens WHERE expires < ?").bind(now - 86400).run();
+}
+async function rtGecerli(db: D1Database, account: number, jti: string): Promise<boolean> {
+  const row = await db.prepare("SELECT revoked, expires FROM refresh_tokens WHERE account=? AND jti=?")
+    .bind(account, jti).first<{ revoked: number | null; expires: number }>();
+  if (!row) return false;
+  if (row.revoked) return false;
+  return Number(row.expires) > Math.floor(Date.now() / 1000);
+}
+async function rtIptal(db: D1Database, jti: string) {
+  await db.prepare("UPDATE refresh_tokens SET revoked=? WHERE jti=?").bind(Math.floor(Date.now() / 1000), jti).run();
+}
+
 export async function handleApi(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const bot = new Bot(env);
@@ -172,12 +200,49 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         tg_chat_id=coalesce(?, tg_chat_id) WHERE id=?`)
       .bind(now + 24 * 3600, tg, match.id).run();
     const t = await loginToken(env, match.id);
-    return json({
+    // F2: yenileme token'ı (7 gün, rotation) + HttpOnly çerez
+    const rt = await refreshToken(env, match.id);
+    await rtKaydet(env.DB, match.id, rt.jti, rt.exp, request.headers.get("user-agent") || "");
+    const yanit = json({
       ok: true, token: t.token, exp: t.exp, role: match.role, name: match.name,
       id: match.id, phone: match.phone, pin_must_change: !!match.pin_must_change,
       tg_linked: !!(tg || match.tg_chat_id),
+      refresh: rt.token, refresh_exp: rt.exp,
     });
+    yanit.headers.append("set-cookie", rtCerez(rt.token, 7 * 24 * 3600));
+    return yanit;
   }
+  // F2: erişim token'ı yenile (cookie veya gövdedeki refresh) — rotation
+  if (url.pathname === "/api/refresh" && request.method === "POST") {
+    const body = await readBody(request).catch(() => ({} as any));
+    const gelen = cerezOku(request, RT_COOKIE) || String(body.refresh || "");
+    const okunan = await validRefreshToken(env, gelen);
+    if (!okunan) return fail("Yenileme geçersiz. Tekrar giriş yapın.", 401, "refresh_invalid");
+    if (!(await rtGecerli(env.DB, okunan.account, okunan.jti))) {
+      return fail("Yenileme iptal edilmiş. Tekrar giriş yapın.", 401, "refresh_revoked");
+    }
+    const kisi = await env.DB.prepare("SELECT * FROM accounts WHERE id=?").bind(okunan.account).first<Account>();
+    if (!kisi || kisi.deleted || !kisi.active) return fail("Hesap aktif değil.", 403, "account_inactive");
+    await rtIptal(env.DB, okunan.jti);                    // rotation: eski jti geçersiz
+    const t = await loginToken(env, okunan.account);
+    const rt = await refreshToken(env, okunan.account);
+    await rtKaydet(env.DB, okunan.account, rt.jti, rt.exp, request.headers.get("user-agent") || "");
+    const y = json({ ok: true, token: t.token, exp: t.exp, refresh: rt.token, refresh_exp: rt.exp, role: kisi.role });
+    y.headers.append("set-cookie", rtCerez(rt.token, 7 * 24 * 3600));
+    return y;
+  }
+
+  // F2: çıkış — refresh token'ı iptal et
+  if (url.pathname === "/api/cikis" && request.method === "POST") {
+    const body = await readBody(request).catch(() => ({} as any));
+    const gelen = cerezOku(request, RT_COOKIE) || String(body.refresh || "");
+    const okunan = await validRefreshToken(env, gelen);
+    if (okunan) await rtIptal(env.DB, okunan.jti);
+    const y = json({ ok: true });
+    y.headers.append("set-cookie", rtCerez("", 0));
+    return y;
+  }
+
   let user: Account;
   // (Faz E) isolate içi tek seferlik şema hazırlığı
   let ident: { id: number; name: string; startParam: string };

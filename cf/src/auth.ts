@@ -66,7 +66,8 @@ export async function verifyInitData(initData: string, botToken: string, env?: E
  */
 export async function identity(request: Request, env: Env): Promise<{ id: number; name: string; startParam: string }> {
   const initData = request.headers.get("x-telegram-init-data") || "";
-  if (initData) {
+  // F4: TELEGRAM_KAPALI=1 → initData kimliği kabul edilmez (yalnız telefon+PIN)
+  if (initData && String(env.TELEGRAM_KAPALI || "") !== "1") {
     const verified = await verifyInitData(initData, env.BOT_TOKEN, env);
     return { id: verified.id, name: verified.name, startParam: verified.startParam };
   }

@@ -76,7 +76,8 @@ export async function bildir(
     try { push = await pushGonder(bot, account, metin); } catch { push = 0; }
   }
   let telegram = false;
-  if (push === 0) {
+  const kapali = String(((bot as unknown as { env?: Record<string, unknown> }).env || {}).TELEGRAM_KAPALI || "") === "1";
+  if (push === 0 && !kapali) {
     try { telegram = (await bot.send(account, metin)) != null; } catch { telegram = false; }
   }
   return { push, telegram };

@@ -19,10 +19,10 @@ Telegram yalnız *opsiyonel yedek kanal* olarak kalabilir.
 |---|---|---|---|
 | **F0** | **Bildirim katmanı**: `bildir()` → push → telegram; `devices` + `/api/cihaz` | ✅ | v287 |
 | **F1** | **Kurye PWA `/kurye`**: giriş, Havuz (kabul), Paketlerim (KM/teslim), Geçmiş+Kazanç, Vardiyalarım, Destek · manifest + service worker | ✅ | v288 |
-| **F2** | Kimlik sertleştirme: access 15 dk + refresh 7 gün, HttpOnly çerez, `jti` iptal, initData kapatma | ⏳ | — |
+| **F2** | Kimlik sertleştirme: **refresh 7 gün + rotation + `jti` iptal + HttpOnly çerez** ✅ · kalan: access 15 dk, CSRF, initData varsayılan kapalı | 🟡 | v289 |
 | **F3** | Capacitor (APK/iOS) + **FCM/APNs** push + arka plan konum | ⏳ | — |
-| **F4** | Telegram sökümü: `/webhook`, `telegram.ts`, `t.me` linkleri, bot token | ⏳ | — |
-| **F5** | Restoran/yönetici web rötuş + PWA | ⏳ | — |
+| **F4** | Telegram sökümü: **`TELEGRAM_KAPALI=1` bayrağı** (webhook 410, bildirim atlar, initData reddedilir) ✅ · kalan: kodu silmek + `t.me` linklerini değiştirmek | 🟡 | v289 |
+| **F5** | **PWA manifest** (`/admin`, `/restoran`) ✅ · kalan: rötuş/tur | 🟡 | v289 |
 
 ## Kurye PWA (F1) — kullanım
 - `https://kurye.packonexpress.com/kurye` → telefon + PIN

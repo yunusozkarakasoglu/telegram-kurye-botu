@@ -29,6 +29,18 @@
   function tok(ad) { try { return localStorage.getItem(ad) || ''; } catch (e) { return ''; } }
   function sakla(ad, v) { try { localStorage.setItem(ad, v); } catch (e) {} }
 
+  var _yenilendi = false;
+  function yenile() {
+    return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{}' })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (!j || !j.token) return false;
+        sakla('ky_login', j.token);
+        _yenilendi = false;
+        return true;
+      }).catch(function () { return false; });
+  }
+
   KY.istek = function (method, path, body) {
     var h = { 'Content-Type': 'application/json' };
     var l = tok('ky_login'), p = tok('ky_pin');
@@ -39,6 +51,13 @@
       body: body ? JSON.stringify(body) : undefined,
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok && r.status === 401 && !_yenilendi && path.indexOf('/api/giris') < 0 && path.indexOf('/api/refresh') < 0) {
+          _yenilendi = true;
+          return yenile().then(function (ok) {
+            if (!ok) { var e2 = new Error('Oturum süresi doldu'); e2.status = 401; throw e2; }
+            return KY.istek(method, path, body);
+          });
+        }
         if (!r.ok) {
           var e = new Error(j.error || ('Hata ' + r.status));
           e.status = r.status; e.code = j.code;
