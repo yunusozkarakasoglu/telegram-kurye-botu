@@ -53,7 +53,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`81539920`** · asset **v311** · `/admin` `/restoran` `/kurye` `/indir` `/gizlilik` **200** · APK **3.0.0** (Capacitor+FCM) · push gerçek cihazda **3/3** |
+| Canlı | **`9dd09107`** · asset **v315** · `/admin` `/restoran` `/kurye` `/indir` `/gizlilik` **200** · APK **3.0.0** (Capacitor+FCM) · e2e **550/550** |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |
@@ -217,14 +217,14 @@ Plan: **`docs/Coklu-Kullanici-Testi.md`**
 
 ## 04.12.2026 — Oturum kapanışı (yarın buradan devam)
 
-**Canlı durum:** sürüm `81539920` · asset **v311** · e2e **547/547** · cron 15/15 · tutarlılık temiz
+**Canlı durum:** sürüm `9dd09107` · asset **v315** · e2e **550/550** · cron 15/15 · tutarlılık temiz
 **APK:** `3.0.0 (kod 5)` Capacitor + FCM → `/indir/kurye.apk` · tam ekran · arka planda bildirim ✔
 **FCM:** Firebase `packonexpress-kurye` · secret `FCM_SERVICE_ACCOUNT` · `kanallar.fcm: true`
 **Saha:** restoran → havuz → kabul → KM → teslim uçtan uca ✔ (kazanç 190 TL)
 
 **Bu oturumda tamamlananlar (v297 → v316):** kanonik host (`panel.*`), bot taşıma, KVKK (gizlilik + hesap silme),
 güvenlik (test girişi kaldırıldı, `pin_plain` DROP), Web Push ölçümü, TWA → **Capacitor+FCM** geçişi,
-kurye mobil UX (alt bar, havuz gruplama, **kart → sipariş kartı** akışı), oturum kalıcılığı.
+kurye mobil UX (alt bar, havuz gruplama, **kart → sipariş kartı** akışı), oturum kalıcılığı, **sipariş kartı tasarımı (v317)**.
 
 **Yarının tek işi: F4 Telegram sökümü** (ayrıntı: `docs/Telegram-Sokum.md`):
 1. `TELEGRAM_KAPALI=1` → canlıda doğrula (push iki kanal: FCM + WebPush)

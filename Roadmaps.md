@@ -132,5 +132,6 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 | **v312** | **Capacitor APK 3.0.0 + FCM** (tam ekran + arka plan bildirimi) |
 | v313 | Restoran saha turu (gerçek hesapla uçtan uca) |
 | v314–316 | Kurye UX: not/aktar/iptal, alt bar, havuz gruplama, **kart → sipariş kartı** |
+| **v317** | **Sipariş kartı referans tasarım** (ÖDEME/BÖLGE kutuları, zaman satırları, Konum+Ara, tek ekrana sığar) |
 
 **Yarın:** F4 Telegram sökümü → mağaza kararı → iOS (Apple Developer sonrası).
