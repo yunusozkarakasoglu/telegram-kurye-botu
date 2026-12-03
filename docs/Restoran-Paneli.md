@@ -6,7 +6,7 @@ Mini App'teki restoran akışıyla **aynı API**'yi kullanır; veri tek yerde.
 ## Adres
 | Yol | Ne |
 |---|---|
-| `https://kurye.packonexpress.com/restoran` | Restoran paneli |
+| `https://panel.packonexpress.com/restoran` | Restoran paneli |
 | `https://panel.packonexpress.com/restoran` | Aynı sayfa (yönetici host'u) |
 
 Rota `cf/src/index.ts` içinde `no-store` ile servis edilir; `wrangler.jsonc → run_worker_first` listesindedir.

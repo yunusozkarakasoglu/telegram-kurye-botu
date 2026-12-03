@@ -158,7 +158,7 @@ Bilinen mesaj kimliğiyle yapılan güncellemeler çökme sonrası aynı mesajı
 
 ### Son doğrulama (PIN + domain + durum)
 
-- `kurye.packonexpress.com/saglik` → 200 (Wi‑Fi dahil); Mini App CANLI; admin `/admin` yönlendirmesi.
+- `panel.packonexpress.com/saglik` → 200 (Wi‑Fi dahil); Mini App CANLI; admin `/admin` yönlendirmesi.
 - PIN: ilk oluşturma → giriş; yanlış PIN "Kalan deneme"; 24s token ile yenilemede PIN sorulmadı.
 - Durum: Meşgul + Arıza → DB `online=1,busy=1,busy_reason=Arıza`; yönetici kartında "Meşgul · Arıza".
 - Admin Düzenle düzeltildi (accountEdit geri eklendi); kurye modu PIN sonrası 403 giderildi.
@@ -1469,9 +1469,9 @@ Sorularınız için: Menü → Destek
 | Değişiklik | Etki |
 |---|---|
 | Tanıtım mesajı: düz sohbet linki (ilk) + `?startapp=login` (parantez içinde) + “Başlat → sağ alttaki **Kurye** düğmesi” yönlendirmesi | Web/Desktop'ta da net yol |
-| `/start` yanıtına **inline `web_app` düğmesi** (“Kurye Paket · Uygulamayı Aç”, `APP_URL` yoksa `https://kurye.packonexpress.com/`) | tek dokunuşla Mini App (tüm istemciler) |
+| `/start` yanıtına **inline `web_app` düğmesi** (“Kurye Paket · Uygulamayı Aç”, `APP_URL` yoksa `https://panel.packonexpress.com/`) | tek dokunuşla Mini App (tüm istemciler) |
 
-**Doğrulama:** `t.me` sayfası `tg://resolve?domain=YunusKuryePilot_4862_bot&startapp=login` üretiyor · bot menü düğmesi `web_app → https://kurye.packonexpress.com/` (getChatMenuButton) · e2e **362/362** · deploy `cb081f44` (v240)
+**Doğrulama:** `t.me` sayfası `tg://resolve?domain=YunusKuryePilot_4862_bot&startapp=login` üretiyor · bot menü düğmesi `web_app → https://panel.packonexpress.com/` (getChatMenuButton) · e2e **362/362** · deploy `cb081f44` (v240)
 
 ### Bot kimliği doğrulaması (29.11.2026)
 
@@ -1480,7 +1480,7 @@ Sorularınız için: Menü → Destek
 | Görünen ad | **Kurye Paket Servis** | `getMe` → `first_name` |
 | Username | `@YunusKuryePilot_4862_bot` (değişmedi) | `getMe` → `username` |
 | Link | `https://t.me/YunusKuryePilot_4862_bot` | — |
-| Menü düğmesi | `web_app · "Kurye" · https://kurye.packonexpress.com/` | `getChatMenuButton` |
+| Menü düğmesi | `web_app · "Kurye" · https://panel.packonexpress.com/` | `getChatMenuButton` |
 | Username değiştirme | **BotFather'da yok** (Edit Bot: Name · About · Description · Botpic · Commands · Privacy) | ekran görüntüsü |
 | Etki | Kod/secret değişikliği **gerekmedi** (ad yalnız kozmetik; link aynı) | — |
 

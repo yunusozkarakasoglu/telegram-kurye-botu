@@ -23,7 +23,7 @@ Bu yüzden **aynı REST sözleşmesini** konuşan ikinci bir çalışma ortamı 
 
 ```
                     ┌─────────────────────────────┐
-                    │  kurye.packonexpress.com    │  (DNS, TTL 60 sn)
+                    │  panel.packonexpress.com    │  (DNS, TTL 60 sn)
                     └───────────┬─────────────────┘
                  normal         │        kesinti
                     ▼           │           ▼
@@ -108,7 +108,7 @@ app.packonexpress-vps.com {
 
 1. Cloudflare durum sayfası + izleme uyarısı → karar.
 2. Son yedeği VPS'e uygula: `tools/yedek.sh` çıktısı → `sqlite3 kurye.db < yedek.sql`.
-3. DNS: `kurye.packonexpress.com` A kaydını **VPS IP'sine** çevir (TTL 60 sn).
+3. DNS: `panel.packonexpress.com` A kaydını **VPS IP'sine** çevir (TTL 60 sn).
 4. Telegram bot webhook'unu VPS'e al: `setWebhook → https://<vps>/webhook`.
 5. Doğrula: `/saglik`, giriş, havuz, km, teslim.
 

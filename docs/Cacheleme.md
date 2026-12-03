@@ -43,9 +43,9 @@ Sigorta **şunları yakalar** (deploy'dan önce, çıkış kodu 1):
 ## 3. Doğrulama (deploy sonrası, 30 saniye)
 
 ```bash
-curl -sI https://kurye.packonexpress.com/app.js?v=204 | grep -i cache-control
+curl -sI https://panel.packonexpress.com/app.js?v=204 | grep -i cache-control
 # beklenen: cache-control: public, max-age=31536000, immutable
-curl -sI https://kurye.packonexpress.com/ | grep -i cache-control
+curl -sI https://panel.packonexpress.com/ | grep -i cache-control
 # beklenen: cache-control: no-store, max-age=0
 ```
 

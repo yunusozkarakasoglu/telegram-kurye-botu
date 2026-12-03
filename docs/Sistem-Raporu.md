@@ -2,7 +2,7 @@
 
 > Restoran → kurye paket operasyonunu **tek uygulamada** yürüten sistem.
 > Arayüz **Telegram Mini App** (bot yalnız bildirim gönderir), sunucu **Cloudflare Workers + D1**.
-> Rapor tarihi: **29.11.2026** · canlı sürüm **`22dea231`** · asset **v217** · `kurye.packonexpress.com`
+> Rapor tarihi: **29.11.2026** · canlı sürüm **`22dea231`** · asset **v217** · `panel.packonexpress.com`
 
 ---
 

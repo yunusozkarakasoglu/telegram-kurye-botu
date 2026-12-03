@@ -1,0 +1,9 @@
+# Kurye Paket Servis — uygulama/panel alanları arama motorlarına kapalı
+User-agent: *
+Disallow: /admin
+Disallow: /restoran
+Disallow: /kurye
+Disallow: /vardiya
+Disallow: /indir
+Disallow: /api/
+Allow: /$

@@ -7,7 +7,7 @@
 
 | Ortam | Worker | D1 | URL | Cron |
 |---|---|---|---|---|
-| **Canlı** | `telegram-kurye-botu` | `kurye-db` (`10d3a231…`) | `kurye.packonexpress.com` | her dakika |
+| **Canlı** | `telegram-kurye-botu` | `kurye-db` (`10d3a231…`) | `panel.packonexpress.com` | her dakika |
 | **Staging** | `telegram-kurye-botu-staging` | `kurye-db-staging` (`824a5a25…`) | `telegram-kurye-botu-staging.packonexpress.workers.dev` | **kapalı** (bildirim spam'i olmasın) |
 
 Staging, canlı D1'e **dokunmaz**; şema orada ayrıca kurulur:
@@ -74,7 +74,7 @@ Her yayından sonra `CHANGELOG.md`'ye tek satır:
 - [ ] `python3 tools/surum-kontrol.py` → TEMİZ
 - [ ] `./tools/yayin.sh` → "YAYIN TAMAM"
 - [ ] Telefonda Mini App aç → giriş → havuz/paketler yükleniyor
-- [ ] `curl -s https://kurye.packonexpress.com/saglik` → `{"ok":true}`
+- [ ] `curl -s https://panel.packonexpress.com/saglik` → `{"ok":true}`
 - [ ] `python3 tools/tutarlilik.py --canli` → TEMİZ (haftada 1)
 - [ ] CHANGELOG satırı + commit + push
 
@@ -83,7 +83,7 @@ Her yayından sonra `CHANGELOG.md`'ye tek satır:
 ```bash
 cd cf && npx wrangler versions list                     # ne yayında?
 npx wrangler tail --format pretty                        # canlı log akışı
-curl -s https://kurye.packonexpress.com/saglik           # ayakta mı?
+curl -s https://panel.packonexpress.com/saglik           # ayakta mı?
 ```
 
 Ayrıntılı kriz akışı: `docs/Kesinti-Runbook.md` (yol haritası — Yedek sunucu/kesintisiz saha).

@@ -69,7 +69,7 @@ npx wrangler deploy                                        # kodu geri koy
 npx wrangler d1 execute kurye-db --remote --file=src/schema.sql   # (yalnız DB de gittiyse)
 npx wrangler d1 execute kurye-db --remote --file=backups/son-yedek.sql
 ```
-- Bot webhook'u: `curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://kurye.packonexpress.com/webhook&secret_token=<SECRET>"`
+- Bot webhook'u: `./tools/bot-host-guncelle.sh --webhook` (BOT_TOKEN + WEBHOOK_SECRET env ile) · webhook her iki hostta da çalışır, kanonik: `https://panel.packonexpress.com/webhook`
 - Ölçüm: tam geri dönüş tatbikatı `./tools/geri-yukle.sh --tatbikat` (≈ 20 sn).
 
 ### 3D. Tek özelliği kapat (tam kesinti yok)

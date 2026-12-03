@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v299 — 03.12.2026 (Panel URL düzenlemesi: eksiksiz kapanış)
+- **Tüm referanslar kanonikleştirildi** (18 dosya): `Mimari.md`, `Project_info.md`, `Roadmaps.md`, `Tasks.md`, `Test-Raporu.md`, `docs/*` (Cacheleme, Kapasite, Kesinti-Runbook, Restoran-Paneli, Sistem-Raporu, VPS-Yedek, Yayin-Proseduru, Yedek-ve-Geri-Yukleme, Mobil-Yayin-Gereksinimleri), `tools/yuk-testi.py`, 3 GitHub Actions (`izleme`, `geri-yukle`, `zaman-yolculugu` → `/saglik` panel host), `mobile/www/index.html`.
+- **SEO/paylaşım**: 6 HTML'e `<link rel="canonical">` + `robots.txt` (panel/uygulama yolları kapalı).
+- **Bot tarafı**: `tools/bot-host-guncelle.sh` — menü düğmesi **`/kurye`**, açıklama, (opsiyonel) webhook taşıma; `getChatMenuButton`/`getWebhookInfo` raporu.
+- **Proxy senkron**: `tools/kurye-proxy.js` → `cf/proxy-worker/worker.js` kopyalandı ve **kurye-proxy** yeniden yayınlandı (`132c5574`) — `panel /` → 302 `/admin`, `/app` proxy'de artık yönlendirilmiyor.
+- **Worker**: `APP_URL` varsayılanı **`panel.packonexpress.com/kurye`** (bot inline `web_app` düğmesi doğru yere gider); panel kökü yalnız `/` ve `/index.html` için `/admin`'e gider.
+- **Kenar notu**: `panel./app` canlıda hâlâ 302 → `/admin` (Cloudflare kenar kuralı; kodda yok). `/app` kullanılmıyor, F4'te kalkacak — `index.md` tuzaklara yazıldı.
+- **Test**: e2e **511/511** (+7: panel host'ta `/admin`,`/restoran`,`/kurye`,`/vardiya`,`/indir` 200 · `/app` 200 · canonical etiketi) · cron 15/15 · tutarlılık temiz.
+- **Canlı**: `0ca6eb89`+ (proxy `132c5574`) · APK **1.1.0**.
+
 ## v298 — 03.12.2026 (Alan adı tutarlılığı: tek kanonik host `panel.packonexpress.com`)
 - **Karar**: tüm yüzeyler **`panel.packonexpress.com`** altında — `/admin`, `/restoran`, `/kurye`, `/vardiya`, `/indir`, `/saglik`.
 - **301 yönlendirme**: `kurye.packonexpress.com/{/,/admin,/restoran,/kurye,/vardiya,/indir}` → panel karşılığı.

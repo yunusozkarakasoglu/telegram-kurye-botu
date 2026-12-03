@@ -1,6 +1,6 @@
 # Kapasite Raporu (Faz E)
 
-> Ölçüm: **2026-11-27**, canlı ortam `https://kurye.packonexpress.com`, D1 `kurye-db`,
+> Ölçüm: **2026-11-27**, canlı ortam `https://panel.packonexpress.com`, D1 `kurye-db`,
 > istemci: `tools/yuk-testi.py` (keep-alive bağlantı, gerçek telefon davranışı).
 > Sürüm: `d8d23243` (asset v138) · D1 retry + tek uç `/api/durum` + delta açık.
 

@@ -102,7 +102,8 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
   if (/^kurye\./i.test(istekHost) && SAYFA_YOLLARI.has(url.pathname)) {
     return Response.redirect(`https://panel.packonexpress.com${url.pathname}${url.search}`, 301);
   }
-  if (panelHost && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/app" || url.pathname === "/app/")) {
+  // panel kökü → yönetici paneli. `/app` (Mini App) KORUNUR: Telegram içinden açılan kurye arayüzü.
+  if (panelHost && (url.pathname === "/" || url.pathname === "/index.html")) {
     return Response.redirect(new URL("/admin", url).toString(), 302);
   }
   if (["/app", "/app/"].includes(url.pathname) && env.ASSETS) {

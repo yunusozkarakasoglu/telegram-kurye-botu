@@ -10,6 +10,8 @@
 | Kurulum (APK + iPhone) | `https://panel.packonexpress.com/indir` |
 | Sağlık | `https://panel.packonexpress.com/saglik` |
 
+**Tuzak (edge):** `panel./app` ve `/app/` **Cloudflare kenarında** 302 → `/admin` dönüyor (kodda böyle bir kural yok; eski Telegram Mini App yolu). `/app` artık kullanılmıyor (bot menüsü `/kurye`), F4'te kalkacak.
+
 **Eski `kurye.packonexpress.com`**: sayfa istekleri **301 → panel**; **`/api/*`, `/webhook`, `/saglik`, asset'ler yönlendirilmez** (kurulu APK/eski PWA çalışmaya devam eder). Push aboneliği **origin'e bağlı** → panel'de 🔔 yeniden açılmalı. APK **1.1.0** (`server.url` → panel).
 
 ## Güncel durum (30.11.2026)
@@ -110,7 +112,7 @@
 | Adım | Sonuç | Sürüm |
 |---|---|---|
 | Canlı saha provası | Erkan aldı / Soner `dolu`; `vardiya_aktif=1` iken Erkan online **200**, Soner **409**; kural geri kapatıldı | v267 |
-| `panel.packonexpress.com` | DNS `AAAA panel 100::` + route → `kurye-proxy`; kök **302 /admin**; proxy `X-Forwarded-Host` iletir (`tools/kurye-proxy.js`) | v267 |
+| `panel.packonexpress.com` | **kanonik host** · DNS `AAAA panel 100::` + route → `kurye-proxy`; kök **302 /admin**; proxy `X-Forwarded-Host` iletir (`tools/kurye-proxy.js` ≡ `cf/proxy-worker/worker.js`) | v298 |
 | Faz 2-A “Gelmedi” | `shift_picks.gelmedi*`, `POST /yonetim/vardiya/gelmedi` (yalnız başladıktan sonra), ızgarada kırmızı `1/2 !` | v268 |
 | Faz 2-D rapor | Gün sonu `ozet.gelmedi` + kurye satırı, panel kolonu/KPI, Telegram satırı, kurye rozeti | v269 |
 | Faz 2-B bildirim | `shift_notices` + `src/vardiyabildirim.ts`: 2 saat önce hatırlatma · boş slot · yöneticiye doluluk; cron + `POST /yonetim/vardiya/bildirim` | **v270 (canlı `dccc1568`)** |

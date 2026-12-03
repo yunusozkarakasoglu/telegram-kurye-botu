@@ -135,7 +135,7 @@ jobs:
         id: smoke
         run: |
           for i in 1 2 3; do
-            KOD=$(curl -s -o /tmp/saglik.json -w '%{http_code}' --max-time 20 https://kurye.packonexpress.com/saglik || echo 000)
+            KOD=$(curl -s -o /tmp/saglik.json -w '%{http_code}' --max-time 20 https://panel.packonexpress.com/saglik || echo 000)
             echo "deneme $i: $KOD $(cat /tmp/saglik.json 2>/dev/null)"
             [ "$KOD" = "200" ] && break
             sleep 10

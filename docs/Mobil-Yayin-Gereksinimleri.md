@@ -1,6 +1,6 @@
 # Android / iPhone — Ne Gerekli? (Gereksinim Listesi)
 
-Elimizde olanlar: **çalışan uygulama** (`kurye.packonexpress.com` — Worker + D1 + PWA + Web Push)
+Elimizde olanlar: **çalışan uygulama** (`panel.packonexpress.com` — Worker + D1 + PWA + Web Push)
 ve **Cloudflare hesabı** (domain, HTTPS, cron, D1). Başka hiçbir şey yok.
 
 Üç seçenek var; her biri farklı şeyler ister.

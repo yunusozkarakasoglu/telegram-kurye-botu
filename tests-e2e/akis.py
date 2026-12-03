@@ -2049,6 +2049,28 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("alan adı: kurye./kurye → panel./kurye (301)", kod == 301 and yer == "https://panel.packonexpress.com/kurye", f"{kod} {yer}")
     kod2, yer2 = _host_dene("/admin")
     T.ok("alan adı: kurye./admin → panel./admin (301)", kod2 == 301 and yer2 == "https://panel.packonexpress.com/admin", f"{kod2} {yer2}")
+    def _panel_dene(yol: str) -> int:
+        r = urllib.request.Request(f"{api.base}{yol}", method="GET")
+        r.add_header("X-Forwarded-Host", "panel.packonexpress.com")
+        with urllib.request.urlopen(r, timeout=30) as y:
+            return y.status
+
+    for yol in ("/admin", "/restoran", "/kurye", "/vardiya", "/indir"):
+        T.ok(f"alan adı: panel.{yol} 200", _panel_dene(yol) == 200)
+    # panel kökü /admin'e gider, /app (Mini App) KORUNUR
+    r = urllib.request.Request(f"{api.base}/app", method="GET")
+    r.add_header("X-Forwarded-Host", "panel.packonexpress.com")
+    sinif = urllib.request.build_opener(type("Y", (urllib.request.HTTPRedirectHandler,), {
+        "redirect_request": lambda *a, **k: None})())
+    try:
+        with sinif.open(r, timeout=30) as y:
+            app_kod = y.status
+    except urllib.error.HTTPError as e:
+        app_kod = e.code
+    T.ok("alan adı: panel./app Mini App olarak açılır", app_kod == 200, str(app_kod))
+
+    T.ok("alan adı: kurye.html canonical etiketi", 'rel="canonical" href="https://panel.packonexpress.com/kurye"' in kyp)
+
     kod3, _ = _host_dene("/api/sistem")
     T.ok("alan adı: kurye./api yönlendirilmez (kurulu APK çalışır)", kod3 not in (301, 302), str(kod3))
 

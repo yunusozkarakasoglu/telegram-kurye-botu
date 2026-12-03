@@ -5,10 +5,11 @@ export default {
     const gelen = new URL(request.url);
     const hedefHost = "telegram-kurye-botu.packonexpress.workers.dev";
 
-    // panel.<alan> → kök ve Mini App yolları yönetim paneline
+    // panel.<alan> kökü yönetim paneline gider. `/app` (Mini App) KORUNUR:
+    // Telegram içinden açılan kurye arayüzü hâlâ çalışsın (redirect Worker'da da yok).
     if (/^panel\./i.test(gelen.hostname)) {
       const yol = gelen.pathname;
-      if (yol === "/" || yol === "/index.html" || yol === "/app" || yol === "/app/") {
+      if (yol === "/" || yol === "/index.html") {
         return Response.redirect(`https://${gelen.hostname}/admin`, 302);
       }
     }

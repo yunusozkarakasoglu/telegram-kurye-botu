@@ -107,7 +107,7 @@ npx wrangler d1 execute kurye-db --remote --file=../yedek.sql
 
 # 3) Doğrula
 python3 tools/tutarlilik.py --canli
-curl -s https://kurye.packonexpress.com/saglik
+curl -s https://panel.packonexpress.com/saglik
 ```
 
 **Ölçülen süre (tatbikat 29.11.2026):** export 4 sn · import 6 sn → **RTO ≈ 18 sn** (`tools/geri-yukle.sh --tatbikat`).

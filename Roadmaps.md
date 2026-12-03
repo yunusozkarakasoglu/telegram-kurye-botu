@@ -11,7 +11,7 @@
 1. **Tamamlandı — Yerel v2 çekirdek:** kabul/öncelik, aktarım + bildirim + onay, profil/harita/arama, medya yok sayma, durum etiketleri, komut menüleri, bölge/telefon/tarife yönetimi, kendi kendine kayıt, hesap aktif/pasif/sil, iptal akışı, havuz bölge gruplama. Kanıt: `Test-Raporu.md`.
 2. **Sürüyor — Canlı pilot (phase-5):** phase-1/2 tamam; phase-3 sipariş→kabul→km→teslim→kilit doğrulandı; phase-5'te yönetici ekranları ve 10 paketlik bölge grubu hazır. Ayrıntı: `Canli-Pilot-Raporu.md`.
 3. **Planlanacak — phase-4:** iki kurye + 10 paket/limit 6 ile kurye–kurye aktarım ve 10/6/4 havuz senaryosu.
-4. **Sürüyor — Cloudflare (bot + Mini App):** Worker + D1 yayında (`kurye.packonexpress.com`), yönetici + kurye + restoran akışları canlı; kalan parite: gönderim kuyruğu/429, transfer bildirimi, restoran tarafı gerçek hesap doğrulaması. Çalıştırma: `cf/README.md`.
+4. **Sürüyor — Cloudflare (bot + Mini App):** Worker + D1 yayında (`panel.packonexpress.com`), yönetici + kurye + restoran akışları canlı; kalan parite: gönderim kuyruğu/429, transfer bildirimi, restoran tarafı gerçek hesap doğrulaması. Çalıştırma: `cf/README.md`.
 5. **Tamamlandı — Performans / kuyruk (Faz A–E):** D1 retry+jitter, idempotency + eylem kuyruğu, tek uç `/api/durum` + delta, `notify_outbox`, `ensureSeeds`/`ensureColumns` optimizasyonu. Ölçüm: p50 1,13 s → 0,14 s; 30/60 eşzamanlı %0 hata, p95 ~170 ms; kapasite ~1.290 kurye. Kanıt: `docs/Kapasite-Raporu.md`.
 6. **Tamamlandı — QR/PIN ile kurye atama + iptal hakediş:** kurye seçimi kaldırıldı; restoranda **“QR ile Ekle”** (Bölge+Ödeme → QR) · kurye QR okutur / kodu girer → **atomik** sahiplenme · QR ekranında yeşil “kabul etti” + 5 sn geri sayım · iptalde kuryeye **TAMAM'a kadar sabit bildirim** (0–10 dk 0, 10+ taban, kurye iptali tam) · header'da SVG QR ikonu. Kanıt: `Test-Raporu.md` (v147–v163).
 7. **Tamamlandı — Arayüz turu:** restoran UX (Yemek Çeki · satır popup'ı · Paketlerim Tümü/Açık/Kapalı), header ikon düzeni, hamburger menü tasarımı, meşgul sebep akışı; kritik yoklama düzeltmesi (v141). Kanıt: `Test-Raporu.md`.
@@ -104,6 +104,6 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **F3-web (v291)**: gerçek **Web Push** (VAPID ES256 + aes128gcm) — PWA bildirimleri Telegram'sız çalışıyor; `Bot.send` ve `drainOutbox` önce push dener.
 - **Yük testi (v292)**: 10 restoran + 20 kurye + 100 paket → **çift atama 0, kapasite 60/60, sipariş hatası 0**; `batches.id` yarışı + talep no sızıntısı + D1 retry düzeltildi (sonuç: `docs/Coklu-Kullanici-Sonuc.md`).
 - **Market dışı Android (v297)**: Capacitor APK (imzalı) → `/indir` sayfası + `/indir/kurye.apk`; iPhone’da “Ana Ekrana Ekle”.
-- **Alan adı (v298)**: tek kanonik host `panel.packonexpress.com`; `kurye.*` sayfaları 301 (API/webhook/asset hariç).
+- **Alan adı (v298–299)**: tek kanonik host `panel.packonexpress.com`; `kurye.*` sayfaları 301 (API/webhook/asset hariç); canonical etiketleri, robots, proxy senkron, bot scripti.
 - **Mağaza planı (ileride)**: Android Play 25 USD + 12 tester/14 gün · iOS Apple 99 USD/yıl + Mac → ayrıntı `docs/Mobil-Yayin-Gereksinimleri.md`.
 - Sıradaki: **APK içi bildirim (FCM)** → **F4 kod sökümü** → mağaza kararı.
