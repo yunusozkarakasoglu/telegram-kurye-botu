@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v315 — 04.12.2026 (Kurye mobil UX: alt menü, havuz gruplama, kart köşesi arama)
+- **Alt navigasyon**: üstteki sekmeler ve hamburger kaldırıldı → **sabit alt bar**: 🏊 Havuz · 📦 Paketlerim · ☰ Menü (46 px, safe-area destekli). Header’da yalnız marka + durum çipi kaldı. Seçim barı ve toast alt barın üstüne taşındı.
+- **Havuz gruplama**: **Tümü · Restorana göre · Bölgeye göre** çipleri; seçim `localStorage`’da (`ky_grup`); gruplu görünümde başlık + “N paket” sayacı, Türkçe sıralama.
+- **Kart köşesi aksiyonu**: yalnız **kabul edilmiş** paketlerde sağ-altta **📞 Restoranı ara** (ikon+başlık pill, 44 px) ve **📍 Konum**; havuz kartlarında görünmez.
+- **Oturum kalıcılığı**: refresh token `localStorage` (`ky_refresh` / `rs_refresh`), `/api/refresh` gövdeden kabul → WebView’de tekrar giriş sorunu giderildi.
+- **e2e 547/547** (yeni: havuz filtreleri + alt menü sözleşmesi, kart aksiyon sözleşmesi) · cron 15/15 · tutarlılık temiz · asset **v309**.
+- **Doğrulama notu**: cihazda bir kez elle giriş yapılıp alt bar + filtreler + kabul sonrası arama ikonu görsel olarak teyit edilmeli (otomatik tap denemeleri giriş ekranında kaldı).
+
 ## v314 — 04.12.2026 (Kurye kartı parite: not · aktar · iptal · ara/konum ikonları)
 - **Eksik kurye aksiyonları eklendi** (`kurye-paket.js`): kart altında **📝 Not**, **🔁 Aktar** (havuza / kuryeye teklif), **✕ İptal** (9 gerekçe, “kendi iptalde tam ücret” uyarısı, onay).
 - **Kart köşesi ikonları**: sağ-alt **📞 Restoranı ara** (`tel:`) ve **📍 Konum** (`maps/dir`) — 46 px yuvarlak, parmakla basılabilir; satır içi küçük butonlar kaldırıldı. Konum yoksa yalnız telefon gösterilir.

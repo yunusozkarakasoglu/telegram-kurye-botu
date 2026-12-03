@@ -9,15 +9,15 @@
   var KY = window.KY, S = KY.S;
   var $ = KY.$, esc = KY.esc, money = KY.money, saat = KY.saat;
 
-  function paket(h, secilebilir) {
+  function paket(h, secilebilir, aksiyonlar) {
     var secili = !!S.secili[h.id];
     var tel = h.restaurant_phone ? String(h.restaurant_phone).replace(/\s/g, '') : '';
     var harita = (h.restaurant_lat != null && h.restaurant_lng != null)
       ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(h.restaurant_lat + ',' + h.restaurant_lng)
       : (h.restaurant_map_url || '');
-    var ikonlar = (tel || harita) ? '<div class="ky-kart-acts">' +
-      (tel ? '<a class="ky-ikon-btn ara" href="tel:' + esc(tel) + '" aria-label="Restoranı ara" title="Restoranı ara">📞</a>' : '') +
-      (harita ? '<a class="ky-ikon-btn" target="_blank" rel="noopener" href="' + esc(harita) + '" aria-label="Restoran konumu" title="Konum">📍</a>' : '') +
+    var ikonlar = (aksiyonlar && (tel || harita)) ? '<div class="ky-kart-acts">' +
+      (tel ? '<a class="ky-ikon-btn ara" href="tel:' + esc(tel) + '" aria-label="Restoranı ara">📞 <b>Restoranı ara</b></a>' : '') +
+      (harita ? '<a class="ky-ikon-btn" target="_blank" rel="noopener" href="' + esc(harita) + '" aria-label="Restoran konumu">📍</a>' : '') +
       '</div>' : '';
     return '<div class="card ky-kart' + (secili ? ' sel' : '') + (ikonlar ? ' ikonlu' : '') + '" data-paket="' + h.id + '">' + ikonlar +
       '<div class="hd"><b>#' + esc(h.batch) + '-' + esc(h.number) + '</b>' +
@@ -64,9 +64,14 @@
   }
 
   /* ---------------- Havuz ---------------- */
+  var GRUP = { yok: 'Tümü', restoran: 'Restorana göre', bolge: 'Bölgeye göre' };
+  function grupOku() { try { return localStorage.getItem('ky_grup') || 'yok'; } catch (e) { return 'yok'; } }
+  function grupYaz(g) { try { localStorage.setItem('ky_grup', g); } catch (e) {} }
+
   KY.gorunumler.havuz = function () {
     var d = S.veri || {};
     var pool = (d.pool && d.pool.packages) || [];
+    var grup = grupOku();
     var kap = (d.pool && d.pool.capacity) || {};
     KY.$('ky-not').textContent = kap.free == null ? '' :
       'Kapasite: ' + (kap.active || 0) + '/' + (kap.limit || 3) + ' · havuzda ' + pool.length + ' paket';
@@ -74,7 +79,35 @@
       KY.$('ky-govde').innerHTML = '<div class="empty">Havuz boş · yeni paket gelince burada görünür.</div>';
       return;
     }
-    KY.$('ky-govde').innerHTML = pool.map(function (p) { return paket(p, true); }).join('');
+    var cipler = '<div class="ky-filtre">' + Object.keys(GRUP).map(function (g) {
+      return '<button data-grup="' + g + '" class="' + (grup === g ? 'on' : '') + '">' + GRUP[g] + '</button>';
+    }).join('') + '</div>';
+
+    var govde;
+    if (grup === 'yok') {
+      govde = pool.map(function (p) { return paket(p, true, false); }).join('');
+    } else {
+      var anahtar = grup === 'restoran' ? 'restaurant' : 'region';
+      var sirali = pool.slice().sort(function (a, b) {
+        var x = String(a[anahtar] || '—'), y = String(b[anahtar] || '—');
+        return x.localeCompare(y, 'tr') || (a.batch - b.batch) || (a.number - b.number);
+      });
+      var son = null, parcalar = [];
+      sirali.forEach(function (p) {
+        var k = String(p[anahtar] || '—');
+        if (k !== son) {
+          var adet = sirali.filter(function (q) { return String(q[anahtar] || '—') === k; }).length;
+          parcalar.push('<div class="ky-grup-baslik"><b>' + KY.esc(k) + '</b><span>' + adet + ' paket</span></div>');
+          son = k;
+        }
+        parcalar.push(paket(p, true, false));
+      });
+      govde = parcalar.join('');
+    }
+    KY.$('ky-govde').innerHTML = cipler + govde;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-grup]'), function (b) {
+      b.onclick = function () { grupYaz(b.getAttribute('data-grup')); KY.ciz(); };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-paket]'), function (el) {
       el.onclick = function () {
         var id = Number(el.getAttribute('data-paket'));
@@ -113,7 +146,7 @@
     KY.$('ky-govde').innerHTML = mine.map(function (p) {
       var kmVar = p.distance_km != null;
       // Akış: KM gir → (alım işaretlenir) → Teslim ettim
-      return paket(p, false) +
+      return paket(p, false, true) +
         '<div class="acts" style="margin-top:-6px">' +
           (kmVar ? '' : '<button class="p-btn pri" data-km="' + p.id + '">📏 KM gir / aldım</button>') +
           (kmVar ? '<button class="p-btn pri" data-teslim="' + p.id + '">✅ Teslim ettim</button>' : '') +

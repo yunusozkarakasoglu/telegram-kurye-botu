@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Kurye mobil UX (v315):** alt bar (🏊 Havuz · 📦 Paketlerim · ☰ Menü), havuzda **Tümü/Restorana göre/Bölgeye göre** gruplama, kart köşesinde **📞 Restoranı ara** (yalnız kabul edilenlerde). Üst sekmeler kaldırıldı.
+
 **Kurye kartı (v314):** 📞 ara + 📍 konum köşe ikonları (46 px), 📝 Not / 🔁 Aktar (havuz·kurye) / ✕ İptal; refresh token localStorage’da (tekrar giriş bitti).
 
 **Saha turu (v313):** restoran paneli → havuz → kurye APK kabul → KM → teslim → **Teslim edildi** · kazanç **190 TL** (gerçek hesaplar). **iOS**: şimdilik PWA “Ana Ekrana Ekle”, native iOS Apple Developer sonrası; **mağaza başvuruları en son**.

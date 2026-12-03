@@ -2135,9 +2135,16 @@ def senaryo_on_yuz(api: Api) -> None:
          and any("5A:CB:B2:E2" in f for f in (hedef.get("sha256_cert_fingerprints") or [])),
          str(hedef)[:120])
 
+    with urllib.request.urlopen(f"{api.base}/kurye-paket.js", timeout=20) as y:
+        kypk = y.read().decode()
     T.ok("kurye kartı: köşe ikonları (ara/konum) + not/aktar/iptal",
-         all(x in kyj for x in ("ky-ikon-btn", "tel:", "maps/dir", "data-notum", "data-aktar", "data-iptal2")),
+         all(x in kypk for x in ("ky-ikon-btn", "tel:", "maps/dir", "data-notum", "data-aktar", "data-iptal2")),
          "kart aksiyonları eksik")
+    T.ok("kurye havuz: gruplama filtreleri + alt menü",
+         all(x in kypk for x in ("ky-filtre", "data-grup", "ky-grup-baslik"))
+         and "ky-nav" in kyp and "ky-seg" in kyp, "filtre/alt menü eksik")
+    T.ok("kurye kartı: ara/konum yalnız kabul edilenlerde",
+         "aksiyonlar && (tel || harita)" in kypk and "paket(p, false, true)" in kypk, "koşul yok")
 
     T.ok("kurye PWA: APK yerel bildirim motoru",
          "LocalNotifications" in kyj and "bildirimTara" in kyj and "isNativePlatform" in kyj)

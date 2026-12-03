@@ -158,9 +158,11 @@
   }
 
   function sekmeleriCiz() {
+    var IKON = { havuz: '🏊', paketlerim: '📦' };
     $('ky-sekme').innerHTML = SEKME.map(function (t) {
-      return '<button data-tab="' + t[0] + '" class="' + (KY.S.sekme === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
-    }).join('') + '<button data-menu="1">⋯ Menü</button>';
+      return '<button data-tab="' + t[0] + '" class="' + (KY.S.sekme === t[0] ? 'on' : '') + '">' +
+        '<i>' + (IKON[t[0]] || '•') + '</i>' + t[1] + '</button>';
+    }).join('') + '<button data-menu="1"><i>☰</i>Menü</button>';
     Array.prototype.forEach.call($('ky-sekme').querySelectorAll('[data-tab]'), function (b) {
       b.onclick = function () { KY.S.sekme = b.getAttribute('data-tab'); KY.S.secili = {}; ciz(); };
     });
@@ -458,7 +460,6 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     $('ky-ov').onclick = function (e) { if (e.target.id === 'ky-ov') kapat(); };
-    $('ky-menu').onclick = menuAc;
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapat(); });
     if (tok('ky_login') && tok('ky_pin')) {
       KY.istek('GET', '/api/oturum').then(function (s) {
