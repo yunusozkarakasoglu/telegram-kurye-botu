@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Kurye akışı (v316):** Paketlerim kartı **sade** → karta dokun → **sipariş kartı** (KM/Teslim · Not · Aktar · İptal · Ara · Konum). Alt bar: Havuz · Paketlerim · Menü; havuzda Tümü/Restoran/Bölge gruplama.
+
 **Kurye mobil UX (v315):** alt bar (🏊 Havuz · 📦 Paketlerim · ☰ Menü), havuzda **Tümü/Restorana göre/Bölgeye göre** gruplama, kart köşesinde **📞 Restoranı ara** (yalnız kabul edilenlerde). Üst sekmeler kaldırıldı.
 
 **Kurye kartı (v314):** 📞 ara + 📍 konum köşe ikonları (46 px), 📝 Not / 🔁 Aktar (havuz·kurye) / ✕ İptal; refresh token localStorage’da (tekrar giriş bitti).

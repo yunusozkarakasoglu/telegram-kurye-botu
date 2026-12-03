@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v316 — 04.12.2026 (Kurye akışı düzeltildi: kart → sipariş kartı → seçenekler)
+- **Yanlış akış düzeltildi**: Paketlerim kartlarında artık **aksiyon butonu yok**; kart yalnız bilgi gösterir + “dokun → sipariş kartı” ipucu.
+- **Sipariş kartı (sheet)**: karta dokununca açılır; içinde **durum · ödeme · mesafe · ücret**, restoran notu ve kurye notu, ardından seçenekler:
+  **📏 KM gir (paketi aldım)** / **✅ Teslim ettim** (km girilmişse) · **📝 Not ekle/düzenle** · **🔁 Paketi aktar** (havuz / kurye) · **✕ İptal et** (9 gerekçe) · **📞 Restoranı ara** · **📍 Restoran konumu**.
+- **Alt navigasyon**: 🏊 Havuz · 📦 Paketlerim · ☰ Menü (üst sekmeler kaldırıldı).
+- **Havuz gruplama**: Tümü · Restorana göre · Bölgeye göre.
+- **Kart köşesi ikonları kaldırıldı** (aksiyonlar sipariş kartına taşındı); sheet içindeki bağlantılar buton görünümünde.
+- **Doğrulandı (Xiaomi/Android 15)**: alt menü ✔ · filtreler ✔ · Paketlerim kartı sade ✔ · sipariş kartı ve seçenekler ✔ (📞 `+90 532 222 11 33`).
+- e2e **547/547** (sözleşme testi yeni akışa göre) · cron 15/15 · tutarlılık temiz · asset **v311**.
+
 ## v315 — 04.12.2026 (Kurye mobil UX: alt menü, havuz gruplama, kart köşesi arama)
 - **Alt navigasyon**: üstteki sekmeler ve hamburger kaldırıldı → **sabit alt bar**: 🏊 Havuz · 📦 Paketlerim · ☰ Menü (46 px, safe-area destekli). Header’da yalnız marka + durum çipi kaldı. Seçim barı ve toast alt barın üstüne taşındı.
 - **Havuz gruplama**: **Tümü · Restorana göre · Bölgeye göre** çipleri; seçim `localStorage`’da (`ky_grup`); gruplu görünümde başlık + “N paket” sayacı, Türkçe sıralama.

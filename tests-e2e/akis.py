@@ -2137,14 +2137,14 @@ def senaryo_on_yuz(api: Api) -> None:
 
     with urllib.request.urlopen(f"{api.base}/kurye-paket.js", timeout=20) as y:
         kypk = y.read().decode()
-    T.ok("kurye kartı: köşe ikonları (ara/konum) + not/aktar/iptal",
-         all(x in kypk for x in ("ky-ikon-btn", "tel:", "maps/dir", "data-notum", "data-aktar", "data-iptal2")),
-         "kart aksiyonları eksik")
+    T.ok("kurye: sipariş kartı akışı (kart → seçenekler)",
+         all(x in kypk for x in ("siparisKarti", "notFormu", "aktarFormu", "iptalFormu", "tel:", "maps/dir", "data-a")),
+         "sipariş kartı eksik")
+    T.ok("kurye: listede aksiyon butonu yok (yalnız bilgi + ipucu)",
+         "data-notum" not in kypk and "data-iptal2" not in kypk and "ky-ipucu" in kypk)
     T.ok("kurye havuz: gruplama filtreleri + alt menü",
          all(x in kypk for x in ("ky-filtre", "data-grup", "ky-grup-baslik"))
          and "ky-nav" in kyp and "ky-seg" in kyp, "filtre/alt menü eksik")
-    T.ok("kurye kartı: ara/konum yalnız kabul edilenlerde",
-         "aksiyonlar && (tel || harita)" in kypk and "paket(p, false, true)" in kypk, "koşul yok")
 
     T.ok("kurye PWA: APK yerel bildirim motoru",
          "LocalNotifications" in kyj and "bildirimTara" in kyj and "isNativePlatform" in kyj)
