@@ -18,7 +18,8 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
-- [ ] **Sipariş kartı testi**: (+) → QR ile al (kamera) ve Kod ile al akışını cihazda doğrula
+- [x] **APK izinleri** (v322): CAMERA + POST_NOTIFICATIONS (APK 3.1.0) · konum istenmiyor
+- [ ] **QR kamera testi**: restoran QR'ı ekrandan okutup “Paketi al” akışını doğrula (yapıştırma yedeği hazır)
 - [ ] **QR üretimi**: restoran panelindeki “QR ile çağır” çıktısının **yeni link** (`…/kurye?atama=…`) ile çalıştığını görsel teyit et
 
 - **Kural:** her faz sonunda hafıza + **commit + push**.

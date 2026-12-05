@@ -70,6 +70,16 @@ Kısıtlar (iOS PWA): arka planda sürekli konum yok, push yalnız ana ekrana ek
 
 `/indir/kurye.apk` artık **TWA 2.0.0**'ı verir; aynı paket adı + imza olduğu için önceki APK'nın **üzerine günceller**.
 
+## 4.1 APK izinleri (3.1.0)
+
+| İzin | Ne zaman istenir | Ne için |
+|---|---|---|
+| `POST_NOTIFICATIONS` | Giriş sonrası otomatik | FCM bildirimi |
+| `CAMERA` | (+) → QR ile al → kamera | QR okutma |
+| Konum | **İstenmez** | Uygulama cihaz GPS'i kullanmaz (restoran konumu sunucudan) |
+
+Kamera açılamazsa QR ekranındaki **“Bağlantıyı yapıştır”** ile QR linki/kodu girilerek aynı akış sürer.
+
 ## 5. APK içinde bildirim durumu
 
 Capacitor WebView **Web Push desteklemez**; bu yüzden APK'da **yerel bildirim motoru** var (v1.2.0):

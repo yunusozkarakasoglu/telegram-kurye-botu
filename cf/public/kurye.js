@@ -79,9 +79,21 @@
       };
       return;
     }
-    acSheet('<h2>QR okut</h2><p class="note" style="margin:0 0 8px">Restoranın gösterdiği QR’ı kameraya tut.</p>' +
-      '<video id="ky-kamera" playsinline muted style="width:100%;border-radius:10px;background:#000"></video>' +
-      '<div class="acts"><button onclick="KY.kapat()">Kapat</button></div>');
+    acSheet('<h2>QR okut</h2><p class="note" id="ky-kam-durum" style="margin:0 0 8px">Kamera açılıyor…</p>' +
+      '<video id="ky-kamera" playsinline autoplay muted style="width:100%;border-radius:10px;background:#000"></video>' +
+      '<div class="acts"><button id="ky-kam-yapistir">Bağlantıyı yapıştır</button>' +
+      '<button onclick="KY.kapat()">Kapat</button></div>');
+    $('ky-kam-yapistir').onclick = function () {
+      acSheet('<h2>QR bağlantısı</h2>' +
+        '<div class="ky-km"><input id="ky-qr-link" placeholder="https://…?atama=…" style="font-size:13px"></div>' +
+        '<div class="acts"><button class="pri" id="ky-qr-ok">Devam</button><button onclick="KY.kapat()">Kapat</button></div>');
+      $('ky-qr-ok').onclick = function () {
+        var v = ($('ky-qr-link').value || '').trim();
+        var m = v.match(/[?&]atama=([A-Za-z0-9._-]+)/) || v.match(/^([A-Za-z0-9._-]{16,})$/);
+        if (!m) { KY.toast('Bağlantı/kod okunamadı', true); return; }
+        atamaTeklif(m[1]);
+      };
+    };
     var video = $('ky-kamera');
     var algilayici = new window.BarcodeDetector({ formats: ['qr_code'] });
     var akis = null, dur = false;
@@ -90,8 +102,12 @@
       if (akis) akis.getTracks().forEach(function (t) { t.stop(); });
       KY.kapat();
     }
+    function durumYaz(t) { var el = $('ky-kam-durum'); if (el) el.textContent = t; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
-      akis = s; video.srcObject = s; return video.play();
+      akis = s; video.srcObject = s;
+      return video.play().catch(function () { return null; });
+    }).then(function () {
+      durumYaz('QR aranıyor… QR’ı çerçeveye tut.');
     }).then(function bekle() {
       if (dur) return;
       return algilayici.detect(video).then(function (kodlar) {
@@ -104,7 +120,10 @@
         }
         setTimeout(bekle, 350);
       });
-    }).catch(function () { bitir(); KY.toast('Kamera açılamadı', true); });
+    }).catch(function (e) {
+      durumYaz('Kamera açılamadı — “Bağlantıyı yapıştır” ile devam edebilirsin.');
+      KY.toast('Kamera açılamadı: ' + ((e && e.name) || 'hata'), true);
+    });
     var kapatEski = KY.kapat;
     KY.kapat = function () { dur = true; if (akis) akis.getTracks().forEach(function (t) { t.stop(); }); kapatEski(); };
   }

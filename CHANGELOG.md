@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v322 — 05.12.2026 (APK izinleri + QR kamera sağlamlaştırma)
+- **`CAMERA` izni** Android manifest'e eklendi (`uses-feature camera` opsiyonel) → **APK 3.1.0 (kod 6)** yayında; cihazda izin **granted** doğrulandı.
+- **`POST_NOTIFICATIONS`** zaten vardı (push eklentisi) ve giriş sonrası otomatik isteniyor. **Konum izni istenmiyor** (uygulama cihaz GPS'i kullanmıyor; restoran konumu sunucudan geliyor).
+- **QR ekranı sağlamlaştırıldı**: “Kamera açılıyor… → QR aranıyor…” durum satırı, `autoplay/playsinline`, `play()` hataları yutulmuyor; kamera açılamazsa **“Bağlantıyı yapıştır”** yedeği (QR linki/kodu ile devam).
+- `docs/Bildirim.md`/`docs/Mobil-Kurulum.md` izin matrisiyle güncellendi (bildirim/kamera/konum).
+- Test: e2e **558/558** · cron 15/15 · tutarlılık temiz · asset **v319**.
+
 ## v321 — 05.12.2026 (Kurye header: ad + (+) QR/Kod · restoran header adı)
 - **Kurye header'ında ad**: “Kurye” yerine **hesabın adı** (ör. *Saha Test 01*) gösteriliyor (`adYaz()`; `ky_ad` yoksa oturumdan).
 - **Global (+) yuvarlak buton**: header’da; açılan sheet’te **📷 QR ile al** ve **🔢 Kod ile al**. Menüdeki eski “Kod ile paket al” **kaldırıldı**.
