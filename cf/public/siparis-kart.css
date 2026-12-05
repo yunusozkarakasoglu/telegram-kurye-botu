@@ -1,0 +1,42 @@
+/* SİPARİŞ KARTI — ortak stiller (SK.html) */
+.sk{display:flex;flex-direction:column;gap:9px}
+.sk-ust{font-size:10.5px;letter-spacing:1.3px;color:#7d8b85}
+.sk-hd{display:flex;align-items:center;gap:8px}
+.sk-hd h3{margin:0;font-size:17px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-hd .pill{font-size:11px;border:1px solid #2bb673;color:#7ee2b0;border-radius:20px;padding:3px 10px;font-style:normal;background:rgba(43,182,115,.12)}
+.sk-tilelar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sk-tilelar .t{border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:1px}
+.sk-tilelar .t span{font-size:9.5px;letter-spacing:1px;opacity:.8}
+.sk-tilelar .t b{font-size:14.5px}
+.sk-tilelar .bolge{background:#1f7a4d;color:#eafff4}
+.sk-tilelar .odeme{background:#8a6a2a;color:#fff6e2}
+.sk-kutu{background:#131a1d;border:1px solid #26313a;border-radius:10px;padding:5px 11px}
+.sk-satir{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;font-size:12.5px}
+.sk-satir>span{color:#7d8b85}
+.sk-satir>b{font-weight:600;text-align:right;display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.sk-satir.satirli>span{color:#cfe3f5}
+.sk-satir.satirli>span b{color:#fff}
+.sk-pill{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:14px;background:#1e2a22;border:1px solid #3d5a46;color:#dcefe0;font-size:11.5px;text-decoration:none}
+.sk-pill.ara{background:#e9c15a;border-color:#e9c15a;color:#1a1405}
+.sk-notlar{display:flex;flex-direction:column;gap:6px}
+.sk-notlar-hd{font-size:10px;letter-spacing:1.2px;color:#7d8b85}
+.sk-not{display:flex;flex-direction:column;gap:3px}
+.sk-not>span{font-size:11.5px;color:#9aa5a0}
+.sk-not .kutu{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;border:1px dashed #2f3a36;border-radius:8px;padding:5px 9px}
+.sk-not .kutu i{font-style:normal;font-size:12.5px;color:#cfe3f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-not .mini{height:26px;min-height:26px;padding:0 9px;border-radius:7px;background:#1e2a22;border:1px solid #3d5a46;color:#dcefe0;font-size:11px}
+.sk-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sk-kpi .kpi{background:#16202a;border:1px solid #26333d;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:2px;text-align:left;color:#cfe3f5}
+.sk-kpi .kpi span{font-size:9.5px;letter-spacing:.8px;color:#7d8b85}
+.sk-kpi .kpi span i{font-style:normal;color:#8fc79a}
+.sk-kpi .kpi b{font-size:14px;color:#fff}
+.sk-aksiyon{display:flex;flex-direction:column;gap:7px}
+.sk-aksiyon button{height:40px;border-radius:9px;font-size:13.5px;border:1px solid #26333d;background:#16202a;color:#cfe3f5}
+.sk-aksiyon .iptal{color:#e08a8a;border-color:#4a2f2f}
+.sk-aksiyon .cikis{background:#e8837f;border-color:#e8837f;color:#2a0d0c;font-weight:700}
+
+/* Düzeltmeler: panel genel buton stillerini ez (admin/restoran) */
+.sk .sk-not .mini, .sk .sk-not .kutu .mini{flex:0 0 auto;width:auto;max-width:120px}
+.sk .sk-aksiyon button.aktar{background:#16202a;border:1px solid #26333d;color:#cfe3f5}
+.sk .sk-aksiyon button.iptal{background:#2a1a1a;border:1px solid #4a2f2f;color:#e08a8a}
+.sk .sk-aksiyon button.cikis{background:#e8837f;border-color:#e8837f;color:#2a0d0c;font-weight:700}

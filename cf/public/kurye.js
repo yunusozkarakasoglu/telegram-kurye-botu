@@ -19,9 +19,6 @@
     return new Date(Number(ts) * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   };
 
-  // Sipariş kartı ortak stilleri
-  (function () { try { var st = document.createElement('style'); st.textContent = window.SK ? SK.css : ''; document.head.appendChild(st); } catch (e) {} })();
-
   var KY = window.KY = {
     $: $, esc: esc, money: money, saat: saat,
     S: { sekme: 'havuz', secili: {}, durum: null, veri: null, session: null },

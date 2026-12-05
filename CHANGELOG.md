@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v324 — 05.12.2026 (Restoran + yönetici sipariş kartı tasarımı düzeltildi)
+- **`siparis-kart.css`** ayrı dosya olarak yayınlandı; **kurye / restoran / yönetici** HTML'lerine bağlandı (`SURUMLU` 25 dosya).
+  Önceden stiller yalnız kurye sayfasına enjekte ediliyordu → restoran modalında kart **stilsiz** görünüyordu (satırlar bitişik, kutular kayıp).
+- **Panel buton çakışmaları giderildi**: `.sk .sk-aksiyon button.iptal` (kırmızı metin), `.cikis` (somon), `.aktar` (koyu) ve `.mini` (Düzenle) artık panel genel `button` stillerini eziyor; Düzenle butonu kutu genişliğine yayılmıyor.
+- **Restoran kartı**: BÖLGE/ÖDEME kutuları, zaman satırları, **Kurye satırı** (Ara), **Restoran satırı yok**, NOT ALANI (Restoran notu **Düzenle**), MESAFE/ÜCRET/HAKEDİŞ, teslimde yalnız **Çıkış**.
+- **Yönetici kartı**: ek olarak **Kurye satırı** + **Yönetici notu (Düzenle)** + **Aktar / İptal et / Çıkış**.
+- Doğrulama: masaüstü ekran görüntüleri (restoran 420 px, yönetici 460 px) — her iki panel tasarıma uygun.
+- e2e **559/559** · cron 15/15 · tutarlılık temiz · asset **v323**.
+
 ## v323 — 05.12.2026 (SİPARİŞ KARTI tek yapı · rol bazlı alanlar · yönetici notu · km kutusu)
 - **Yeni ortak modül `cf/public/siparis-kart.js`** (`SK.html(paket, rol)` + `SK.baglan(...)`): kurye, restoran ve yönetici **aynı kart yapısını** kullanır.
   - **BÖLGE (yeşil) / ÖDEME (kahve)** kutuları · satırlar: Sipariş no, Yetkili, Oluşturma, Kabul, Alım, Teslim, İptal.
