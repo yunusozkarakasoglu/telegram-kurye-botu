@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v330 — 05.12.2026 (Tek uygulama kanıtlandı + mağaza başvuru paketi)
+- **Tek uygulama (Model B) doğrulandı**: **APK 3.2.1 (kod 8)** açılışta **`/giris`** → **restoran hesabı** (`05071112244`) → **Restoran Paneli** açıldı. Aynı APK kurye hesabıyla kurye ekranını açıyor.
+- **APK 3.2.1** yayınlandı (`server.url = /giris`, 3.6 MB, sha256 `4ea17cab…`); 3.2.0 eski hedefle derlendiği için güncellendi.
+- **Mağaza paketi**: `magaza/` (ikon 512, feature graphic 1024×500, 4 ekran görüntüsü) + **`docs/Magaza-Basvuru-Paketi.md`** (metinler, Data safety, IARC, App Privacy, demo hesaplar, başvuru sırası, eksikler).
+- **Yeni CI**: `.github/workflows/android-aab.yml` → Play için **AAB (`bundleRelease`)** üretimi.
+- e2e 566/566 · cron 15/15 · tutarlılık temiz · asset **v327**.
+
 ## v329 — 05.12.2026 (🔴 proxy yanlış hesaptaydı: kök `/` artık `/giris`)
 - **Kök neden**: canlı trafiği **Yunus@ hesabındaki `kurye-proxy`** karşılıyor; bizim yaptığımız tüm proxy deploy'ları **Packonexpress@ hesabındaki boştaki kopyaya** gidiyordu. Bu yüzden `panel /` → `/admin` yönlendirmesi hiç değişmiyordu (Cloudflare kuralı değildi).
 - **Düzeltme**: doğru hesaba (`ccca888b…`) deploy edildi (version `c82b650c`). Sonuç: **`panel /` → `/giris` (302)**, `/index.html` → `/giris`, `/admin` 200, `kurye.*/kurye` → 301 panel, `kurye.*/api/*` yönlendirilmiyor (kurulu APK çalışıyor).
