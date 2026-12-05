@@ -3,6 +3,10 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v325 — 05.12.2026 (Restoran kartında “Aktar” kaldırıldı)
+- Sipariş kartında **Aktar** butonu yalnız **kurye** ve **yönetici** rollerinde gösterilir; **restoran** panelinde yok (iptal + çıkış kalır).
+- e2e **560/560** (yeni sözleşme testi: “restoranda Aktar yok”) · cron 15/15 · tutarlılık temiz · asset **v324**.
+
 ## v324 — 05.12.2026 (Restoran + yönetici sipariş kartı tasarımı düzeltildi)
 - **`siparis-kart.css`** ayrı dosya olarak yayınlandı; **kurye / restoran / yönetici** HTML'lerine bağlandı (`SURUMLU` 25 dosya).
   Önceden stiller yalnız kurye sayfasına enjekte ediliyordu → restoran modalında kart **stilsiz** görünüyordu (satırlar bitişik, kutular kayıp).

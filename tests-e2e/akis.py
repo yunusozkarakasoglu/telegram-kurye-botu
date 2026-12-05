@@ -2115,6 +2115,7 @@ def senaryo_on_yuz(api: Api) -> None:
     eksik_sk = [x for x in ortak if x not in skjs]
     T.esit("sipariş kartı: ortak alanlar (SK)", [], eksik_sk)
     T.ok("sipariş kartı: rol bazlı satırlar", "rol !== 'restoran'" in skjs and "rol !== 'kurye'" in skjs)
+    T.ok("sipariş kartı: restoranda Aktar yok", "rol === 'restoran' || kapali ? '' : '<button class=\"aktar\"" in skjs)
     with urllib.request.urlopen(f"{api.base}/restoran-paket.js", timeout=20) as y:
         rspk = y.read().decode()
     with urllib.request.urlopen(f"{api.base}/kurye-paket.js", timeout=20) as y:

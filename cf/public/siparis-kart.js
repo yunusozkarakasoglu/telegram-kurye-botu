@@ -99,7 +99,7 @@
       '</div>' +
 
       '<div class="sk-aksiyon">' +
-        (kapali ? '' : '<button class="aktar" data-sk="aktar">🔁 Aktar</button>') +
+        (rol === 'restoran' || kapali ? '' : '<button class="aktar" data-sk="aktar">🔁 Aktar</button>') +
         (kapali ? '' : '<button class="iptal" data-sk="iptal">İptal et</button>') +
         '<button class="cikis" data-sk="cikis">Çıkış</button>' +
       '</div>' +
