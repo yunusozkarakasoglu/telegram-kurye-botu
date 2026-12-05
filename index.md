@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Mobil restoran (v331):** alt bar (Kurye Çağır · Paketlerim · Hamburger Menü) + menüde **Çıkış**; Paketlerim varsayılan **Açık**, tablo **Zaman·Talep·Bölge·Durum·Geçen süre**.
+
 **Tek uygulama kanıtı (v330):** APK **3.2.1** → `/giris` → restoran hesabı → **Restoran Paneli** ✔ (aynı APK kurye rolünü de açıyor). Mağaza paketi: `magaza/` + `docs/Magaza-Basvuru-Paketi.md` + AAB CI.
 
 **🔴 Cloudflare iki hesap (v329):** zone+canlı proxy **Yunus@** (`ccca888b…`), ana Worker+D1 **Packonexpress@** (`6d2d90…`). Proxy deploy'u **Yunus hesabına** yapılmalı → `docs/Cloudflare-Iki-Hesap.md`. Kök `/` artık **`/giris`**.

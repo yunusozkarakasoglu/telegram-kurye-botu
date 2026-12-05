@@ -12,7 +12,25 @@
     ['all', 'Tümü'], ['open', 'Açık'], ['waiting', 'Bekleyen'], ['active', 'Yolda'],
     ['delivered', 'Teslim'], ['unpaid', 'Ödenmemiş'], ['closed', 'Kapalı'],
   ];
-  var filtre = 'all';
+  var filtre = 'open';   // varsayılan: Açık
+
+  function zamanKisa(ts) {
+    if (!ts) return '—';
+    var d = new Date(Number(ts) * 1000);
+    var i = function (n) { return (n < 10 ? '0' : '') + n; };
+    return i(d.getDate()) + '.' + i(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2) +
+      '  ' + i(d.getHours()) + ':' + i(d.getMinutes());
+  }
+
+  function gecenSure(p) {
+    var bas = p.delivered_at || p.cancelled_at || p.created_at;
+    if (!bas) return '—';
+    var dk = Math.max(0, Math.floor((Date.now() / 1000 - Number(bas)) / 60));
+    if (dk < 60) return dk + ' dk';
+    var sa = Math.floor(dk / 60);
+    if (sa < 24) return sa + ' sa ' + (dk % 60) + ' dk';
+    return Math.floor(sa / 24) + ' g ' + (sa % 24) + ' sa';
+  }
 
   function durumRozet(p) {
     if (p.cancelled_at) return '<span class="p-badge r">İptal</span>';
@@ -100,9 +118,14 @@
     RP.baslik('Paketlerim', alt);
     hedef.innerHTML =
       '<div id="rs-ripler"></div>' +
-      '<div class="p-tabs">' + FILTRE.map(function (f) {
-        return '<button data-f="' + f[0] + '" class="' + (filtre === f[0] ? 'on' : '') + '">' + f[1] + '</button>';
-      }).join('') + '<span style="flex:1"></span><button class="p-btn" id="rs-yenile">↻ Yenile</button></div>' +
+      '<div class="rs-filtre">' +
+        '<div class="satir">' + FILTRE.slice(0, 5).map(function (f) {
+          return '<button data-f="' + f[0] + '" class="' + (filtre === f[0] ? 'on' : '') + '">' + f[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="satir">' + FILTRE.slice(5).map(function (f) {
+          return '<button data-f="' + f[0] + '" class="' + (filtre === f[0] ? 'on' : '') + '">' + f[1] + '</button>';
+        }).join('') + '<span style="flex:1"></span><button class="yenile" id="rs-yenile">↻ Yenile</button></div>' +
+      '</div>' +
       '<div id="rs-liste"><div class="empty">Yükleniyor…</div></div>';
 
     iptalBildirimleri().then(function (h) {
@@ -127,21 +150,20 @@
       RP._paketler = items;
       if (!items.length) { RP.$('rs-liste').innerHTML = '<div class="empty">Kayıt yok</div>'; return; }
       RP.$('rs-liste').innerHTML =
-        '<div class="tw"><table class="p-tbl rs-tablo"><thead><tr>' +
-        '<th>Talep</th><th>Durum</th><th>Kurye</th><th>Bölge</th><th>Ödeme</th>' +
-        '<th class="num">Km</th><th class="num">Ücret</th><th>Oluşturma</th><th>Teslim</th></tr></thead><tbody>' +
+        '<div class="rs-tablo-wrap"><table class="rs-tablo5"><thead><tr>' +
+        '<th>Zaman</th><th>Talep no</th><th>Bölge</th><th>Durum</th><th class="num">Geçen süre</th>' +
+        '</tr></thead><tbody>' +
         items.map(function (p, i) {
-          return '<tr data-p="' + i + '" style="cursor:pointer"><td><b>#' + esc(p.batch) + '-' + esc(p.number) + '</b></td>' +
+          return '<tr data-p="' + i + '">' +
+            '<td class="zaman">' + esc(zamanKisa(p.created_at)) + '</td>' +
+            '<td class="talep"><b>#' + esc(p.batch) + '-' + esc(p.number) + '</b></td>' +
+            '<td class="bolge">' + esc(p.region || '—') + '</td>' +
             '<td>' + durumRozet(p) + '</td>' +
-            '<td>' + esc(p.courier_name || '—') + '</td>' +
-            '<td>' + esc(p.region || '—') + '</td>' +
-            '<td>' + esc(p.payment || '—') + '</td>' +
-            '<td class="num">' + (p.distance_km == null ? '—' : esc(p.distance_km)) + '</td>' +
-            '<td class="num">' + (p.fee_tl == null ? '—' : money(p.fee_tl)) + '</td>' +
-            '<td class="kucuk">' + saat(p.created_at) + '</td>' +
-            '<td class="kucuk">' + saat(p.delivered_at) + '</td></tr>';
-        }).join('') + '</tbody></table></div>' +
-        '<p class="note">Satıra tıkla → paket kartı (detay + iptal).</p>';
+            '<td class="num sure">' + esc(gecenSure(p)) + '</td>' +
+            '</tr>';
+        }).join('') +
+        '</tbody></table></div>' +
+        '<p class="note rs-ipucu">Satıra tıkla → sipariş kartı (detay + iptal).</p>';
       Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (tr) {
         tr.onclick = function () { detay(items[Number(tr.getAttribute('data-p'))]); };
       });

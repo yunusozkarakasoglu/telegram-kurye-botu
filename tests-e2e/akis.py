@@ -2112,6 +2112,17 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("sipariş ekle: kompakt form + çip satırları",
          "csel" in js and "rq-chip" in js and "rq-del" in js and "odemeSinif" in js)
     T.ok("sipariş ekle: satır silme (✕) kablolu", "data-del" in js)
+    with urllib.request.urlopen(f"{api.base}/restoran", timeout=20) as y:
+        rhtml = y.read().decode()
+    with urllib.request.urlopen(f"{api.base}/restoran.js", timeout=20) as y:
+        rsjs = y.read().decode()
+    T.ok("restoran mobil: alt menü + menüde Çıkış",
+         "rs-altnav" in rhtml and 'data-alt="menu"' in rhtml and 'data-r="cikis"' in rsjs and "altNavBagla" in rsjs,
+         "alt nav eksik")
+    with urllib.request.urlopen(f"{api.base}/restoran-paket.js", timeout=20) as y:
+        rspk2 = y.read().decode()
+    T.ok("restoran paketlerim: varsayılan filtre Açık + Zaman/Geçen süre",
+         "var filtre = 'open'" in rspk2 and "Geçen süre" in rspk2 and "gecenSure" in rspk2)
     T.ok("restoran: kurye iptal kartı + bağımsız izleyici",
          "function restIptalBildirim" in js and "startRestIptalWatch" in js and "restoranIptaller" in js)
     # REGRESYON: izleyici durum yoklamasına bağlanmamalı (restoran sekmelerinde /api/durum çalışmıyor)

@@ -21,6 +21,8 @@
 - [x] **Cloudflare iki hesap düzeltmesi** (v329): canlı proxy Yunus@ hesabında; kök `/` → `/giris` (doküman: `docs/Cloudflare-Iki-Hesap.md`)
 - [x] **Tek uygulama kanıtı** (v330): APK 3.2.1 → `/giris` → restoran hesabı → restoran paneli
 - [x] **Mağaza paketi** (v330): `magaza/` görseller + `docs/Magaza-Basvuru-Paketi.md` + AAB workflow
+- [x] **Mobil restoran paneli** (v331): alt menü + menüde Çıkış + Paketlerim (Açık varsayılan, 5 kolon)
+- [ ] **Mobil restoran cila**: Kurye Çağır ekranı 390 px son kontrol, tablo satır yüksekliği/rozet renkleri
 - [ ] **Mağaza başvuruları** (hesap açılınca): Play 25 USD (12 tester/14 gün) · iOS 99 USD/yıl
 - [ ] **Model B — tek uygulama + rol yönlendirme** (plan: `docs/Tek-Uygulama-Rol-Yonlendirme.md`)
   - [x] `/giris` sayfası (telefon+PIN → role göre `location.replace`) · oturum hatırlama

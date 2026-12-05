@@ -173,12 +173,15 @@
           '<span class="p-ico">' + m[2] + '</span><span class="p-lbl">' + m[1] + '</span></button>';
       }).join('') +
       '<div class="p-nav-sep"></div>' +
-      '<button class="p-nav-item" data-r="yenile"><span class="p-ico">↻</span><span class="p-lbl">Yenile</span></button>';
+      '<button class="p-nav-item" data-r="yenile"><span class="p-ico">↻</span><span class="p-lbl">Yenile</span></button>' +
+      '<div class="p-nav-sep"></div>' +
+      '<button class="p-nav-item cikis" data-r="cikis"><span class="p-ico">⏻</span><span class="p-lbl">Çıkış</span></button>';
     Array.prototype.forEach.call(RP.$('rs-nav').querySelectorAll('[data-r]'), function (b) {
       b.onclick = function () {
         var hedef = b.getAttribute('data-r');
         document.body.classList.remove('p-open');
         if (hedef === 'yenile') { gecis(RP.aktif || 'siparis'); return; }
+        if (hedef === 'cikis') { cikis(); return; }
         gecis(hedef);
       };
     });
@@ -229,8 +232,30 @@
   }
   RP.adYaz = adYaz;
 
+  /** Alt menü: Kurye Çağır · Paketlerim · Hamburger Menü (içinde Çıkış) */
+  function altNavBagla() {
+    var nav = RP.$('rs-altnav');
+    if (!nav) return;
+    Array.prototype.forEach.call(nav.querySelectorAll('[data-alt]'), function (b) {
+      b.onclick = function () {
+        var a = b.getAttribute('data-alt');
+        if (a === 'menu') { document.body.classList.toggle('p-open'); return; }
+        try { location.hash = '#/' + (a === 'cagir' ? 'siparis' : 'paketler'); } catch (e) {}
+        if (RP.git) RP.git(a === 'cagir' ? 'siparis' : 'paketler');
+      };
+    });
+  }
+  RP.altNavBagla = altNavBagla;
+
   RP.baslik = function (baslik, alt) {
     RP.$('rs-baslik').textContent = baslik;
+    var nav = RP.$('rs-altnav');
+    if (nav) {
+      var hangi = /Paketlerim/i.test(baslik) ? 'paketler' : 'cagir';
+      Array.prototype.forEach.call(nav.querySelectorAll('[data-alt]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-alt') === hangi);
+      });
+    }
     RP.$('rs-alt').textContent = alt || '';
   };
 
@@ -273,11 +298,8 @@
   RP.cikis = cikis;
 
   document.addEventListener('DOMContentLoaded', function () {
-    RP.$('rs-cikis').onclick = cikis;
-    RP.$('rs-burger').onclick = function () {
-      if (window.innerWidth <= 900) document.body.classList.toggle('p-open');
-      else document.body.classList.toggle('p-collapsed');
-    };
+    // Mobil: menü alt navigasyondaki "Hamburger Menü" ile açılır (üstteki ☰ kaldırıldı)
+    altNavBagla();
     RP.$('rs-scrim').onclick = function () { document.body.classList.remove('p-open'); };
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') document.body.classList.remove('p-open');

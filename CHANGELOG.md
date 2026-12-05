@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v331 — 05.12.2026 (Mobil restoran paneli: alt menü + 5 kolonlu Paketlerim)
+- **Alt navigasyon** (mobil ≤900 px): **🛵 Kurye Çağır · 📦 Paketlerim · ☰ Hamburger Menü** (sabit alt bar, safe-area). Üstteki ☰ ve “Çıkış” kaldırıldı.
+- **Hamburger menüye “Çıkış”** eklendi (⏻, kırmızı); menü alt bardan açılıp kapanıyor.
+- **Paketlerim**:
+  - Varsayılan filtre **Açık** (`open`).
+  - Filtreler iki satır: **Tümü · Açık · Bekleyen · Yolda · Teslim** / **Ödenmemiş · Kapalı · ↻ Yenile**.
+  - Tablo **5 kolon**: **Zaman · Talep no · Bölge · Durum · Geçen süre** (kısa tarih `gg.aa.yy ss:dd`, süre `12 dk / 3 sa 20 dk / 2 g 4 sa`).
+  - Satıra tıkla → **sipariş kartı** (mevcut ortak SK kartı).
+- e2e **568/568** · cron 15/15 · tutarlılık temiz · asset **v328**.
+
 ## v330 — 05.12.2026 (Tek uygulama kanıtlandı + mağaza başvuru paketi)
 - **Tek uygulama (Model B) doğrulandı**: **APK 3.2.1 (kod 8)** açılışta **`/giris`** → **restoran hesabı** (`05071112244`) → **Restoran Paneli** açıldı. Aynı APK kurye hesabıyla kurye ekranını açıyor.
 - **APK 3.2.1** yayınlandı (`server.url = /giris`, 3.6 MB, sha256 `4ea17cab…`); 3.2.0 eski hedefle derlendiği için güncellendi.
