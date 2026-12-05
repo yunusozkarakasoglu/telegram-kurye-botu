@@ -1,6 +1,6 @@
 import { Bot } from "./core";
 import type { Account, Env, PackageRow } from "./types";
-import { authenticate, HttpError, identity, verifyInitData } from "./auth";
+import { HttpError, identity } from "./auth";
 import { adminRoutes } from "./apiadmin";
 import { topluOdeme } from "./odemeler";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
@@ -204,7 +204,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     let tg: number | null = null;
     const initData = request.headers.get("x-telegram-init-data") || "";
     if (initData) {
-      try { tg = (await verifyInitData(initData, env.BOT_TOKEN)).id; } catch { tg = null; }
+      tg = null;   // F4: initData kimliği kullanılmıyor (Telegram söküldü)
     }
     await env.DB.prepare(`UPDATE accounts SET pin_fail=0, pin_lock=0, pin_ok_until=?,
         tg_chat_id=coalesce(?, tg_chat_id) WHERE id=?`)

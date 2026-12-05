@@ -52,3 +52,28 @@ npx wrangler secret put TELEGRAM_KAPALI   # değer: 1
 ## Kalan işler (F4 sonrası)
 - `/app` (Mini App) yolu tamamen kaldırılıp `index.html` yalnız web arayüzü olarak kalır
 - `t.me` davet akışı yerine **QR/PIN ile kurye bağlama** (panelde hazır)
+
+---
+
+## ✅ UYGULANDI (04–05.12.2026)
+
+| Adım | Durum |
+|---|---|
+| `TELEGRAM_KAPALI=1` canlıda | ✅ (kalıcı) |
+| `/webhook` | ✅ **her zaman 410** — istek işleyici kaldırıldı, `bot.process` bağlantısı silindi |
+| `verifyInitData` + `authenticate` | ✅ **silindi** (`auth.ts`) → kimlik yalnız **telefon + PIN** |
+| `/api/giris` içindeki initData eşleştirmesi | ✅ kaldırıldı (`tg_linked` artık hep `false`) |
+| `vendor/telegram-web-app.js` | ✅ 4 HTML'den kaldırıldı (index/vardiya/admin/kurye) |
+| `Bot.send()` / `drainOutbox()` Telegram çağrıları | ✅ kaldırıldı → **yalnız push**; gönderilemezse üstel geri çekilme + `dead` (korundu) |
+| `t.me` linkleri (kurulum mesajı, davet, QR) | ✅ kaldırıldı → **`panel.packonexpress.com`**; QR artık `…/kurye?atama=<token>` |
+| **QR / PIN ile paket alma (Telegram'sız)** | ✅ yeni: `?atama=` → teklif sheet'i → “Paketi al”; menüde **🔢 Kod ile paket al** |
+| Secret temizliği | ✅ `WEBHOOK_SECRET`, `BOT_USERNAME` **silindi** |
+| `BOT_TOKEN` | ⚠️ **KALDI** — artık yalnız **HMAC anahtarı** (PIN/oturum token'ları). Yeniden adlandırma: `AUTH_SECRET` (sıradaki adım) |
+
+**Doğrulama:** `/webhook` **410** · giriş **200** · `/admin` `/kurye` **200** · e2e **554/554** · cron **15/15** · tutarlılık **TEMİZ**
+
+## Kalan (temizlik turu)
+1. `src/telegram.ts` (30 satırlık istemci) + `core.tg` + legacy bot akışları (`forms`, `adminops`, `pool` içindeki `bot.tg` çağrıları) **silinir** — artık erişilemez ölü kod.
+2. `BOT_TOKEN` → **`AUTH_SECRET`** olarak yeniden adlandır (HMAC anahtarı; değer aynı kalabilir).
+3. `vendor/telegram-web-app.js` dosyası ve `SURUMLU`/`theme.js` referansları silinir.
+4. `api.js` içindeki Telegram tema/init kalıntıları temizlenir.

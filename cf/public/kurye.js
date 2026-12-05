@@ -26,6 +26,43 @@
   KY.gorunumler = {};
   KY.pushAbone = pushAbone;          // NOT: KY tanımından SONRA atanmalı (erken atama tüm script'i durdurur)
 
+  /* ---------------- QR / kod ile paket alma (Telegram'sız) ---------------- */
+  function atamaToken() {
+    try { return new URLSearchParams(location.search).get('atama') || ''; } catch (e) { return ''; }
+  }
+
+  function atamaTeklif(token) {
+    return KY.istek('GET', '/api/kurye/atama-teklif?token=' + encodeURIComponent(token)).then(function (r) {
+      acSheet('<h2>Paket teklifi</h2>' +
+        '<div class="meta" style="margin-bottom:8px">' + esc(r.restaurant || '') + ' · ' + esc(r.region || '') + '</div>' +
+        '<div class="kv">' +
+          '<div class="ky-kv"><span>ÖDEME</span><b>' + esc(r.payment || '—') + '</b></div>' +
+          '<div class="ky-kv"><span>MESAFE</span><b>' + (r.distance_km == null ? '—' : esc(r.distance_km) + ' km') + '</b></div>' +
+        '</div>' +
+        '<div class="acts"><button class="pri" id="ky-atama-al">Paketi al</button><button id="ky-atama-no">Kapat</button></div>');
+      $('ky-atama-no').onclick = kapat;
+      $('ky-atama-al').onclick = function () {
+        KY.istek('POST', '/api/kurye/atama-al', { token: token }).then(function () {
+          kapat(); KY.toast('Paket sende ✓'); KY.yukle();
+        }).catch(function (e) { KY.toast(e.message || 'Alınamadı', 'hata'); });
+      };
+    }).catch(function (e) { KY.toast(e.message || 'Teklif bulunamadı', 'hata'); });
+  }
+
+  function kodSor() {
+    acSheet('<h2>Kod ile paket al</h2>' +
+      '<div class="ky-km"><input id="ky-kod" inputmode="numeric" maxlength="4" placeholder="4 haneli kod"></div>' +
+      '<div class="acts"><button class="pri" id="ky-kod-ok">Al</button><button id="ky-kod-no">Vazgeç</button></div>');
+    $('ky-kod-no').onclick = kapat;
+    $('ky-kod-ok').onclick = function () {
+      var kod = ($('ky-kod').value || '').trim();
+      if (!/^\d{4}$/.test(kod)) { KY.toast('4 haneli kod girin', true); return; }
+      KY.istek('POST', '/api/kurye/atama-al', { code: kod }).then(function () {
+        kapat(); KY.toast('Paket sende ✓'); KY.yukle();
+      }).catch(function (e) { KY.toast(e.message || 'Kod geçersiz', 'hata'); });
+    };
+  }
+
   /* ---------------- oturum ---------------- */
   function tok(ad) { try { return localStorage.getItem(ad) || ''; } catch (e) { return ''; } }
   function sakla(ad, v) { try { localStorage.setItem(ad, v); } catch (e) {} }
@@ -213,6 +250,7 @@
         '<button data-m="offline" class="' + (!u.online ? 'on' : '') + '">● Offline</button>' +
         '<div class="sep"></div>' +
         '<button data-m="gecmis">📜 Geçmiş ve kazanç</button>' +
+        '<button data-m="kod">🔢 Kod ile paket al</button>' +
         '<button data-m="vardiya">📅 Vardiyalarım</button>' +
         '<button data-m="destek">☎ Destek</button>' +
         '<button data-m="hesapsil" style="color:#e08a8a">🗑 Hesabımı sil</button>' +
@@ -229,6 +267,7 @@
         var m = b.getAttribute('data-m');
         if (m === 'cikis') { cikis(); return; }
         if (m === 'bildirim') { kapat(); pushAbone(); return; }
+        if (m === 'kod') { kapat(); kodSor(); return; }
         if (m === 'hesapsil') { kapat(); hesapSil(); return; }
         if (m === 'gecmis' || m === 'vardiya' || m === 'destek') {
           kapat(); KY.S.sekme = m; ciz(); return;
@@ -455,6 +494,7 @@
 
   function basla() {
     cihazKaydet();
+    if (atamaToken()) atamaTeklif(atamaToken());
     if (native && ANLIK) fcmAbone();     // APK: izin varsa FCM token'ı otomatik kaydolur
     yerelYoklama();
     KY.yukle();

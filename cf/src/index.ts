@@ -151,24 +151,7 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
     headers.set("cache-control", "no-store, max-age=0");
     return new Response(asset.body, { status: asset.status, headers });
   }
-  // F4: Telegram tamamen kapatılabilir (env TELEGRAM_KAPALI=1) — uygulama çalışmaya devam eder
-  if (String(env.TELEGRAM_KAPALI || "") === "1" && url.pathname.startsWith("/webhook")) {
-    return new Response("telegram disabled", { status: 410 });
-  }
-  if (url.pathname !== "/webhook" || request.method !== "POST") return new Response("not found", { status: 404 });
-  const secret = request.headers.get("x-telegram-bot-api-secret-token");
-  if (env.WEBHOOK_SECRET && secret !== env.WEBHOOK_SECRET) return new Response("forbidden", { status: 403 });
-  let update: any;
-  try { update = await request.json(); } catch { return new Response("bad request", { status: 400 }); }
-  const bot = new Bot(env);
-  await db.ensureSeeds((env.REGIONS || "Kadıköy,Üsküdar,Ataşehir").split(",").map((s) => s.trim()).filter(Boolean));
-  // medya uyarısı zamanlaması (mevcut davranış korunur)
-  void MEDIA_NOTICE_SECONDS;
-  try {
-    await bot.process(update);
-  } catch (e: any) {
-    await db.log("error", "sistem", null, "webhook: " + (e?.message || e));
-    console.error("update failed", e);
-  }
-  return new Response("ok");
+  // F4: Telegram söküldü — bot webhook'u kapalıdır (yalnız push bildirimi kullanılır)
+  if (url.pathname.startsWith("/webhook")) return new Response("telegram disabled", { status: 410 });
+  return new Response("not found", { status: 404 });
 }

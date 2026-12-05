@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v318 — 05.12.2026 (🔻 F4: Telegram söküldü — yalnız telefon+PIN ve push)
+- **`/webhook` her zaman 410**; istek işleyici ve `bot.process` bağlantısı kaldırıldı. Canlıda `TELEGRAM_KAPALI=1`.
+- **`verifyInitData` + `authenticate` silindi** (`auth.ts`); `/api/giris` içindeki initData eşleştirmesi kaldırıldı → kimlik **telefon + PIN**.
+- **`Bot.send()` ve `drainOutbox()`** Telegram çağrıları kaldırıldı → bildirim **yalnız push**; gönderilemezse üstel geri çekilme + `dead` davranışı korundu (cron 15/15).
+- **`vendor/telegram-web-app.js`** 4 HTML'den kaldırıldı.
+- **`t.me` linkleri kaldırıldı**: kurulum mesajı panel+APK odaklı, davet kodları kod olarak veriliyor, **QR artık `panel.packonexpress.com/kurye?atama=<token>`**.
+- **Yeni Telegram'sız QR/PIN akışı**: `?atama=` ile açılan teklif kartı → “Paketi al”; menüde **🔢 Kod ile paket al**. Uçlar: `GET /api/kurye/atama-teklif`, `POST /api/kurye/atama-al`.
+- **Secret temizliği**: `WEBHOOK_SECRET`, `BOT_USERNAME` silindi. `BOT_TOKEN` **HMAC anahtarı olarak kaldı** (PIN/oturum imzası) → sonraki adımda `AUTH_SECRET` adı.
+- **Test**: e2e **554/554** (+2 QR akışı; 2 test yeni sözleşmeye uyarlandı) · cron **15/15** · tutarlılık temiz · asset **v316**.
+- **Canlı doğrulama**: `/webhook` **410**, giriş/panel/kurye **200**.
+
 ## v317 — 04.12.2026 (Sipariş kartı referans tasarıma eşitlendi)
 - **Kart artık tam ekran sayfa**: “SİPARİŞ KARTI” başlığı → restoran adı + durum çipi → **ÖDEME (turuncu) / BÖLGE (yeşil)** kutuları → ayrıntı kutusu → aksiyonlar → **Çıkış** (somon). Sayfaya sığacak şekilde satır aralıkları sıkılaştırıldı (`padding 3.5px`, font 12.5).
 - **Ayrıntı satırları**: Sipariş no · Yetkili · Oluşturma · Kabul · Alım · Teslim · İptal · **Kurye (yalnız ad — kurye kendini aramaz)** · **Restoran (📍 Konum + 📞 Ara)** · Mesafe · Ücret · Hakediş · **Restoran notu** / **Kurye notu** (kesikli kutu + Düzenle).

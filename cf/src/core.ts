@@ -47,21 +47,9 @@ export class Bot {
         if (n > 0) return -1;                 // push gitti → Telegram'a gerek yok
       } catch { /* push hatası akışı bozmaz */ }
     }
-    const hedef = await this.chatId(chat);
-    if (hedef == null) return null;
-    const payload: Record<string, unknown> = { chat_id: hedef, text };
-    if (markup) payload.reply_markup = markup;
-    if (parseMode) payload.parse_mode = parseMode;
-    try {
-      const result = await this.tg.call<{ message_id: number }>("sendMessage", payload);
-      return result?.message_id ?? null;
-    } catch (e: any) {
-      if (e.code === 403 || e.code === 400) return null;
-      // Faz D: geçici hata → bildirim kuyruğa alınır, cron tekrar dener (kaybolmaz)
-      await this.kuyrugaAl(chat, payload, e);
-      if (this.ignoreNotifyErrors) { console.warn("sendMessage failed", e?.message || e); return null; }
-      throw e;
-    }
+    // F4: Telegram söküldü → push dışında kanal yok. Gönderim yapılamadıysa sessizce null.
+    void markup; void parseMode;
+    return null;
   }
 
   /** Faz D: gönderilemeyen bildirimi kalıcı kuyruğa yaz.
@@ -101,10 +89,9 @@ export class Bot {
               continue;
             }
           }
-        } catch { /* push yoksa telegram yolu */ }
-        await this.tg.call("sendMessage", JSON.parse(r.payload));
-        await this.db.run("DELETE FROM notify_outbox WHERE id=?", r.id);
-        gonderilen++;
+        } catch { /* push denemesi başarısız → aşağıdaki yeniden deneme yoluna düşer */ }
+        // F4: Telegram kanalı yok → push gitmediyse kayıt yeniden denenir (üstel geri çekilme), sonra `dead`.
+        throw new Error("push_gonderilemedi");
       } catch (e: any) {
         const tries = r.tries + 1;
         if (e?.code === 403 || e?.code === 400) {

@@ -1,6 +1,14 @@
 # Görevler
 
-## Yarın (05.12.2026) — tek iş: F4 Telegram sökümü
+## F4 — TAMAMLANDI (05.12.2026)
+- [x] `TELEGRAM_KAPALI=1` canlı · `/webhook` **410** · giriş push-only
+- [x] `verifyInitData`/`authenticate` silindi · `vendor/telegram-web-app.js` kaldırıldı
+- [x] `Bot.send`/`drainOutbox` Telegram çağrıları kaldırıldı
+- [x] `t.me` linkleri → panel; **QR `?atama=` akışı** + **kod ile paket al**
+- [x] `WEBHOOK_SECRET`, `BOT_USERNAME` silindi
+- [ ] **Temizlik turu**: `src/telegram.ts` + `core.tg` + legacy `bot.tg` çağrıları silinsin · `BOT_TOKEN` → **`AUTH_SECRET`**
+
+## Eski yarın planı (arşiv) — F4 Telegram sökümü
 > Bugünkü kapanış: canlı `9dd09107` · asset **v315** · APK 3.0.0 (Capacitor+FCM) · e2e 550/550 · sipariş kartı referans tasarıma eşitlendi.
 - [ ] `TELEGRAM_KAPALI=1` canlıda aç → `/webhook` **410**, bildirim yalnız push, giriş/akış çalışıyor
 - [ ] Kod sökümü: `/webhook` dalı · `src/telegram.ts` · `verifyInitData` · `t.me` linkleri · `vendor/telegram-web-app.js`

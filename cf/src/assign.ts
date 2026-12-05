@@ -21,8 +21,9 @@ function kodUret(): string {
   return String(buf[0] % 10000).padStart(4, "0");
 }
 
-export function qrLink(botKullanici: string, token: string): string {
-  return `https://t.me/${botKullanici}?startapp=atama_${token}`;
+/** F4: QR artık kendi uygulamamıza açılır (Telegram gerekmez). */
+export function qrLink(_botKullanici: string, token: string): string {
+  return `https://panel.packonexpress.com/kurye?atama=${encodeURIComponent(token)}`;
 }
 
 async function bildirKisi(bot: Bot, hesap: number, text: string, kind: string) {

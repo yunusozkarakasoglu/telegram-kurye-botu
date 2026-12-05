@@ -282,6 +282,18 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     talep = siparis_ver(api, rest, bolge, adet=2, odeme="Nakit", not_="Kapıcıya bırak")
     T.ok("restoran 2 paketlik sipariş oluşturdu", talep.get("count") == 2, f"talep #{talep.get('req_no')}")
 
+    # F4: QR/PIN ile paket alma (Telegram'sız) — token → teklif → al
+    qrest = api.cagir("POST", "/api/restoran/talep", {"packages": [{"region": bolge, "payment": "Nakit", "distance_km": 3}]},
+                      token=rest.token)
+    qa = api.cagir("POST", "/api/restoran/atama-ac", {"batch": qrest.get("req_no")}, token=rest.token)
+    T.ok("qr: atama açıldı (token + kod)", bool(qa.get("qr_token")) and bool(qa.get("code")), str(qa)[:90])
+    tk = (qa.get("qr_link") or "")
+    T.ok("qr: link kendi alan adımıza dönüyor", tk.startswith("https://panel.packonexpress.com/kurye?atama="), tk[:70])
+    teklif = api.cagir("GET", f"/api/kurye/atama-teklif?token={qa.get('qr_token')}", token=o["k1"].token)
+    T.ok("qr: kurye teklifi görüyor", bool(teklif.get("package") or teklif.get("req_no") or teklif.get("ok")), str(teklif)[:90])
+    al = api.cagir("POST", "/api/kurye/atama-al", {"token": qa.get("qr_token")}, token=o["k1"].token)
+    T.ok("qr: kurye paketi aldı", al.get("ok") is True, str(al)[:90])
+
     # Güvenlik: geçici test girişi ucu KAPALI (tüm PIN'leri 1234 yapıyordu)
     kapi = api.cagir("GET", "/api/giris/kullanicilar", bekle_hata=True)
     T.ok("güvenlik: /api/giris/kullanicilar kapalı", kapi.get("_status") in (401, 403, 404), str(kapi.get("_status")))
@@ -440,7 +452,7 @@ def senaryo_restoran_kuryeye_gonder(api: Api, o: dict[str, Oturum], baglam: dict
     T.ok("QR/PIN claim açıldı", bool(ac.get("ok")) and bool(claim_id), f"claim={claim_id}")
     T.esit("kod 4 haneli", 4, len(kod))
     T.ok("QR token 32 hex", len(str(ac.get("qr_token") or "")) == 32)
-    T.ok("QR linki Telegram startapp", "startapp=atama_" in str(ac.get("qr_link")))
+    T.ok("QR linki kendi alan adına açılır", str(ac.get("qr_link")).startswith("https://panel.packonexpress.com/kurye?atama="))
     T.ok("paket henüz oluşmadı", not any(p.get("note") == "QR akışı" for p in paketlerim(api, k2)))
 
     bekleyen = api.cagir("GET", "/api/restoran/atamalar", token=rest.token)
@@ -1852,9 +1864,9 @@ def senaryo_destek(api: Api, o: dict[str, Oturum]) -> None:
              all(x in mr for x in ("Sipariş Ekle", "Canlı saha", "QR veya PIN",
                                    "Hakediş", "Fiyatlandırma", "Kurallar", "Bölgeler")), mr[-260:])
         T.ok("restoran mesajı: giriş bağlantısı", (yeni_r.get("login_url") or "").endswith("/kurye"))
-        T.ok("mesajda sohbet bağlantısı (Telegram opsiyonel)",
-             (yeni_r.get("chat_url") or "").startswith(("https://t.me/", "https://panel.packonexpress.com/"))
-             and (yeni_r.get("chat_url") or "") in mr and "Başlat" in mr)
+        T.ok("mesajda uygulama bağlantısı (Telegram'sız)",
+             (yeni_r.get("chat_url") or "").startswith("https://panel.packonexpress.com/")
+             and (yeni_r.get("chat_url") or "") in mr and "t.me" not in mr)
         api.cagir("POST", "/api/yonetim/hesap", {"id": yeni_r["id"], "action": "delete"}, token=admin.token, bekle_hata=True)
 
     yeni_k = api.cagir("POST", "/api/yonetim/kullanici",

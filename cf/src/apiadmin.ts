@@ -989,8 +989,8 @@ export async function adminRoutes(
     const uygulamaUrl = `${PANEL}/kurye`;
     const kurulumUrl = `${PANEL}/indir`;
     const tgKapali = String(bot.env.TELEGRAM_KAPALI || "") === "1";
-    const username = bot.env.BOT_USERNAME || "";
-    const chatUrl = tgKapali ? uygulamaUrl : `https://t.me/${username}`;
+    const username = "";                       // F4: Telegram söküldü
+    const chatUrl = uygulamaUrl;
     const loginUrl = uygulamaUrl;
 
     const menuler = role === "restoran"
@@ -1053,7 +1053,7 @@ export async function adminRoutes(
       "",
       "2) Uygulamayı açın",
       `• ${uygulamaUrl}`,
-      ...(tgKapali ? [] : [`• Telegram (opsiyonel): ${chatUrl} → “Başlat” → sağ alttaki “Kurye” düğmesi`]),
+      // F4: Telegram satırı kaldırıldı (yalnız PWA/APK)
       "",
       "3) Giriş yapın",
       `• Telefon: ${phone}`,

@@ -321,9 +321,9 @@ export async function createInvite(bot: Bot, chat: number, args: string): Promis
   }
   const code = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
   await bot.db.run("INSERT INTO invites(code,role,name,expires,admin) VALUES (?,?,?,?,?)", code, role, name, bot.now() + 86400, chat);
-  const username = bot.env.BOT_USERNAME || (await bot.tg.call<any>("getMe")).username;
+  const username = bot.env.BOT_USERNAME || "kurye";   // F4: yalnız davet kodu metni için
   const label = name || (role === "kurye" ? "Kurye" : "Restoran");
-  const lines = [`${label} için davet`, `https://t.me/${username}?start=${code}`];
+  const lines = [`${label} için davet kodu: ${code}`];   // F4: Telegram davet linki kaldırıldı
   if (!name) lines.push("\nBağlantıyı açan kişi ad soyad ve telefon girecek" + (role === "restoran" ? ", ardından konum." : "."));
   await bot.send(chat, lines.join("\n"));
   if (name) await profile.startProfile(bot, chat, role === "restoran" ? "invite" : "invite_courier", code, role === "restoran" ? "contact" : "phone");
