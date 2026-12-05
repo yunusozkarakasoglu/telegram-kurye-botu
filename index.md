@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**🔻 Telegram söküldü (v318–319):** `src/telegram.ts` + `vendor/telegram-web-app.js` **silindi**, `core.tg` no-op; mühür **23 dosya**; `AUTH_SECRET` desteği hazır (secret geçişi kaldı).
+
 **🔻 Telegram söküldü (v318):** `/webhook` **410** · `verifyInitData` silindi · bildirim **yalnız push** · `t.me` linkleri yok · **QR `panel…/kurye?atama=<token>`** + menüde **🔢 Kod ile paket al** · `WEBHOOK_SECRET`/`BOT_USERNAME` silindi. **`BOT_TOKEN` = HMAC anahtarı** (adı `AUTH_SECRET` olacak).
 
 **Sipariş kartı (v317):** tam ekran; ÖDEME/BÖLGE renkli kutuları, zaman satırları (Oluşturma/Kabul/Alım/Teslim/İptal), Kurye (yalnız ad), Restoran (**📍 Konum + 📞 Ara**), Mesafe/Ücret/Hakediş, notlar, KM gir · Aktar · İptal · Çıkış. Satır aralıkları sıkı → tek ekran.

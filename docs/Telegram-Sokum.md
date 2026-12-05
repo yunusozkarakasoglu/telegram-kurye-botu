@@ -72,8 +72,11 @@ npx wrangler secret put TELEGRAM_KAPALI   # değer: 1
 
 **Doğrulama:** `/webhook` **410** · giriş **200** · `/admin` `/kurye` **200** · e2e **554/554** · cron **15/15** · tutarlılık **TEMİZ**
 
-## Kalan (temizlik turu)
-1. `src/telegram.ts` (30 satırlık istemci) + `core.tg` + legacy bot akışları (`forms`, `adminops`, `pool` içindeki `bot.tg` çağrıları) **silinir** — artık erişilemez ölü kod.
-2. `BOT_TOKEN` → **`AUTH_SECRET`** olarak yeniden adlandır (HMAC anahtarı; değer aynı kalabilir).
-3. `vendor/telegram-web-app.js` dosyası ve `SURUMLU`/`theme.js` referansları silinir.
-4. `api.js` içindeki Telegram tema/init kalıntıları temizlenir.
+## ✅ Temizlik turu (v319)
+1. ✅ `src/telegram.ts` **silindi**; `core.tg` **no-op** taşıyıcıya dönüştü (ağ çağrısı yok).
+2. ✅ `vendor/telegram-web-app.js` **silindi** (+ `VENDOR` listesinden çıkarıldı, mühür 23 dosya).
+3. ✅ `pin.ts` **`AUTH_SECRET`** desteği (`AUTH_SECRET || BOT_TOKEN`).
+
+## Kalan tek adım
+- [ ] `wrangler secret put AUTH_SECRET` → değer **BOT_TOKEN ile aynı** (yaz-only olduğu için elle) → sonra `wrangler secret delete BOT_TOKEN`.
+- [ ] (isteğe bağlı) Eski bot modülleri (`forms.ts`, `adminops.ts`, `pool.ts` içindeki menü/form akışları) tamamen silinir — davranış etkisi yok, yalnız paket boyutu.

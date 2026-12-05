@@ -44,32 +44,37 @@ async function checkPinHashYavas(pin: string, stored: string): Promise<boolean> 
   const hash = await pbkdf2(pin, salt);
   return hash === parts[3];
 }
+// F4: token imza anahtarı. Yeni ad: AUTH_SECRET; taşınana kadar BOT_TOKEN'a düşer.
+function imzaAnahtari(env: Env): string {
+  return String((env as unknown as Record<string, string>).AUTH_SECRET || env.BOT_TOKEN || "");
+}
+
 async function hmac(key: string, msg: string): Promise<string> {
   const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", k, enc.encode(msg)));
 }
 export async function pinToken(env: Env, account: number): Promise<{ token: string; exp: number }> {
   const exp = Math.floor(Date.now() / 1000) + 24 * 3600;
-  const sig = await hmac(env.BOT_TOKEN, `${account}:${exp}`);
+  const sig = await hmac(imzaAnahtari(env), `${account}:${exp}`);
   return { token: `${exp}.${sig}`, exp };
 }
 export async function validPinToken(env: Env, account: number, token: string): Promise<boolean> {
   const [expS, sig] = (token || "").split(".");
   const exp = Number(expS);
   if (!exp || !sig || exp < Math.floor(Date.now() / 1000)) return false;
-  return (await hmac(env.BOT_TOKEN, `${account}:${exp}`)) === sig;
+  return (await hmac(imzaAnahtari(env), `${account}:${exp}`)) === sig;
 }
 /** Erişim token'ı — kısa ömür (15 dk), süresi dolunca `/api/refresh` ile yenilenir. */
 export async function loginToken(env: Env, account: number, ttlSn = 15 * 60): Promise<{ token: string; exp: number }> {
   const exp = Math.floor(Date.now() / 1000) + ttlSn;
-  const sig = await hmac(env.BOT_TOKEN, `${account}:${exp}`);
+  const sig = await hmac(imzaAnahtari(env), `${account}:${exp}`);
   return { token: `${account}.${exp}.${sig}`, exp };
 }
 /** F2: yenileme token'ı — `${account}.${exp}.${jti}.${sig}` (HMAC). */
 export async function refreshToken(env: Env, account: number): Promise<{ token: string; exp: number; jti: string }> {
   const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 3600;
   const jti = hex(crypto.getRandomValues(new Uint8Array(12)).buffer as ArrayBuffer);
-  const sig = await hmac(env.BOT_TOKEN, `${account}:${exp}:${jti}`);
+  const sig = await hmac(imzaAnahtari(env), `${account}:${exp}:${jti}`);
   return { token: `${account}.${exp}.${jti}.${sig}`, exp, jti };
 }
 
@@ -78,7 +83,7 @@ export async function validRefreshToken(env: Env, token: string): Promise<{ acco
   const account = Number(idS), exp = Number(expS);
   if (!Number.isInteger(account) || account <= 0 || !exp || !jti || !sig) return null;
   if (exp < Math.floor(Date.now() / 1000)) return null;
-  if ((await hmac(env.BOT_TOKEN, `${account}:${exp}:${jti}`)) !== sig) return null;
+  if ((await hmac(imzaAnahtari(env), `${account}:${exp}:${jti}`)) !== sig) return null;
   return { account, jti, exp };
 }
 
@@ -86,7 +91,7 @@ export async function validLoginToken(env: Env, token: string): Promise<number |
   const [idS, expS, sig] = (token || "").split(".");
   const id = Number(idS), exp = Number(expS);
   if (!Number.isInteger(id) || id < 0 || !exp || !sig || exp < Math.floor(Date.now() / 1000)) return null;
-  if ((await hmac(env.BOT_TOKEN, `${id}:${exp}`)) !== sig) return null;
+  if ((await hmac(imzaAnahtari(env), `${id}:${exp}`)) !== sig) return null;
   return id;
 }
 export function pinSql(): string[] {

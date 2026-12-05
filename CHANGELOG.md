@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v319 — 05.12.2026 (F4 temizlik turu: ölü Telegram kodu kaldırıldı)
+- **`src/telegram.ts` silindi** (30 satırlık Bot API istemcisi). `core.ts` içindeki `tg` artık **no-op taşıyıcı**
+  (`call: async () => null`) → yalnız erişilemez eski bot akışları derlenebilsin diye; hiçbir ağ çağrısı yok.
+- **`cf/public/vendor/telegram-web-app.js` silindi**, `tools/surum-kontrol.py` `VENDOR` listesinden çıkarıldı → mühür **23 dosya**.
+- **`pin.ts`**: token imza anahtarı için **`AUTH_SECRET`** desteği eklendi (`AUTH_SECRET || BOT_TOKEN`) → isim geçişine hazır.
+- **Test**: `tsc` temiz · e2e **554/554** · cron **15/15** · tutarlılık **TEMİZ** · sigorta **TEMİZ (23 dosya)**.
+- **Kalan tek adım**: `BOT_TOKEN` secret'ının değeri `AUTH_SECRET` olarak yazılıp `BOT_TOKEN` silinmeli
+  (değer Cloudflare'da yaz-only; panelden/`wrangler secret put AUTH_SECRET` ile girilmeli).
+
 ## v318 — 05.12.2026 (🔻 F4: Telegram söküldü — yalnız telefon+PIN ve push)
 - **`/webhook` her zaman 410**; istek işleyici ve `bot.process` bağlantısı kaldırıldı. Canlıda `TELEGRAM_KAPALI=1`.
 - **`verifyInitData` + `authenticate` silindi** (`auth.ts`); `/api/giris` içindeki initData eşleştirmesi kaldırıldı → kimlik **telefon + PIN**.

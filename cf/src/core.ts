@@ -1,5 +1,4 @@
 import { Db } from "./db";
-import { Telegram } from "./telegram";
 import type { Account, Env, PackageRow, TelegramUpdate } from "./types";
 import { MENUS, PRIORITY_SECONDS, MAX_PACKAGES, DEFAULT_ACTIVE_LIMIT, TARIFF_BOUNDS, MEDIA_NOTICE_SECONDS } from "./constants";
 import { now, nowF, dialNumber, escapeHtml } from "./util";
@@ -14,14 +13,16 @@ let limitCache: { deger: number; at: number } | null = null;
 
 export class Bot {
   db: Db;
-  tg: Telegram;
+  /** F4: Telegram istemcisi kaldırıldı — eski bot akışları için no-op taşıyıcı. */
+  tg: { call: <T>(metod: string, govde?: unknown) => Promise<T> };
   env: Env;
   /** Mini App API'sinde bildirim hatası isteği bozmamalıdır (veri yazımı esas alınır). */
   ignoreNotifyErrors = false;
   constructor(env: Env) {
     this.env = env;
     this.db = new Db(env.DB);
-    this.tg = new Telegram(env.BOT_TOKEN);
+    // F4: Telegram istemcisi kaldırıldı. Eski (erişilemez) bot akışları derlenebilsin diye no-op.
+    this.tg = { call: async <T>() => null as unknown as T };
   }
   now() { return now(); }
   nowF() { return nowF(); }

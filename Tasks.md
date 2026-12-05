@@ -6,7 +6,8 @@
 - [x] `Bot.send`/`drainOutbox` Telegram çağrıları kaldırıldı
 - [x] `t.me` linkleri → panel; **QR `?atama=` akışı** + **kod ile paket al**
 - [x] `WEBHOOK_SECRET`, `BOT_USERNAME` silindi
-- [ ] **Temizlik turu**: `src/telegram.ts` + `core.tg` + legacy `bot.tg` çağrıları silinsin · `BOT_TOKEN` → **`AUTH_SECRET`**
+- [x] **Temizlik turu (v319)**: `src/telegram.ts` silindi · `core.tg` no-op · `vendor/telegram-web-app.js` silindi (mühür 23 dosya) · `pin.ts` `AUTH_SECRET` desteği
+- [ ] **Son adım**: `AUTH_SECRET` secret'ını `BOT_TOKEN` değeriyle yaz → `BOT_TOKEN`'ı sil (değer yaz-only, elle girilecek)
 
 ## Eski yarın planı (arşiv) — F4 Telegram sökümü
 > Bugünkü kapanış: canlı `9dd09107` · asset **v315** · APK 3.0.0 (Capacitor+FCM) · e2e 550/550 · sipariş kartı referans tasarıma eşitlendi.
