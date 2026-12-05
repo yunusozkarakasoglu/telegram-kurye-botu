@@ -97,14 +97,14 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
   const SAYFA_YOLLARI = new Set([
     "/", "/index.html", "/app", "/app/",
     "/admin", "/admin.html", "/restoran", "/restoran.html",
-    "/kurye", "/kurye.html", "/indir", "/indir/", "/gizlilik", "/gizlilik/", "/vardiya", "/vardiya.html",
+    "/kurye", "/kurye.html", "/giris", "/giris/", "/indir", "/indir/", "/gizlilik", "/gizlilik/", "/vardiya", "/vardiya.html",
   ]);
   if (/^kurye\./i.test(istekHost) && SAYFA_YOLLARI.has(url.pathname)) {
     return Response.redirect(`https://panel.packonexpress.com${url.pathname}${url.search}`, 301);
   }
   // panel kökü → yönetici paneli. `/app` (Mini App) KORUNUR: Telegram içinden açılan kurye arayüzü.
   if (panelHost && (url.pathname === "/" || url.pathname === "/index.html")) {
-    return Response.redirect(new URL("/admin", url).toString(), 302);
+    return Response.redirect(new URL("/giris", url).toString(), 302);
   }
   if (["/app", "/app/"].includes(url.pathname) && env.ASSETS) {
     const asset = await env.ASSETS.fetch(new Request(new URL("/?v=9", url), request));
@@ -120,6 +120,12 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
   }
   if ((url.pathname === "/indir" || url.pathname === "/indir/") && env.ASSETS) {
     const asset = await env.ASSETS.fetch(new Request(new URL("/indir", url), request));
+    const headers = new Headers(asset.headers);
+    headers.set("cache-control", "no-store, max-age=0");
+    return new Response(asset.body, { status: asset.status, headers });
+  }
+  if ((url.pathname === "/giris" || url.pathname === "/giris/") && env.ASSETS) {
+    const asset = await env.ASSETS.fetch(new Request(new URL("/giris", url), request));
     const headers = new Headers(asset.headers);
     headers.set("cache-control", "no-store, max-age=0");
     return new Response(asset.body, { status: asset.status, headers });

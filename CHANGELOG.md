@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v326 — 05.12.2026 (Model B başladı: tek giriş `/giris` + APK 3.2.0)
+- **`/giris` sayfası** (yeni): telefon + 4 haneli PIN → rol otomatik → **`kurye→/kurye`**, **`restoran→/restoran`**, **`yonetici→/admin`**. Token'lar ilgili panelin anahtarlarına yazılır (`ky_*`, `rs_*`, `loginToken`).
+- **Oturum hatırlama**: cihazda geçerli token varsa `/giris` formu atlanır, doğrudan role gidilir (`hatirlaVeGit`).
+- **Router**: `index.ts` `/giris` rotası, kanonik sayfa listesi, `wrangler.jsonc` `run_worker_first`, `HTML_DOSYALARI`+`SURUMLU` (26 dosya).
+- **APK 3.2.0 (kod 7)**: `server.url = panel.packonexpress.com/giris` → tek uygulama açılışta giriş ekranı, rolüne göre arayüz. Cihaza kuruldu.
+- **`/admin` girişi rol-duyarlı**: yönetici olmayan hesap girerse kendi paneli açılır (eski “yalnız yönetici” hatası yerine yönlendirme).
+- **Bulgu**: `panel /` ve `/index.html` **Cloudflare kenar kuralı** ile `/admin`’e gidiyor (kodumuz `/giris` diyor; proxy de güncellendi). APK/PWA `/giris` kullandığı için akış çalışıyor; **öneri**: dashboard → Rules → Redirect Rules’tan bu kural silinmeli.
+- **Test**: e2e **566/566** (+ giriş sayfası/rol haritası/kök yönlendirme testleri; kaldırılan `bot-host` testleri temizlendi, `bildirim-durum` ucu geri getirildi) · cron 15/15 · tutarlılık temiz · asset **v326**.
+
 ## v325 — 05.12.2026 (Restoran kartında “Aktar” kaldırıldı)
 - Sipariş kartında **Aktar** butonu yalnız **kurye** ve **yönetici** rollerinde gösterilir; **restoran** panelinde yok (iptal + çıkış kalır).
 - e2e **560/560** (yeni sözleşme testi: “restoranda Aktar yok”) · cron 15/15 · tutarlılık temiz · asset **v324**.

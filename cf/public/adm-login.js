@@ -72,10 +72,26 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Giriş yapılıyor…'; }
     API.giris(phone, pin).then(function (r) {
       if (btn) { btn.disabled = false; btn.textContent = 'Giriş Yap'; }
-      if (!r || r.role !== 'yonetici') {
-        fail('Bu panel yalnız yönetici hesabıyla açılır.');
+      // Model B: tek giriş — yönetici değilse kendi arayüzüne yönlendir
+      if (r && r.role && r.role !== 'yonetici') {
+        try {
+          if (r.role === 'kurye') {
+            localStorage.setItem('ky_login', r.token);
+            if (r.pin_token) localStorage.setItem('ky_pin', r.pin_token);
+            if (r.refresh) localStorage.setItem('ky_refresh', r.refresh);
+            localStorage.setItem('ky_ad', r.name || '');
+          } else if (r.role === 'restoran') {
+            localStorage.setItem('rs_login', r.token);
+            localStorage.setItem('rs_id', String(r.id || ''));
+            if (r.pin_token) localStorage.setItem('rs_pin', r.pin_token);
+            if (r.refresh) localStorage.setItem('rs_refresh', r.refresh);
+            localStorage.setItem('rs_ad', r.name || '');
+          }
+        } catch (e) {}
+        location.replace(r.role === 'kurye' ? '/kurye' : '/restoran');
         return;
       }
+      if (!r) { fail('Giriş yapılamadı.'); return; }
       save(r.token, r.id);
       try { localStorage.setItem(PKEY, phone); } catch (e) {}
       if (r.pin_must_change) {

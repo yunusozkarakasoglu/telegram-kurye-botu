@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1113">
+<link rel="canonical" href="https://panel.packonexpress.com/giris">
+<title>Giriş — PackOn Express</title>
+<link rel="icon" type="image/png" sizes="192x192" href="kurye-icon-192.png">
+<link rel="stylesheet" href="vardiya.css?v=326">
+<link rel="stylesheet" href="kurye.css?v=326">
+<style>
+  body{display:flex;align-items:center;justify-content:center;min-height:100dvh;margin:0}
+  .giris-kart{width:100%;max-width:360px;margin:16px}
+  .giris-kart h1{font-size:19px;margin:0 0 4px}
+  .giris-kart p.alt{color:var(--t2);font-size:12.5px;margin:0 0 14px}
+  .giris-kart .fld{margin-bottom:10px}
+  .giris-kart input{height:46px;font-size:17px}
+  .giris-kart button.pri{width:100%;height:48px;font-size:15px;border-radius:11px}
+  .giris-hata{color:#e08a8a;font-size:12.5px;min-height:16px;margin:8px 0 0}
+  .giris-rol{display:flex;gap:6px;justify-content:center;margin-top:16px;font-size:11px;color:var(--t2);flex-wrap:wrap}
+  .giris-rol span{border:1px solid var(--line2);border-radius:20px;padding:3px 9px}
+</style>
+</head>
+<body class="ky-app">
+<div class="card giris-kart">
+  <h1>Giriş</h1>
+  <p class="alt">Telefon ve 4 haneli PIN. Rolünüz otomatik belirlenir.</p>
+  <form id="g-form" autocomplete="on">
+    <div class="fld"><label for="g-tel">Telefon</label>
+      <input id="g-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></div>
+    <div class="fld"><label for="g-pin">PIN</label>
+      <input id="g-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••"></div>
+    <button class="pri" id="g-gir" type="submit">Giriş Yap</button>
+    <div class="giris-hata" id="g-hata" role="alert"></div>
+  </form>
+  <div class="giris-rol"><span>🛵 Kurye</span><span>🍽️ Restoran</span><span>⚙️ Yönetici</span></div>
+</div>
+<script src="giris.js?v=326"></script>
+</body>
+</html>

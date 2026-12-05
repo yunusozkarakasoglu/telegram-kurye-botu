@@ -10,7 +10,7 @@ export default {
     if (/^panel\./i.test(gelen.hostname)) {
       const yol = gelen.pathname;
       if (yol === "/" || yol === "/index.html") {
-        return Response.redirect(`https://${gelen.hostname}/admin`, 302);
+        return Response.redirect(`https://${gelen.hostname}/giris`, 302);
       }
     }
 

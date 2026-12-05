@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Model B durumu (v326):** **`/giris` canlı** + **APK 3.2.0** (açılışta giriş → role göre `/kurye` `/restoran` `/admin`); oturum hatırlanıyor. Kenar kuralı: `panel /` hâlâ `/admin`’e gidiyor (Dashboard’dan silinecek).
+
 **Tek uygulama kararı (05.12):** **Model B** — tek APK/PWA + **`/giris`** rol yönlendirici → `kurye→/kurye`, `restoran→/restoran`, `yonetici→/admin`. Plan: `docs/Tek-Uygulama-Rol-Yonlendirme.md`.
 
 **Sipariş kartı (v323):** tek modül `siparis-kart.js` → 3 rol aynı yapı; **rol bazlı alanlar** (restoran satırı restoranda yok, kurye satırı kuryede yok), **yönetici notu** yalnız yöneticide, **km MESAFE kutusundan**; `admin_note` kolonu + `/yonetim/paket-not`, `/yonetim/siparis-iptal`, `/restoran/paket-not`.

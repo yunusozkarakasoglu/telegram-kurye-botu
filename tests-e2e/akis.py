@@ -345,13 +345,26 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     yon = api.cagir("POST", "/api/hesap/sil", {"pin": "1234"}, token=o["admin"].token, bekle_hata=True)
     T.esit("hesap silme: yönetici hesabı silinemez", 403, yon.get("_status"))
 
-    # Bot host taşıma ucu (token istemciye verilmez, Worker kendi sırrıyla çağırır)
-    bh = api.cagir("POST", "/api/yonetim/bot-host", {}, token=o["admin"].token)
-    T.ok("bot-host: uç çalışır + kanonik host", bh.get("ok") is True and bh.get("host") == "https://panel.packonexpress.com", str(bh.get("host")))
-    T.esit("bot-host: menü hedefi /kurye", "https://panel.packonexpress.com/kurye",
-           (bh.get("hedef") or {}).get("menu"))
-    yasak = api.cagir("POST", "/api/yonetim/bot-host", {}, token=o["k1"].token, bekle_hata=True)
-    T.esit("bot-host: yönetici olmayan 403", 403, yasak.get("_status"))
+    # KVKK: hesap silme (kişisel veriler anonimleştirilir)
+    tsil = api.cagir("POST", "/api/yonetim/kullanici", {
+        "role": "restoran", "name": "Silinecek Restoran", "contact_name": "Yetkili",
+        "phone": "05057000099", "pin": "1234"}, token=o["admin"].token)
+    T.ok("hesap silme: geçici restoran açıldı", tsil.get("ok") is True or tsil.get("_status") == 409, str(tsil)[:100])
+    gs = api.cagir("POST", "/api/giris", {"phone": "05057000099", "pin": "1234"})
+    if gs.get("pin_must_change"):
+        api.cagir("POST", "/api/pin/degistir", {"old_pin": "1234", "new_pin": "1234"}, token=gs.get("token") or "")
+        gs = api.cagir("POST", "/api/giris", {"phone": "05057000099", "pin": "1234"})
+    sil_token = gs.get("pin_token") or api.cagir("POST", "/api/pin/dogrula", {"pin": "1234"}, token=gs.get("token") or "").get("token")
+    yanlis = api.cagir("POST", "/api/hesap/sil", {"pin": "9999"}, token=gs.get("token") or "", bekle_hata=True)
+    T.esit("hesap silme: yanlış PIN 401", 401, yanlis.get("_status"))
+    ok_sil = api.cagir("POST", "/api/hesap/sil", {"pin": "1234"}, token=gs.get("token") or "")
+    T.ok("hesap silme: kendi hesabını sildi", ok_sil.get("ok") is True and ok_sil.get("silindi") == gs.get("id"), str(ok_sil)[:120])
+    tekrar = api.cagir("POST", "/api/giris", {"phone": "05057000099", "pin": "1234"}, bekle_hata=True)
+    T.ok("hesap silme: silinen hesapla giriş yapılamaz", tekrar.get("_status") in (401, 403), str(tekrar.get("_status")))
+    eski_oturum = api.cagir("GET", "/api/oturum", token=gs.get("token") or "", bekle_hata=True)
+    T.esit("hesap silme: eski token geçersiz", 403, eski_oturum.get("_status"))
+    yon = api.cagir("POST", "/api/hesap/sil", {"pin": "1234"}, token=o["admin"].token, bekle_hata=True)
+    T.esit("hesap silme: yönetici hesabı silinemez", 403, yon.get("_status"))
 
     # Eşzamanlı sipariş: batch kimliği çakışmamalı (yük testinde bulunan hata — v292)
     import threading
@@ -2207,6 +2220,28 @@ def senaryo_on_yuz(api: Api) -> None:
             T.ok(f"kurye PWA: {dosya} servis ediliyor", y.status == 200 and y.headers.get("content-type", "").startswith("image/png"))
     T.ok("kurye PWA: iOS apple-touch-icon + web-app meta",
          "apple-touch-icon" in kyp and "apple-mobile-web-app-capable" in kyp)
+    # Model B: tek giriş sayfası + rol yönlendirme
+    with urllib.request.urlopen(f"{api.base}/giris", timeout=20) as y:
+        gp = y.read().decode()
+    with urllib.request.urlopen(f"{api.base}/giris.js", timeout=20) as y:
+        gj = y.read().decode()
+    T.ok("giriş: tek sayfa (telefon + PIN + rol etiketleri)",
+         all(x in gp for x in ("g-tel", "g-pin", "giris.js", "Kurye", "Restoran", "Yönetici")), str(len(gp)))
+    T.ok("giriş: role göre yönlendirme haritası",
+         all(x in gj for x in ("/kurye", "/restoran", "/admin", "hatirlaVeGit")), "router eksik")
+    r = urllib.request.Request(f"{api.base}/", method="GET")
+    r.add_header("X-Forwarded-Host", "panel.packonexpress.com")
+    sinif = urllib.request.build_opener(type("Y2", (urllib.request.HTTPRedirectHandler,), {
+        "redirect_request": lambda *a, **k: None})())
+    try:
+        with sinif.open(r, timeout=20) as y:
+            kok2 = y.status
+            yer2 = y.headers.get("location") or ""
+    except urllib.error.HTTPError as e:
+        kok2 = e.code
+        yer2 = e.headers.get("location") or ""
+    T.ok("giriş: panel kökü /giris'e gider", kok2 == 302 and yer2.endswith("/giris"), f"{kok2} {yer2}")
+
     # Alan adı tutarlılığı: eski kurye.* sayfaları → panel.* 301 (API hariç)
     def _host_dene(yol: str) -> tuple[int, str]:
         r = urllib.request.Request(f"{api.base}{yol}", method="GET")
