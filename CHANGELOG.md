@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v321 — 05.12.2026 (Kurye header: ad + (+) QR/Kod · restoran header adı)
+- **Kurye header'ında ad**: “Kurye” yerine **hesabın adı** (ör. *Saha Test 01*) gösteriliyor (`adYaz()`; `ky_ad` yoksa oturumdan).
+- **Global (+) yuvarlak buton**: header’da; açılan sheet’te **📷 QR ile al** ve **🔢 Kod ile al**. Menüdeki eski “Kod ile paket al” **kaldırıldı**.
+- **QR ile al**: `BarcodeDetector + getUserMedia` ile canlı kamera taraması (`?atama=<token>` yakalanır → teklif kartı → “Paketi al”); tarayıcı yoksa **bağlantı/kod yapıştır** alanı gösterilir.
+- **Restoran header'ında restoran adı** (`rs-ad`, girişte ve `RP.adYaz()` ile).
+- **Test**: e2e **558/558** (yeni: (+) sheet, `BarcodeDetector`, menüde kod yok, `adYaz` tanımlı, iki header’da ad) · cron 15/15 · tutarlılık temiz · mühür **23 dosya**, asset **v318**.
+- **Not**: `adYaz` ilk denemede yanlış yere eklenmişti → “adYaz is not defined” hatası düzeltildi (e2e’ye fonksiyon varlığı testi eklendi).
+
 ## v320 — 05.12.2026 (AUTH_SECRET geçişi tamam · BOT_TOKEN silindi)
 - **`AUTH_SECRET`** yeni rastgele 256-bit değerle Worker secret olarak eklendi (`~/.pi/packone-auth-secret`, 600).
   Token imzası artık bu anahtarla; **PIN'ler değişmedi**, oturumlar bir kez yenilendi (eski token → **401**).

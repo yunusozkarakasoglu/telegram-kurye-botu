@@ -2149,6 +2149,14 @@ def senaryo_on_yuz(api: Api) -> None:
 
     with urllib.request.urlopen(f"{api.base}/kurye-paket.js", timeout=20) as y:
         kypk = y.read().decode()
+    T.ok("kurye: header adı fonksiyonu tanımlı (adYaz)", "function adYaz" in kyj, "adYaz tanımsız")
+    T.ok("kurye: header (+) → QR ile al / Kod ile al",
+         all(x in kyj for x in ("ky-ekle", "ekleSor", "data-ekle=\"qr\"", "data-ekle=\"kod\"", "BarcodeDetector")),
+         "QR/kod sheet eksik")
+    T.ok("kurye: menüde eski 'Kod ile paket al' yok", 'data-m="kod"' not in kyj)
+    with urllib.request.urlopen(f"{api.base}/restoran", timeout=20) as y:
+        rsp = y.read().decode()
+    T.ok("kurye+restoran: header'da hesap adı", 'id="ky-ad"' in kyp and 'id="rs-ad"' in rsp, "başlık adı yok")
     T.ok("kurye: sipariş kartı akışı (kart → seçenekler)",
          all(x in kypk for x in ("siparisKarti", "notFormu", "aktarFormu", "iptalFormu", "tel:", "maps/dir", "data-a")),
          "sipariş kartı eksik")

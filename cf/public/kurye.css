@@ -127,3 +127,9 @@ body.ky-app main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .ky-sk-aksiyon .ikili button{height:40px;border-radius:10px;background:#16202a;border:1px solid #26333d;color:#cfe3f5;font-size:13.5px}
 .ky-sk-aksiyon .tehlike{color:#e08a8a;border-color:#4a2f2f}
 .ky-sk-aksiyon .cikis{height:42px;border-radius:10px;background:#e8837f;border:1px solid #e8837f;color:#2a0d0c;font-weight:700;font-size:14px}
+
+/* Header (+) — paket al (QR / kod) */
+.pill.ekle{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;
+  font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;
+  background:#24352a;border:1px solid #3d5a46;color:#dcefe0;font-weight:600}
+.pill.ekle:active{transform:scale(.94)}

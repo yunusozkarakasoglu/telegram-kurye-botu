@@ -88,6 +88,7 @@
       if (r.role !== 'restoran') throw new Error('Bu panel yalnız restoran hesabıyla açılır.');
       T.login = r.token;
       if (r.refresh) { try { localStorage.setItem('rs_refresh', r.refresh); } catch (e) {} }
+      adYaz(r.name || '');
       // İlk girişte PIN değişimi zorunluysa aynı PIN ile onayla (panelde PIN ekranı yok)
       var adim = Promise.resolve();
       if (r.pin_must_change) {
@@ -215,6 +216,15 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') RP.modalKapat();
   });
+
+  function adYaz(ad) {
+    var el = RP.$('rs-ad');
+    if (!el) return;
+    var v = ad || '';
+    if (!v) { try { v = localStorage.getItem('rs_ad') || ''; } catch (e) {} }
+    el.textContent = v || 'Restoran Paneli';
+  }
+  RP.adYaz = adYaz;
 
   RP.baslik = function (baslik, alt) {
     RP.$('rs-baslik').textContent = baslik;

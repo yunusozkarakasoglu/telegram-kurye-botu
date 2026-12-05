@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Kurye header (v321):** ad + **（+）QR ile al / Kod ile al** (menüde kod yok) · **QR kamera taraması** (`BarcodeDetector`) · restoran header’ında restoran adı.
+
 **🔻 Telegram söküldü (v318–320):** **`BOT_TOKEN` silindi** → imza anahtarı **`AUTH_SECRET`** (256-bit, `~/.pi/packone-auth-secret`); `telegram.ts`, `vendor/telegram-web-app.js`, `/api/yonetim/bot-host`, `/webhook` yok. Tek seferlik tüm oturumlar yenilendi.
 
 **🔻 Telegram söküldü (v318–319):** `src/telegram.ts` + `vendor/telegram-web-app.js` **silindi**, `core.tg` no-op; mühür **23 dosya**; `AUTH_SECRET` desteği hazır (secret geçişi kaldı).

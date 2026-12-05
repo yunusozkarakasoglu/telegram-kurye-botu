@@ -49,6 +49,66 @@
     }).catch(function (e) { KY.toast(e.message || 'Teklif bulunamadı', 'hata'); });
   }
 
+  /** Header (+) → “QR ile al” / “Kod gir”. */
+  function ekleSor() {
+    acSheet('<h2>Paket al</h2>' +
+      '<div class="ky-menu">' +
+        '<button data-ekle="qr">📷 QR ile al</button>' +
+        '<button data-ekle="kod">🔢 Kod ile al</button>' +
+      '</div>');
+    Array.prototype.forEach.call($('ky-sh').querySelectorAll('[data-ekle]'), function (b) {
+      b.onclick = function () {
+        if (b.getAttribute('data-ekle') === 'qr') qrAl(); else kodSor();
+      };
+    });
+  }
+
+  /** QR okut: kamera + BarcodeDetector; yoksa bağlantı/kodu yapıştır. */
+  function qrAl() {
+    var destek = !!(window.BarcodeDetector && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    if (!destek) {
+      acSheet('<h2>QR ile al</h2>' +
+        '<p class="note" style="margin:0 0 8px">Bu cihazda kamera tarayıcı yok. QR’ın açtığı bağlantıyı yapıştır ya da 4 haneli kodu gir.</p>' +
+        '<div class="ky-km"><input id="ky-qr-link" placeholder="https://…?atama=…" style="font-size:13px"></div>' +
+        '<div class="acts"><button class="pri" id="ky-qr-ok">Devam</button><button onclick="KY.kapat()">Kapat</button></div>');
+      $('ky-qr-ok').onclick = function () {
+        var v = ($('ky-qr-link').value || '').trim();
+        var m = v.match(/[?&]atama=([A-Za-z0-9._-]+)/) || v.match(/^([A-Za-z0-9._-]{16,})$/);
+        if (!m) { KY.toast('Bağlantı/kod okunamadı', true); return; }
+        atamaTeklif(m[1]);
+      };
+      return;
+    }
+    acSheet('<h2>QR okut</h2><p class="note" style="margin:0 0 8px">Restoranın gösterdiği QR’ı kameraya tut.</p>' +
+      '<video id="ky-kamera" playsinline muted style="width:100%;border-radius:10px;background:#000"></video>' +
+      '<div class="acts"><button onclick="KY.kapat()">Kapat</button></div>');
+    var video = $('ky-kamera');
+    var algilayici = new window.BarcodeDetector({ formats: ['qr_code'] });
+    var akis = null, dur = false;
+    function bitir() {
+      dur = true;
+      if (akis) akis.getTracks().forEach(function (t) { t.stop(); });
+      KY.kapat();
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+      akis = s; video.srcObject = s; return video.play();
+    }).then(function bekle() {
+      if (dur) return;
+      return algilayici.detect(video).then(function (kodlar) {
+        if (kodlar && kodlar.length) {
+          var metin = kodlar[0].rawValue || '';
+          var m = metin.match(/[?&]atama=([A-Za-z0-9._-]+)/);
+          bitir();
+          if (m) atamaTeklif(m[1]); else KY.toast('QR bu uygulamaya ait değil', true);
+          return;
+        }
+        setTimeout(bekle, 350);
+      });
+    }).catch(function () { bitir(); KY.toast('Kamera açılamadı', true); });
+    var kapatEski = KY.kapat;
+    KY.kapat = function () { dur = true; if (akis) akis.getTracks().forEach(function (t) { t.stop(); }); kapatEski(); };
+  }
+
   function kodSor() {
     acSheet('<h2>Kod ile paket al</h2>' +
       '<div class="ky-km"><input id="ky-kod" inputmode="numeric" maxlength="4" placeholder="4 haneli kod"></div>' +
@@ -214,7 +274,18 @@
     $('ky-islem').onclick = function () { KY.gorunumler.kabul(); };
   }
 
+  /** Header'da kurye adı (yoksa “Kurye”). */
+  function adYaz() {
+    var el = $('ky-ad');
+    if (!el) return;
+    var ad = '';
+    try { ad = localStorage.getItem('ky_ad') || ''; } catch (e) {}
+    if (!ad && KY.S && KY.S.session && KY.S.session.user) ad = KY.S.session.user.name || '';
+    el.textContent = ad || 'Kurye';
+  }
+
   function ciz() {
+    adYaz();
     durumCip();
     sekmeleriCiz();
     var fn = KY.gorunumler[KY.S.sekme];
@@ -250,7 +321,6 @@
         '<button data-m="offline" class="' + (!u.online ? 'on' : '') + '">● Offline</button>' +
         '<div class="sep"></div>' +
         '<button data-m="gecmis">📜 Geçmiş ve kazanç</button>' +
-        '<button data-m="kod">🔢 Kod ile paket al</button>' +
         '<button data-m="vardiya">📅 Vardiyalarım</button>' +
         '<button data-m="destek">☎ Destek</button>' +
         '<button data-m="hesapsil" style="color:#e08a8a">🗑 Hesabımı sil</button>' +
@@ -267,7 +337,6 @@
         var m = b.getAttribute('data-m');
         if (m === 'cikis') { cikis(); return; }
         if (m === 'bildirim') { kapat(); pushAbone(); return; }
-        if (m === 'kod') { kapat(); kodSor(); return; }
         if (m === 'hesapsil') { kapat(); hesapSil(); return; }
         if (m === 'gecmis' || m === 'vardiya' || m === 'destek') {
           kapat(); KY.S.sekme = m; ciz(); return;
@@ -507,6 +576,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    var ekle = $('ky-ekle');
+    if (ekle) ekle.onclick = ekleSor;
     $('ky-ov').onclick = function (e) { if (e.target.id === 'ky-ov') kapat(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapat(); });
     if (tok('ky_login') && tok('ky_pin')) {
