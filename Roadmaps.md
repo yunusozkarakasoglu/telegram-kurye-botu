@@ -123,6 +123,10 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 | **App Store** | 99 USD/yıl + Mac/bulut macOS + App Privacy/hesap silme (hazır) | **Her şey bitince** (kullanıcı kararı) |
 | **Capacitor oturum kalıcılığı** | Refresh token güvenli depoda (`@capacitor/preferences` + native keystore) → 15 dk sonra tekrar giriş istemez | Sıradaki teknik adım |
 
+## 05.12.2026 — Tek uygulama (Model B) kararı
+- Tek APK/PWA, **tek giriş** (`/giris`), giriş sonrası **rol bazlı yönlendirme** (`/kurye`, `/restoran`, `/admin`).
+- A (3 URL, APK=kurye) ve C (3 APK) elendi. Plan: `docs/Tek-Uygulama-Rol-Yonlendirme.md`.
+
 ## 04.12.2026 — Oturum özeti (yayınlanan)
 | Sürüm | İş |
 |---|---|

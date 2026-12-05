@@ -18,6 +18,12 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [ ] **Model B — tek uygulama + rol yönlendirme** (plan: `docs/Tek-Uygulama-Rol-Yonlendirme.md`)
+  - [ ] `/giris` sayfası (telefon+PIN → role göre `location.replace`)
+  - [ ] Router rotası `/giris` · kök `/` → `/giris`
+  - [ ] APK `server.url` → `/giris` · **3.2.0 (kod 7)**
+  - [ ] Oturum hatırlama + rol bazlı manifest (`start_url: /giris`)
+  - [ ] e2e: 3 rol yönlendirme · yanlış rol 403
 - [x] **APK izinleri** (v322): CAMERA + POST_NOTIFICATIONS (APK 3.1.0) · konum istenmiyor
 - [ ] **QR kamera testi**: restoran QR'ı ekrandan okutup “Paketi al” akışını doğrula (yapıştırma yedeği hazır)
 - [ ] **QR üretimi**: restoran panelindeki “QR ile çağır” çıktısının **yeni link** (`…/kurye?atama=…`) ile çalıştığını görsel teyit et
