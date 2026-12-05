@@ -497,6 +497,8 @@
     yonetim: function (what, arg) {
       if (what === 'davet') return req('POST', '/api/yonetim/davet', arg || { role: 'kurye' });
       if (what === 'kullanici') return req('POST', '/api/yonetim/kullanici', arg || {});
+      if (what === 'paketNot') return req('POST', '/api/yonetim/paket-not', arg || {});
+      if (what === 'siparisIptal') return req('POST', '/api/yonetim/siparis-iptal', arg || {});
       if (what === 'hesap') return req('POST', '/api/yonetim/hesap', arg || {});
       if (what === 'hesapGuncelle') return req('POST', '/api/yonetim/hesap-guncelle', arg || {});
       if (what === 'limit') return req('PUT', '/api/yonetim/limit', arg || {});

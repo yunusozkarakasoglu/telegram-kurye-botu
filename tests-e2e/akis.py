@@ -282,6 +282,19 @@ def senaryo_restoran_kurye(api: Api, o: dict[str, Oturum]) -> dict:
     talep = siparis_ver(api, rest, bolge, adet=2, odeme="Nakit", not_="Kapıcıya bırak")
     T.ok("restoran 2 paketlik sipariş oluşturdu", talep.get("count") == 2, f"talep #{talep.get('req_no')}")
 
+    # Sipariş kartı: yönetici notu (yalnız yönetici) + rol bazlı maskeleme
+    acik = [x for x in api.cagir("GET", "/api/durum?mine=1", token=o["k1"].token)["mine"]["packages"]]
+    if acik:
+        pid = acik[0]["id"]
+        yn = api.cagir("POST", "/api/yonetim/paket-not", {"id": pid, "alan": "yonetici", "note": "Yönetici notu testi"}, token=o["admin"].token)
+        T.ok("kart: yönetici notu yazıldı", yn.get("ok") is True)
+        adm = api.cagir("GET", f"/api/yonetim/siparis?id={pid}", token=o["admin"].token).get("item") or {}
+        T.esit("kart: yönetici notu yöneticide görünür", "Yönetici notu testi", adm.get("admin_note"))
+        kry = next((x for x in api.cagir("GET", "/api/durum?mine=1", token=o["k1"].token)["mine"]["packages"] if x["id"] == pid), {})
+        T.ok("kart: yönetici notu kuryeye sızmıyor", kry.get("admin_note") in (None, ""), str(kry.get("admin_note")))
+        yasak = api.cagir("POST", "/api/yonetim/paket-not", {"id": pid, "note": "x"}, token=o["k1"].token, bekle_hata=True)
+        T.esit("kart: yönetici notu yalnız yönetici (403)", 403, yasak.get("_status"))
+
     # F4: QR/PIN ile paket alma (Telegram'sız) — token → teklif → al
     qrest = api.cagir("POST", "/api/restoran/talep", {"packages": [{"region": bolge, "payment": "Nakit", "distance_km": 3}]},
                       token=rest.token)
@@ -2095,16 +2108,21 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("izleyici boot() yolunda başlatılıyor",
          "if (S.role === 'restoran') startRestIptalWatch();" in js)
     # PARİTE 3: tek kart görünümü — ortak alan üreticisi + aynı alan seti üç rolde
-    T.ok("kart: ortak alan üreticisi (pkFields)", "function pkFields" in js and js.count("pkFields(p") >= 2)
-    ortak = ["Sipariş no", "Yetkili", "Oluşturma", "Kabul", "Alım", "Teslim", "İptal", "Durum", "Hakediş",
-             "Restoran notu", "Kurye notu"]
-    eksik_js = [x for x in ortak if ("'<dt>" + x + "</dt>") not in js]
-    T.esit("kurye/restoran kartında ortak alanlar", [], eksik_js)
-    eksik_admin = [x for x in ortak if ("'<dt>" + x + "</dt>") not in admin_js2]
-    T.esit("yönetici kartında ortak alanlar", [], eksik_admin)
-    T.ok("yönetici kartında mükerrer alan yok",
-         "'<dt>Restoran</dt>" not in admin_js2 and "'<dt>Bölge</dt>" not in admin_js2
-         and "'<dt>Ödeme</dt>" not in admin_js2 and "'<dt>Paket ücreti</dt>" not in admin_js2)
+    with urllib.request.urlopen(f"{api.base}/siparis-kart.js", timeout=20) as y:
+        skjs = y.read().decode()
+    ortak = ["Sipariş no", "Yetkili", "Oluşturma", "Kabul", "Alım", "Teslim", "İptal",
+             "Restoran notu", "Kurye notu", "Yönetici notu", "MESAFE", "ÜCRET", "HAKEDİŞ"]
+    eksik_sk = [x for x in ortak if x not in skjs]
+    T.esit("sipariş kartı: ortak alanlar (SK)", [], eksik_sk)
+    T.ok("sipariş kartı: rol bazlı satırlar", "rol !== 'restoran'" in skjs and "rol !== 'kurye'" in skjs)
+    with urllib.request.urlopen(f"{api.base}/restoran-paket.js", timeout=20) as y:
+        rspk = y.read().decode()
+    with urllib.request.urlopen(f"{api.base}/kurye-paket.js", timeout=20) as y:
+        kypk2 = y.read().decode()
+    T.ok("tüm paneller ortak kartı kullanır",
+         "SK.html" in rspk and "SK.html" in kypk2 and "SK.html" in admin_js2,
+         f"restoran={('SK.html' in rspk)} kurye={('SK.html' in kypk2)} admin={('SK.html' in admin_js2)}")
+    T.ok("yönetici kartında mükerrer alan yok", "<dt>Sipariş no</dt>" not in admin_js2)
     T.ok("adaptif yoklama (10/30 sn)", "yoklamaGecikme" in js and "10000" in js and "30000" in js
          and js.count("15000") <= 2, f"yoklamaGecikme={js.count('yoklamaGecikme')}")
     # REGRESYON (v228): fonksiyon boot() içine girerse pinGate'te "is not defined" verir.
@@ -2157,16 +2175,17 @@ def senaryo_on_yuz(api: Api) -> None:
     with urllib.request.urlopen(f"{api.base}/restoran", timeout=20) as y:
         rsp = y.read().decode()
     T.ok("kurye+restoran: header'da hesap adı", 'id="ky-ad"' in kyp and 'id="rs-ad"' in rsp, "başlık adı yok")
-    T.ok("kurye: sipariş kartı akışı (kart → seçenekler)",
-         all(x in kypk for x in ("siparisKarti", "notFormu", "aktarFormu", "iptalFormu", "tel:", "maps/dir", "data-a")),
+    T.ok("kurye: sipariş kartı akışı (SK + aksiyonlar)",
+         all(x in kypk for x in ("siparisKarti", "SK.html(p, 'kurye')", "notFormu", "aktarFormu", "iptalFormu")),
          "sipariş kartı eksik")
-    T.ok("kurye: kurye satırında telefon/Ara yok",
-         "satir('Kurye', p.courier_name)" in kypk and "courier_phone" not in kypk, "kurye satırı hatalı")
+    T.ok("kurye: kurye satırı yok (rol bazlı)", "kuryeSatir = rol !== 'kurye'" in skjs, "kurye satırı mantığı yok")
     T.ok("kurye: restoran satırında Konum + Ara",
-         "maps/search/?api=1&query=" in kypk and "📍 Konum" in kypk and "📞 Ara" in kypk, "konum pill yok")
-    T.ok("kurye: sipariş kartı bölümleri (ödeme/bölge tile, satırlar, çıkış)",
-         all(x in kypk for x in ("ky-sk-tilelar", "ÖDEME", "BÖLGE", "Oluşturma", "Hakediş", "Restoran notu", "Çıkış")),
+         "maps/search/?api=1&query=" in skjs and "📍 Konum" in skjs and "📞 Ara" in skjs, "konum pill yok")
+    T.ok("kurye: sipariş kartı bölümleri (SK)",
+         all(x in skjs for x in ("sk-tilelar", "ÖDEME", "BÖLGE", "HAKEDİŞ", "Yönetici notu", "Çıkış")),
          "kart bölümleri eksik")
+    T.ok("kurye: km MESAFE kutusundan girilir (ayrı buton yok)",
+         'data-sk="km"' in skjs and "KM gir (Paket aldım)" not in kypk, "km kutusu yok")
     T.ok("kurye: listede aksiyon butonu yok (yalnız bilgi + ipucu)",
          "data-notum" not in kypk and "data-iptal2" not in kypk and "ky-ipucu" in kypk)
     T.ok("kurye havuz: gruplama filtreleri + alt menü",

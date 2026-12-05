@@ -3,7 +3,7 @@ import type { Account } from "./types";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
 import { makePinHash, validPin } from "./pin";
 import { topluOdeme } from "./odemeler";
-import { RULE_DEFAULTS } from "./constants";
+import { CANCEL_REASONS, RULE_DEFAULTS } from "./constants";
 import { validPhone } from "./util";
 import * as accept from "./accept";
 import * as apiCourier from "./apicourier";
@@ -130,7 +130,7 @@ export async function adminRoutes(
     const couriers = await bot.db.all<Account>(
       "SELECT * FROM accounts WHERE role='kurye' AND online=1 AND locked=0 AND active=1 AND deleted=0 ORDER BY name");
     return json({
-      packages: pkgs.map((p, i) => pkgDto(p, states[i])),
+      packages: pkgs.map((p, i) => pkgDto(p, states[i], true)),
       couriers: couriers.map((c) => ({ id: c.id, name: c.name })),
     });
   }
@@ -751,7 +751,7 @@ export async function adminRoutes(
     if (!courierId) return fail("Kurye seçilmedi.", 422, "invalid");
     const rows = await bot.packages("p.courier=? AND p.delivered_at IS NULL AND p.cancelled_at IS NULL", [courierId]);
     const states = await statesFor(bot, rows);
-    return json({ packages: rows.map((p, i) => pkgDto(p, states[i])) });
+    return json({ packages: rows.map((p, i) => pkgDto(p, states[i], true)) });
   }
 
   if (path === "/yonetim/mesajlar" && method === "GET") {
@@ -1022,7 +1022,7 @@ export async function adminRoutes(
   if (path === "/yonetim/iptaller" && method === "GET") {
     const items = await bot.packages("p.cancelled_at IS NOT NULL");
     const states = await statesFor(bot, items);
-    return json({ items: items.map((p, i) => pkgDto(p, states[i])) });
+    return json({ items: items.map((p, i) => pkgDto(p, states[i], true)) });
   }
 
 
@@ -1067,13 +1067,39 @@ export async function adminRoutes(
     });
   }
 
+  // Paket notu güncelle (yönetici): alan = yonetici | kurye | restoran
+  if (path === "/yonetim/paket-not" && method === "POST") {
+    const body = await readBody(request);
+    const id = Number(body.id || 0);
+    const alan = String(body.alan || "yonetici");
+    const not_ = String(body.note ?? "").trim().slice(0, 500);
+    if (!id) return fail("Paket seçilmedi.", 422, "invalid");
+    const kolon = alan === "kurye" ? "courier_note" : alan === "restoran" ? "note" : "admin_note";
+    const n = await bot.db.run(`UPDATE packages SET ${kolon}=? WHERE id=?`, not_ || null, id);
+    return n ? json({ ok: true, alan, note: not_ || null }) : fail("Paket bulunamadı.", 404, "not_found");
+  }
+
+  // Yönetici sipariş iptali (gerekçe zorunlu)
+  if (path === "/yonetim/siparis-iptal" && method === "POST") {
+    const body = await readBody(request);
+    const id = Number(body.id || 0);
+    const reason = String(body.reason || "").trim();
+    if (!id) return fail("Paket seçilmedi.", 422, "invalid");
+    if (!CANCEL_REASONS.includes(reason)) return fail("Geçersiz iptal gerekçesi.", 422, "invalid");
+    const pk = await bot.db.first<{ id: number; courier: number | null }>("SELECT id,courier FROM packages WHERE id=? AND cancelled_at IS NULL AND delivered_at IS NULL", id);
+    if (!pk) return fail("Paket açık değil.", 409, "conflict");
+    const { cancelPackageAdmin } = await import("./apiadmin-iptal");
+    const r = await cancelPackageAdmin(bot, id, reason, user.id);
+    return r.ok ? json({ ok: true, fee: r.fee }) : fail(r.error || "İptal edilemedi.", 409, "conflict");
+  }
+
   if (path === "/yonetim/siparis" && method === "GET") {
     const id = Number(url.searchParams.get("id") || 0);
     if (!id) return fail("id gerekli", 400);
     const rows = await bot.packages("p.id=?", [id]);
     if (!rows.length) return fail("Sipariş bulunamadı", 404);
     const states = await statesFor(bot, rows);
-    return json({ item: pkgDto(rows[0], states[0]) });
+    return json({ item: pkgDto(rows[0], states[0], true) });
   }
 
   if (path === "/yonetim/rapor" && method === "GET") {

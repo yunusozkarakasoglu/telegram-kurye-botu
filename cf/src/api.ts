@@ -491,6 +491,17 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       return json(out);
     }
 
+    // Yönetici notu (yalnız yönetici)
+    if (path === "/paket/yonetici-not" && method === "POST") {
+      if (user.role !== "yonetici") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const body = await readBody(request);
+      const id = Number(body.id || 0);
+      const not_ = String(body.note ?? "").trim().slice(0, 500);
+      if (!id) return fail("Paket seçilmedi.", 422, "invalid");
+      const n = await bot.db.run("UPDATE packages SET admin_note=? WHERE id=?", not_ || null, id);
+      return n ? json({ ok: true, admin_note: not_ || null }) : fail("Paket bulunamadı.", 404, "not_found");
+    }
+
     // Atama onayı (yönetici/aktarım kaynaklı claim teklifi): kurye uygulamadan kabul/red eder.
     const atama = path.match(/^\/atama\/(\d+)\/(kabul|reddet)$/);
     if (atama && method === "POST") {
@@ -904,6 +915,18 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       const id = Number(url.searchParams.get("claim_id") || 0);
       const d = await assign.claimState(bot, user.id, id);
       return d ? json(d) : fail("Kayıt bulunamadı.", 404, "not_found");
+    }
+
+    // Restoran notu düzenleme (yalnız kendi paketi, teslim/iptal öncesi)
+    if (path === "/restoran/paket-not" && method === "POST") {
+      if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const body = await readBody(request);
+      const id = Number(body.id || 0);
+      const not_ = String(body.note ?? "").trim().slice(0, 500);
+      const n = await bot.db.run(
+        `UPDATE packages SET note=? WHERE id=? AND cancelled_at IS NULL
+           AND batch IN (SELECT id FROM batches WHERE owner=?)`, not_ || null, id, user.id);
+      return n ? json({ ok: true, note: not_ || null }) : fail("Not güncellenemedi.", 409, "conflict");
     }
 
     // Restoran raporu: kartlar (paket/km/süre ortalamaları) + bölge dağılımı

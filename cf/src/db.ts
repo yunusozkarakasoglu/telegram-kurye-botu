@@ -21,6 +21,7 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
   ],
   packages: [
     ["tenant_id", "INTEGER NOT NULL DEFAULT 1"],
+    ["admin_note", "TEXT"],
     ["note", "TEXT"],
     ["courier_note", "TEXT"],
   ],

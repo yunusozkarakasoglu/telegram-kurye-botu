@@ -960,39 +960,41 @@
 
   function kpi(l, v) { return '<div class="kpi"><div class="v">' + esc(v) + '</div><div class="l">' + esc(l) + '</div></div>'; }
 
+  /** Yönetici notu düzenle (yalnız yönetici kartında görünür). */
+  function yoneticiNot(p, kutu, sh) {
+    var mevcut = kutu === 'restoran' ? (p.note || '') : kutu === 'kurye' ? (p.courier_note || '') : (p.admin_note || '');
+    var s2 = UI.openSheet('<h2>' + (kutu === 'yonetici' ? 'Yönetici notu' : kutu === 'kurye' ? 'Kurye notu (yönetici)' : 'Restoran notu (yönetici)') + '</h2>' +
+      '<div class="fld"><label>Not</label><input class="p" id="yn-not" maxlength="500" value="' + esc(mevcut) + '"></div>' +
+      '<button class="p" id="yn-ok" style="width:100%">Kaydet</button>' +
+      '<button class="d" id="yn-vaz" style="width:100%;margin-top:6px">Vazgeç</button>');
+    s2.querySelector('#yn-vaz').onclick = function () { UI.closeSheet(); };
+    s2.querySelector('#yn-ok').onclick = function () {
+      var metin = s2.querySelector('#yn-not').value || '';
+      var istek = kutu === 'yonetici'
+        ? API.yonetim('paketNot', { id: p.id, note: metin })
+        : API.yonetim('paketNot', { id: p.id, note: metin, alan: kutu });
+      istek.then(function () {
+        if (kutu === 'yonetici') p.admin_note = metin || null;
+        else if (kutu === 'kurye') p.courier_note = metin || null;
+        else p.note = metin || null;
+        UI.closeSheet();
+        UI.toast('Not kaydedildi', 'success');
+        siparisSheet(p);
+      }).catch(function (e) { UI.toast(e.message || 'Not kaydedilemedi', 'error'); });
+    };
+  }
+
   function siparisSheet(p) {
     var kapali = !!p.cancelled_at || !!p.delivered_at;
-    var ts = function (v) { return v ? new Date(v * 1000).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; };
-    var rol = function (r) { return r === 'restoran' ? 'Restoran' : r === 'kurye' ? 'Kurye' : 'Yönetici'; };
-    var sh = UI.openSheet(
-      '<div class="pk">' +
-        '<div class="pk-title">SİPARİŞ KARTI</div>' +
-        '<div class="pk-hd"><b>' + esc(p.restaurant || '') + '</b><em class="lb r">' + esc(p.region || '—') + '</em>' +
-          UI.statusTag(p.status) + '</div>' +
-        '<div class="pk-bd"><dl class="pk-fields">' +
-          '<dt>Sipariş no</dt><dd>Talep #' + p.batch + '-' + p.number + '</dd>' +
-          '<dt>Yetkili</dt><dd>' + esc(p.restaurant_contact || '—') + '</dd>' +
-          '<dt>Oluşturma</dt><dd>' + ts(p.created_at) + '</dd>' +
-          '<dt>Kabul</dt><dd>' + ts(p.accepted_at) + '</dd>' +
-          '<dt>Alım</dt><dd>' + ts(p.picked_up_at) + '</dd>' +
-          '<dt>Teslim</dt><dd>' + ts(p.delivered_at) + '</dd>' +
-          '<dt>İptal</dt><dd>' + ts(p.cancelled_at) + '</dd>' +
-          (p.cancelled_at
-            ? '<dt>İptal eden</dt><dd>' + esc(rol(p.cancelled_by_role) + ' · ' + (p.cancelled_by_name || '—')) +
-              (p.cancel_reason ? ' · ' + esc(p.cancel_reason) : '') + '</dd>'
-            : '') +
-          '<dt>Durum</dt><dd>' + esc(p.status || '—') + '</dd>' +
-          '<dt>Hakediş</dt><dd>' + (p.payment_received === true ? 'Alındı' : p.payment_received === false ? 'Alınmadı' : '—') + '</dd>' +
-          '<dt>Restoran notu</dt><dd>' + esc(p.note || '—') + '</dd>' +
-          '<dt>Kurye notu</dt><dd>' + esc(p.courier_note || '—') + '</dd>' +
-        '</dl></div>' +
-        '<div class="pk-ft">' +
-          (kapali ? '' : '<button class="p w" id="sp-ata">Kuryeye Ata</button>') +
-          '<button class="w pkexit" id="sp-close">Çıkış</button>' +
-        '</div>' +
-      '</div>',
-      { full: true });
-    sh.querySelector('#sp-close').onclick = function () { UI.closeSheet(); };
+    var sh = UI.openSheet('<div id="sp-sk"></div>' +
+      (kapali ? '' : '<div class="acts" style="margin-top:10px"><button class="p w" id="sp-ata">Kuryeye Ata</button></div>'), { full: true });
+    var kok = sh.querySelector('#sp-sk');
+    kok.innerHTML = SK.html(p, 'yonetici');
+    SK.baglan(kok, p, 'yonetici', {
+      iptal: function (x) { adminIptal(x); },
+      cikis: function () { UI.closeSheet(); },
+      notDuzenle: function (x, kutu) { yoneticiNot(x, kutu, sh); },
+    });
     var ata = sh.querySelector('#sp-ata');
     if (!ata) return;
     ata.onclick = function () {
@@ -1016,6 +1018,23 @@
       }).catch(function (e) { UI.toast(e.message || 'Kurye listesi alınamadı', 'error'); });
     };
   }
+
+  /** Yönetici iptali: gerekçe sor → /api/restoran benzeri iptal ucu (yönetici yetkisiyle). */
+  function adminIptal(p) {
+    var sebepler = (S && S.ayar && S.ayar.reasons) || ['Müşteri iptal etti', 'Adres yanlış', 'Restoran kapandı', 'Gecikme', 'Diğer'];
+    var s2 = UI.openSheet('<h2>Siparişi iptal et</h2>' +
+      '<div class="fld"><label>Gerekçe</label><select class="p" id="ai-sebep">' +
+        sebepler.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+      '<button class="w pkexit" id="ai-ok" style="width:100%">İptal et</button>' +
+      '<button class="d" id="ai-vaz" style="width:100%;margin-top:6px">Vazgeç</button>');
+    s2.querySelector('#ai-vaz').onclick = function () { UI.closeSheet(); };
+    s2.querySelector('#ai-ok').onclick = function () {
+      API.yonetim('siparisIptal', { id: p.id, reason: s2.querySelector('#ai-sebep').value }).then(function () {
+        UI.closeSheet(); UI.toast('Sipariş iptal edildi'); viewOzet();
+      }).catch(function (e) { UI.toast(e.message || 'İptal edilemedi', 'error'); });
+    };
+  }
+
 
   function waitingSheet(id, waiting) {
     var w = waiting.filter(function (x) { return x.id === id; })[0];

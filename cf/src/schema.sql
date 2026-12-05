@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS pool_view (courier INTEGER PRIMARY KEY, region TEXT, 
 CREATE TABLE IF NOT EXISTS pool_select (courier INTEGER NOT NULL, package INTEGER NOT NULL, PRIMARY KEY(courier, package));
 
 CREATE INDEX IF NOT EXISTS packages_by_courier ON packages(courier, delivered_at);
+-- Yönetici notu (yalnız yönetici görür)
+ALTER TABLE packages ADD COLUMN admin_note TEXT;
 CREATE INDEX IF NOT EXISTS packages_by_batch ON packages(batch, courier, id);
 -- Ödeme/tahsilat taramaları (Saha sayacı, Ödemeler listesi): tam tablo taramasını önler.
 CREATE INDEX IF NOT EXISTS packages_odeme ON packages(delivered_at, payment_received);

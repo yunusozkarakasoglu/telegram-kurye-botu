@@ -30,7 +30,7 @@ MANIFEST = KOK / "cf" / "surum.json"
 HTML_DOSYALARI = ("index.html", "admin.html", "vardiya.html", "restoran.html", "kurye.html", "indir.html", "gizlilik.html")
 
 SURUMLU = ("app.js", "admin.js", "adm-login.js", "api.js", "ui.js", "theme.js", "kurallar.js", "styles.css", "adm.css", "admin-vardiya.js", "vardiya.css", "vardiya.js", "restoran.css", "restoran.js", "restoran-gorunum.js", "restoran-cagir.js",
-            "kurye.css", "kurye.js", "kurye-paket.js", "restoran-paket.js", "restoran-rapor.js", "restoran-menu.js")
+            "kurye.css", "kurye.js", "kurye-paket.js", "siparis-kart.js", "restoran-paket.js", "restoran-rapor.js", "restoran-menu.js")
 VENDOR = ("vendor/qrcode.min.js",)
 
 # Tüm asset referansları: src="app.js?v=203" · href="styles.css?v=203" · src="x.js" (sürümsüz!)

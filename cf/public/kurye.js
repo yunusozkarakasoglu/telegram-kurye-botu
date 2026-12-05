@@ -19,6 +19,9 @@
     return new Date(Number(ts) * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   };
 
+  // Sipariş kartı ortak stilleri
+  (function () { try { var st = document.createElement('style'); st.textContent = window.SK ? SK.css : ''; document.head.appendChild(st); } catch (e) {} })();
+
   var KY = window.KY = {
     $: $, esc: esc, money: money, saat: saat,
     S: { sekme: 'havuz', secili: {}, durum: null, veri: null, session: null },
@@ -147,7 +150,9 @@
   function sakla(ad, v) { try { localStorage.setItem(ad, v); } catch (e) {} }
 
   var _yenilendi = false;
+  var _yenileP = null;   // tek uçuş: paralel 401'lerde rotation çakışması olmasın
   function yenile() {
+    if (_yenileP) return _yenileP;
     var rt = tok('ky_refresh');
     return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
       body: JSON.stringify(rt ? { refresh: rt } : {}) })
@@ -158,7 +163,8 @@
         if (j.refresh) sakla('ky_refresh', j.refresh);
         _yenilendi = false;
         return true;
-      }).catch(function () { return false; });
+      }).catch(function () { return false; }).then(function (ok) { _yenileP = null; return ok; });
+    return _yenileP;
   }
 
   // 409 havuz_bos/kapasite_dolu → istemci boşuna tekrar denemesin (sunucu retry-after verir)

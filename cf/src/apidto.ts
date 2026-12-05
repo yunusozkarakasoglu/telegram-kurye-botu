@@ -15,7 +15,7 @@ export function fail(message: string, status = 400, code = "error"): Response {
   return json({ error: message, code }, status);
 }
 
-export function pkgDto(pkg: PackageRow, state: string) {
+export function pkgDto(pkg: PackageRow, state: string, admin = false) {
   return {
     id: pkg.id,
     batch: pkg.batch,
@@ -26,6 +26,7 @@ export function pkgDto(pkg: PackageRow, state: string) {
     payment: pkg.payment || UNSPECIFIED,
     note: pkg.note || null,
     courier_note: pkg.courier_note || null,
+    admin_note: admin ? ((pkg as any).admin_note || null) : null,   // rol bazlı: yalnız yönetici
     restaurant_contact: pkg.restaurant_contact || null,
     restaurant_phone: pkg.restaurant_phone || null,
     restaurant_lat: pkg.restaurant_lat ?? null,

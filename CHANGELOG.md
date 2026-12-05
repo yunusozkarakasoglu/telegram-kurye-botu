@@ -3,6 +3,19 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v323 — 05.12.2026 (SİPARİŞ KARTI tek yapı · rol bazlı alanlar · yönetici notu · km kutusu)
+- **Yeni ortak modül `cf/public/siparis-kart.js`** (`SK.html(paket, rol)` + `SK.baglan(...)`): kurye, restoran ve yönetici **aynı kart yapısını** kullanır.
+  - **BÖLGE (yeşil) / ÖDEME (kahve)** kutuları · satırlar: Sipariş no, Yetkili, Oluşturma, Kabul, Alım, Teslim, İptal.
+  - **Restoran satırı** (“Restoran <ad>” + 📍 Konum + 📞 Ara) — **restoran rolünde gizli**.
+  - **Kurye satırı** (“Kurye <ad>” + 📞 Ara) — **kurye rolünde gizli**.
+  - **NOT ALANI**: Restoran notu · Kurye notu · **Yönetici notu (yalnız yönetici, düzenlenebilir)**.
+  - **MESAFE / ÜCRET / HAKEDİŞ** kutuları; **kurye MESAFE kutusuna tıklayıp km girer/düzenler** (ayrı “KM gir” butonu kaldırıldı).
+  - Aksiyonlar: **Aktar**, **İptal et**, **Çıkış**.
+- **Sunucu**: `packages.admin_note` (kolon) · `POST /api/yonetim/paket-not {id, alan, note}` · `POST /api/yonetim/siparis-iptal {id, reason}` · `POST /api/restoran/paket-not {id, note}`.
+- **Rol bazlı DTO**: `admin_note` yalnız yönetici yanıtlarında dolu (kurye/restoran `null`) — e2e ile doğrulandı.
+- **Oturum sağlamlaştırma**: `yenile()` artık **tek uçuş (single-flight)** — paralel 401'lerde refresh rotation çakışması bitti (APK'da gereksiz çıkışların ana nedeni).
+- **Test**: e2e **559/559** (+ yönetici notu/403, rol maskeleme, SK ortak alanlar, km kutusu) · cron 15/15 · tutarlılık temiz · mühür **24 dosya**, asset **v321**.
+
 ## v322 — 05.12.2026 (APK izinleri + QR kamera sağlamlaştırma)
 - **`CAMERA` izni** Android manifest'e eklendi (`uses-feature camera` opsiyonel) → **APK 3.1.0 (kod 6)** yayında; cihazda izin **granted** doğrulandı.
 - **`POST_NOTIFICATIONS`** zaten vardı (push eklentisi) ve giriş sonrası otomatik isteniyor. **Konum izni istenmiyor** (uygulama cihaz GPS'i kullanmıyor; restoran konumu sunucudan geliyor).

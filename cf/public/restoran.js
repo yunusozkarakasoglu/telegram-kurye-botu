@@ -26,7 +26,9 @@
 
   /** API isteği — kimlik başlıkları otomatik eklenir. */
   var _yenilendi = false;
+  var _yenileP = null;
   function yenile() {
+    if (_yenileP) return _yenileP;
     var rt = '';
     try { rt = localStorage.getItem('rs_refresh') || ''; } catch (e) {}
     return fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
@@ -39,7 +41,8 @@
         try { localStorage.setItem('rs_login', j.token); } catch (e) {}
         _yenilendi = false;
         return true;
-      }).catch(function () { return false; });
+      }).catch(function () { return false; }).then(function (ok) { _yenileP = null; return ok; });
+    return _yenileP;
   }
 
   RP.istek = function (method, path, body) {

@@ -38,37 +38,28 @@
     });
   }
 
-  /* ---------------- detay ---------------- */
+  /* ---------------- detay (ortak sipariş kartı) ---------------- */
   function detay(p) {
-    var satir = function (l, v) {
-      return '<div class="rs-det"><span>' + esc(l) + '</span><b>' + v + '</b></div>';
-    };
-    var kapali = !!p.cancelled_at || !!p.delivered_at;
-    var icerik =
-      '<h2>#' + esc(p.batch) + '-' + esc(p.number) + ' · ' + esc(p.restaurant || '') + '</h2>' +
-      '<div class="rs-detay">' +
-      satir('Durum', durumRozet(p)) +
-      satir('Kurye', esc(p.courier_name || '—')) +
-      satir('Bölge', esc(p.region || '—')) +
-      satir('Ödeme', esc(p.payment || '—')) +
-      satir('Mesafe', p.distance_km == null ? '—' : esc(p.distance_km) + ' km') +
-      satir('Ücret', p.fee_tl == null ? '—' : money(p.fee_tl)) +
-      satir('Oluşturma', saat(p.created_at)) +
-      satir('Kabul', saat(p.accepted_at)) +
-      satir('Alım', saat(p.picked_up_at)) +
-      satir('Teslim', saat(p.delivered_at)) +
-      satir('İptal', saat(p.cancelled_at)) +
-      (p.cancelled_at ? satir('İptal eden', esc((p.cancelled_by_name || '—') + (p.cancelled_by_role ? ' (' + p.cancelled_by_role + ')' : ''))) : '') +
-      satir('Restoran notu', esc(p.note || '—')) +
-      satir('Kurye notu', esc(p.courier_note || '—')) +
-      '</div>' +
-      '<div class="acts" style="margin-top:12px">' +
-      (!kapali ? '<button class="p-btn dng" id="rs-iptal">Siparişi iptal et</button>' : '') +
-      '<button class="p-btn" id="rs-kapat">Kapat</button></div>';
-    RP.modal(icerik);
-    RP.$('rs-kapat').onclick = RP.modalKapat;
-    var ip = RP.$('rs-iptal');
-    if (ip) ip.onclick = function () { iptalFormu(p); };
+    RP.modal('<div id="rs-sk"></div>');
+    var kok = RP.$('rs-sk');
+    kok.innerHTML = SK.html(p, 'restoran');
+    SK.baglan(kok, p, 'restoran', {
+      iptal: function (x) { iptalFormu(x); },
+      cikis: function () { RP.modalKapat(); },
+      notDuzenle: function (x, kutu) {
+        if (kutu !== 'restoran') return;
+        RP.modal('<h2>Restoran notu</h2>' +
+          '<div class="fld"><label>Not</label><input class="p-in" id="rs-not" maxlength="200" value="' + RP.esc(x.note || '') + '"></div>' +
+          '<div class="acts"><button class="p-btn" id="rs-not-ok">Kaydet</button>' +
+          '<button class="p-btn" id="rs-not-no">Vazgeç</button></div>');
+        RP.$('rs-not-no').onclick = function () { RP.modalKapat(); };
+        RP.$('rs-not-ok').onclick = function () {
+          RP.istek('POST', '/api/restoran/paket-not', { id: x.id, note: RP.$('rs-not').value || '' })
+            .then(function () { RP.modalKapat(); RP.toast('Not kaydedildi'); RP.yukle(); })
+            .catch(function (e) { RP.toast(e.message || 'Not kaydedilemedi', 'hata'); });
+        };
+      },
+    });
   }
 
   /* ---------------- iptal (gerekçe + hakediş önizleme) ---------------- */
