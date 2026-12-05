@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v327 — 05.12.2026 (Kök girişi nötr + kenar yönlendirmesi araştırması)
+- `/admin` giriş ekranı **nötrleştirildi**: başlık **“PackOn Express”**, alt metin “rolünüz otomatik belirlenir”, not “giriş sonrası rolünüze uygun ekran açılır”. Böylece `panel /` → `/admin` (kenar kuralı) gelse bile kullanıcı **doğru ekrana** yönleniyor (kurye→/kurye, restoran→/restoran).
+- **Araştırma**: Zone **Redirect Rules boş** (kullanıcı doğruladı), Page Rules boş, worker kodu ve proxy `/giris` diyor → kalan olasılık **Bulk Redirects** veya diğer hesap (packonexpress@gmail) tarafındaki kural. İşlevsel engel yok.
+- Test: e2e 566/566 · cron 15/15 · tutarlılık temiz · asset **v326**.
+
 ## v326 — 05.12.2026 (Model B başladı: tek giriş `/giris` + APK 3.2.0)
 - **`/giris` sayfası** (yeni): telefon + 4 haneli PIN → rol otomatik → **`kurye→/kurye`**, **`restoran→/restoran`**, **`yonetici→/admin`**. Token'lar ilgili panelin anahtarlarına yazılır (`ky_*`, `rs_*`, `loginToken`).
 - **Oturum hatırlama**: cihazda geçerli token varsa `/giris` formu atlanır, doğrudan role gidilir (`hatirlaVeGit`).
