@@ -18,6 +18,7 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [x] **Cloudflare iki hesap düzeltmesi** (v329): canlı proxy Yunus@ hesabında; kök `/` → `/giris` (doküman: `docs/Cloudflare-Iki-Hesap.md`)
 - [ ] **Model B — tek uygulama + rol yönlendirme** (plan: `docs/Tek-Uygulama-Rol-Yonlendirme.md`)
   - [x] `/giris` sayfası (telefon+PIN → role göre `location.replace`) · oturum hatırlama
   - [x] Router rotası `/giris` (kök `/` kenar kuralı nedeniyle `/admin`; Dashboard’dan silinecek)

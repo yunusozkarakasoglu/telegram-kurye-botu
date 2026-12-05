@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v329 — 05.12.2026 (🔴 proxy yanlış hesaptaydı: kök `/` artık `/giris`)
+- **Kök neden**: canlı trafiği **Yunus@ hesabındaki `kurye-proxy`** karşılıyor; bizim yaptığımız tüm proxy deploy'ları **Packonexpress@ hesabındaki boştaki kopyaya** gidiyordu. Bu yüzden `panel /` → `/admin` yönlendirmesi hiç değişmiyordu (Cloudflare kuralı değildi).
+- **Düzeltme**: doğru hesaba (`ccca888b…`) deploy edildi (version `c82b650c`). Sonuç: **`panel /` → `/giris` (302)**, `/index.html` → `/giris`, `/admin` 200, `kurye.*/kurye` → 301 panel, `kurye.*/api/*` yönlendirilmiyor (kurulu APK çalışıyor).
+- **Doküman**: `docs/Cloudflare-Iki-Hesap.md` — hesap/token/doğru deploy komutu (D1 bağlaması olmayan geçici config şart, yoksa `code 10181`).
+- Yan etki yok: giriş **200**, assetlinks **200**, APK hedefi `/giris`.
+
 ## v328 — 05.12.2026 (/admin → /giris devri · kök giriş tek ekrana indi)
 - **`adm-login.js`**: oturum yoksa `/admin` sayfası **`/giris?next=…`** adresine devrediyor. Böylece kenar kuralı `panel /` → `/admin` gösterse bile kullanıcı **tek giriş ekranına** düşüyor.
 - **`giris.js`**: `?next=` desteği — giriş sonrası rolü uyuyorsa istenen sayfaya (ör. `/admin`), değilse rolün ana ekranına gider.
