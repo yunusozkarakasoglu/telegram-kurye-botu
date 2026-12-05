@@ -222,67 +222,6 @@ export async function adminRoutes(
     return json({ ok: true, sonuc, kanallar: kanalDurumu((bot as unknown as { env?: Record<string, unknown> }).env) });
   }
 
-  /**
-   * Bot'u kanonik alan adına taşır (menü düğmesi + açıklama + webhook).
-   * Token'ı istemciye vermeden, Worker kendi `BOT_TOKEN` sırrıyla Telegram API'yi çağırır.
-   */
-  if (path === "/yonetim/bot-host" && method === "POST") {
-    const body = await readBody(request).catch(() => ({} as Record<string, unknown>));
-    const env = (bot as unknown as { env: Record<string, string> }).env || {};
-    const token = String(env.BOT_TOKEN || "");
-    if (!token || !token.includes(":")) return fail("BOT_TOKEN tanımlı değil.", 422, "bot_token");
-    const HOST = "https://panel.packonexpress.com";
-    const api = async (method: string, govde?: unknown) => {
-      const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: govde ? JSON.stringify(govde) : undefined,
-      });
-      return r.json() as Promise<{ ok: boolean; result?: unknown; description?: string }>;
-    };
-
-    const sonuc: Record<string, unknown> = {
-      host: HOST,
-      hedef: { menu: `${HOST}/kurye`, webhook: body.webhook === true ? `${HOST}/webhook` : null },
-    };
-    sonuc.menu = await api("setChatMenuButton", {
-      menu_button: { type: "web_app", text: "Kurye", web_app: { url: `${HOST}/kurye` } },
-    });
-    sonuc.aciklama = await api("setMyDescription", {
-      description: `Kurye paket takibi. Uygulama: ${HOST}/kurye · Panel: ${HOST}/admin`,
-    });
-    if (body.webhook === true && env.WEBHOOK_SECRET) {
-      sonuc.webhook = await api("setWebhook", {
-        url: `${HOST}/webhook`,
-        secret_token: env.WEBHOOK_SECRET,
-        allowed_updates: ["message", "callback_query"],
-      });
-    }
-    sonuc.mevcut_menu = await api("getChatMenuButton");
-    sonuc.webhook_bilgi = await api("getWebhookInfo");
-    return json({ ok: true, ...sonuc });
-  }
-
-  // Bildirim kanalı durumu + cihaz ölçümleri (panel: Bilgi)
-  if (path === "/yonetim/bildirim-durum" && method === "GET") {
-    await bot.db.ensureColumns();
-    const { kanalDurumu } = await import("./bildirim");
-    const platformlar = await bot.db.all<{ platform: string; adet: number; son_ok: number | null; hata: number }>(
-      `SELECT platform, count(*) AS adet, max(last_ok_at) AS son_ok, coalesce(sum(push_fail),0) AS hata
-         FROM devices WHERE active=1 GROUP BY platform`);
-    const toplam = await bot.db.first<{ cihaz: number; hesap: number; ok: number; hata: number }>(
-      `SELECT count(*) AS cihaz, count(DISTINCT account) AS hesap,
-              coalesce(sum(push_ok),0) AS ok, coalesce(sum(push_fail),0) AS hata
-         FROM devices WHERE active=1`);
-    const son = await bot.db.all<{ at: number; message: string }>(
-      "SELECT at, message FROM app_logs WHERE source='push' ORDER BY id DESC LIMIT 10");
-    return json({
-      kanallar: kanalDurumu((bot as unknown as { env?: Record<string, unknown> }).env),
-      platformlar,
-      toplam: toplam || { cihaz: 0, hesap: 0, ok: 0, hata: 0 },
-      son,
-    });
-  }
-
   if (path === "/yonetim/kuyruk/tekrar" && method === "POST") {
     const body = await readBody(request);
     const id = Number(body.id || 0);

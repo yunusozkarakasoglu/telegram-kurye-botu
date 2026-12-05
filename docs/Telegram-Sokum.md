@@ -77,6 +77,10 @@ npx wrangler secret put TELEGRAM_KAPALI   # değer: 1
 2. ✅ `vendor/telegram-web-app.js` **silindi** (+ `VENDOR` listesinden çıkarıldı, mühür 23 dosya).
 3. ✅ `pin.ts` **`AUTH_SECRET`** desteği (`AUTH_SECRET || BOT_TOKEN`).
 
-## Kalan tek adım
-- [ ] `wrangler secret put AUTH_SECRET` → değer **BOT_TOKEN ile aynı** (yaz-only olduğu için elle) → sonra `wrangler secret delete BOT_TOKEN`.
+## ✅ Tamamlandı (v320)
+- [x] **`AUTH_SECRET`** yeni rastgele 256-bit değerle yazıldı (`~/.pi/packone-auth-secret`).
+- [x] **`BOT_TOKEN` silindi**; kalan secret'lar: `AUTH_SECRET`, `GH_YEDEK_REPO`, `GH_YEDEK_TOKEN`, `PANEL_URL`.
+- [x] `/api/yonetim/bot-host` kaldırıldı · `kanalDurumu.telegram = false`.
+- Not: anahtar değiştiği için **tüm oturumlar bir kez yenilendi** (PIN'ler aynı, kullanıcı sadece tekrar giriş yapar).
 - [ ] (isteğe bağlı) Eski bot modülleri (`forms.ts`, `adminops.ts`, `pool.ts` içindeki menü/form akışları) tamamen silinir — davranış etkisi yok, yalnız paket boyutu.
+- [ ] **Kullanıcı duyurusu**: bir kez yeniden giriş gerekiyor (whatsapp/SMS panosu).

@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v320 — 05.12.2026 (AUTH_SECRET geçişi tamam · BOT_TOKEN silindi)
+- **`AUTH_SECRET`** yeni rastgele 256-bit değerle Worker secret olarak eklendi (`~/.pi/packone-auth-secret`, 600).
+  Token imzası artık bu anahtarla; **PIN'ler değişmedi**, oturumlar bir kez yenilendi (eski token → **401**).
+- **`BOT_TOKEN` silindi** (Cloudflare secret). Kalan secret'lar: `AUTH_SECRET`, `GH_YEDEK_REPO`, `GH_YEDEK_TOKEN`, `PANEL_URL`.
+- **`/api/yonetim/bot-host` ucu kaldırıldı** (Telegram menü/webhook taşıma artık yok).
+- `kanalDurumu.telegram` → **false** (kanal listesi: `push/webpush/fcm`).
+- **Canlı doğrulama**: giriş **200** (`pin_token` + `refresh` üretiliyor) · `/admin` `/kurye` **200** · `/webhook` **410** · `kanallar: {push:true, webpush:true, fcm:true, telegram:false}`.
+- **Test**: e2e **554/554** · cron **15/15** · tutarlılık **TEMİZ** · mühür **23 dosya**.
+
 ## v319 — 05.12.2026 (F4 temizlik turu: ölü Telegram kodu kaldırıldı)
 - **`src/telegram.ts` silindi** (30 satırlık Bot API istemcisi). `core.ts` içindeki `tg` artık **no-op taşıyıcı**
   (`call: async () => null`) → yalnız erişilemez eski bot akışları derlenebilsin diye; hiçbir ağ çağrısı yok.

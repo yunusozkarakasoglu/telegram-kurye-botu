@@ -142,7 +142,7 @@ export function kanalDurumu(env: Record<string, unknown> | undefined) {
     push: !!(e.FCM_SERVICE_ACCOUNT || e.APNS_KEY_ID),
     webpush: !!(e.VAPID_PRIVATE && e.VAPID_PUBLIC),
     fcm: !!e.FCM_SERVICE_ACCOUNT,
-    telegram: !!e.BOT_TOKEN,
+    telegram: false,   // F4: Telegram kanalı kaldırıldı
     sms: !!e.SMS_API_KEY,
   };
 }

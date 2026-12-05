@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**🔻 Telegram söküldü (v318–320):** **`BOT_TOKEN` silindi** → imza anahtarı **`AUTH_SECRET`** (256-bit, `~/.pi/packone-auth-secret`); `telegram.ts`, `vendor/telegram-web-app.js`, `/api/yonetim/bot-host`, `/webhook` yok. Tek seferlik tüm oturumlar yenilendi.
+
 **🔻 Telegram söküldü (v318–319):** `src/telegram.ts` + `vendor/telegram-web-app.js` **silindi**, `core.tg` no-op; mühür **23 dosya**; `AUTH_SECRET` desteği hazır (secret geçişi kaldı).
 
 **🔻 Telegram söküldü (v318):** `/webhook` **410** · `verifyInitData` silindi · bildirim **yalnız push** · `t.me` linkleri yok · **QR `panel…/kurye?atama=<token>`** + menüde **🔢 Kod ile paket al** · `WEBHOOK_SECRET`/`BOT_USERNAME` silindi. **`BOT_TOKEN` = HMAC anahtarı** (adı `AUTH_SECRET` olacak).
