@@ -69,6 +69,10 @@
 
   function git(rol) {
     var hedef = HEDEF[rol] || '/giris';
+    try {
+      var istenen = new URLSearchParams(location.search).get('next') || '';
+      if (istenen && hedef !== '/giris' && istenen.indexOf(hedef) === 0) hedef = istenen;   // ?next=/admin yetkiliyse
+    } catch (e) {}
     try { location.replace(hedef); } catch (e) { location.href = hedef; }
   }
 

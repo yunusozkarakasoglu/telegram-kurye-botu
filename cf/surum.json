@@ -1,104 +1,104 @@
 {
-  "surum": 326,
+  "surum": 327,
   "dosyalar": {
     "app.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "f9307073dc70265578a654e904849fc23de68f3586264ea7ff955379b88bbe30"
     },
     "admin.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "8755f1cda6072350216808fe370ffd3cec3d90e5b3ef7b39e3f5c366ccba9419"
     },
     "adm-login.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "686b182293a64e2ad65486a077faea7035374bb3441d3bf1b152bcc780515908"
     },
     "api.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "2efbe970ab28984a90ef1695d0d2bc9f920dfdd9b53fa5a43b6831ca5e2562a1"
     },
     "ui.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "521c74c930d631f0c3583e6dbc75e86e95102a37e9eca0c9620c63e51d36728e"
     },
     "theme.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "199843e5a619e09cf7bda4f433dff7118219b904a38948b92d7689ee3b229f26"
     },
     "kurallar.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "fe1a3b8c015216c77d40e2b945619b648e6c0677ed638ca462f5df965ee294a5"
     },
     "styles.css": {
-      "v": 326,
+      "v": 327,
       "sha256": "b9afddf34c8823fa288b5f631ac46664d71791b7504c4c6f93f49432ee36ef1f"
     },
     "adm.css": {
-      "v": 326,
+      "v": 327,
       "sha256": "0fc19da9de2f2a38852e6a494535591187faed8a8debb23d9e2bef58b6554d33"
     },
     "admin-vardiya.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "e03317e9e807c6b721b27ed34c83d793e34c884124f6d9cbe7899da453cb5e34"
     },
     "vardiya.css": {
-      "v": 326,
+      "v": 327,
       "sha256": "93d737e35c7079ac988edf786239d984094807402f830174b96ce120b9197116"
     },
     "vardiya.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "50e4a6fe12d1f884ee1f96815f4e4b8fdb155e114fd618441603f7dc14a5bcd8"
     },
     "restoran.css": {
-      "v": 326,
+      "v": 327,
       "sha256": "11b95334b5fa8ecfdbc56f9570e55aad4d13a399e0444d23ce852f1e9967ce23"
     },
     "restoran.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "8ec0c7bf07de87d14bb97fdc90399e08a7de5766c79f2cf294a9f1cb200db3e1"
     },
     "restoran-gorunum.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "8a006774260017c7193732480ca0d8693e827df7a0bd3762c488e179379459bd"
     },
     "restoran-cagir.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "46c7884abc462d196530cfb6693ff013b538db2605f2cad6c9d6fa9c934a1d4e"
     },
     "kurye.css": {
-      "v": 326,
+      "v": 327,
       "sha256": "e8c736e35cf4db3660052e606a86e193caa8726fe52fa19ecf11951d40c7a272"
     },
     "kurye.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "d6d3ea145022c9b2ea0724ba731abd69b22f5ca87aaef102af027ac1313baa0c"
     },
     "kurye-paket.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "46ee891cd4613767b5ff3ac2bdecf20d7422da3f8def336bd9aba10b899f9712"
     },
     "siparis-kart.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "78680470dac5c79046d222b98e284883f4b9676dc1ca56b83dcd4b8d495e5acc"
     },
     "siparis-kart.css": {
-      "v": 326,
+      "v": 327,
       "sha256": "a170e7e798d42baff4a11ba2e3acc5618ca297bdc3f88770fea8808072ad66db"
     },
     "giris.js": {
-      "v": 326,
-      "sha256": "361eb33374704b8647677ac6bc63ae028e8238547eee561d6ac7a7399dc3792c"
+      "v": 327,
+      "sha256": "331be86ab52b59107a09b3e1b39605a2a1a5d27d70daeadc092a1b145e296aee"
     },
     "restoran-paket.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "0e42fe25c58383587e322b9acf3118c0f29a5568bfeb17b008f58939b14848c3"
     },
     "restoran-rapor.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "f70fe6328b583abd1059f6abd5962e54f97e1c3de08f384dc207c671b4c482cb"
     },
     "restoran-menu.js": {
-      "v": 326,
+      "v": 327,
       "sha256": "f9ff39448961a94de729d8b167d62d8a53e36c3e30851beda92b2533d9a7757d"
     },
     "vendor/qrcode.min.js": {
