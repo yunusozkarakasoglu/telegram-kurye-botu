@@ -127,7 +127,12 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Tek giriş**: `/giris` (telefon + şifre) · tüm çıkışlar ve oturumsuz panel açılışları `/giris`'e bağlandı (v346, v349).
 - **Şifremi unuttum**: WhatsApp’a mevcut şifre; PIN AES-GCM kasada (`pin_enc`), 45 sn limit, 1 dk hatalı giriş kilidi.
 - **WhatsApp Cloud API canlı**: Meta app + test numarası + **System User (süresiz) jeton**; `wamid`/hata günlüğü D1'de.
-- **Şablon**: `packon_giris_sifresi` (AUTHENTICATION · tr) — onay bekliyor; onaylanınca 24 saat penceresi şartı kalkar.
+- **Meta mesaj şablonu ONAYI (açık iş)**: `packon_giris_sifresi` · AUTHENTICATION · tr · ID `1278284067855400` · **PENDING**
+  - Neden: kullanıcı işletmeye yazmadığı anda mesaj gönderilebilmesi için Meta onaylı şablon şart; onaysızken yalnız 24 saat penceresi açıkken gönderim yapılabiliyor.
+  - Onay veren: **Meta** (WhatsApp Business Platform). Süre: genelde 1–15 dk, en fazla 24 saat.
+  - Adımlar: (1) Meta onayı → (2) `./tools/wa-sablon-kur.sh` (`WA_SABLON_PIN`) → (3) canlı test → (4) kullanıcıya “merhaba” şartı kalkar.
+  - Reddedilirse: `rejected_reason` (ör. `INCORRECT_CATEGORY`) → kategori/metin düzelt → yeniden gönder.
+  - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
 ## Sonraki faz — SMS ile doğrulama (planlı)

@@ -18,7 +18,11 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
-- [ ] **WhatsApp şablon onayı** `packon_giris_sifresi` (PENDING) → onaylanınca `./tools/wa-sablon-kur.sh` → `WA_SABLON_PIN`
+- [ ] **Meta mesaj şablonu ONAYI alınacak** — `packon_giris_sifresi`
+      · kategori **AUTHENTICATION** · dil **tr** · ID `1278284067855400` · durum **PENDING** (07.12.2026 gönderildi)
+      · onay = Meta’nın denetimi (WhatsApp/Meta); süre 1–15 dk, en fazla 24 saat
+      · onaylanınca: `./tools/wa-sablon-kur.sh` → `WA_SABLON_PIN` yazılır (deploy yok) → “şifremi unuttum” 24 saat penceresi şartı kalkar
+      · reddedilirse: `rejected_reason` koduna göre metin/kategori düzeltilip yeniden gönderilir
 - [ ] **Gerçek gönderen numara** (Production setup): PackOn hattı + işletme doğrulaması + ödeme yöntemi → tüm kullanıcılara hatırlatma
 - [ ] **SMS ile doğrulama** (Roadmaps — WhatsApp 2 hafta sorunsuzsa)
 - [ ] **Mağaza başvuruları** (kullanıcı kararı): Play Console 25 USD + 12 tester × 14 gün · App Store 99 USD/yıl
@@ -33,7 +37,6 @@
 - [x] **v342–v344** WhatsApp canlı (test numarası) · 24 saat penceresi teşhisi · `wamid` günlüğü
 - [x] **v339** kurye **profil** sayfası (ad/telefon/şifre) · giriş ekranı logo kartı · vardiya mobil güvenli alan
 
-- [ ] **WhatsApp şablon onayı** (`packon_giris_sifresi`) → onaylanınca `./tools/wa-sablon-kur.sh` çalıştır (WA_SABLON_PIN)
 - [x] **Kurye profil sayfası** (v339): ad/telefon/PIN düzenleme
 - [x] **WhatsApp doğrulama altyapısı** (v339): telefon+PIN+4 haneli kod, PIN sıfırlama akışı — **sırlar bekleniyor**
 - [x] **WhatsApp sırlarını gir** (v342–v347) — test numarası + yönetici numarası izin listesinde; **WA_TOKEN = System User (süresiz)**; gerçek numara/şablon sonra
