@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v342 — 07.12.2026 (WhatsApp kanalı CANLI · pilot güvenliği)
+- **Meta WhatsApp Cloud API bağlandı**: uygulama `PackOn Express` (App ID `1404307179443198`), test numarası
+  `+1 555 645 0451`, **Phone number ID `1553809384475477`**, alıcı listesinde **0551 009 85 29**.
+  Worker sırları: `WA_TOKEN`, `WA_PHONE_ID`, `WA_DIL=tr`. Düz metin gönderim testi **başarılı** (wamid alındı).
+- **Pilot güvenliği**: kod gönderilemezse (alıcı izin listesinde yok) giriş **kilitlenmez** → tek adımlı
+  girişe düşer + `app_logs` kaydı. Gerçek numaraya geçişte `OTP_ZORUNLU=1` ile katı mod.
+- `/api/sifirla/durum` → `{"aktif":true}`; **Şifremi unuttum** artık gerçekten WhatsApp’a gönderiyor.
+- Doğrulama: yönetici girişi → `otp:true` + challenge · kurye (listede yok) → **tek adımlı giriş 200**.
+- e2e 580/580 · cron 15/15 · vardiya 13/13 · tutarlılık temiz · asset **v341**.
+
 ## v341 — 07.12.2026 (Giriş ekranı tasarımı · “Şifremi unuttum” görünür · numara doğrulamaları)
 - **Giriş ekranı** referans tasarıma göre: logo kartı → “Giriş yap” → **Telefon (05XXXXXXXXX)** → **Şifre** → Giriş Yap →
   alt satırda **“Şifremi unuttum”** (artık **her zaman görünür ve tıklanabilir**) + **Destek**.

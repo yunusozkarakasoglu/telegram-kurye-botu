@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**WhatsApp CANLI (v342):** Meta app `1404307179443198` · test numarası `+1 555 645 0451` · **Phone ID `1553809384475477`** · izin listesi 0551 009 85 29 · sırlar `WA_TOKEN/WA_PHONE_ID/WA_DIL` · kod gitmezse **tek adımlı girişe düşer** (kilit yok, `OTP_ZORUNLU=1` ile katı mod) · `docs/WhatsApp-Dogrulama.md`.
+
 **Giriş tasarımı (v341):** `/giris` referans tasarım (logo kartı · Telefon 05XXXXXXXXX · **Şifre** · **Şifremi unuttum** her zaman görünür · Destek) · üstte yeşil “Şifreniz WhatsApp’a gönderildi” bildirimi · numara doğrulama metinleri (biçim/rakam/kayıt yok).
 
 **PIN hatırlatma (v340):** `/api/sifirla/baslat` = telefon → **mevcut PIN WhatsApp’a** (`pin_enc` AES-GCM, `pinSakla`/`pinAc`, `pinkasa.ts`); 45 sn limit; `/destek` ← Geri.

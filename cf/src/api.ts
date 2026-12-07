@@ -209,7 +209,16 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         return fail(String((e as Error).message || "Kod üretilemedi."), 429, "otp_bekle");
       }
       const g = await kodGonder(env, match.phone, kod.kod);
-      if (!g.ok) return fail("Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.", 502, "wa_hata");
+      if (!g.ok) {
+        // Pilot güvenliği: kod GİTMEDİYSE girişi kilitlemeyelim (yalnız OTP_ZORUNLU=1 iken kilit).
+        // Neden: Meta test numarası yalnız izin listesindeki 5 numaraya gönderir; diğerleri giriş yapamasın.
+        if (String(env.OTP_ZORUNLU || "") === "1") {
+          return fail("Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.", 502, "wa_hata");
+        }
+        await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0 WHERE id=?").bind(match.id).run();
+        await bot.db.log("warn", "giris", match.id, `OTP gönderilemedi (${g.hata || "?"}) → tek adımlı girişe düşüldü`);
+        return oturumVer(env, { ...match, pin_fail: 0, pin_lock: 0 } as Account, request);
+      }
       return json({ ok: false, otp: true, challenge: kod.challenge, exp: kod.exp, phone: maskele(match.phone), test_kod: g.kod });
     }
     const kisi = { ...match, pin_fail: 0, pin_lock: 0 } as Account;

@@ -58,6 +58,16 @@ veya tek komut: `./tools/whatsapp-kur.sh` (soruları yanıtlayın).
 > Sırlar tanımlı değilken **giriş telefon+PIN ile eskisi gibi çalışır** (kilitlenme olmaz);
 > “PIN’imi unuttum” düğmesi pasif görünür: “yöneticinizden isteyin”.
 
+## 2.1 Pilot güvenliği (test numarası aşaması)
+
+Meta **test numarası** yalnız önceden eklenmiş **5 alıcıya** mesaj atabilir. Bu yüzden kod gönderimi
+başarısız olursa (örn. `131030` alıcı listede yok) sistem **kimseyi kilitlemez**: o hesap tek adımlı
+(telefon + şifre) girişe düşer ve durum `app_logs`'a yazılır.
+
+- `OTP_ZORUNLU=1` sırrı tanımlanırsa **kilit** davranışına döner (kod gitmezse giriş 502). Gerçek numaraya
+  geçildiğinde bu sır eklenir.
+- Pilot sırasında izin listesi: yönetici numarası (0551 009 85 29). Diğer hesaplar şifre ile girer.
+
 ## 3. Doğrulama
 
 ```bash
