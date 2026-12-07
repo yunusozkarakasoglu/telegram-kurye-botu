@@ -50,7 +50,24 @@ export async function pinAc(env: Env, sifreli: string | null | undefined): Promi
   }
 }
 
-/** Rastgele 4 haneli PIN (kurtarma sırasında kasada kayıt yoksa). */
+/** Tahmin edilmesi kolay PIN'ler üretilmez (kasa boşsa yeni PIN üretilirken kullanılır). */
+const ZAYIF_PIN = new Set([
+  "0000", "1111", "2222", "3333", "4444", "5555", "6666", "7777", "8888", "9999",
+  "1234", "4321", "1212", "2121", "1122", "2580", "0123", "9876", "1357", "2468",
+]);
+
+/**
+ * Kriptografik rastgele 4 haneli PIN.
+ * `% 10000` yerine **red örnekleme** kullanılır: 2^32 tam bölünmediği için modulo yanlılığı oluşmasın.
+ */
 export function rastgelePin(): string {
+  const sinir = Math.floor(0x100000000 / 10000) * 10000;   // 4.294.900.000
+  for (let i = 0; i < 50; i++) {
+    const deger = crypto.getRandomValues(new Uint32Array(1))[0];
+    if (deger >= sinir) continue;                            // yanlış bölge → tekrar çek
+    const pin = String(deger % 10000).padStart(4, "0");
+    if (!ZAYIF_PIN.has(pin)) return pin;
+  }
+  // Aşırı düşük olasılıkla buraya düşerse son çare (yine CSPRNG):
   return String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
 }

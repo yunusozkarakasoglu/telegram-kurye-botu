@@ -269,6 +269,9 @@ ALTER TABLE accounts ADD COLUMN pin_lock REAL NOT NULL DEFAULT 0;
 - **Doğrulama:** `PBKDF2-SHA256`, 100.000 iterasyon, 16 bayt rastgele salt → `v1$iter$salt$hash`.
 - **Kurtarma (şifre hatırlatma):** `AES-GCM`, anahtar = `SHA256(AUTH_SECRET + "|pin-kasa-v1")`, nonce 12 bayt, çıktı `v1$base64(iv|ct)`.
   - Böylece “mevcut şifre” WhatsApp’a gönderilebilir; düz metin veritabanına yazılmaz.
+- **Yeni şifre üretimi (kasada kayıt yoksa):** `crypto.getRandomValues` + **red örnekleme** (`% 10000` yanlılığı yok)
+  + zayıf PIN filtresi (0000, 1111, 1234, 4321, 2580 …). Üretilen şifre `pin_hash` + `pin_enc` olarak kaydedilir.
+- **Akış kuralı:** kasa doluysa **mevcut şifre** gönderilir (gecici=0), yeni şifre **yalnız** kasa boşsa üretilir (gecici=1).
 - **Kod/şifre asla log’a yazılmaz**; yalnız `wamid` ve hata kodu yazılır.
 
 ### 7.4 Uçlar (API sözleşmesi)

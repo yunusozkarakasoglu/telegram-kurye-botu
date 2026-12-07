@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v350 — 07.12.2026 (rastgele şifre üretimi sertleştirildi)
+- `rastgelePin()`: **red örnekleme** (modulo yanlılığı kaldırıldı) + **zayıf PIN filtresi** (0000, 1111, 1234, 4321, 2580 … üretilmez).
+- 200.000 örnek testi: 9.980 farklı PIN, beklenen ~20/sayı, zayıf PIN sızıntısı **0**.
+- Netleştirme: **kasa doluysa mevcut şifre gönderilir** (`gecici=0`); yeni şifre yalnız kasa boşken üretilip `pin_hash` + `pin_enc` olarak kaydedilir.
+- D1 kanıtı (07.12): `sifirla` kayıtlarında **7/7 `gecici=0`** → tekrar gelen 5536 **aynı kayıtlı şifre**, yeniden üretim yok.
+
 ## v349 — 07.12.2026 (yönetici çıkışı da tek giriş ekranına)
 - **Kök neden:** `/admin` kendi giriş kartını gösteriyordu (`adm-login.js` → `show()` + `logout(): location.reload()`),
   bu yüzden çıkışta “Şifremi unuttum” olmayan eski ekran geliyordu.
