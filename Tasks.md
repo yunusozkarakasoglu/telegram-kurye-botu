@@ -23,7 +23,9 @@
       · onay = Meta’nın denetimi (WhatsApp/Meta); süre 1–15 dk, en fazla 24 saat
       · onaylanınca: `./tools/wa-sablon-kur.sh` → `WA_SABLON_PIN` yazılır (deploy yok) → “şifremi unuttum” 24 saat penceresi şartı kalkar
       · reddedilirse: `rejected_reason` koduna göre metin/kategori düzeltilip yeniden gönderilir
-- [ ] **Gerçek gönderen numara** (Production setup): PackOn hattı + işletme doğrulaması + ödeme yöntemi → tüm kullanıcılara hatırlatma
+- [ ] **İşletme doğrulaması** (Meta Business verification) — belgeler: vergi levhası/ticaret sicil + adres + telefon (kullanıcı yapar, 1–5 iş günü, ücretsiz)
+- [ ] **Gerçek gönderen numara** (Production setup → Add phone number): numara WhatsApp uygulamasından silinmeli + SMS/arama doğrulaması (kullanıcı, ~10 dk)
+- [ ] **Ödeme yöntemi (kart)** — Meta Business → Faturalama (kart bilgisi **yalnız Meta’ya** girilir, bize verilmez; mesaj başına ~$0,0009)
 - [ ] **SMS ile doğrulama** (Roadmaps — WhatsApp 2 hafta sorunsuzsa)
 - [ ] **Mağaza başvuruları** (kullanıcı kararı): Play Console 25 USD + 12 tester × 14 gün · App Store 99 USD/yıl
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)

@@ -135,6 +135,18 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
   - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
+## Üretim (gerçek numara) için kalan adımlar — sıra ve sorumluluk
+| # | Adım | Kim yapar | Ücret | Süre | Bağımlılık |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Meta mesaj şablonu onayı** (`packon_giris_sifresi`) | Meta (biz gönderdik) | 0 | 1–15 dk (en fazla 24 sa) | — |
+| 2 | **İşletme doğrulaması** (Business verification) | kullanıcı: belge yükler (vergi levhası/ticaret sicil, adres, telefon) | 0 | 1–5 iş günü | portföy |
+| 3 | **Gerçek gönderen numara** (Production setup → Add phone number) | kullanıcı: numara WhatsApp uygulamasından silinmiş olmalı + SMS/arama kodu | 0 | 10 dk | 2 (önerilir) |
+| 4 | **Ödeme yöntemi (kart)** | kullanıcı: Meta Business → Faturalama → kart | mesaj başına ~$0,0009 (TR auth/utility) | 5 dk | 2 |
+| 5 | Canlı doğrulama: OTP/şifre gönderimi | biz | — | 10 dk | 1+3+4 |
+| 6 | (opsiyonel) **SMS kanalı** | biz + Netgsm hesabı | ~0,05 TL/SMS | 1–2 gün | 5 |
+
+> **Kart bilgisi bize verilmez**; yalnız Meta’nın kendi faturalama ekranına girilir. Test numarası aşamasında kart **gerekmez**.
+
 ## Sonraki faz — SMS ile doğrulama (planlı)
 - **Amaç:** WhatsApp’a erişemeyen kullanıcı için ikinci kanal; aynı `otp_codes` tablosu ve akış kullanılır.
 - **Sağlayıcı:** Netgsm / İletimerkezi (TR), `SMS_API_KEY` sırrı `Env` tipinde zaten rezerve.
