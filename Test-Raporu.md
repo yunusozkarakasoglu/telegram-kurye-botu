@@ -1592,3 +1592,8 @@ Sorularınız için: Menü → Destek
 | `tools/tutarlilik.py` | TEMİZ · `tools/surum-kontrol.py` TEMİZ (v346 · 28 dosya) |
 | Canlı | `/api/giris` → `{ok:true,role}` (kod yok) · `/api/sifirla/durum` → `{aktif:true}` · oturumsuz `/admin` → `/giris?next=/admin` |
 | WhatsApp | Doğrudan gönderim `wamid` ✔ · Worker `/api/sifirla/baslat` → `{ok:true,gonderildi:true}` ✔ |
+
+## 07.12.2026 — v350 (rastgele şifre üretimi)
+- `rastgelePin()` red örnekleme + zayıf PIN filtresi → **200.000 örnek**: 9.980 farklı PIN, beklenen ≈20/sayı, zayıf sızıntı **0**.
+- Akış doğrulaması: `sifirla` günlüklerinde **7/7 `gecici=0`** → tekrar gelen 5536 = aynı kayıtlı şifre (yeniden üretim yok).
+- Kalite kapısı: e2e 577/577 · cron 15/15 · vardiya 13/13 · tutarlılık TEMİZ · sürüm sigortası TEMİZ (v346).

@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`765e2934-a000-44b0-bf06-64664c0a785c`** · asset **v346** (28 dosya mühürlü) |
+| Canlı sürüm | **`e24ceae4-962a-4234-82ef-6c3654f05ca0`** · asset **v346** (28 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → WhatsApp’a **mevcut şifre** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -11,6 +11,8 @@
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
 | Test | e2e **577/577** · cron 15/15 · vardiya 13/13 · `test_js_yukleme` 3/3 · tutarlılık **TEMİZ** |
+
+**07.12 kapanışı (v342 → v350):** WhatsApp Cloud API canlı (test numarası) → **System User süresiz jeton** → **giriş tek adım** (telefon+şifre) → **Şifremi unuttum = mevcut şifre WhatsApp’a** → yönetici/oturumsuz panel → `/giris` → **rastgele şifre üretimi sertleştirildi** (red örnekleme + zayıf PIN filtresi). Arşiv rehberi: `docs/WhatsApp-SMS-Dogrulama-Kurulum.md`.
 
 **Kimlik/şifre katmanı (v339–v349):** `cf/src/whatsapp.ts` (Meta Cloud API) · `cf/src/pinkasa.ts` (PIN AES-GCM kasası) · `cf/src/oturum.ts` (erisim+PIN+yenileme token'ı) · hatalı şifre 3 denemede **1 dk kilit**.
 Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/kod|kaydet`, girişteki kod adımı.

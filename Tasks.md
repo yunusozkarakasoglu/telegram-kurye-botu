@@ -31,6 +31,8 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (07.12.2026)
+- [x] **v350** rastgele şifre üretimi sertleştirildi (red örnekleme + zayıf PIN filtresi; 200k örnekte sızıntı 0)
+- [x] **Arşiv dokümanı**: `docs/WhatsApp-SMS-Dogrulama-Kurulum.md` (+ masaüstü kopyası) — uçtan uca kurulum rehberi
 - [x] **v349** yönetici çıkışı ve oturumsuz `/admin` → `/giris` (tek giriş kuralı tamam)
 - [x] **v348** WhatsApp auth şablonu `packon_giris_sifresi` + `tools/wa-sablon-kur.sh`
 - [x] **v347** `WA_TOKEN` = **System User (süresiz)** · token hatası ayrı kullanıcı mesajı

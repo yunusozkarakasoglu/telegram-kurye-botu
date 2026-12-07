@@ -123,7 +123,7 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 | **App Store** | 99 USD/yıl + Mac/bulut macOS + App Privacy/hesap silme (hazır) | **Her şey bitince** (kullanıcı kararı) |
 | **Capacitor oturum kalıcılığı** | Refresh token güvenli depoda (`@capacitor/preferences` + native keystore) → 15 dk sonra tekrar giriş istemez | Sıradaki teknik adım |
 
-## 07.12.2026 — Kimlik doğrulama + WhatsApp fazı (TAMAMLANDI)
+## 07.12.2026 — Kimlik doğrulama + WhatsApp fazı (TAMAMLANDI · v342–v350)
 - **Tek giriş**: `/giris` (telefon + şifre) · tüm çıkışlar ve oturumsuz panel açılışları `/giris`'e bağlandı (v346, v349).
 - **Şifremi unuttum**: WhatsApp’a mevcut şifre; PIN AES-GCM kasada (`pin_enc`), 45 sn limit, 1 dk hatalı giriş kilidi.
 - **WhatsApp Cloud API canlı**: Meta app + test numarası + **System User (süresiz) jeton**; `wamid`/hata günlüğü D1'de.
