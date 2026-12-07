@@ -32,6 +32,8 @@ Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/ko
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Arşiv dokümanı:** `docs/WhatsApp-SMS-Dogrulama-Kurulum.md` (masaüstü kopyası: `~/Masaüstü/whatsup-sms-dogrulama-nasil-kurulur.md`) — WhatsApp + SMS doğrulama kurulumunun uçtan uca rehberi (karar, Meta adımları, şablon, 24 saat penceresi, kod mimarisi, maliyet, test, tuzaklar).
+
 **WhatsApp şablonu (v348):** `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) — onay bekliyor; onaylanınca `./tools/wa-sablon-kur.sh` (`WA_SABLON_PIN`).
 
 **Tek giriş (v349):** `/admin` oturumsuz → **`/giris?next=/admin`** · yönetici çıkışı → **`/giris`** · kurye/restoran çıkışı → `/giris` (kendi login kartları gösterilmez).
