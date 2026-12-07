@@ -240,8 +240,8 @@
       b.onclick = function () {
         var a = b.getAttribute('data-alt');
         if (a === 'menu') { document.body.classList.toggle('p-open'); return; }
-        try { location.hash = '#/' + (a === 'cagir' ? 'siparis' : 'paketler'); } catch (e) {}
-        if (RP.git) RP.git(a === 'cagir' ? 'siparis' : 'paketler');
+        document.body.classList.remove('p-open');
+        gecis(a === 'cagir' ? 'siparis' : 'paketler');
       };
     });
   }

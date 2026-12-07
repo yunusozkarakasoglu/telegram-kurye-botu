@@ -90,3 +90,17 @@ Komut: `python3 tools/push-olcum.py --base https://panel.packonexpress.com --hes
 ### Bu turda görülen küçük not
 - Uygulama ilk kurulumdan sonra bir kez “Yükleniyor…” gösterebildi; yeniden açınca düzeldi (WebView ilk ısınma).
 - ~~Oturum: tekrar giriş istendi~~ → **çözüldü (v314)**: refresh token `localStorage`’da tutuluyor, `/api/refresh` gövdeden kabul ediyor.
+
+## 9. Cihaz testi — tek uygulama + km + QR (05.12.2026, gece)
+
+| Test | Sonuç |
+|---|---|
+| APK 3.2.1 → `/giris` | ✅ “Giriş · rolünüz otomatik belirlenir” + 🛵/🍽️/⚙️ etiketleri |
+| **Restoran hesabı** (05071112244) | ✅ **Restoran Paneli / Kurye Çağır** açıldı (aynı APK) |
+| **Kurye hesabı** (05071112233) | ✅ Havuz + alt menü (Havuz/Paketlerim/Menü) |
+| **Sipariş kartı** | ✅ SİPARİŞ KARTI, BÖLGE/ÖDEME kutuları, satırlar, NOT ALANI, MESAFE/ÜCRET/HAKEDİŞ, Aktar/İptal/Çıkış |
+| **KM girişi (MESAFE ✎)** | ✅ MESAFE kutusuna dokun → KM formu (hızlı 2/3/4/5/7/9/12) → **Kaydet** → kartta `5 km · 190 TL`, durum **Kuryede / Yolda** |
+| **(+) → QR ile al** | ✅ Sheet açıldı, “QR aranıyor…” + kamera alanı + **Bağlantıyı yapıştır** yedeği (kamera izni `granted`) |
+| Mobil restoran paneli (masaüstü 390 px QA) | ✅ Alt bar (Kurye Çağır · Paketlerim · Hamburger Menü), Paketlerim varsayılan **Açık**, tablo **Zaman/Talep no/Bölge/Durum/Geçen süre** |
+
+> Not: QR kamera görüntüsü kapalı ortamda siyah göründü; akış ve yedek çalışıyor. Aydınlık ortamda gerçek QR ile son kontrol yapılmalı.
