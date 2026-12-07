@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Mobil düzeltmeler (v334):** yönetici header güvenli alan + küçük boyut, **sağ-alt hamburger** (backdrop-filter tuzağı), menü **2 sütun**; kurye/restoran **çıkış → `/giris`**.
+
 **Son tur (v332):** `/destek` sayfası (SSS+iletişim), Play **AAB 3.2.1** üretildi, cihaz testi (MESAFE ✎ km = 5 km/190 TL, (+) QR ekranı, tek uygulama restoran+kurye) ✔.
 
 **Mobil restoran (v331):** alt bar (Kurye Çağır · Paketlerim · Hamburger Menü) + menüde **Çıkış**; Paketlerim varsayılan **Açık**, tablo **Zaman·Talep·Bölge·Durum·Geçen süre**.

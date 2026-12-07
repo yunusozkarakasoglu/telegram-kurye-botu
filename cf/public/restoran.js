@@ -291,9 +291,9 @@
   }
 
   function cikis() {
-    ['rs_login', 'rs_pin', 'rs_ad'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    ['rs_login', 'rs_pin', 'rs_ad', 'rs_refresh', 'rs_id'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     try { localStorage.removeItem('loginToken'); localStorage.removeItem('loginTokenUser'); } catch (e) {}
-    location.reload();
+    location.replace('/giris');   // tek giriş ekranı (role özel login yok)
   }
   RP.cikis = cikis;
 

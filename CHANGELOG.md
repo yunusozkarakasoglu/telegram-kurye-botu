@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v334 — 07.12.2026 (Mobil yönetici başlığı + tek giriş ekranına dönüş)
+- **Yönetici mobil header**: durum çubuğu/çentik altında kalma giderildi (`padding-top: env(safe-area-inset-top)`), yükseklik ve çip boyutları küçültüldü, mobilde arama gizlendi.
+- **Hamburger sağ-alt köşeye** taşındı (54 px yuvarlak, sabit). **Kök neden**: `.p-top` üzerindeki `backdrop-filter`, `position:fixed` çocuk için kapsayıcı oluşturuyordu → mobilde `backdrop-filter:none` + buton `body`'ye taşındı (`admin.js`).
+- **Hamburger menüsü 2 sütun** (bölüm başlıkları tam genişlik), öğeler ikon+etiket dikey, 52 px.
+- **Tek giriş ekranı kuralı**: kurye ve restoran **çıkış** yaptığında artık kendi role özel login ekranı **gösterilmiyor** → `/giris`'e dönülüyor. Oturum yoksa `/kurye` ve `/restoran` de `/giris`'e yönlendiriyor.
+- Doğrulama: geçersiz token ile `/kurye` → **`/giris`** ✔ · mobil 390 px'te yönetici header + sağ-alt hamburger + 2 sütun menü ✔.
+- e2e 567/567 · cron 15/15 · tutarlılık temiz · asset **v332**.
+
 ## v333 — 07.12.2026 (Test kontrol listesi + mağaza ertelendi)
 - **`docs/Test-Kontrol-Listesi.md`**: sayfa sayfa (A giriş · B kurye /kurye · C restoran /restoran · D yönetici /admin · E vardiya) **kullanıcı test listesi** + test hesapları + bilinen sınırlar.
 - **Mağaza başvuruları ertelendi** (kullanıcı önce tüm sayfaları test edecek); Play **AAB 3.2.1** hazır bekletiliyor.

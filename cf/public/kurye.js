@@ -259,9 +259,9 @@
   }
 
   function cikis() {
-    ['ky_login', 'ky_pin', 'ky_ad'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    ['ky_login', 'ky_pin', 'ky_ad', 'ky_refresh', 'ky_fcm', 'ky_snap'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     try { localStorage.removeItem('loginToken'); localStorage.removeItem('loginTokenUser'); } catch (e) {}
-    location.reload();
+    location.replace('/giris');   // tek giriş ekranı (role özel login yok)
   }
 
   /* ---------------- kabuk ---------------- */
@@ -610,6 +610,8 @@
         basla();
       }).catch(function () { cikis(); });
     } else {
+      // Oturum yok → tek giriş ekranı
+      try { location.replace('/giris'); return; } catch (e) {}
       loginEkrani();
     }
   });

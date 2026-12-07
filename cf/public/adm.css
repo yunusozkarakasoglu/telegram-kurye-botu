@@ -174,9 +174,33 @@ textarea.p-in{height:auto;padding:8px 9px;resize:vertical}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){
+  /* üst bar: çentik/durum çubuğu altında kalmasın, boyut küçült */
+  .p-top{height:auto;min-height:46px;padding:calc(4px + env(safe-area-inset-top)) 10px 6px;gap:8px;
+    /* backdrop-filter, fixed çocuklar için kapsayıcı oluşturur → sağ-alt hamburgeri bozar */
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .p-top .p-brand{font-size:15px}
+  .p-top .p-brand b{font-size:15px}
+  .p-search{display:none}
+  .p-pill{height:28px;min-height:28px;font-size:11.5px;padding:0 8px}
+  /* hamburger: sağ-alt köşede yuvarlak buton */
+  .p-hamb{
+    position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;
+    width:54px;height:54px;min-height:54px;border-radius:50%;display:flex;
+    background:var(--p-acb);border:1px solid var(--p-acl);color:var(--p-tx);font-size:22px;
+    box-shadow:0 8px 24px rgba(0,0,0,.55);align-items:center;justify-content:center
+  }
+  /* menü: 2 sütun */
+  body.p-open .p-side{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;
+    width:min(92vw,440px);padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))
+  }
+  body.p-open .p-side .p-nav-sec,
+  body.p-open .p-side .p-nav-sep{grid-column:1 / -1}
+  body.p-open .p-side .p-nav-item{height:52px;justify-content:center;text-align:center;flex-direction:column;gap:3px;padding:0 6px}
+  body.p-open .p-side .p-nav-item .p-ico{font-size:17px}
   .p-side{
     position:fixed;top:0;bottom:0;left:0;z-index:60;width:220px;
-    transform:translateX(-105%);height:100vh;box-shadow:0 10px 40px rgba(0,0,0,.5)
+    transform:translateX(-105%);height:100vh;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:auto
   }
   body.p-open .p-side{transform:none}
   body.p-open .p-scrim{display:block}

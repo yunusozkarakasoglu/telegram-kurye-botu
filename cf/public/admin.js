@@ -2250,6 +2250,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Hamburger'ı header'dan çıkar: header'daki backdrop-filter, fixed çocuğu kendi kutusuna hapsediyordu
+    try {
+      var burger = document.getElementById('adm-burger');
+      if (burger && burger.parentElement !== document.body) {
+        burger.setAttribute('data-adm-burger-kabuk', '1');
+        document.body.appendChild(burger);
+      }
+    } catch (e) {}
     if (API.setActAs) API.setActAs('');
     bindShell();
     bindSearch();

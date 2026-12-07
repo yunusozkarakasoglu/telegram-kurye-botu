@@ -26,6 +26,9 @@
 | A6 | `/destek` | SSS açılıyor, e-posta bağlantısı, `/gizlilik` ve `/indir` linkleri | |
 | A7 | `/gizlilik` | Metin okunuyor; hesap silme anlatımı | |
 | A8 | `/indir` | APK indirme + iPhone “Ana Ekrana Ekle” adımları; sürüm 3.2.1 | |
+| A9 | **Çıkış (kurye)** | Menü → Çıkış → **varsayılan `/giris`** ekranı (role özel login YOK) | |
+| A10 | **Çıkış (restoran)** | Hamburger → Çıkış → **varsayılan `/giris`** | |
+| A11 | Yönetici mobil | Header çentik altında değil; **sağ-alt yuvarlak ☰**; menü **2 sütun** | |
 
 ## B. Kurye — `/kurye` (mobil) / APK
 | # | Ekran | Kontrol | ✔/✘ |
