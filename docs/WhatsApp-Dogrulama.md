@@ -6,6 +6,26 @@ PIN hatırlatma da aynı kanalı kullanır: **telefon → mevcut PIN WhatsApp’
 Kod üretimi ve doğrulaması Worker içinde (`cf/src/otp.ts`); gönderim Meta **WhatsApp Cloud API** ile (`cf/src/whatsapp.ts`).
 Kod D1’de yalnız PBKDF2 özetiyle tutulur, 5 dakika geçerlidir, tek kullanımlıktır, 5 hatalı denemede kapanır.
 
+## 0. Hangi hesapla giriş yapmalı?
+
+**Kişisel hesap (yunusozkarakasoglu@gmail.com) sorun değil.** Uygulamayı hangi Facebook hesabıyla
+oluşturduğun, mesaj gönderimini etkilemez; önemli olan **işletme portföyü (Business portfolio)** ve
+**gönderen numaranın sahipliği**dir.
+
+Önerilen sıra:
+1. Kişisel hesapla gir → **Create app** → *Business*.
+2. Uygulamayı **PackOn Express** işletme portföyüne bağla (yoksa oluştur). Portföy adı faturada ve
+   şablon onaylarında görünür; kişisel profil adı görünmez.
+3. İş bitince **Business settings → People/Users → Add** ile `packonexpress@gmail.com` hesabını
+   **Admin** olarak ekle → uygulama tek kişiye bağlı kalmaz.
+4. Faturalama/kart bilgisi portföye eklenir (kişisel kart kullanılabilir, fatura portföy adına kesilir).
+5. Kişisel hesapta **iki adımlı doğrulamayı** aç (uygulama erişimi kaybedilirse kurtarma gerekir).
+
+Uyarılar:
+- Gerçek (test dışı) gönderen numara, normal WhatsApp/WhatsApp Business uygulamasında **aktif olmamalı**;
+  önce o uygulamadan numarayı silmen gerekir. Meta test numarası bu adımı gerektirmez.
+- Gerçek numaraya geçerken Meta **işletme doğrulaması** (vergi/ticaret belgesi) ister — test numarası istemez.
+
 ## 1. Meta tarafı (tek seferlik)
 
 1. <https://business.facebook.com> → işletme hesabı (varsa atla).
