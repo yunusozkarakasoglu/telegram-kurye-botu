@@ -171,7 +171,7 @@ body.adm2 .rs-tablo .kucuk{color:var(--p-t2);font-size:11px}
     background:rgba(19,21,22,.98);border-top:1px solid var(--line);
     padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)
   }
-  .rs-altnav button{height:48px;min-height:48px;border:1px solid transparent;background:transparent;color:var(--t2);
+  .rs-altnav button{height:48px;min-height:48px;border:1px solid var(--line2);background:var(--in);color:var(--t2);
     border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px}
   .rs-altnav button i{font-style:normal;font-size:17px;line-height:1}
   .rs-altnav button.on{background:var(--acb);border-color:var(--acl);color:var(--tx)}

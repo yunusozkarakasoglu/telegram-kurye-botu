@@ -16,8 +16,8 @@
 
 /* durum menüsü */
 .ky-menu{display:flex;flex-direction:column;gap:6px}
-.ky-menu button{width:100%;height:40px;justify-content:flex-start;padding:0 12px;background:var(--in);border:1px solid var(--line2)}
-.ky-menu button.on{background:var(--acb);border-color:var(--acl)}
+.ky-menu button{width:100%;height:42px;justify-content:flex-start;padding:0 12px;background:var(--in);border:1px solid var(--line2);border-radius:9px;margin-bottom:2px}
+.ky-menu button.on{background:var(--acb);border-color:var(--acl);box-shadow:inset 2px 0 0 var(--ac)}
 .ky-menu .sep{height:1px;background:var(--line);margin:4px 0}
 
 /* km girişi */
@@ -63,7 +63,7 @@ body.ky-app .top{padding-top:calc(8px + env(safe-area-inset-top));padding-left:c
   border-top:1px solid var(--line);backdrop-filter:blur(10px);
   padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .ky-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.ky-seg button{height:46px;min-height:46px;border-radius:12px;background:transparent;border:1px solid transparent;
+.ky-seg button{height:46px;min-height:46px;border-radius:12px;background:var(--in);border:1px solid var(--line2);
   color:var(--t2);font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .ky-seg button i{font-size:17px;font-style:normal;line-height:1}
 .ky-seg button.on{background:var(--acb);border-color:var(--acl);color:var(--tx)}

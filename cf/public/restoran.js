@@ -312,6 +312,8 @@
         baslaPanel();
       }).catch(function () { cikis(); });
     } else {
+      // Oturum yok → tek giriş ekranı (role özel login gösterilmez)
+      try { location.replace('/giris'); return; } catch (e) {}
       loginEkrani();
     }
   });

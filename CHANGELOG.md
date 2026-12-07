@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v335 — 07.12.2026 (Menü öğeleri buton görünümü + restoran girişi tek ekrana bağlandı)
+- **Menü öğeleri kenarlıklı buton** (üç panelde):
+  - `admin` + `restoran` yan menü: `.p-nav-item` → `background:var(--p-in)`, `border:1px solid var(--p-line2)`, `radius 8`, 3 px dikey boşluk; aktif öğe **yeşil kenar + sol vurgu**.
+  - `kurye` sheet menüsü: 42 px, `radius 9`, kenarlık + alt boşluk; aktif öğede sol vurgu.
+  - Alt sekmeler: kurye (`.ky-seg`) ve restoran (`.rs-altnav`) butonlarına **kenarlık + zemin**.
+- **Restoran girişi**: oturum yoksa `/restoran` artık **`/giris`**'e yönlendiriyor (restorana özel login ekranı hiç gösterilmiyor) — kurye ile aynı davranış.
+- Doğrulama (390 px): restoran hamburger menüsü **2 sütun + kenarlıklı butonlar + kırmızı Çıkış**, alt bar kenarlıklı; girişsiz `/restoran` → **`/giris`**.
+- e2e 567/567 · cron 15/15 · tutarlılık temiz · asset **v334**.
+
 ## v334 — 07.12.2026 (Mobil yönetici başlığı + tek giriş ekranına dönüş)
 - **Yönetici mobil header**: durum çubuğu/çentik altında kalma giderildi (`padding-top: env(safe-area-inset-top)`), yükseklik ve çip boyutları küçültüldü, mobilde arama gizlendi.
 - **Hamburger sağ-alt köşeye** taşındı (54 px yuvarlak, sabit). **Kök neden**: `.p-top` üzerindeki `backdrop-filter`, `position:fixed` çocuk için kapsayıcı oluşturuyordu → mobilde `backdrop-filter:none` + buton `body`'ye taşındı (`admin.js`).

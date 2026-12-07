@@ -47,12 +47,12 @@ body.p-collapsed .p-brand span{display:none}
 .p-nav-sec{font-size:11px;letter-spacing:.6px;color:var(--p-t3);padding:12px 8px 4px}
 .p-nav-item{
   display:flex;align-items:center;gap:10px;width:100%;text-align:left;
-  background:transparent;border:1px solid transparent;color:#c9ced3;
-  padding:7px 8px;border-radius:6px;margin:1px 0;font-size:13px;
+  background:var(--p-in);border:1px solid var(--p-line2);color:#c9ced3;
+  padding:7px 10px;border-radius:8px;margin:3px 0;font-size:13px;
   white-space:nowrap;cursor:pointer;min-height:34px
 }
-.p-nav-item:hover{background:var(--p-in)}
-.p-nav-item.on{background:#1e2a22;color:var(--p-tx);border-color:var(--p-line2)}
+.p-nav-item:hover{background:var(--p-card);border-color:var(--p-acl)}
+.p-nav-item.on{background:#1e2a22;color:var(--p-tx);border-color:var(--p-acl);box-shadow:inset 2px 0 0 var(--p-ac)}
 .p-nav-item .p-ico{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;color:currentColor}
 .p-nav-item .p-ico svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .p-lbl{flex:1;overflow:hidden;text-overflow:ellipsis}

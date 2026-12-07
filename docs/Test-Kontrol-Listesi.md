@@ -29,6 +29,7 @@
 | A9 | **Çıkış (kurye)** | Menü → Çıkış → **varsayılan `/giris`** ekranı (role özel login YOK) | |
 | A10 | **Çıkış (restoran)** | Hamburger → Çıkış → **varsayılan `/giris`** | |
 | A11 | Yönetici mobil | Header çentik altında değil; **sağ-alt yuvarlak ☰**; menü **2 sütun** | |
+| A12 | Menü öğeleri (3 panel) | Her öğe **kenarlıklı buton**; aktif öğede yeşil kenar/vurgu; alt sekmeler de kenarlıklı | |
 
 ## B. Kurye — `/kurye` (mobil) / APK
 | # | Ekran | Kontrol | ✔/✘ |
