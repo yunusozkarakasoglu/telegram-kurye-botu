@@ -123,6 +123,11 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 | **App Store** | 99 USD/yıl + Mac/bulut macOS + App Privacy/hesap silme (hazır) | **Her şey bitince** (kullanıcı kararı) |
 | **Capacitor oturum kalıcılığı** | Refresh token güvenli depoda (`@capacitor/preferences` + native keystore) → 15 dk sonra tekrar giriş istemez | Sıradaki teknik adım |
 
+## 07.12.2026 — Mobil UX düzeltmeleri (v334–v335)
+- Yönetici mobil header güvenli alan + küçültme · **sağ-alt yuvarlak hamburger** (backdrop-filter tuzağı çözüldü) · menü **2 sütun**.
+- **Tek giriş kuralı tamam**: kurye/restoran çıkışı ve oturumsuz açılış → **`/giris`**.
+- Menü öğeleri üç panelde **kenarlıklı buton**; aktif öğede yeşil kenar/vurgu.
+
 ## 07.12.2026 — Mağaza hazırlığı
 - `/destek` sayfası yayında (SSS + iletişim + kurulum) · **Play AAB 3.2.1** CI'da üretildi (3,4 MB).
 - Cihazda: tek uygulama (restoran+kurye), km girişi MESAFE kutusundan, QR ekranı + yapıştırma yedeği doğrulandı.

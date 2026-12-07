@@ -79,7 +79,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`514ad8c1`** · asset **v329** · `/giris` `/kurye` `/restoran` `/admin` `/indir` `/destek` `/gizlilik` **200** · APK **3.2.1** · AAB **3.2.1** · e2e **567/567** |
+| Canlı | **`8d56cc40`** · asset **v334** · `/giris` `/kurye` `/restoran` `/admin` `/indir` `/destek` `/gizlilik` **200** · APK **3.2.1** · AAB **3.2.1** · e2e **567/567** |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |

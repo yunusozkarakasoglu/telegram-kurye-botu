@@ -18,8 +18,9 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
-- [ ] **Kullanıcı sayfa testi** (kullanıcı yapacak): `docs/Test-Kontrol-Listesi.md` — A giriş · B kurye · C restoran · D yönetici · E vardiya
-- [ ] **Mağaza başvuruları ertelendi** (kullanıcı kararı, test sonrası) — AAB hazır
+- [x] **Mobil düzeltmeler** (v334–v335): yönetici header güvenli alan, sağ-alt hamburger, 2 sütun menü, menü öğeleri **kenarlıklı buton**, kurye+restoran **çıkış → /giris**
+- [~] **Kullanıcı sayfa testi** (devam ediyor — A/B/C/D/E bölümleri; A9–A12 ✔): `docs/Test-Kontrol-Listesi.md` — A giriş · B kurye · C restoran · D yönetici · E vardiya
+- [ ] **Mağaza başvuruları ertelendi** (kullanıcı testi bitince) — **AAB hazır** (`kurye-3.2.1.aab`)
 - [x] **Cloudflare iki hesap düzeltmesi** (v329): canlı proxy Yunus@ hesabında; kök `/` → `/giris` (doküman: `docs/Cloudflare-Iki-Hesap.md`)
 - [x] **Tek uygulama kanıtı** (v330): APK 3.2.1 → `/giris` → restoran hesabı → restoran paneli
 - [x] **Mağaza paketi** (v330): `magaza/` görseller + `docs/Magaza-Basvuru-Paketi.md` + AAB workflow

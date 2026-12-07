@@ -25,3 +25,8 @@
 | Yayın | `https://panel.packonexpress.com/` (yönetici `/admin`) · kurye vardiya `/vardiya` |
 | Yeni proje | `~/Masaüstü/Kurye-Flow-Mobil` — **PackOn Express** (çok bölgeli SaaS + Android) |
 | Geri alma | tenant fazı `28c9837` → `8c55b6c` ile çıkarıldı; `cf/` = `676f01d` |
+
+## Mobil dağıtım (07.12.2026)
+- **Tek uygulama (Model B)**: APK 3.2.1 (kod 8) · `server.url = /giris` · rol otomatik → `/kurye` · `/restoran` · `/admin`
+- **Play AAB**: `kurye-3.2.1.aab` (CI `android-aab.yml`) — mağaza başvurusu ertelendi
+- iOS: şimdilik PWA (Safari → Ana Ekrana Ekle); native iOS Apple Developer sonrası
