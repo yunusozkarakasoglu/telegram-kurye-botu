@@ -23,11 +23,16 @@ a{color:var(--ac)}
   background:#24352a;border:1px solid #3d5a46;color:#dcefe0;text-decoration:none;font-weight:600;margin-top:10px}
 code{background:#1b1f22;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px}
 dt{color:var(--tx);font-weight:600;margin-top:10px}
+.ust{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.geri{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;
+  border-radius:10px;background:#1b2024;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:13.5px}
+.geri:hover{border-color:#3d5a46}
 dd{margin:2px 0 0;color:var(--t2)}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="ust"><a class="geri" href="/giris" onclick="if(history.length>1){history.back();return false}">← Geri</a></div>
   <h1>Destek</h1>
   <p>PackOn Express — Kurye Paket Servis · yardım ve iletişim</p>
 
@@ -67,6 +72,7 @@ dd{margin:2px 0 0;color:var(--t2)}
   </div>
 
   <p style="font-size:12px;color:var(--t2);margin-top:20px">PackOn Express · panel.packonexpress.com · <a href="/gizlilik">Gizlilik</a></p>
+  <p style="text-align:center;margin-top:22px"><a class="geri" href="/giris">← Giriş ekranına dön</a></p>
 </div>
 </body>
 </html>

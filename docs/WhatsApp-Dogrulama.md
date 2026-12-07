@@ -1,7 +1,7 @@
 # WhatsApp Doğrulama (OTP) Kurulumu
 
 Giriş artık **üç adımlı**: telefon + PIN → **WhatsApp’tan gelen 4 haneli kod** → oturum.
-PIN sıfırlama da aynı kanalı kullanır: telefon → kod → yeni PIN.
+PIN hatırlatma da aynı kanalı kullanır: **telefon → mevcut PIN WhatsApp’a gönderilir** (yöneticiye gerek yok).
 
 Kod üretimi ve doğrulaması Worker içinde (`cf/src/otp.ts`); gönderim Meta **WhatsApp Cloud API** ile (`cf/src/whatsapp.ts`).
 Kod D1’de yalnız PBKDF2 özetiyle tutulur, 5 dakika geçerlidir, tek kullanımlıktır, 5 hatalı denemede kapanır.
@@ -30,6 +30,7 @@ npx wrangler secret put WA_TOKEN        # sistem kullanıcısı jetonu
 npx wrangler secret put WA_PHONE_ID     # Phone number ID (sayı)
 npx wrangler secret put WA_SABLON       # packon_dogrulama
 npx wrangler secret put WA_DIL          # tr
+npx wrangler secret put WA_SABLON_PIN   # (opsiyonel) PIN hatırlatma şablonu: packon_pin_hatirlatma
 ```
 
 veya tek komut: `./tools/whatsapp-kur.sh` (soruları yanıtlayın).
@@ -47,7 +48,9 @@ curl -s https://panel.packonexpress.com/api/sifirla/durum
 - `/giris` → telefon + PIN → “Doğrulama kodu” ekranı, WhatsApp’tan 4 hane gelir.
 - Yanlış kod: kalan deneme sayısı gösterilir; 5 hatalı denemede kod kapanır.
 - Aynı hesaba 45 saniyede bir kod istenebilir (spam koruması).
-- PIN sıfırlama: `/giris` → “PIN’imi unuttum” → telefon → kod → yeni PIN → girişe dönüş.
+- **PIN’imi unuttum**: `/giris` → telefon → **mevcut PIN** WhatsApp’a gider → “PIN gönderildi” → giriş ekranına dönüş → mevcut PIN ile giriş.
+  - PIN kasada (`accounts.pin_enc`, AES-GCM, anahtar `AUTH_SECRET`’tan) yoksa (eski kayıt) **yeni PIN üretilir**, hem kaydedilir hem gönderilir.
+  - Aynı numaraya 45 saniyede bir istek (spam koruması).
 
 ## 4. Kuru çalışma (test)
 

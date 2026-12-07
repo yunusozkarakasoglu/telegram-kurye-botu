@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v340 — 07.12.2026 (Destek geri butonu · basit PIN hatırlatma akışı)
+- **`/destek`**: üste **← Geri** düğmesi + sayfa sonunda “Giriş ekranına dön” (tarayıcı geri geçmişi varsa geri, yoksa `/giris`).
+- **PIN’imi unuttum basitleştirildi** (kod + yeni PIN adımları kaldırıldı):
+  `telefon gir` → **mevcut PIN WhatsApp’a gönderilir** → “PIN gönderildi” bildirimi → **giriş ekranına dön** → mevcut PIN ile giriş.
+  - `accounts.pin_enc` (AES-GCM, anahtar `AUTH_SECRET`’tan türetilir) ile PIN şifreli saklanır; kurtarma buradan okur.
+  - PIN kasada yoksa (eski kayıt) yeni PIN üretilir, kaydedilir ve gönderilir (`gecici:true`).
+  - Spam koruması: aynı numaraya **45 sn**; yanıt `{ok, gonderildi, gecici, phone}`.
+  - `pin_enc` yazımı: PIN oluştur/Değiştir, sıfırlama, yönetici PIN sıfırlama, kullanıcı oluşturma.
+  - Opsiyonel şablon: `WA_SABLON_PIN` (`packon_pin_hatirlatma`), yoksa düz metin.
+- Destek SSS metni yeni akışa göre güncellendi.
+- e2e **577/577** · cron 15/15 · vardiya 13/13 · tutarlılık temiz · asset **v340**.
+
 ## v339 — 07.12.2026 (Kurye profili · yeni giriş ekranı · WhatsApp doğrulama altyapısı · vardiya düzeltmesi)
 - **Kurye → Menü → 📇 Profil** (yeni `kurye-profil.js`): Ad Soyad · Telefon · PIN satırları, her satır **düzenlenebilir**;
   PIN “Mevcut + Yeni + Tekrar” ile değiştirilir (`PATCH /api/profil`, `POST /api/pin/degistir`).

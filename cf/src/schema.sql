@@ -273,3 +273,7 @@ CREATE TABLE IF NOT EXISTS otp_codes (
   created_at REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_otp_challenge ON otp_codes(challenge);
+
+-- PIN kasası + kurtarma zamanı (WhatsApp ile mevcut PIN gönderimi)
+ALTER TABLE accounts ADD COLUMN pin_enc TEXT;
+ALTER TABLE accounts ADD COLUMN pin_kurtarma_at REAL;

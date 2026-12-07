@@ -85,7 +85,7 @@
     ['g-adim1', 'g-adim2'].forEach(function (k) {
       var el = $(k); if (el) el.hidden = (k !== id);
     });
-    if (window.SIFIRLA_GIZLE) window.SIFIRLA_GIZLE(true);
+    ['s-adim1', 's-adim2'].forEach(function (k) { var e = $(k); if (e) e.hidden = true; });
   }
 
   function sayacBasla(sn) {

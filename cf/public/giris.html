@@ -9,8 +9,8 @@
 <title>Giriş — PackOn Express</title>
 <link rel="icon" type="image/png" sizes="192x192" href="kurye-icon-192.png">
 <link rel="apple-touch-icon" href="kurye-icon-192.png">
-<link rel="stylesheet" href="vardiya.css?v=339">
-<link rel="stylesheet" href="kurye.css?v=339">
+<link rel="stylesheet" href="vardiya.css?v=340">
+<link rel="stylesheet" href="kurye.css?v=340">
 <style>
   [hidden]{display:none!important}
   body{margin:0;min-height:100dvh;display:flex;justify-content:center;
@@ -87,47 +87,30 @@
 
   <!-- Sıfırlama adımları (giris-sifirla.js) -->
   <section class="card g-kart" id="s-adim1" hidden>
-    <h2>PIN sıfırlama</h2>
-    <p class="g-not">Telefon numaranızı girin; WhatsApp’tan doğrulama kodu göndereceğiz.</p>
+    <h2>PIN’imi unuttum</h2>
+    <p class="g-not">Telefon numaranızı girin; <b>mevcut PIN’iniz</b> WhatsApp’tan gönderilecek.</p>
     <form id="s-form">
       <div class="fld"><label for="s-tel">Telefon</label>
         <input id="s-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></div>
       <div class="g-hata" id="s-hata" role="alert"></div>
-      <button class="pri" type="submit">Kod gönder</button>
+      <button class="pri" id="s-gonder" type="submit">PIN’imi gönder</button>
     </form>
     <button class="g-geri" id="s-vazgec" type="button">← Giriş ekranına dön</button>
   </section>
 
   <section class="card g-kart" id="s-adim2" hidden>
-    <h2>Kodu doğrula</h2>
-    <p class="g-not" id="s-kod-not">WhatsApp’tan gönderilen 4 haneli kodu girin.</p>
-    <form id="s-kod-form">
-      <div class="fld"><label for="s-kod">Kod</label>
-        <input id="s-kod" type="tel" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="0000"></div>
-      <div class="g-hata" id="s-kod-hata" role="alert"></div>
-      <button class="pri" type="submit">Devam</button>
-    </form>
-    <button class="g-geri" id="s-geri1" type="button">← Numarayı değiştir</button>
-  </section>
-
-  <section class="card g-kart" id="s-adim3" hidden>
-    <h2>Yeni PIN</h2>
-    <p class="g-not">4 haneli yeni PIN’inizi belirleyin.</p>
-    <form id="s-pin-form">
-      <div class="fld"><label for="s-yeni">Yeni PIN</label>
-        <input id="s-yeni" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div>
-      <div class="fld"><label for="s-yeni2">Yeni PIN (tekrar)</label>
-        <input id="s-yeni2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div>
-      <div class="g-hata" id="s-pin-hata" role="alert"></div>
-      <button class="pri" type="submit">PIN’i kaydet</button>
-    </form>
+    <h2>PIN gönderildi</h2>
+    <p class="g-not" id="s-ozet">PIN’iniz WhatsApp’tan gönderildi.</p>
+    <p class="g-not">Giriş ekranına dönüp PIN’inizle giriş yapabilirsiniz.</p>
+    <button class="pri" id="s-don" type="button">Giriş ekranına dön</button>
+    <button class="g-geri" id="s-tekrar" type="button">Tekrar gönder</button>
   </section>
 
   <p style="text-align:center;margin:0;font-size:11.5px;color:var(--t3)">
     <a href="/gizlilik" style="color:var(--t2);text-decoration:none">Gizlilik ve KVKK</a> · PackOn Express
   </p>
 </main>
-<script src="giris.js?v=339"></script>
-<script src="giris-sifirla.js?v=339"></script>
+<script src="giris.js?v=340"></script>
+<script src="giris-sifirla.js?v=340"></script>
 </body>
 </html>

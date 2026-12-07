@@ -1,6 +1,7 @@
 import { Bot } from "./core";
 import type { Account } from "./types";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
+import { pinSakla } from "./pinkasa";
 import { makePinHash, validPin } from "./pin";
 import { topluOdeme } from "./odemeler";
 import { CANCEL_REASONS, RULE_DEFAULTS } from "./constants";
@@ -310,8 +311,8 @@ export async function adminRoutes(
     const hesap = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=? AND deleted=0", id);
     if (!hesap) return fail("Hesap bulunamadı.", 404, "not_found");
     const zorunlu = body.zorunlu === undefined ? 1 : body.zorunlu ? 1 : 0;
-    await bot.db.run("UPDATE accounts SET pin_hash=?, pin_must_change=?, pin_fail=0, pin_lock=0, pin_ok_until=0 WHERE id=?",
-      await makePinHash(yeni), zorunlu, id);
+    await bot.db.run("UPDATE accounts SET pin_hash=?, pin_enc=?, pin_must_change=?, pin_fail=0, pin_lock=0, pin_ok_until=0 WHERE id=?",
+      await makePinHash(yeni), await pinSakla(bot.env, yeni), zorunlu, id);
     await bot.db.log("warn", "hesap", id, `PIN yönetici tarafından sıfırlandı (zorunlu=${zorunlu})`);
     return json({ ok: true, id, pin: yeni, pin_must_change: !!zorunlu });
   }
@@ -819,8 +820,8 @@ export async function adminRoutes(
 
     const pin = String(Math.floor(1000 + Math.random() * 9000));
     const hash = await makePinHash(pin);
-    await bot.db.run(`INSERT INTO accounts(id,role,name,phone,pin_hash,pin_must_change,active,deleted)
-      VALUES (?,?,?,?,?,1,1,0)`, id, "yonetici", name, phone, hash);
+    await bot.db.run(`INSERT INTO accounts(id,role,name,phone,pin_hash,pin_enc,pin_must_change,active,deleted)
+      VALUES (?,?,?,?,?,?,1,1,0)`, id, "yonetici", name, phone, hash, await pinSakla(bot.env, pin));
     return json({ ok: true, id, name, phone, pin, pin_must_change: true });
   }
 
@@ -940,9 +941,9 @@ export async function adminRoutes(
       return fail("Konum koordinatları geçersiz.", 422, "invalid");
     }
     await bot.db.run(`INSERT INTO accounts(id,role,name,phone,contact_name,latitude,longitude,map_url,
-        pin_hash,pin_must_change,active,deleted)
-      VALUES (?,?,?,?,?,?,?,?,?,1,1,0)`,
-      id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash);
+        pin_hash,pin_enc,pin_must_change,active,deleted)
+      VALUES (?,?,?,?,?,?,?,?,?,?,1,1,0)`,
+      id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash, await pinSakla(bot.env, pin));
 
     // Telegram artık OPSİYONEL kanal: birincil yol panel + APK/PWA.
     const PANEL = "https://panel.packonexpress.com";

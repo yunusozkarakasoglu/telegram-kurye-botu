@@ -7,6 +7,8 @@ let columnsReady = false;
 const NEW_COLUMNS: Record<string, [string, string][]> = {
   accounts: [
     ["pin_hash", "TEXT"],
+    ["pin_enc", "TEXT"],
+    ["pin_kurtarma_at", "REAL"],
     ["pin_fail", "INTEGER NOT NULL DEFAULT 0"],
     ["pin_lock", "REAL NOT NULL DEFAULT 0"],
     ["pin_ok_until", "REAL NOT NULL DEFAULT 0"],

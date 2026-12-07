@@ -17,7 +17,8 @@ import { CANCEL_REASONS, PAYMENTS, MAX_PACKAGES, UNSPECIFIED } from "./constants
 import * as assign from "./assign";
 import * as ops from "./ops";
 import { oturumVer, rtCerez, rtKaydet } from "./oturum";
-import { kodGonder, maskele, waAktif } from "./whatsapp";
+import { kodGonder, maskele, mesajGonder, waAktif } from "./whatsapp";
+import { pinAc, pinSakla, rastgelePin } from "./pinkasa";
 import { otpOlustur, otpDogrula, sifirJetonu, sifirJetonuGecerli } from "./otp";
 
 /**
@@ -230,9 +231,11 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   if (url.pathname === "/api/sifirla/durum" && request.method === "GET") {
     return json({ aktif: waAktif(env), kanal: "whatsapp", kod_uzunluk: 4 });
   }
-  // PIN sıfırlama: telefon → WhatsApp kodu
+  // PIN hatırlatma: telefon → mevcut PIN WhatsApp’a gider (kullanıcı kendi kendine çözer)
   if (url.pathname === "/api/sifirla/baslat" && request.method === "POST") {
-    if (!waAktif(env)) return fail("WhatsApp doğrulama henüz açık değil. Yöneticinizden PIN sıfırlama isteyin.", 503, "wa_yok");
+    if (!waAktif(env)) {
+      return fail("WhatsApp doğrulama henüz açık değil. Yöneticinizden PIN sıfırlama isteyin.", 503, "wa_yok");
+    }
     const body = await readBody(request);
     const phone = String(body.phone || "").replace(/\D/g, "").slice(-10);
     if (phone.length < 10) return fail("Telefon numarası geçersiz.", 422, "invalid");
@@ -240,15 +243,34 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       `SELECT * FROM accounts WHERE deleted=0 AND active=1 AND replace(replace(replace(replace(replace(phone,' ',''),'(',''),')',''),'-',''),'+','') LIKE ?`,
     ).bind(`%${phone}`).first<Account>();
     if (!kisi) return fail("Bu numarayla kayıtlı hesap bulunamadı.", 404, "hesap_yok");
-    let kod: { challenge: string; kod: string; exp: number };
-    try {
-      kod = await otpOlustur(env, kisi, "sifir");
-    } catch (e) {
-      return fail(String((e as Error).message || "Kod üretilemedi."), 429, "otp_bekle");
+    if (!kisi.pin_hash) return fail("Bu hesap için PIN tanımlı değil. Yöneticinize başvurun.", 409, "pin_yok");
+
+    const now = Math.floor(Date.now() / 1000);
+    if (Number(kisi.pin_kurtarma_at || 0) + 45 > now) {
+      const kalan = 45 - (now - Number(kisi.pin_kurtarma_at || 0));
+      return fail(`Yeni mesaj için ${kalan} sn bekleyin.`, 429, "bekle");
     }
-    const g = await kodGonder(env, kisi.phone, kod.kod);
-    if (!g.ok) return fail("Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.", 502, "wa_hata");
-    return json({ ok: true, otp: true, challenge: kod.challenge, exp: kod.exp, phone: maskele(kisi.phone), test_kod: g.kod });
+
+    // Mevcut PIN kasada varsa o gönderilir; yoksa (eski kayıt) yeni PIN üretilip kaydedilir.
+    let pin = await pinAc(env, kisi.pin_enc);
+    let gecici = false;
+    if (!pin) {
+      pin = rastgelePin();
+      gecici = true;
+      await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_enc=?, pin_fail=0, pin_lock=0 WHERE id=?")
+        .bind(await makePinHash(pin), await pinSakla(env, pin), kisi.id).run();
+    }
+    const metin = gecici
+      ? `PackOn Express: yeni PIN'iniz ${pin}. Giriş ekranından bu PIN ile giriş yapabilirsiniz.`
+      : `PackOn Express: mevcut PIN'iniz ${pin}. Bu PIN ile giriş yapabilirsiniz. Kodu kimseyle paylaşmayın.`;
+    const sablonAd = String(env.WA_SABLON_PIN || "").trim();
+    const g = await mesajGonder(env, kisi.phone, metin,
+      sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined);
+    if (!g.ok) return fail("WhatsApp mesajı gönderilemedi. Lütfen sonra tekrar deneyin.", 502, "wa_hata");
+    await env.DB.prepare("UPDATE accounts SET pin_kurtarma_at=? WHERE id=?").bind(now, kisi.id).run();
+    const yanit: Record<string, unknown> = { ok: true, gonderildi: true, gecici, kanal: "whatsapp", phone: maskele(kisi.phone) };
+    if (String(env.WA_KURU || "") === "1") yanit.test_pin = pin;   // yalnız test ortamı
+    return json(yanit);
   }
   // PIN sıfırlama: kod → kısa ömürlü reset jetonu
   if (url.pathname === "/api/sifirla/kod" && request.method === "POST") {
@@ -266,8 +288,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     const pin = String(body.pin || "");
     if (!validPin(pin)) return fail("PIN 4 haneli olmalı.", 422, "invalid");
     const hash = await makePinHash(pin);
-    await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_must_change=0, pin_fail=0, pin_lock=0 WHERE id=?")
-      .bind(hash, hesap).run();
+    await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_enc=?, pin_must_change=0, pin_fail=0, pin_lock=0 WHERE id=?")
+      .bind(hash, await pinSakla(env, pin), hesap).run();
     await env.DB.prepare("UPDATE refresh_tokens SET revoked=? WHERE account=? AND revoked IS NULL")
       .bind(Math.floor(Date.now() / 1000), hesap).run().catch(() => null);
     return json({ ok: true });
@@ -351,8 +373,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       const pin = String(body.pin || "");
       if (!validPin(pin)) return fail("PIN 4 haneli olmalı.", 422, "invalid");
       const hash = await makePinHash(pin);
-      await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_fail=0, pin_lock=0, pin_ok_until=?, online=CASE WHEN role='kurye' THEN 1 ELSE online END WHERE id=?")
-        .bind(hash, Math.floor(Date.now() / 1000) + 12 * 3600, user.id).run();
+      await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_enc=?, pin_fail=0, pin_lock=0, pin_ok_until=?, online=CASE WHEN role='kurye' THEN 1 ELSE online END WHERE id=?")
+        .bind(hash, await pinSakla(env, pin), Math.floor(Date.now() / 1000) + 12 * 3600, user.id).run();
       if (actAsCourier) await env.DB.prepare("UPDATE accounts SET online=1 WHERE id=?").bind(user.id).run();
       const t = await pinToken(env, user.id);
       return json({ ok: true, ...t });
@@ -383,8 +405,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       if (!validPin(newPin)) return fail("Yeni PIN 4 haneli olmalı.", 422, "invalid");
       if (!(await checkPinHash(oldPin, user.pin_hash))) return fail("Mevcut PIN hatalı.", 401, "wrong_pin");
       const hash = await makePinHash(newPin);
-      await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_must_change=0, pin_fail=0, pin_lock=0, pin_ok_until=? WHERE id=?")
-        .bind(hash, Math.floor(Date.now() / 1000) + 12 * 3600, user.id).run();
+      await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_enc=?, pin_must_change=0, pin_fail=0, pin_lock=0, pin_ok_until=? WHERE id=?")
+        .bind(hash, await pinSakla(env, newPin), Math.floor(Date.now() / 1000) + 12 * 3600, user.id).run();
       if (actAsCourier) await env.DB.prepare("UPDATE accounts SET online=1 WHERE id=?").bind(user.id).run();
       return json({ ok: true });
     }
