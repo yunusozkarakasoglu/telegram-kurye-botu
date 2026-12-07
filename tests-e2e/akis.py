@@ -722,14 +722,18 @@ def senaryo_whatsapp_otp(api: Api, o: dict[str, Oturum]) -> None:
     T.esit("kanal", "whatsapp", durum.get("kanal"))
     T.esit("kod uzunluğu", 4, durum.get("kod_uzunluk"))
 
+    # Kayıtsız numara WhatsApp durumundan bağımsız olarak 404 döner (önce hesap aranır)
+    yok = api.cagir("POST", "/api/sifirla/baslat", {"phone": "05000000000"}, bekle_hata=True)
+    T.esit("kayıtsız numara 404", 404, yok.get("_status"))
+    T.ok("kayıtsız numara mesajı", "kayıt bulunamadı" in str(yok.get("error", "")).lower(), yok.get("error"))
+
     if not durum.get("aktif"):
         kapali = api.cagir("POST", "/api/sifirla/baslat", {"phone": PHONES[K1]}, bekle_hata=True)
-        T.esit("WA kapalıyken sıfırlama 503", 503, kapali.get("_status"))
+        T.esit("WA kapalıyken gönderim 503", 503, kapali.get("_status"))
+        T.ok("WA kapalı mesajı", "kapalı" in str(kapali.get("error", "")).lower(), kapali.get("error"))
     else:
         basla = api.cagir("POST", "/api/sifirla/baslat", {"phone": PHONES[K1]})
-        T.ok("WA açıkken kod gönderildi", bool(basla.get("challenge")), f"exp={basla.get('exp')}")
-        yok = api.cagir("POST", "/api/sifirla/baslat", {"phone": "05000000000"}, bekle_hata=True)
-        T.esit("kayıtsız numara 404", 404, yok.get("_status"))
+        T.ok("WA açıkken şifre gönderildi", bool(basla.get("gonderildi")), f"gecici={basla.get('gecici')}")
 
     # Kod ucu: geçersiz challenge her durumda reddeder (kod olmadan oturum açılmaz)
     kotu = api.cagir("POST", "/api/giris/kod", {"challenge": "yok", "kod": "0000"}, bekle_hata=True)
@@ -2275,7 +2279,8 @@ def senaryo_on_yuz(api: Api) -> None:
         gj = y.read().decode()
     T.ok("giriş: tek sayfa (logo kartı + telefon + PIN + şifre sıfırlama)",
          all(x in gp for x in ("g-tel", "g-pin", "giris.js", "giris-sifirla.js", "g-unuttum",
-                               "kurye-icon-192.png", "PackOn")), str(len(gp)))
+                               "kurye-icon-192.png", "PackOn", "Şifremi unuttum", "05XXXXXXXXX",
+                               "g-bildirim", "Şifre</label>")), str(len(gp)))
     T.ok("giriş: role göre yönlendirme haritası",
          all(x in gj for x in ("/kurye", "/restoran", "/admin", "hatirlaVeGit")), "router eksik")
     r = urllib.request.Request(f"{api.base}/", method="GET")

@@ -233,17 +233,17 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   }
   // PIN hatırlatma: telefon → mevcut PIN WhatsApp’a gider (kullanıcı kendi kendine çözer)
   if (url.pathname === "/api/sifirla/baslat" && request.method === "POST") {
-    if (!waAktif(env)) {
-      return fail("WhatsApp doğrulama henüz açık değil. Yöneticinizden PIN sıfırlama isteyin.", 503, "wa_yok");
-    }
     const body = await readBody(request);
     const phone = String(body.phone || "").replace(/\D/g, "").slice(-10);
     if (phone.length < 10) return fail("Telefon numarası geçersiz.", 422, "invalid");
     const kisi = await env.DB.prepare(
       `SELECT * FROM accounts WHERE deleted=0 AND active=1 AND replace(replace(replace(replace(replace(phone,' ',''),'(',''),')',''),'-',''),'+','') LIKE ?`,
     ).bind(`%${phone}`).first<Account>();
-    if (!kisi) return fail("Bu numarayla kayıtlı hesap bulunamadı.", 404, "hesap_yok");
+    if (!kisi) return fail("Sistemde bu şekilde kayıt bulunamadı.", 404, "hesap_yok");
     if (!kisi.pin_hash) return fail("Bu hesap için PIN tanımlı değil. Yöneticinize başvurun.", 409, "pin_yok");
+    if (!waAktif(env)) {
+      return fail("WhatsApp gönderimi şu an kapalı. Yöneticinize başvurun.", 503, "wa_yok");
+    }
 
     const now = Math.floor(Date.now() / 1000);
     if (Number(kisi.pin_kurtarma_at || 0) + 45 > now) {

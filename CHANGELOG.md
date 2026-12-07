@@ -3,6 +3,19 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v341 — 07.12.2026 (Giriş ekranı tasarımı · “Şifremi unuttum” görünür · numara doğrulamaları)
+- **Giriş ekranı** referans tasarıma göre: logo kartı → “Giriş yap” → **Telefon (05XXXXXXXXX)** → **Şifre** → Giriş Yap →
+  alt satırda **“Şifremi unuttum”** (artık **her zaman görünür ve tıklanabilir**) + **Destek**.
+- **Şifremi unuttum sayfası** aynı sayfada kart olarak açılır: **← Geri**, “Şifremi unuttum”, “Kayıtlı telefon numaranı gir,
+  şifreni WhatsApp’a gönderelim.”, Telefon, **Gönder**.
+- **Gönderim bildirimi**: sayfanın üstünde yeşil onay bildirimi — “Şifreniz WhatsApp’a gönderildi” + maskeli numara; giriş ekranına döner.
+- **Numara doğrulamaları** (hem giriş hem sıfırlama):
+  - boş/eksik → “Telefon numarası 05553332211 şeklinde olmalıdır.”
+  - harf/işaret → “Sadece rakam girişi olmalıdır.” (giriş otomatik olarak rakama temizlenir)
+  - kayıtlı değil → “Sistemde bu şekilde kayıt bulunamadı.” (sunucu da aynı metni döner; **önce hesap aranır**, sonra WhatsApp kontrolü)
+- “PIN” ifadeleri kullanıcı arayüzünde **“Şifre”** oldu (teknik adlar değişmedi).
+- e2e **580/580** · cron 15/15 · vardiya 13/13 · tutarlılık temiz · asset **v341**.
+
 ## v340 — 07.12.2026 (Destek geri butonu · basit PIN hatırlatma akışı)
 - **`/destek`**: üste **← Geri** düğmesi + sayfa sonunda “Giriş ekranına dön” (tarayıcı geri geçmişi varsa geri, yoksa `/giris`).
 - **PIN’imi unuttum basitleştirildi** (kod + yeni PIN adımları kaldırıldı):

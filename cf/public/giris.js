@@ -85,7 +85,7 @@
     ['g-adim1', 'g-adim2'].forEach(function (k) {
       var el = $(k); if (el) el.hidden = (k !== id);
     });
-    ['s-adim1', 's-adim2'].forEach(function (k) { var e = $(k); if (e) e.hidden = true; });
+    ['s-adim1'].forEach(function (k) { var e = $(k); if (e) e.hidden = true; });
   }
 
   function sayacBasla(sn) {
@@ -129,7 +129,7 @@
       if (g && g.otp) {                       // WhatsApp kodu gönderildi
         OTP.challenge = g.challenge;
         var not = $('g-kod-not');
-        if (not) not.textContent = 'WhatsApp’tan gönderilen 4 haneli kodu girin (' + (g.phone || '') + ').';
+        if (not) not.textContent = 'WhatsApp’tan gönderilen 4 haneli kodu gir (' + (g.phone || '') + ').';
         adimGoster('g-adim2');
         sayacBasla(60);
         var k = $('g-kod'); if (k) { k.value = ''; k.focus(); }
@@ -195,8 +195,8 @@
       ev.preventDefault();
       var tel = ($('g-tel').value || '').replace(/\D/g, '');
       var pin = ($('g-pin').value || '').trim();
-      if (tel.length < 10) { hata('Telefon numarasını tam girin.'); return; }
-      if (!/^\d{4}$/.test(pin)) { hata('PIN 4 haneli olmalı.'); return; }
+      if (!/^05\d{9}$/.test(tel)) { hata('Telefon numarası 05553332211 şeklinde olmalıdır.'); return; }
+      if (!/^\d{4}$/.test(pin)) { hata('Şifre 4 haneli olmalı.'); return; }
       var btn = $('g-gir');
       btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
       try { localStorage.setItem('g_tel', tel); } catch (e) {}

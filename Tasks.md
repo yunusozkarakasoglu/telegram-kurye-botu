@@ -21,7 +21,7 @@
 - [x] **Kurye profil sayfası** (v339): ad/telefon/PIN düzenleme
 - [x] **WhatsApp doğrulama altyapısı** (v339): telefon+PIN+4 haneli kod, PIN sıfırlama akışı — **sırlar bekleniyor**
 - [ ] **WhatsApp sırlarını gir** (`./tools/whatsapp-kur.sh` → `WA_TOKEN`, `WA_PHONE_ID`, `WA_SABLON`, `WA_DIL`) — Meta şablon onayı sonrası
-- [x] **Giriş ekranı** (v339/v340): logo kartı + **PIN’imi unuttum → mevcut PIN WhatsApp’a** (kod adımı yok) · `/destek` ← Geri
+- [x] **Giriş ekranı** (v341): referans tasarım + **Şifremi unuttum** (her zaman görünür) → mevcut şifre WhatsApp’a + üstte bildirim · numara doğrulamaları · `/destek` ← Geri
 - [x] **Vardiya planı mobil** (v339): güvenli alan + `/giris?next=/vardiya`
 - [x] **Mobil düzeltmeler** (v334–v335): yönetici header güvenli alan, sağ-alt hamburger, 2 sütun menü, menü öğeleri **kenarlıklı buton**, kurye+restoran **çıkış → /giris**
 - [~] **Kullanıcı sayfa testi** (devam ediyor — A/B/C/D/E bölümleri; A9–A12 ✔): `docs/Test-Kontrol-Listesi.md` — A giriş · B kurye · C restoran · D yönetici · E vardiya
