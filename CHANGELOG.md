@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v349 — 07.12.2026 (yönetici çıkışı da tek giriş ekranına)
+- **Kök neden:** `/admin` kendi giriş kartını gösteriyordu (`adm-login.js` → `show()` + `logout(): location.reload()`),
+  bu yüzden çıkışta “Şifremi unuttum” olmayan eski ekran geliyordu.
+- **Düzeltme:** `AdmLogin.ensure()` ve `show()` artık oturum yoksa **`/giris?next=/admin`**'e yönlendiriyor;
+  `logout()` → **`/giris`**. `/admin`'in kendi kartı artık hiç gösterilmiyor (tek giriş kuralı üç panelde tamam).
+- Doğrulama: oturumsuz `/admin` → `/giris?next=/admin` (screenshot) · giriş sonrası role göre `/admin`.
+- e2e **577/577** · asset **v346**.
+
 ## v348 — 07.12.2026 (WhatsApp şablonu oluşturuldu)
 - Meta’da **`packon_giris_sifresi`** (AUTHENTICATION · tr · ID `1278284067855400`) oluşturuldu → durum **PENDING**.
   Gövde: `{{1}}` + güvenlik önerisi + **COPY_CODE** düğmesi + 15 dk geçerlilik.

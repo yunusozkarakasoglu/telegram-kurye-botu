@@ -29,6 +29,7 @@
 | A9 | **Çıkış (kurye)** | Menü → Çıkış → **varsayılan `/giris`** ekranı (role özel login YOK) | |
 | A10 | **Çıkış (restoran)** | Hamburger → Çıkış → **varsayılan `/giris`** | |
 | A11 | Yönetici mobil | Header çentik altında değil; **sağ-alt yuvarlak ☰**; menü **2 sütun** | |
+| A18 | **Yönetici çıkışı** | Çıkış → **varsayılan `/giris`** (logo + Şifremi unuttum); `/admin` oturumsuz açılınca da `/giris` | |
 | A16 | **Destek geri** | `/destek` → **← Geri** giriş ekranına döner | |
 | A13 | **Giriş ekranı** | Logo kartı · Telefon (05XXXXXXXXX) · **Şifre** · **Şifremi unuttum** (her zaman görünür) · Destek | |
 | A17 | **Şifremi unuttum doğrulamaları** | Eksik numara → “05553332211 şeklinde olmalıdır.” · harf → “Sadece rakam girişi olmalıdır.” · kayıtsız → “Sistemde bu şekilde kayıt bulunamadı.” | |

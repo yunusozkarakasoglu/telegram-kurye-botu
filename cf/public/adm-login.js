@@ -30,8 +30,13 @@
   }
 
   function show(msg) {
+    // Tek giriş kuralı: yönetici de varsayılan /giris ekranını kullanır.
     var box = $('adm-login');
+    if (box && !token()) {
+      try { location.replace('/giris?next=/admin'); return; } catch (e) {}
+    }
     if (!box) return;
+    box.hidden = true;
     box.hidden = false;
     document.body.classList.add('p-noscroll');
     var err = $('adm-lgerr');
@@ -124,10 +129,15 @@
       next = fn || null;
       if (token()) { hide(); if (next) next(); return; }
       bind();
+      // Oturum yok → tek giriş ekranı
+      try { location.replace('/giris?next=/admin'); return; } catch (e) {}
       show('');
     },
     show: show,
     hide: hide,
-    logout: function () { clear(); location.reload(); }
+    logout: function () {
+      clear();
+      try { location.replace('/giris'); } catch (e) { location.reload(); }
+    }
   };
 })();

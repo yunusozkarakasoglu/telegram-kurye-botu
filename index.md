@@ -19,6 +19,8 @@
 
 **WhatsApp şablonu (v348):** `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) — onay bekliyor; onaylanınca `./tools/wa-sablon-kur.sh` (`WA_SABLON_PIN`).
 
+**Tek giriş (v349):** `/admin` oturumsuz → **`/giris?next=/admin`** · yönetici çıkışı → **`/giris`** · kurye/restoran çıkışı → `/giris` (kendi login kartları gösterilmez).
+
 **Giriş kuralı (v346):** Giriş = **telefon + şifre (tek adım)**. WhatsApp yalnız **Şifremi unuttum** → mevcut şifre gönderilir (`/api/sifirla/durum|baslat`). Kod adımı/OTP tablosu kaldırıldı.
 
 **Giriş kuralı (v345):** Şifre = WhatsApp’taki **ŞİFRENİZ** mesajı (4 hane, kalıcı) · Giriş kodu = **GİRİŞ KODU** mesajı (tek kullanım, 5 dk) · 3 hatalı şifrede **1 dk** kilit.
