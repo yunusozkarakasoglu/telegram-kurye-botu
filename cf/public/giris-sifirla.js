@@ -43,7 +43,8 @@
     if (t && sonTel) t.value = sonTel;
     var p = $('g-pin');
     if (p) { p.value = ''; p.focus(); }
-    hata('g-hata', mesaj || '');
+    hata('g-hata', mesaj ||
+      (sonTel ? 'Şifreniz WhatsApp’a gönderildi. Mesaj gelmezse sohbete “merhaba” yazıp tekrar deneyin.' : ''));
     hata('s-hata', '');
   }
 

@@ -136,6 +136,9 @@ teslim edilmeyen mesaj ücretlenmez. (Kaynak: Meta “Pricing on the WhatsApp Bu
   numara (`+1 555 645 0451`) → “Kabul et / Ekle”. Numara kişilere eklenirse doğrudan gelen kutusuna düşer.
 - **24 saat penceresi:** kullanıcı işletme numarasına **kendisi** yazarsa 24 saat boyunca şablon olmadan
   serbest metin gönderilebilir. Aksi hâlde onaylı **şablon** gerekir (Test aşamasında da geçerli).
+  **Dikkat:** pencere kapalıyken API yine de `wamid` döner (hata vermez) ama mesaj **teslim edilmez** →
+  “gönderdim ama gelmedi” durumunun ana nedeni budur. Kullanıcıdan bir kez “merhaba” mesajı alınca düzelir.
+  07.12.2026’da canlı doğrulandı: “merhaba” öncesi gelmedi, sonrası aynı istek anında geldi.
 - **`131030 Recipient phone number not in allowed list`:** test numarası yalnız izin listesindeki 5 numaraya
   gönderir (Production setup → Add recipient).
 

@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v344 — 07.12.2026 (WhatsApp teslim doğrulandı + kullanıcı ipucu)
+- **Canlı doğrulama:** kullanıcı işletme numarasına WhatsApp’tan “merhaba” yazdıktan sonra aynı gönderim
+  anında teslim edildi. Pencere kapalıyken API `wamid` dönüyor ama mesaj **gitmiyor** (kök neden bulundu).
+- `/giris` → “Şifremi unuttum” sonrası ekranda ipucu: “Mesaj gelmezse sohbete ‘merhaba’ yazıp tekrar deneyin.”
+- Doküman: 24 saat penceresi + `wamid` yanılsaması maddesi eklendi.
+
 ## v343 — 07.12.2026 (WhatsApp teslim teşhisi)
 - Gönderim sonucu artık `app_logs`'a yazılıyor: **wamid** + Meta hata kodu (`sifirla` ve `giris` kaynakları).
   Canlı örnek: `WA gönderildi wamid=wamid.HBgMOTA1NTEwMDk4NTI5…` · izin listesi dışı: `131030 … tek adımlı girişe düşüldü`.
