@@ -87,6 +87,18 @@ curl -s https://panel.packonexpress.com/api/sifirla/durum
   - PIN kasada (`accounts.pin_enc`, AES-GCM, anahtar `AUTH_SECRET`’tan) yoksa (eski kayıt) **yeni PIN üretilir**, hem kaydedilir hem gönderilir.
   - Aynı numaraya 45 saniyede bir istek (spam koruması).
 
+## 3.1 Şablon (24 saat penceresini beklemeden gönderim)
+
+| Şablon | Kategori | Dil | Durum |
+| --- | --- | --- | --- |
+| **`packon_giris_sifresi`** | **AUTHENTICATION** | tr | ID `1278284067855400` |
+
+- Gövde Meta standardında: `{{1}}` = şifre + güvenlik önerisi + **“Kodu kopyala”** düğmesi (`OTP/COPY_CODE`), 15 dk geçerlilik alt bilgisi.
+- **Utility olarak açmak reddedilir** (`INCORRECT_CATEGORY`) — kimlik bilgisi gönderimi Meta’da **Authentication** sayılır.
+- Authentication şablonunda `BODY.text` **gönderilemez**; yalnız `add_security_recommendation` kullanılır (hata `2388042`).
+- Onaylanınca tek komut: **`./tools/wa-sablon-kur.sh`** → `WA_SABLON_PIN` sırrını yazar (deploy gerekmez).
+- Onay öncesi düz metin yolu çalışmaya devam eder (yalnız 24 saat penceresi açıkken).
+
 ## 4. Kuru çalışma (test)
 
 Gerçek mesaj atmadan akışı denemek için (yalnız test ortamı):

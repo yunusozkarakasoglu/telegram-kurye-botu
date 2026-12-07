@@ -18,6 +18,7 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [ ] **WhatsApp şablon onayı** (`packon_giris_sifresi`) → onaylanınca `./tools/wa-sablon-kur.sh` çalıştır (WA_SABLON_PIN)
 - [x] **Kurye profil sayfası** (v339): ad/telefon/PIN düzenleme
 - [x] **WhatsApp doğrulama altyapısı** (v339): telefon+PIN+4 haneli kod, PIN sıfırlama akışı — **sırlar bekleniyor**
 - [x] **WhatsApp sırlarını gir** (v342–v347) — test numarası + yönetici numarası izin listesinde; **WA_TOKEN = System User (süresiz)**; gerçek numara/şablon sonra

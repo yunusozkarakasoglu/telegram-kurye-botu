@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v348 — 07.12.2026 (WhatsApp şablonu oluşturuldu)
+- Meta’da **`packon_giris_sifresi`** (AUTHENTICATION · tr · ID `1278284067855400`) oluşturuldu → durum **PENDING**.
+  Gövde: `{{1}}` + güvenlik önerisi + **COPY_CODE** düğmesi + 15 dk geçerlilik.
+- Öğrenilenler: Utility kategorisi **reddediliyor** (`INCORRECT_CATEGORY`); auth şablonunda `BODY.text` yasak
+  (`2388042` “beklenmeyen alan”); doğru yapı `add_security_recommendation` + `FOOTER.code_expiration_minutes` + `OTP/COPY_CODE`.
+- Yeni araç: **`tools/wa-sablon-kur.sh`** → durum kontrolü + onaylıysa `WA_SABLON_PIN` sırrını yazar.
+- Onaya kadar düz metin (24 saat penceresi) kullanılmaya devam ediyor.
+
 ## v347 — 07.12.2026 (kalıcı WhatsApp jetonu)
 - **`WA_TOKEN` artık System User jetonu**: `type: SYSTEM_USER`, **`expires_at: 0`** (süresiz),
   izinler `whatsapp_business_messaging + whatsapp_business_management`. 24 saatlik geçici jeton sorunu kapandı.
