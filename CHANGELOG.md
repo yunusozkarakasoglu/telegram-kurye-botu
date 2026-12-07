@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v345 — 07.12.2026 (şifre ↔ doğrulama kodu ayrımı · kilit 1 dakika)
+- **Canlı uçtan uca doğrulandı (07.12)**: Şifremi unuttum → WhatsApp’a **şifre (5536)** → giriş → WhatsApp’a **giriş kodu (0164)** → giriş başarılı.
+- **Karışıklık giderildi**: WhatsApp mesajları artık ayrıştırılmış →
+  `PackOn Express ŞİFRENİZ: 5536` · `PackOn Express GİRİŞ KODU: 0164 (şifreniz DEĞİLDİR)`.
+- Giriş ekranı: alan adı **“Şifre (4 hane)”** + “doğrulama kodunu buraya değil, sonraki ekrana yazın” ipucu;
+  kod ekranı “şifren değil” vurgusu.
+- **Hatalı giriş kilidi 5 dk → 1 dk** (3 hatalı denemede). Mesajlar: “3 hatalı şifre. 1 dakika kilitlendi.”
+- D1 teşhisi: `sifirla` kayıtları `gecici=0` → şifre hiç değişmemiş; hatalar kodun şifre alanına yazılmasından.
+
 ## v344 — 07.12.2026 (WhatsApp teslim doğrulandı + kullanıcı ipucu)
 - **Canlı doğrulama:** kullanıcı işletme numarasına WhatsApp’tan “merhaba” yazdıktan sonra aynı gönderim
   anında teslim edildi. Pencere kapalıyken API `wamid` dönüyor ama mesaj **gitmiyor** (kök neden bulundu).

@@ -191,13 +191,13 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     );
     if (!match) return fail("Telefon veya PIN hatalı.", 401, "wrong_login");
     const now = Math.floor(Date.now() / 1000);
-    if ((match.pin_lock || 0) > now) return fail("Çok fazla hatalı deneme. 5 dakika sonra tekrar deneyin.", 429, "locked");
+    if ((match.pin_lock || 0) > now) return fail("Çok fazla hatalı deneme. 1 dakika sonra tekrar deneyin.", 429, "locked");
     if (!match.pin_hash) return fail("Bu hesap için PIN oluşturulmamış. Yöneticinize başvurun.", 409, "pin_setup");
     if (!(await checkPinHash(pin, match.pin_hash))) {
       const fails = (match.pin_fail || 0) + 1;
-      const lock = fails >= 3 ? now + 300 : 0;
+      const lock = fails >= 3 ? now + 60 : 0;
       await env.DB.prepare("UPDATE accounts SET pin_fail=?, pin_lock=? WHERE id=?").bind(fails, lock, match.id).run();
-      return fail(fails >= 3 ? "3 hatalı deneme. 5 dakika kilitlendi." : `Hatalı PIN. Kalan deneme: ${3 - fails}`, 401, "wrong_pin");
+      return fail(fails >= 3 ? "3 hatalı şifre. 1 dakika kilitlendi." : `Hatalı şifre. Kalan deneme: ${3 - fails}`, 401, "wrong_pin");
     }
     // Kod doğrulandıktan sonra ortak "oturum ver" çağrılır (aşağıda /api/giris/kod).
     await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0 WHERE id=?").bind(match.id).run();
@@ -272,8 +272,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         .bind(await makePinHash(pin), await pinSakla(env, pin), kisi.id).run();
     }
     const metin = gecici
-      ? `PackOn Express: yeni PIN'iniz ${pin}. Giriş ekranından bu PIN ile giriş yapabilirsiniz.`
-      : `PackOn Express: mevcut PIN'iniz ${pin}. Bu PIN ile giriş yapabilirsiniz. Kodu kimseyle paylaşmayın.`;
+      ? `PackOn Express ŞİFRENİZ (yeni): ${pin}\nGiriş ekranında "Şifre" alanına yazın. Kimseyle paylaşmayın.`
+      : `PackOn Express ŞİFRENİZ: ${pin}\nGiriş ekranında "Şifre" alanına yazın. Kimseyle paylaşmayın.`;
     const sablonAd = String(env.WA_SABLON_PIN || "").trim();
     const g = await mesajGonder(env, kisi.phone, metin,
       sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined);
@@ -397,7 +397,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     if (path === "/pin/dogrula" && method === "POST") {
       if (!user.pin_hash) return fail("Önce PIN oluşturun.", 409, "pin_setup");
       const now = Math.floor(Date.now() / 1000);
-      if ((user.pin_lock || 0) > now) return fail("Çok fazla hatalı deneme. 5 dakika sonra tekrar deneyin.", 429, "locked");
+      if ((user.pin_lock || 0) > now) return fail("Çok fazla hatalı deneme. 1 dakika sonra tekrar deneyin.", 429, "locked");
       const body = await readBody(request);
       const pin = String(body.pin || "");
       if (await checkPinHash(pin, user.pin_hash)) {
@@ -408,9 +408,9 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         return json({ ok: true, ...t });
       }
       const fails = (user.pin_fail || 0) + 1;
-      const lock = fails >= 3 ? now + 300 : 0;
+      const lock = fails >= 3 ? now + 60 : 0;
       await env.DB.prepare("UPDATE accounts SET pin_fail=?, pin_lock=? WHERE id=?").bind(fails, lock, user.id).run();
-      return fail(fails >= 3 ? "3 hatalı deneme. 5 dakika kilitlendi." : `Hatalı PIN. Kalan deneme: ${3 - fails}`, 401, "wrong_pin");
+      return fail(fails >= 3 ? "3 hatalı şifre. 1 dakika kilitlendi." : `Hatalı şifre. Kalan deneme: ${3 - fails}`, 401, "wrong_pin");
     }
     if (path === "/pin/degistir" && method === "POST") {
       if (!user.pin_hash) return fail("Önce PIN oluşturun.", 409, "pin_setup");

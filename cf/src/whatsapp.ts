@@ -48,7 +48,7 @@ export interface GonderimSonuc {
 
 export async function kodGonder(env: Env, phone: string | null | undefined, kod: string): Promise<GonderimSonuc> {
   const sablonAd = String(env.WA_SABLON || "").trim();
-  return gonder(env, phone, `PackOn Express doğrulama kodunuz: ${kod}\nKodu kimseyle paylaşmayın.`,
+  return gonder(env, phone, `PackOn Express GİRİŞ KODU: ${kod}\nBu bir doğrulama kodudur, şifreniz DEĞİLDİR. Kimseyle paylaşmayın.`,
     sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined, kod);
 }
 

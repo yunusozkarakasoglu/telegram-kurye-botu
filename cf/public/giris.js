@@ -129,7 +129,7 @@
       if (g && g.otp) {                       // WhatsApp kodu gönderildi
         OTP.challenge = g.challenge;
         var not = $('g-kod-not');
-        if (not) not.textContent = 'WhatsApp’tan gönderilen 4 haneli kodu gir (' + (g.phone || '') + ').';
+        if (not) not.textContent = 'WhatsApp’tan gelen 4 haneli giriş kodunu yaz — şifren değil (' + (g.phone || '') + ').';
         adimGoster('g-adim2');
         sayacBasla(60);
         var k = $('g-kod'); if (k) { k.value = ''; k.focus(); }
@@ -201,7 +201,7 @@
       btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
       try { localStorage.setItem('g_tel', tel); } catch (e) {}
       girisYap(tel, pin).catch(function (e) {
-        hata(e.status === 429 ? 'Çok fazla deneme. Birkaç dakika bekleyin.' : (e.message || 'Giriş yapılamadı.'));
+        hata(e.status === 429 ? 'Çok fazla deneme. 1 dakika sonra tekrar deneyin.' : (e.message || 'Giriş yapılamadı.'));
       }).then(function () { btn.disabled = false; btn.textContent = 'Giriş Yap'; });
     });
   });
