@@ -30,3 +30,8 @@
 - **Tek uygulama (Model B)**: APK 3.2.1 (kod 8) · `server.url = /giris` · rol otomatik → `/kurye` · `/restoran` · `/admin`
 - **Play AAB**: `kurye-3.2.1.aab` (CI `android-aab.yml`) — mağaza başvurusu ertelendi
 - iOS: şimdilik PWA (Safari → Ana Ekrana Ekle); native iOS Apple Developer sonrası
+
+## Bildirim/doğrulama kanalları (07.12.2026)
+- **Push**: FCM (Capacitor APK) + Web Push/VAPID (PWA/TWA) — `bildirim.ts`, `fcm.ts`, `webpush.ts`.
+- **WhatsApp Cloud API**: `whatsapp.ts` — yalnız **şifre hatırlatma**; Meta app `PackOn Express` (App ID `1404307179443198`), test numarası `+1 555 645 0451`, Phone ID `1553809384475477`, `WA_TOKEN` System User (süresiz), şablon `packon_giris_sifresi` (AUTHENTICATION, tr).
+- **Telegram**: tamamen kaldırıldı (F4).

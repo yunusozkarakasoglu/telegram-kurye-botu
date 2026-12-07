@@ -1583,3 +1583,12 @@ Sorularınız için: Menü → Destek
 | `tools/tutarlilik.py` | TEMİZ |
 | `tools/surum-kontrol.py` | TEMİZ · v339 · 28 dosya |
 | `tsc --noEmit` | OK |
+
+## 07.12.2026 — v346–v349 (kimlik + WhatsApp kapanışı)
+| Takım | Sonuç |
+| --- | --- |
+| `tests-e2e/akis.py` | **577/577** (WhatsApp senaryosu: kayıtsız 404, tek adımlı giriş, eski kod uçları kapalı) |
+| `tests-e2e/cron.py` | 15/15 · `vardiya-yaris.py` 13/13 · `test_js_yukleme` 3/3 |
+| `tools/tutarlilik.py` | TEMİZ · `tools/surum-kontrol.py` TEMİZ (v346 · 28 dosya) |
+| Canlı | `/api/giris` → `{ok:true,role}` (kod yok) · `/api/sifirla/durum` → `{aktif:true}` · oturumsuz `/admin` → `/giris?next=/admin` |
+| WhatsApp | Doğrudan gönderim `wamid` ✔ · Worker `/api/sifirla/baslat` → `{ok:true,gonderildi:true}` ✔ |

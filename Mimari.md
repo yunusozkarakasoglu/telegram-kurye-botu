@@ -132,3 +132,10 @@ Mantık dosyaları 300 satır altında tutulur. UI metinleri ve tekrar eden say�
 
 **Kapasite muhasebesi:** `dolu = aktif pick + aktif hold (expires > now)`. Tek doğruluk kaynağı budur; hold da kapasiteyi tutar, TTL dolunca düşer.
 **Yumuşak blok:** `vardiya_aktif=0` iken kural uygulanmaz; açıkken online/paket alma vardiya ±30 dk ile sınırlı (API `409 vardiya_yok|vardiya_toparlanma`).
+
+## Kimlik ve şifre katmanı (07.12.2026)
+- **Giriş**: `POST /api/giris` (telefon + PBKDF2 şifre) → `oturum.ts:oturumVer()` → erişim 15 dk + PIN jetonu + yenileme 7 gün (rotation, HttpOnly `rt` çerezi).
+- **Şifre kasası**: `pinkasa.ts` — PIN'in AES-GCM kopyası (`accounts.pin_enc`, anahtar `AUTH_SECRET`'tan SHA-256). Doğrulama yine PBKDF2 (`pin_hash`); kasa yalnız kurtarma için.
+- **Şifre hatırlatma**: `POST /api/sifirla/baslat` → kasayı çözer (yoksa yeni rastgele şifre üretip kaydeder) → `whatsapp.ts:mesajGonder()` (Meta Cloud API; `WA_SABLON_PIN` varsa şablon, yoksa düz metin) → `app_logs`'a `wamid`/hata.
+- **Kilit**: 3 hatalı şifre → 60 sn (`pin_lock`). Eski 5 dk kaldırıldı.
+- **Kaldırılan**: `otp.ts`, `otp_codes`, `/api/giris/kod`, `/api/sifirla/kod|kaydet` (girişte kod yok — ürün kararı 07.12).

@@ -18,11 +18,25 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [ ] **WhatsApp şablon onayı** `packon_giris_sifresi` (PENDING) → onaylanınca `./tools/wa-sablon-kur.sh` → `WA_SABLON_PIN`
+- [ ] **Gerçek gönderen numara** (Production setup): PackOn hattı + işletme doğrulaması + ödeme yöntemi → tüm kullanıcılara hatırlatma
+- [ ] **SMS ile doğrulama** (Roadmaps — WhatsApp 2 hafta sorunsuzsa)
+- [ ] **Mağaza başvuruları** (kullanıcı kararı): Play Console 25 USD + 12 tester × 14 gün · App Store 99 USD/yıl
+- [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
+
+## Son tamamlananlar (07.12.2026)
+- [x] **v349** yönetici çıkışı ve oturumsuz `/admin` → `/giris` (tek giriş kuralı tamam)
+- [x] **v348** WhatsApp auth şablonu `packon_giris_sifresi` + `tools/wa-sablon-kur.sh`
+- [x] **v347** `WA_TOKEN` = **System User (süresiz)** · token hatası ayrı kullanıcı mesajı
+- [x] **v346** giriş tek adım · OTP/kod uçları ve `otp.ts` kaldırıldı
+- [x] **v345** şifre kilit süresi 1 dk · WhatsApp mesaj ayrımı (ŞİFRENİZ / GİRİŞ KODU)
+- [x] **v342–v344** WhatsApp canlı (test numarası) · 24 saat penceresi teşhisi · `wamid` günlüğü
+- [x] **v339** kurye **profil** sayfası (ad/telefon/şifre) · giriş ekranı logo kartı · vardiya mobil güvenli alan
+
 - [ ] **WhatsApp şablon onayı** (`packon_giris_sifresi`) → onaylanınca `./tools/wa-sablon-kur.sh` çalıştır (WA_SABLON_PIN)
 - [x] **Kurye profil sayfası** (v339): ad/telefon/PIN düzenleme
 - [x] **WhatsApp doğrulama altyapısı** (v339): telefon+PIN+4 haneli kod, PIN sıfırlama akışı — **sırlar bekleniyor**
 - [x] **WhatsApp sırlarını gir** (v342–v347) — test numarası + yönetici numarası izin listesinde; **WA_TOKEN = System User (süresiz)**; gerçek numara/şablon sonra
-- [ ] **(eski)** (`./tools/whatsapp-kur.sh` → `WA_TOKEN`, `WA_PHONE_ID`, `WA_SABLON`, `WA_DIL`) — Meta şablon onayı sonrası
 - [x] **Giriş ekranı** (v341): referans tasarım + **Şifremi unuttum** (her zaman görünür) → mevcut şifre WhatsApp’a + üstte bildirim · numara doğrulamaları · `/destek` ← Geri
 - [x] **Vardiya planı mobil** (v339): güvenli alan + `/giris?next=/vardiya`
 - [x] **Mobil düzeltmeler** (v334–v335): yönetici header güvenli alan, sağ-alt hamburger, 2 sütun menü, menü öğeleri **kenarlıklı buton**, kurye+restoran **çıkış → /giris**

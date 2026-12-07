@@ -1,5 +1,20 @@
 # Proje yönlendirmesi
 
+## Güncel durum (07.12.2026 kapanışı)
+| Kalem | Değer |
+| --- | --- |
+| Canlı sürüm | **`765e2934-a000-44b0-bf06-64664c0a785c`** · asset **v346** (28 dosya mühürlü) |
+| Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
+| Şifre hatırlatma | `/giris` → **Şifremi unuttum** → WhatsApp’a **mevcut şifre** (`/api/sifirla/baslat`, 45 sn limit) |
+| Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
+| WhatsApp | Meta app `PackOn Express` (App ID `1404307179443198`) · test numarası `+1 555 645 0451` · **Phone ID `1553809384475477`** · `WA_TOKEN` **System User (süresiz)** |
+| Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
+| Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
+| Test | e2e **577/577** · cron 15/15 · vardiya 13/13 · `test_js_yukleme` 3/3 · tutarlılık **TEMİZ** |
+
+**Kimlik/şifre katmanı (v339–v349):** `cf/src/whatsapp.ts` (Meta Cloud API) · `cf/src/pinkasa.ts` (PIN AES-GCM kasası) · `cf/src/oturum.ts` (erisim+PIN+yenileme token'ı) · hatalı şifre 3 denemede **1 dk kilit**.
+Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/kod|kaydet`, girişteki kod adımı.
+
 ### Alan adları (kanonik — 03.12 kararı)
 | Yüzey | Adres |
 |---|---|

@@ -123,6 +123,13 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 | **App Store** | 99 USD/yıl + Mac/bulut macOS + App Privacy/hesap silme (hazır) | **Her şey bitince** (kullanıcı kararı) |
 | **Capacitor oturum kalıcılığı** | Refresh token güvenli depoda (`@capacitor/preferences` + native keystore) → 15 dk sonra tekrar giriş istemez | Sıradaki teknik adım |
 
+## 07.12.2026 — Kimlik doğrulama + WhatsApp fazı (TAMAMLANDI)
+- **Tek giriş**: `/giris` (telefon + şifre) · tüm çıkışlar ve oturumsuz panel açılışları `/giris`'e bağlandı (v346, v349).
+- **Şifremi unuttum**: WhatsApp’a mevcut şifre; PIN AES-GCM kasada (`pin_enc`), 45 sn limit, 1 dk hatalı giriş kilidi.
+- **WhatsApp Cloud API canlı**: Meta app + test numarası + **System User (süresiz) jeton**; `wamid`/hata günlüğü D1'de.
+- **Şablon**: `packon_giris_sifresi` (AUTHENTICATION · tr) — onay bekliyor; onaylanınca 24 saat penceresi şartı kalkar.
+- **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
+
 ## Sonraki faz — SMS ile doğrulama (planlı)
 - **Amaç:** WhatsApp’a erişemeyen kullanıcı için ikinci kanal; aynı `otp_codes` tablosu ve akış kullanılır.
 - **Sağlayıcı:** Netgsm / İletimerkezi (TR), `SMS_API_KEY` sırrı `Env` tipinde zaten rezerve.
