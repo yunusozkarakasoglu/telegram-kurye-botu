@@ -1,6 +1,7 @@
 # WhatsApp Doğrulama (OTP) Kurulumu
 
-Giriş artık **üç adımlı**: telefon + PIN → **WhatsApp’tan gelen 4 haneli kod** → oturum.
+**Kapsam (07.12.2026 kararı):** WhatsApp doğrulaması **yalnızca “Şifremi unuttum”** akışında kullanılır.
+Giriş **telefon + şifre** ile tek adımdır; kullanıcıya girişte kod sorulmaz.
 PIN hatırlatma da aynı kanalı kullanır: **telefon → mevcut PIN WhatsApp’a gönderilir** (yöneticiye gerek yok).
 
 Kod üretimi ve doğrulaması Worker içinde (`cf/src/otp.ts`); gönderim Meta **WhatsApp Cloud API** ile (`cf/src/whatsapp.ts`).

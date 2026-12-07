@@ -258,22 +258,3 @@ CREATE TABLE IF NOT EXISTS counters (
   name TEXT PRIMARY KEY,
   value INTEGER NOT NULL DEFAULT 0
 );
-
--- WhatsApp doğrulama kodları (giriş + PIN sıfırlama)
-CREATE TABLE IF NOT EXISTS otp_codes (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  account INTEGER NOT NULL,
-  phone TEXT,
-  amac TEXT NOT NULL,
-  kod_hash TEXT NOT NULL,
-  challenge TEXT NOT NULL UNIQUE,
-  deneme INTEGER NOT NULL DEFAULT 0,
-  exp REAL NOT NULL,
-  kullanildi_at REAL,
-  created_at REAL NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_otp_challenge ON otp_codes(challenge);
-
--- PIN kasası + kurtarma zamanı (WhatsApp ile mevcut PIN gönderimi)
-ALTER TABLE accounts ADD COLUMN pin_enc TEXT;
-ALTER TABLE accounts ADD COLUMN pin_kurtarma_at REAL;

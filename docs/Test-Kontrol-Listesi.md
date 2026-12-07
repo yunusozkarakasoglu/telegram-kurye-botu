@@ -33,7 +33,7 @@
 | A13 | **Giriş ekranı** | Logo kartı · Telefon (05XXXXXXXXX) · **Şifre** · **Şifremi unuttum** (her zaman görünür) · Destek | |
 | A17 | **Şifremi unuttum doğrulamaları** | Eksik numara → “05553332211 şeklinde olmalıdır.” · harf → “Sadece rakam girişi olmalıdır.” · kayıtsız → “Sistemde bu şekilde kayıt bulunamadı.” | |
 | A14 | **Şifremi unuttum** (WhatsApp açıksa) | Telefon → **Gönder** → üstte “Şifreniz WhatsApp’a gönderildi · 05xx…” → giriş ekranı → o şifre ile giriş | |
-| A15 | **Doğrulama kodu** (WhatsApp açıksa) | Telefon+PIN sonrası 4 haneli kod ekranı; yanlış kodda kalan deneme; 45 sn’de bir tekrar gönder | |
+| A15 | **Giriş (tek adım)** | Telefon + şifre → doğrudan panel; **kod sorulmaz** | |
 | A12 | Menü öğeleri (3 panel) | Her öğe **kenarlıklı buton**; aktif öğede yeşil kenar/vurgu; alt sekmeler de kenarlıklı | |
 
 ## B. Kurye — `/kurye` (mobil) / APK

@@ -9,8 +9,8 @@
 <title>Giriş — PackOn Express</title>
 <link rel="icon" type="image/png" sizes="192x192" href="kurye-icon-192.png">
 <link rel="apple-touch-icon" href="kurye-icon-192.png">
-<link rel="stylesheet" href="vardiya.css?v=343">
-<link rel="stylesheet" href="kurye.css?v=343">
+<link rel="stylesheet" href="vardiya.css?v=344">
+<link rel="stylesheet" href="kurye.css?v=344">
 <style>
   [hidden]{display:none!important}
   body{margin:0;min-height:100dvh;display:flex;justify-content:center;
@@ -82,7 +82,7 @@
       <div class="fld"><label for="g-pin">Şifre (4 hane)</label>
         <input id="g-pin" name="pin" type="password" inputmode="numeric" maxlength="4"
                autocomplete="current-password" placeholder="••••">
-        <span style="font-size:11px;color:var(--t3)">WhatsApp’tan gelen doğrulama kodunu buraya DEĞİL, sonraki ekrana yazın.</span></div>
+        <span style="font-size:11px;color:var(--t3)">Şifrenizi bilmiyorsanız “Şifremi unuttum” ile WhatsApp’ınıza gönderin.</span></div>
       <div class="g-hata" id="g-hata" role="alert"></div>
       <button class="pri" id="g-gir" type="submit">Giriş Yap</button>
     </form>
@@ -106,24 +106,9 @@
     </form>
   </section>
 
-  <!-- 3) WhatsApp doğrulama kodu (sadece OTP açıksa) -->
-  <section class="g-kart" id="g-adim2" hidden>
-    <div class="g-ust"><button class="g-geri" id="g-vazgec" type="button">← Geri</button></div>
-    <h2>Doğrulama kodu</h2>
-    <p class="alt" id="g-kod-not">WhatsApp’tan gelen 4 haneli <b>giriş kodunu</b> yaz (şifren değil).</p>
-    <form id="g-kod-form">
-      <div class="fld"><label for="g-kod">Kod</label>
-        <input id="g-kod" type="tel" inputmode="numeric" maxlength="4"
-               autocomplete="one-time-code" placeholder="0000" style="letter-spacing:8px;text-align:center"></div>
-      <div class="g-hata" id="g-kod-hata" role="alert"></div>
-      <button class="pri" type="submit">Doğrula ve gir</button>
-    </form>
-    <div class="g-alt"><button class="g-link" id="g-tekrar" type="button" disabled>Tekrar gönder (60)</button></div>
-  </section>
-
   <p class="g-son"><a href="/gizlilik">Gizlilik ve KVKK</a> · PackOn Express</p>
 </main>
-<script src="giris.js?v=343"></script>
-<script src="giris-sifirla.js?v=343"></script>
+<script src="giris.js?v=344"></script>
+<script src="giris-sifirla.js?v=344"></script>
 </body>
 </html>

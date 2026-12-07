@@ -46,27 +46,9 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
   ],
 };
 
-/** Yeni tablolar: kolon göçüyle oluşturulamaz, ilk istekte CREATE IF NOT EXISTS ile kurulur. */
-const NEW_TABLES: string[] = [
-  `CREATE TABLE IF NOT EXISTS otp_codes (
-     id INTEGER PRIMARY KEY AUTOINCREMENT,
-     account INTEGER NOT NULL,
-     phone TEXT,
-     amac TEXT NOT NULL,
-     kod_hash TEXT NOT NULL,
-     challenge TEXT NOT NULL UNIQUE,
-     deneme INTEGER NOT NULL DEFAULT 0,
-     exp REAL NOT NULL,
-     kullanildi_at REAL,
-     created_at REAL NOT NULL
-   )`,
-  "CREATE INDEX IF NOT EXISTS idx_otp_challenge ON otp_codes(challenge)",
-  "CREATE INDEX IF NOT EXISTS idx_otp_account ON otp_codes(account, amac)",
-];
-
 /** Kolon tanımlarının kısa imzası (djb2) — şema önbellek anahtarı. */
 function semaImzasi(): string {
-  const metin = JSON.stringify(NEW_COLUMNS) + JSON.stringify(NEW_TABLES);
+  const metin = JSON.stringify(NEW_COLUMNS);
   let h = 5381;
   for (let i = 0; i < metin.length; i++) h = ((h * 33) ^ metin.charCodeAt(i)) >>> 0;
   return "s" + h.toString(36);
@@ -100,9 +82,6 @@ export class Db {
       }
     }
     try { await this.d1.prepare("UPDATE accounts SET tg_chat_id=id WHERE tg_chat_id IS NULL AND id > 1000").run(); } catch {}
-    for (const sql of NEW_TABLES) {
-      try { await this.d1.prepare(sql).run(); } catch {}
-    }
     try {
       await caches.default.put(anahtar, new Response("ok", { headers: { "cache-control": "max-age=300" } }));
     } catch {

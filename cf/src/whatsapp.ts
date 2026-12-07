@@ -2,7 +2,7 @@ import type { Env } from "./types";
 import { dialNumber } from "./util";
 
 /**
- * WhatsApp Cloud API (Meta) ile doğrulama kodu gönderimi.
+ * WhatsApp Cloud API (Meta) ile mesaj gönderimi — yalnız “şifremi unuttum” akışı.
  * Gerekli sırlar: WA_TOKEN (kalıcı erişim jetonu) + WA_PHONE_ID (gönderen numara kimliği).
  * Şablon: WA_SABLON (ör. "packon_dogrulama") · dil: WA_DIL (varsayılan "tr").
  * Şablon tanımlıysa Meta şablonu kullanılır (24 saat penceresi dışında da gider);
@@ -44,12 +44,6 @@ export interface GonderimSonuc {
   wamid?: string;
   /** Yalnız WA_KURU=1 (test/kuru çalışma) modunda dolu: gerçek gönderim yapılmaz. */
   kod?: string;
-}
-
-export async function kodGonder(env: Env, phone: string | null | undefined, kod: string): Promise<GonderimSonuc> {
-  const sablonAd = String(env.WA_SABLON || "").trim();
-  return gonder(env, phone, `PackOn Express GİRİŞ KODU: ${kod}\nBu bir doğrulama kodudur, şifreniz DEĞİLDİR. Kimseyle paylaşmayın.`,
-    sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined, kod);
 }
 
 async function gonder(

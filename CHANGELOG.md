@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v346 — 07.12.2026 (giriş tek adım · WhatsApp yalnız şifre hatırlatmada)
+- **Karar uygulandı:** Giriş **telefon + şifre** (tek adım). WhatsApp doğrulaması **yalnızca “Şifremi unuttum”** akışında.
+- Kaldırıldı: `/api/giris/kod`, `/api/sifirla/kod`, `/api/sifirla/kaydet`, giriş ekranındaki kod adımı,
+  `cf/src/otp.ts`, `otp_codes` tablosu, `kodGonder`, `OTP_ZORUNLU`. (`/api/sifirla/durum` + `/api/sifirla/baslat` kaldı.)
+- Giriş ekranı: “Şifre (4 hane)” + “Şifrenizi bilmiyorsanız **Şifremi unuttum** ile WhatsApp’ınıza gönderin.”
+- Canlı doğrulama: `POST /api/giris` → `{ok:true, role:"yonetici"}` (otp adımı yok) · görünen kart yalnız `g-adim1`.
+- e2e **577/577** · cron 15/15 · vardiya 13/13 · tutarlılık temiz · asset **v344**.
+
 ## v345 — 07.12.2026 (şifre ↔ doğrulama kodu ayrımı · kilit 1 dakika)
 - **Canlı uçtan uca doğrulandı (07.12)**: Şifremi unuttum → WhatsApp’a **şifre (5536)** → giriş → WhatsApp’a **giriş kodu (0164)** → giriş başarılı.
 - **Karışıklık giderildi**: WhatsApp mesajları artık ayrıştırılmış →

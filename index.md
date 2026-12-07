@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Giriş kuralı (v346):** Giriş = **telefon + şifre (tek adım)**. WhatsApp yalnız **Şifremi unuttum** → mevcut şifre gönderilir (`/api/sifirla/durum|baslat`). Kod adımı/OTP tablosu kaldırıldı.
+
 **Giriş kuralı (v345):** Şifre = WhatsApp’taki **ŞİFRENİZ** mesajı (4 hane, kalıcı) · Giriş kodu = **GİRİŞ KODU** mesajı (tek kullanım, 5 dk) · 3 hatalı şifrede **1 dk** kilit.
 
 **WhatsApp CANLI (v342):** Meta app `1404307179443198` · test numarası `+1 555 645 0451` · **Phone ID `1553809384475477`** · izin listesi 0551 009 85 29 · sırlar `WA_TOKEN/WA_PHONE_ID/WA_DIL` · kod gitmezse **tek adımlı girişe düşer** (kilit yok, `OTP_ZORUNLU=1` ile katı mod) · `docs/WhatsApp-Dogrulama.md`.

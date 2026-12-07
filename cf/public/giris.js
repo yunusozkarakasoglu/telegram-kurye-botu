@@ -78,40 +78,13 @@
     try { location.replace(hedef); } catch (e) { location.href = hedef; }
   }
 
-  /* ---------------- WhatsApp doğrulama (2. adım) ---------------- */
-  var OTP = { challenge: '', tel: '', pin: '', sayac: 0, zaman: 0 };
-
-  function adimGoster(id) {
-    ['g-adim1', 'g-adim2'].forEach(function (k) {
-      var el = $(k); if (el) el.hidden = (k !== id);
-    });
-    ['s-adim1'].forEach(function (k) { var e = $(k); if (e) e.hidden = true; });
-  }
-
-  function sayacBasla(sn) {
-    OTP.sayac = sn;
-    if (OTP.zaman) clearInterval(OTP.zaman);
-    var b = $('g-tekrar');
-    if (!b) return;
-    var yaz = function () {
-      if (OTP.sayac <= 0) {
-        clearInterval(OTP.zaman); OTP.zaman = 0;
-        b.disabled = false; b.textContent = 'Tekrar gönder';
-        return;
-      }
-      b.disabled = true; b.textContent = 'Tekrar gönder (' + OTP.sayac + ')';
-      OTP.sayac--;
-    };
-    yaz();
-    OTP.zaman = setInterval(yaz, 1000);
-  }
-
+  /** Oturumu kaydet ve role göre yönlendir (tek adım: telefon + şifre). */
   function oturumTamamla(g, pin) {
     var rol = g.role;
     if (!HEDEF[rol]) throw new Error('Bu hesap için tanımlı arayüz yok.');
     var pinToken = g.pin_token || '';
     var adim = Promise.resolve();
-    // İlk girişte PIN değişimi zorunluysa aynı PIN ile onayla (panellerde PIN ekranı yok)
+    // İlk girişte şifre değişimi zorunluysa aynı şifre ile onayla (panellerde ek şifre ekranı yok)
     if (g.pin_must_change) {
       adim = istek('POST', '/api/pin/degistir', { old_pin: pin, new_pin: pin }, g.token).catch(function () {});
     }
@@ -124,43 +97,13 @@
 
   function girisYap(tel, pin) {
     hata('');
-    OTP.tel = tel; OTP.pin = pin;
     return istek('POST', '/api/giris', { phone: tel, pin: pin }).then(function (g) {
-      if (g && g.otp) {                       // WhatsApp kodu gönderildi
-        OTP.challenge = g.challenge;
-        var not = $('g-kod-not');
-        if (not) not.textContent = 'WhatsApp’tan gelen 4 haneli giriş kodunu yaz — şifren değil (' + (g.phone || '') + ').';
-        adimGoster('g-adim2');
-        sayacBasla(60);
-        var k = $('g-kod'); if (k) { k.value = ''; k.focus(); }
-        return g;
-      }
       return oturumTamamla(g, pin);
     });
   }
 
-  function kodGir(kod) {
-    var el = $('g-kod-hata'); if (el) el.textContent = '';
-    return istek('POST', '/api/giris/kod', { challenge: OTP.challenge, kod: kod })
-      .then(function (g) { return oturumTamamla(g, OTP.pin); })
-      .catch(function (e) { if (el) el.textContent = e.message || 'Kod doğrulanamadı.'; throw e; });
-  }
-
-  function tekrarGonder() {
-    if (!OTP.tel) return;
-    var b = $('g-tekrar'); if (b) b.disabled = true;
-    return istek('POST', '/api/giris', { phone: OTP.tel, pin: OTP.pin }).then(function (g) {
-      if (g && g.otp) {
-        OTP.challenge = g.challenge;
-        var h = $('g-kod-hata'); if (h) h.textContent = 'Yeni kod gönderildi.';
-        sayacBasla(60);
-      }
-    }).catch(function (e) {
-      var h = $('g-kod-hata');
-      if (h) h.textContent = e.status === 429 ? 'Yeni kod için birkaç saniye bekleyin.' : (e.message || 'Gönderilemedi.');
-      sayacBasla(20);
-    });
-  }
+  // Şifremi unuttum modülü bu yardımcıları kullanır
+  window.GIRIS = { istek: istek, kaydet: kaydet, git: git, HEDEF: HEDEF, oturumTamamla: oturumTamamla };
 
   document.addEventListener('DOMContentLoaded', function () {
     var form = $('g-form');
@@ -170,27 +113,6 @@
       try { tel.value = localStorage.getItem('adm_phone') || localStorage.getItem('g_tel') || ''; } catch (e) {}
       if (window.innerWidth > 420 && tel.value) pin.focus(); else tel.focus();
     });
-    var kodForm = $('g-kod-form');
-    if (kodForm) kodForm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var kod = ($('g-kod').value || '').replace(/\D/g, '');
-      if (kod.length !== 4) { var h = $('g-kod-hata'); if (h) h.textContent = 'Kod 4 haneli olmalı.'; return; }
-      var b = kodForm.querySelector('button.pri');
-      if (b) { b.disabled = true; b.textContent = 'Doğrulanıyor…'; }
-      kodGir(kod).catch(function () {}).then(function () { if (b) { b.disabled = false; b.textContent = 'Doğrula ve gir'; } });
-    });
-    var tekrar = $('g-tekrar'); if (tekrar) tekrar.onclick = function () { tekrarGonder(); };
-    var vazgec = $('g-vazgec'); if (vazgec) vazgec.onclick = function () {
-      OTP.tel = ''; OTP.pin = ''; OTP.challenge = '';
-      adimGoster('g-adim1');
-      var p = $('g-pin'); if (p) { p.value = ''; p.focus(); }
-    };
-    // PIN sıfırlama modülü bu yardımcıları kullanır
-    window.GIRIS = {
-      istek: istek, kaydet: kaydet, git: git, HEDEF: HEDEF,
-      adimGoster: adimGoster, oturumTamamla: oturumTamamla,
-    };
-
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var tel = ($('g-tel').value || '').replace(/\D/g, '');
@@ -201,7 +123,7 @@
       btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
       try { localStorage.setItem('g_tel', tel); } catch (e) {}
       girisYap(tel, pin).catch(function (e) {
-        hata(e.status === 429 ? 'Çok fazla deneme. 1 dakika sonra tekrar deneyin.' : (e.message || 'Giriş yapılamadı.'));
+        hata(e.status === 429 ? 'Çok fazla hatalı deneme. 1 dakika sonra tekrar deneyin.' : (e.message || 'Giriş yapılamadı.'));
       }).then(function () { btn.disabled = false; btn.textContent = 'Giriş Yap'; });
     });
   });

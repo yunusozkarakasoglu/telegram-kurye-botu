@@ -17,9 +17,8 @@ import { CANCEL_REASONS, PAYMENTS, MAX_PACKAGES, UNSPECIFIED } from "./constants
 import * as assign from "./assign";
 import * as ops from "./ops";
 import { oturumVer, rtCerez, rtKaydet } from "./oturum";
-import { kodGonder, maskele, mesajGonder, waAktif } from "./whatsapp";
+import { maskele, mesajGonder, waAktif } from "./whatsapp";
 import { pinAc, pinSakla, rastgelePin } from "./pinkasa";
-import { otpOlustur, otpDogrula, sifirJetonu, sifirJetonuGecerli } from "./otp";
 
 /**
  * Mini App JSON API'si.
@@ -199,46 +198,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       await env.DB.prepare("UPDATE accounts SET pin_fail=?, pin_lock=? WHERE id=?").bind(fails, lock, match.id).run();
       return fail(fails >= 3 ? "3 hatalı şifre. 1 dakika kilitlendi." : `Hatalı şifre. Kalan deneme: ${3 - fails}`, 401, "wrong_pin");
     }
-    // Kod doğrulandıktan sonra ortak "oturum ver" çağrılır (aşağıda /api/giris/kod).
     await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0 WHERE id=?").bind(match.id).run();
-    if (waAktif(env)) {
-      let kod: { challenge: string; kod: string; exp: number };
-      try {
-        kod = await otpOlustur(env, match, "giris");
-      } catch (e) {
-        return fail(String((e as Error).message || "Kod üretilemedi."), 429, "otp_bekle");
-      }
-      const g = await kodGonder(env, match.phone, kod.kod);
-      await bot.db.log(g.ok ? "info" : "warn", "giris", match.id,
-        `WA kod ${g.ok ? "gönderildi" : "gönderilemedi"} wamid=${g.wamid || "-"} ${g.hata || ""}`.trim());
-      if (!g.ok) {
-        // Pilot güvenliği: kod GİTMEDİYSE girişi kilitlemeyelim (yalnız OTP_ZORUNLU=1 iken kilit).
-        // Neden: Meta test numarası yalnız izin listesindeki 5 numaraya gönderir; diğerleri giriş yapamasın.
-        if (String(env.OTP_ZORUNLU || "") === "1") {
-          return fail("Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.", 502, "wa_hata");
-        }
-        await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0 WHERE id=?").bind(match.id).run();
-        await bot.db.log("warn", "giris", match.id, `OTP gönderilemedi (${g.hata || "?"}) → tek adımlı girişe düşüldü`);
-        return oturumVer(env, { ...match, pin_fail: 0, pin_lock: 0 } as Account, request);
-      }
-      return json({ ok: false, otp: true, challenge: kod.challenge, exp: kod.exp, phone: maskele(match.phone), test_kod: g.kod });
-    }
-    const kisi = { ...match, pin_fail: 0, pin_lock: 0 } as Account;
-    const oturum = await oturumVer(env, kisi, request);
-    return oturum;
+    return oturumVer(env, { ...match, pin_fail: 0, pin_lock: 0 } as Account, request);
   }
-  // Doğrulama kodu (WhatsApp) — PIN'den sonra ikinci adım
-  if (url.pathname === "/api/giris/kod" && request.method === "POST") {
-    const body = await readBody(request);
-    const sonuc = await otpDogrula(env, String(body.challenge || ""), String(body.kod || ""), "giris");
-    if (!sonuc.ok) return fail(sonuc.error, sonuc.status, sonuc.code);
-    const kisi = await env.DB.prepare("SELECT * FROM accounts WHERE id=?").bind(sonuc.hesap).first<Account>();
-    if (!kisi || kisi.deleted || !kisi.active) return fail("Hesap aktif değil.", 403, "account_inactive");
-    await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0, pin_ok_until=? WHERE id=?")
-      .bind(Math.floor(Date.now() / 1000) + 24 * 3600, kisi.id).run();
-    return oturumVer(env, kisi, request);
-  }
-  // PIN sıfırlama: kullanılabilirlik
+  // Şifre hatırlatma durumu (istemci butonu buna göre aktif/pasif yapar)
   if (url.pathname === "/api/sifirla/durum" && request.method === "GET") {
     return json({ aktif: waAktif(env), kanal: "whatsapp", kod_uzunluk: 4 });
   }
@@ -286,28 +249,6 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     const yanit: Record<string, unknown> = { ok: true, gonderildi: true, gecici, kanal: "whatsapp", phone: maskele(kisi.phone) };
     if (String(env.WA_KURU || "") === "1") yanit.test_pin = pin;   // yalnız test ortamı
     return json(yanit);
-  }
-  // PIN sıfırlama: kod → kısa ömürlü reset jetonu
-  if (url.pathname === "/api/sifirla/kod" && request.method === "POST") {
-    const body = await readBody(request);
-    const sonuc = await otpDogrula(env, String(body.challenge || ""), String(body.kod || ""), "sifir");
-    if (!sonuc.ok) return fail(sonuc.error, sonuc.status, sonuc.code);
-    const jeton = await sifirJetonu(env, sonuc.hesap);
-    return json({ ok: true, reset: jeton.token, exp: jeton.exp });
-  }
-  // PIN sıfırlama: yeni PIN kaydet → tüm oturumlar kapanır
-  if (url.pathname === "/api/sifirla/kaydet" && request.method === "POST") {
-    const body = await readBody(request);
-    const hesap = await sifirJetonuGecerli(env, String(body.reset || ""));
-    if (!hesap) return fail("Sıfırlama süresi doldu. Kodu yeniden alın.", 401, "reset_gecersiz");
-    const pin = String(body.pin || "");
-    if (!validPin(pin)) return fail("PIN 4 haneli olmalı.", 422, "invalid");
-    const hash = await makePinHash(pin);
-    await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_enc=?, pin_must_change=0, pin_fail=0, pin_lock=0 WHERE id=?")
-      .bind(hash, await pinSakla(env, pin), hesap).run();
-    await env.DB.prepare("UPDATE refresh_tokens SET revoked=? WHERE account=? AND revoked IS NULL")
-      .bind(Math.floor(Date.now() / 1000), hesap).run().catch(() => null);
-    return json({ ok: true });
   }
   // F2: erişim token'ı yenile (cookie veya gövdedeki refresh) — rotation
   if (url.pathname === "/api/refresh" && request.method === "POST") {
