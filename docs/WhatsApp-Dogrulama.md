@@ -34,9 +34,13 @@ Uyarılar:
 3. Uygulama panelinde **WhatsApp → API Setup**:
    - Test numarası hazır gelir (ücretsiz, 5 alıcı numarası eklenebilir) veya kendi numaranızı bağlarsınız.
    - Buradaki **Phone number ID** değerini not edin → `WA_PHONE_ID`.
-4. **Kalıcı jeton**: Business Settings → **System users** → yeni sistem kullanıcısı (Admin) →
-   **Add assets** → uygulamanız → tam denetim → **Generate token** → izin: `whatsapp_business_messaging`,
-   `whatsapp_business_management` → jetonu kopyalayın → `WA_TOKEN` (bir kez gösterilir).
+4. **Kalıcı jeton (ZORUNLU)**: Business Settings → **System users** → yeni sistem kullanıcısı (Admin) →
+   **Add assets** → Apps → uygulamanız → tam denetim (+ WhatsApp accounts) → **Generate token** →
+   izin: `whatsapp_business_messaging`, `whatsapp_business_management` → **Token expiration: Never** → `WA_TOKEN`.
+   - Doğrulama: `curl "https://graph.facebook.com/v21.0/debug_token?input_token=<TOKEN>" -H "Authorization: Bearer <TOKEN>"`
+     → `type:"SYSTEM_USER"`, `expires_at:0`, `is_valid:true` olmalı.
+   - **API Setup ekranındaki “Generate token” kısa ömürlüdür (24 saat) ve yenisi üretilince eskisi iptal olur**
+     → saha hatası `401 code=190 Authentication Error` bundan çıkar. 07.12.2026’da yaşandı, System User jetonuyla çözüldü.
 5. **Şablon** (24 saat penceresi dışında da mesaj gidebilmesi için zorunlu):
    - WhatsApp Manager → **Message templates** → **Create template**
    - Kategori: **Utility** · Ad: `packon_dogrulama` · Dil: **Turkish (tr)**

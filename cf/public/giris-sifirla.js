@@ -70,6 +70,7 @@
       if (e.status === 404) hata('s-hata', MESAJ.yok);
       else if (e.status === 429) hata('s-hata', MESAJ.bekle);
       else if (e.status === 503) hata('s-hata', MESAJ.kapali);
+      else if (e.code === 'wa_token') hata('s-hata', 'WhatsApp bağlantısının süresi doldu. Yöneticinizden şifre isteyin.');
       else if (e.status === 422) hata('s-hata', MESAJ.bicim);
       else hata('s-hata', e.message || 'Gönderilemedi.');
       throw e;

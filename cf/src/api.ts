@@ -242,7 +242,12 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined);
     if (!g.ok) {
       await bot.db.log("err", "sifirla", kisi.id, `WA gönderilemedi: ${g.hata || "?"}`);
-      return fail("WhatsApp mesajı gönderilemedi. Lütfen sonra tekrar deneyin.", 502, "wa_hata");
+      const jeton = /code":\s*190|http_401/.test(String(g.hata || ""));
+      return fail(
+        jeton
+          ? "WhatsApp bağlantısının süresi doldu. Yöneticinizden şifre isteyin."
+          : "WhatsApp mesajı gönderilemedi. Lütfen sonra tekrar deneyin.",
+        502, jeton ? "wa_token" : "wa_hata");
     }
     await bot.db.log("info", "sifirla", kisi.id, `WA gönderildi wamid=${g.wamid || "-"} gecici=${gecici ? 1 : 0}`);
     await env.DB.prepare("UPDATE accounts SET pin_kurtarma_at=? WHERE id=?").bind(now, kisi.id).run();

@@ -20,7 +20,7 @@
 ## Açık
 - [x] **Kurye profil sayfası** (v339): ad/telefon/PIN düzenleme
 - [x] **WhatsApp doğrulama altyapısı** (v339): telefon+PIN+4 haneli kod, PIN sıfırlama akışı — **sırlar bekleniyor**
-- [x] **WhatsApp sırlarını gir** (v342) — test numarası + yönetici numarası izin listesinde; gerçek numara/`OTP_ZORUNLU` sonra
+- [x] **WhatsApp sırlarını gir** (v342–v347) — test numarası + yönetici numarası izin listesinde; **WA_TOKEN = System User (süresiz)**; gerçek numara/şablon sonra
 - [ ] **(eski)** (`./tools/whatsapp-kur.sh` → `WA_TOKEN`, `WA_PHONE_ID`, `WA_SABLON`, `WA_DIL`) — Meta şablon onayı sonrası
 - [x] **Giriş ekranı** (v341): referans tasarım + **Şifremi unuttum** (her zaman görünür) → mevcut şifre WhatsApp’a + üstte bildirim · numara doğrulamaları · `/destek` ← Geri
 - [x] **Vardiya planı mobil** (v339): güvenli alan + `/giris?next=/vardiya`

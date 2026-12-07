@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v347 — 07.12.2026 (kalıcı WhatsApp jetonu)
+- **`WA_TOKEN` artık System User jetonu**: `type: SYSTEM_USER`, **`expires_at: 0`** (süresiz),
+  izinler `whatsapp_business_messaging + whatsapp_business_management`. 24 saatlik geçici jeton sorunu kapandı.
+- Saha hatası ve çözümü: `401 code=190 Authentication Error` → kısa ömürlü jeton. Kullanıcıya dönen mesaj
+  artık ayrıştırıldı: “WhatsApp bağlantısının süresi doldu. Yöneticinizden şifre isteyin.” (`code: wa_token`).
+- Doğrulandı: doğrudan gönderim `wamid` ✔ · Worker `/api/sifirla/baslat` → `{ok:true,gonderildi:true}` ✔.
+
 ## v346 — 07.12.2026 (giriş tek adım · WhatsApp yalnız şifre hatırlatmada)
 - **Karar uygulandı:** Giriş **telefon + şifre** (tek adım). WhatsApp doğrulaması **yalnızca “Şifremi unuttum”** akışında.
 - Kaldırıldı: `/api/giris/kod`, `/api/sifirla/kod`, `/api/sifirla/kaydet`, giriş ekranındaki kod adımı,
