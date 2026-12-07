@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Son tur (v332):** `/destek` sayfası (SSS+iletişim), Play **AAB 3.2.1** üretildi, cihaz testi (MESAFE ✎ km = 5 km/190 TL, (+) QR ekranı, tek uygulama restoran+kurye) ✔.
+
 **Mobil restoran (v331):** alt bar (Kurye Çağır · Paketlerim · Hamburger Menü) + menüde **Çıkış**; Paketlerim varsayılan **Açık**, tablo **Zaman·Talep·Bölge·Durum·Geçen süre**.
 
 **Tek uygulama kanıtı (v330):** APK **3.2.1** → `/giris` → restoran hesabı → **Restoran Paneli** ✔ (aynı APK kurye rolünü de açıyor). Mağaza paketi: `magaza/` + `docs/Magaza-Basvuru-Paketi.md` + AAB CI.
@@ -73,7 +75,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`9dd09107`** · asset **v315** · `/admin` `/restoran` `/kurye` `/indir` `/gizlilik` **200** · APK **3.0.0** (Capacitor+FCM) · e2e **550/550** |
+| Canlı | **`514ad8c1`** · asset **v329** · `/giris` `/kurye` `/restoran` `/admin` `/indir` `/destek` `/gizlilik` **200** · APK **3.2.1** · AAB **3.2.1** · e2e **567/567** |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |

@@ -1565,3 +1565,10 @@ Sorularınız için: Menü → Destek
 - `/api/giris/kullanicilar` → **401** (uç kaldırıldı) · oturumda `pin` alanı yok · `pin_plain` kolonu **DROP** (canlı 17 / staging 31 satır NULL'landı)
 - **e2e 529/529** · vardiya-yaris 13/13 · cron 15/15 · tutarlılık TEMİZ
 - Yeni: `POST /api/yonetim/pin-sifirla` (yalnız yönetici, denetim kaydı)
+
+## 07.12.2026 — Cihaz turu + mağaza hazırlığı
+- e2e **567/567** · cron 15/15 · tutarlılık TEMİZ · asset v329
+- Cihaz (Xiaomi/Android 15): `/giris` ✔ · restoran hesabı → Restoran Paneli ✔ · kurye hesabı → Havuz ✔
+  · sipariş kartı **MESAFE ✎** → km 5 → **190 TL / Kuryede-Yolda** ✔ · (+) → QR ekranı + yapıştırma yedeği ✔
+- Mobil restoran (390 px): alt bar (Kurye Çağır/Paketlerim/Hamburger) ✔ · Paketlerim varsayılan **Açık** ✔ · 5 kolon tablo ✔
+- Play **AAB** 3.2.1 (3,4 MB) CI'da üretildi ✔
