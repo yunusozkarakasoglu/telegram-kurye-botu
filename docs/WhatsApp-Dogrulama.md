@@ -131,6 +131,14 @@ teslim edilmeyen mesaj ücretlenmez. (Kaynak: Meta “Pricing on the WhatsApp Bu
 
 ## 6. Tuzaklar
 
+- **Mesaj “geldi” görünmüyor ama wamid var:** WhatsApp, tanınmayan işletme numarasından gelen mesajları
+  **İleti istekleri (Message requests)** klasörüne koyar. Kullanıcı: Sohbetler → ⋮ → **İleti istekleri** →
+  numara (`+1 555 645 0451`) → “Kabul et / Ekle”. Numara kişilere eklenirse doğrudan gelen kutusuna düşer.
+- **24 saat penceresi:** kullanıcı işletme numarasına **kendisi** yazarsa 24 saat boyunca şablon olmadan
+  serbest metin gönderilebilir. Aksi hâlde onaylı **şablon** gerekir (Test aşamasında da geçerli).
+- **`131030 Recipient phone number not in allowed list`:** test numarası yalnız izin listesindeki 5 numaraya
+  gönderir (Production setup → Add recipient).
+
 - **Şablon onaylanmadan** `WA_SABLON` yazarsanız gönderim `132000` hatası verir → düz metin moduna dönün (`WA_SABLON` boş).
 - Test numarası yalnız **doğrulanmış alıcılara** mesaj atar (API Setup → “To” listesi).
 - `WA_TOKEN` süreli (24 saat) jeton olursa yarın çalışmaz → **System user** jetonu kullanın.

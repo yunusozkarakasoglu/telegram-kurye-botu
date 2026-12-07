@@ -209,6 +209,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         return fail(String((e as Error).message || "Kod üretilemedi."), 429, "otp_bekle");
       }
       const g = await kodGonder(env, match.phone, kod.kod);
+      await bot.db.log(g.ok ? "info" : "warn", "giris", match.id,
+        `WA kod ${g.ok ? "gönderildi" : "gönderilemedi"} wamid=${g.wamid || "-"} ${g.hata || ""}`.trim());
       if (!g.ok) {
         // Pilot güvenliği: kod GİTMEDİYSE girişi kilitlemeyelim (yalnız OTP_ZORUNLU=1 iken kilit).
         // Neden: Meta test numarası yalnız izin listesindeki 5 numaraya gönderir; diğerleri giriş yapamasın.
@@ -275,7 +277,11 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     const sablonAd = String(env.WA_SABLON_PIN || "").trim();
     const g = await mesajGonder(env, kisi.phone, metin,
       sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined);
-    if (!g.ok) return fail("WhatsApp mesajı gönderilemedi. Lütfen sonra tekrar deneyin.", 502, "wa_hata");
+    if (!g.ok) {
+      await bot.db.log("err", "sifirla", kisi.id, `WA gönderilemedi: ${g.hata || "?"}`);
+      return fail("WhatsApp mesajı gönderilemedi. Lütfen sonra tekrar deneyin.", 502, "wa_hata");
+    }
+    await bot.db.log("info", "sifirla", kisi.id, `WA gönderildi wamid=${g.wamid || "-"} gecici=${gecici ? 1 : 0}`);
     await env.DB.prepare("UPDATE accounts SET pin_kurtarma_at=? WHERE id=?").bind(now, kisi.id).run();
     const yanit: Record<string, unknown> = { ok: true, gonderildi: true, gecici, kanal: "whatsapp", phone: maskele(kisi.phone) };
     if (String(env.WA_KURU || "") === "1") yanit.test_pin = pin;   // yalnız test ortamı

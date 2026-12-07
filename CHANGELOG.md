@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v343 — 07.12.2026 (WhatsApp teslim teşhisi)
+- Gönderim sonucu artık `app_logs`'a yazılıyor: **wamid** + Meta hata kodu (`sifirla` ve `giris` kaynakları).
+  Canlı örnek: `WA gönderildi wamid=wamid.HBgMOTA1NTEwMDk4NTI5…` · izin listesi dışı: `131030 … tek adımlı girişe düşüldü`.
+- Doküman: WhatsApp “İleti istekleri” tuzağı + 24 saat penceresi + 131030 notları.
+
 ## v342 — 07.12.2026 (WhatsApp kanalı CANLI · pilot güvenliği)
 - **Meta WhatsApp Cloud API bağlandı**: uygulama `PackOn Express` (App ID `1404307179443198`), test numarası
   `+1 555 645 0451`, **Phone number ID `1553809384475477`**, alıcı listesinde **0551 009 85 29**.

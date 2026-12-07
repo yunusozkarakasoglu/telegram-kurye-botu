@@ -40,6 +40,8 @@ export async function mesajGonder(
 export interface GonderimSonuc {
   ok: boolean;
   hata?: string;
+  /** Meta mesaj kimliği (teslim takibi / günlük için). */
+  wamid?: string;
   /** Yalnız WA_KURU=1 (test/kuru çalışma) modunda dolu: gerçek gönderim yapılmaz. */
   kod?: string;
 }
@@ -91,7 +93,10 @@ async function gonder(
       headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify(mesaj),
     });
-    if (r.ok) return { ok: true };
+    if (r.ok) {
+      const j = (await r.json().catch(() => ({}))) as { messages?: { id?: string }[] };
+      return { ok: true, wamid: j?.messages?.[0]?.id || "" };
+    }
     const govde = await r.text().catch(() => "");
     return { ok: false, hata: `http_${r.status}:${govde.slice(0, 200)}` };
   } catch (e) {
