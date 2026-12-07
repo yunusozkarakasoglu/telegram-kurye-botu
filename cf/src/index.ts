@@ -97,7 +97,7 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
   const SAYFA_YOLLARI = new Set([
     "/", "/index.html", "/app", "/app/",
     "/admin", "/admin.html", "/restoran", "/restoran.html",
-    "/kurye", "/kurye.html", "/giris", "/giris/", "/indir", "/indir/", "/gizlilik", "/gizlilik/", "/vardiya", "/vardiya.html",
+    "/kurye", "/kurye.html", "/giris", "/giris/", "/indir", "/indir/", "/gizlilik", "/gizlilik/", "/destek", "/destek/", "/vardiya", "/vardiya.html",
   ]);
   if (/^kurye\./i.test(istekHost) && SAYFA_YOLLARI.has(url.pathname)) {
     return Response.redirect(`https://panel.packonexpress.com${url.pathname}${url.search}`, 301);
@@ -111,6 +111,12 @@ async function handle(request: Request, env: Env, db: Db, url: URL): Promise<Res
     const headers = new Headers(asset.headers);
     headers.set("cache-control", "no-store, max-age=0");
     return new Response(asset.body, { status: 200, headers });
+  }
+  if ((url.pathname === "/destek" || url.pathname === "/destek/") && env.ASSETS) {
+    const asset = await env.ASSETS.fetch(new Request(new URL("/destek", url), request));
+    const headers = new Headers(asset.headers);
+    headers.set("cache-control", "no-store, max-age=0");
+    return new Response(asset.body, { status: asset.status, headers });
   }
   if ((url.pathname === "/gizlilik" || url.pathname === "/gizlilik/") && env.ASSETS) {
     const asset = await env.ASSETS.fetch(new Request(new URL("/gizlilik", url), request));

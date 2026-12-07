@@ -2220,6 +2220,10 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("kurye PWA: APK yerel bildirim motoru",
          "LocalNotifications" in kyj and "bildirimTara" in kyj and "isNativePlatform" in kyj)
 
+    with urllib.request.urlopen(f"{api.base}/destek", timeout=20) as y:
+        dsk = y.read().decode()
+    T.ok("destek: sayfa + iletişim + gizlilik bağlantısı",
+         all(x in dsk for x in ("destek@packonexpress.com", "Sık sorulanlar", "/gizlilik", "/indir")), str(len(dsk)))
     with urllib.request.urlopen(f"{api.base}/kurye.webmanifest", timeout=20) as y:
         man = json.loads(y.read().decode())
     T.ok("kurye PWA: manifest standalone", man.get("display") == "standalone" and man.get("start_url") == "/kurye")

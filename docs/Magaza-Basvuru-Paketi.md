@@ -74,7 +74,7 @@
 ## 7. Yayınlanacak dosyalar
 | Platform | Format | Üretim |
 |---|---|---|
-| Play | **AAB** (`bundleRelease`) | `.github/workflows/android-aab.yml` (eklendi) |
+| Play | **AAB** (`bundleRelease`) ✅ üretildi: **kurye-3.2.1.aab** (3,4 MB, sha256 `a8fec884…`) | `android-aab.yml` → artifact `kurye-aab` |
 | Play (yan yükleme) | APK | `./tools/apk-yayinla.sh` |
 | App Store | IPA | macOS + Xcode gerekir (Apple hesabı sonrası) |
 
@@ -87,5 +87,5 @@
 ## 9. Eksikler (başvuru öncesi)
 - [ ] 6.5" ve 6.7" iOS ekran görüntüleri (1290×2796, 1242×2208)
 - [ ] Play kısa video (opsiyonel, 30 sn)
-- [ ] Destek sayfası (`/destek`) — şu an e-posta var
+- [x] **Destek sayfası** `/destek` (SSS + e-posta + kurulum) — v332
 - [ ] KVKK aydınlatma + açık rıza metni (gizlilik sayfası var; ayrı onay akışı istenirse)

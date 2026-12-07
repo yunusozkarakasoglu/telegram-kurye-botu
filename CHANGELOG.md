@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v332 — 07.12.2026 (Destek sayfası + Play AAB üretildi)
+- **`/destek` sayfası** (yeni): iletişim (`destek@packonexpress.com`), **SSS** (giriş, rol, bildirim, QR, hesap silme, ücretler), kurulum ve gizlilik bağlantıları. `/giris` ve `/gizlilik` sayfalarından erişim.
+- Router: `/destek` rotası + `run_worker_first` + kanonik sayfa listesi + `HTML_DOSYALARI`.
+- **Play AAB üretildi**: `android-aab.yml` → **kurye-3.2.1.aab (3,4 MB, sha256 a8fec884…)** — Play Console’a yüklenebilir (CI artifact, 30 gün).
+- e2e **567/567** (+destek testi) · cron 15/15 · tutarlılık temiz · asset **v329**.
+
 ## v331 — 05.12.2026 (Mobil restoran paneli: alt menü + 5 kolonlu Paketlerim)
 - **Alt navigasyon** (mobil ≤900 px): **🛵 Kurye Çağır · 📦 Paketlerim · ☰ Hamburger Menü** (sabit alt bar, safe-area). Üstteki ☰ ve “Çıkış” kaldırıldı.
 - **Hamburger menüye “Çıkış”** eklendi (⏻, kırmızı); menü alt bardan açılıp kapanıyor.
