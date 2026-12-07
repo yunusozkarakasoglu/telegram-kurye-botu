@@ -65,11 +65,39 @@ WA_KURU=1        # ağa çıkmaz; kod yanıtta "test_kod" olarak döner
 
 `WA_KURU` **canlıda asla tanımlanmaz** (tanımlıysa kod yanıtta görünür).
 
-## 5. Maliyet
+## 5. Maliyet (araştırma — 07.12.2026)
 
-- Meta Cloud API: hizmet (utility) şablon konuşmaları Türkiye için ücretlidir (~$0.005–0.01/konuşma);
-  24 saat içinde aynı kullanıcıya ikinci kod ücretsiz sayılır. Test numarası ücretsizdir.
-- SMS’e geçiş (sonraki faz): Roadmaps → “SMS ile doğrulama” (sağlayıcı: Netgsm/İletimerkezi, `SMS_API_KEY` sırrı hazır).
+**Model:** 1 Temmuz 2025’ten beri Meta **konuşma başına değil, teslim edilen mesaj başına** ücret alıyor.
+Ücret iki değişkene bağlı: **mesaj kategorisi** + **alıcının ülke kodu**. Kullanıcıdan gelen mesajlar ücretsiz,
+teslim edilmeyen mesaj ücretlenmez. (Kaynak: Meta “Pricing on the WhatsApp Business Platform”, 1 Ekim 2026 tarifesi.)
+
+**Türkiye (+90) liste fiyatları (1 Ekim 2026):**
+
+| Kategori | Bizde kullanım | Mesaj başına |
+| --- | --- | --- |
+| **Authentication** | giriş doğrulama kodu | **$0,0009** |
+| **Utility** | **PIN hatırlatma** (“şifreniz: 1234”) | **$0,0009** |
+| Service | kullanıcı yazdıktan sonraki 24 saat içinde serbest yanıt | $0,0009 (ayda **1.000 ücretsiz**/numara) |
+| Marketing | kampanya (kullanmıyoruz) | $0,0109 |
+
+**Bizim hacimde pratik maliyet** (1 USD ≈ 42 TL):
+
+| Aylık şifre hatırlatma | Meta ücreti | ≈ TL |
+| --- | --- | --- |
+| 100 | $0,09 | ≈ 4 TL |
+| 1.000 | $0,90 | ≈ 38 TL |
+| 10.000 | $9,00 | ≈ 380 TL |
+
+**Karşılaştırma:** Twilio WhatsApp ≈ $0,005–0,05/mesaj → Meta’nın **5–50 katı**. Netgsm SMS ≈ 0,05–0,15 TL/mesaj.
+
+**Önemli notlar**
+- **Ödeme yöntemi zorunlu:** kart tanımlı değilse ücretsiz servis kotası dışında gönderim yapılamaz.
+- **Meta test numarası ücretsiz**: yalnız önceden doğrulanmış 5 alıcıya gönderir (pilot test için yeterli).
+- **Hacim indirimi** yalnız utility/authentication: TR’de utility 100.000, authentication 300.000 mesajdan sonra indirim başlar.
+- **Utility şablonu 24 saat penceresinde de ücretli** (1 Tem 2025–30 Eyl 2026 arası ücretsizdi; 1 Eki 2026’da kaldırıldı).
+- Şablon **Authentication** olarak onaylanırsa içine promosyon metni konulamaz; karışık içerik marketing’e sayılır (12 kat pahalı).
+
+**Sonuç:** Aylık birkaç bin şifre hatırlatma için maliyet **~₺40/ay** seviyesinde; SMS’e göre benzer, Twilio’ya göre çok daha ucuz.
 
 ## 6. Tuzaklar
 
