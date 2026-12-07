@@ -150,6 +150,7 @@
 | **Market dışı kurulum (APK üret/yayınla, iPhone ana ekran)** | `docs/Mobil-Kurulum.md` · `tools/apk-yayinla.sh` |
 | **Bildirim kanalları + ölçüm** | `docs/Bildirim.md` · `tools/push-olcum.py` |
 | **Mobil test matrisi (gerçek cihaz/emülatör/script)** | `docs/Mobil-Test-Matrisi.md` · `tools/emulator-coklu.sh` |
+| **Sayfa sayfa test kontrol listesi (kullanıcı testi)** | `docs/Test-Kontrol-Listesi.md` |
 | **Gerçek cihaz saha gözlemi** | `docs/Saha-Gozlem-1.md` |
 | Panel rehberi (tema, kabuk, kısayollar, `panel.` DNS adımı) | `docs/Yonetim-Paneli.md` |
 | Vardiya domain | `cf/src/vardiya.ts` · `vardiyaatama.ts` · `vardiyahold.ts` · `vardiyaaktarim.ts` |

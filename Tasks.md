@@ -18,6 +18,8 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [ ] **Kullanıcı sayfa testi** (kullanıcı yapacak): `docs/Test-Kontrol-Listesi.md` — A giriş · B kurye · C restoran · D yönetici · E vardiya
+- [ ] **Mağaza başvuruları ertelendi** (kullanıcı kararı, test sonrası) — AAB hazır
 - [x] **Cloudflare iki hesap düzeltmesi** (v329): canlı proxy Yunus@ hesabında; kök `/` → `/giris` (doküman: `docs/Cloudflare-Iki-Hesap.md`)
 - [x] **Tek uygulama kanıtı** (v330): APK 3.2.1 → `/giris` → restoran hesabı → restoran paneli
 - [x] **Mağaza paketi** (v330): `magaza/` görseller + `docs/Magaza-Basvuru-Paketi.md` + AAB workflow

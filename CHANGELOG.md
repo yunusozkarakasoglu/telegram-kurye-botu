@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v333 — 07.12.2026 (Test kontrol listesi + mağaza ertelendi)
+- **`docs/Test-Kontrol-Listesi.md`**: sayfa sayfa (A giriş · B kurye /kurye · C restoran /restoran · D yönetici /admin · E vardiya) **kullanıcı test listesi** + test hesapları + bilinen sınırlar.
+- **Mağaza başvuruları ertelendi** (kullanıcı önce tüm sayfaları test edecek); Play **AAB 3.2.1** hazır bekletiliyor.
+- Kod değişikliği yok · canlı sürüm **514ad8c1** · asset **v329**.
+
 ## v332 — 07.12.2026 (Destek sayfası + Play AAB üretildi)
 - **`/destek` sayfası** (yeni): iletişim (`destek@packonexpress.com`), **SSS** (giriş, rol, bildirim, QR, hesap silme, ücretler), kurulum ve gizlilik bağlantıları. `/giris` ve `/gizlilik` sayfalarından erişim.
 - Router: `/destek` rotası + `run_worker_first` + kanonik sayfa listesi + `HTML_DOSYALARI`.
