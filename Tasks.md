@@ -18,6 +18,11 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [x] **Kurye profil sayfası** (v339): ad/telefon/PIN düzenleme
+- [x] **WhatsApp doğrulama altyapısı** (v339): telefon+PIN+4 haneli kod, PIN sıfırlama akışı — **sırlar bekleniyor**
+- [ ] **WhatsApp sırlarını gir** (`./tools/whatsapp-kur.sh` → `WA_TOKEN`, `WA_PHONE_ID`, `WA_SABLON`, `WA_DIL`) — Meta şablon onayı sonrası
+- [x] **Giriş ekranı** (v339): logo kartı + şifremi unuttum; “kurye girişi” ibaresi kaldırıldı
+- [x] **Vardiya planı mobil** (v339): güvenli alan + `/giris?next=/vardiya`
 - [x] **Mobil düzeltmeler** (v334–v335): yönetici header güvenli alan, sağ-alt hamburger, 2 sütun menü, menü öğeleri **kenarlıklı buton**, kurye+restoran **çıkış → /giris**
 - [~] **Kullanıcı sayfa testi** (devam ediyor — A/B/C/D/E bölümleri; A9–A12 ✔): `docs/Test-Kontrol-Listesi.md` — A giriş · B kurye · C restoran · D yönetici · E vardiya
 - [ ] **Mağaza başvuruları ertelendi** (kullanıcı testi bitince) — **AAB hazır** (`kurye-3.2.1.aab`)

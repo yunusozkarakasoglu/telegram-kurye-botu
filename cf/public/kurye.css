@@ -133,3 +133,19 @@ body.ky-app main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;
   background:#24352a;border:1px solid #3d5a46;color:#dcefe0;font-weight:600}
 .pill.ekle:active{transform:scale(.94)}
+
+/* ---- profil sekmesi ---- */
+.ky-pf{display:flex;flex-direction:column;gap:8px}
+.ky-pf-satir{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px;
+  align-items:center;padding:10px 12px;min-width:0}
+.ky-pf-satir .pf-et{grid-column:1;grid-row:1;font-size:10.5px;letter-spacing:.5px;color:var(--t2);text-transform:uppercase}
+.ky-pf-satir .pf-deger{grid-column:1;grid-row:2;font-size:14.5px;font-weight:500;overflow-wrap:anywhere}
+.ky-pf-satir .pf-duz{grid-column:2;grid-row:1 / span 2;align-self:center}
+.ky-pf-satir.duzen{display:block}
+.ky-pf-satir.duzen .fld{margin-bottom:8px}
+.ky-pf-satir.duzen .fld input{height:42px;font-size:15px}
+.ky-pf-satir button{height:34px;min-height:34px;font-size:12.5px;padding:0 10px;border-radius:8px;
+  background:var(--in);border:1px solid var(--line2)}
+.ky-pf-satir .acts{display:flex;gap:8px;margin-top:2px}
+.ky-pf-satir .acts button{flex:1;height:40px}
+.ky-pf-ust .meta{margin-top:2px}

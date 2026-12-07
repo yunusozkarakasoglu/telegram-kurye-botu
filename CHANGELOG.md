@@ -3,6 +3,23 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v339 — 07.12.2026 (Kurye profili · yeni giriş ekranı · WhatsApp doğrulama altyapısı · vardiya düzeltmesi)
+- **Kurye → Menü → 📇 Profil** (yeni `kurye-profil.js`): Ad Soyad · Telefon · PIN satırları, her satır **düzenlenebilir**;
+  PIN “Mevcut + Yeni + Tekrar” ile değiştirilir (`PATCH /api/profil`, `POST /api/pin/degistir`).
+- **Giriş ekranı yenilendi** (`/giris`): üstte **logo kartı** (PackOn Express), altında giriş formu,
+  **“PIN’imi unuttum”** + Destek. Rol etiketleri kaldırıldı → “kurye girişi” ifadesi yok.
+- **WhatsApp doğrulama katmanı** (`cf/src/whatsapp.ts` + `cf/src/otp.ts` + `cf/src/oturum.ts`):
+  - Giriş artık **telefon + PIN + 4 haneli WhatsApp kodu** (Meta Cloud API). Kod PBKDF2 ile D1’de, 5 dk, tek kullanım, 5 deneme.
+  - Uçlar: `POST /api/giris/kod` · `GET /api/sifirla/durum` · `POST /api/sifirla/baslat|kod|kaydet`.
+  - **PIN sıfırlama**: telefon → WhatsApp kodu → yeni PIN → giriş ekranı (tüm oturumlar kapanır).
+  - Sırlar tanımlı değilken giriş **telefon+PIN** olarak çalışmaya devam eder; sıfırlama düğmesi pasif.
+  - `otp_codes` tablosu şemaya eklendi (ilk istekte otomatik kurulur).
+- **Vardiya planı (mobil)**: `.top` güvenli alan (`env(safe-area-inset-top)`) → bildirim çubuğu altında kalmıyor;
+  oturum yoksa `/giris?next=/vardiya` (role özel vardiya girişi kaldırıldı), `ky_login` ile çalışır.
+- **kurye-icon-192.png / apple-touch-icon.png** bozuk dosyaydı → 512’den yeniden üretildi (giriş logosu düzgün).
+- `docs/WhatsApp-Dogrulama.md` (Meta kurulum + sırlar + tuzaklar) · `tools/whatsapp-kur.sh`.
+- e2e **577/577** (OTP senaryosu dahil) · cron 15/15 · vardiya 13/13 · tutarlılık temiz · asset **v339**.
+
 ## v335 — 07.12.2026 (Menü öğeleri buton görünümü + restoran girişi tek ekrana bağlandı)
 - **Menü öğeleri kenarlıklı buton** (üç panelde):
   - `admin` + `restoran` yan menü: `.p-nav-item` → `background:var(--p-in)`, `border:1px solid var(--p-line2)`, `radius 8`, 3 px dikey boşluk; aktif öğe **yeşil kenar + sol vurgu**.

@@ -17,6 +17,8 @@
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Giriş/dogrulama (v339):** `/giris` tek kapı · telefon+PIN+**WhatsApp kodu** (`/api/giris/kod`) · PIN sıfırlama (`/api/sifirla/*`) · sırlar: `WA_TOKEN`,`WA_PHONE_ID`,`WA_SABLON`,`WA_DIL` → `docs/WhatsApp-Dogrulama.md` · kurye **Profil** (`kurye-profil.js`) · vardiya `ky_login` + `?next=/vardiya`.
+
 **Menü butonları (v335):** üç panelde menü öğeleri **kenarlıklı buton** (aktif: yeşil kenar + sol vurgu); restoran girişsiz açılış **`/giris`**'e döner.
 
 **Mobil düzeltmeler (v334):** yönetici header güvenli alan + küçük boyut, **sağ-alt hamburger** (backdrop-filter tuzağı), menü **2 sütun**; kurye/restoran **çıkış → `/giris`**.
@@ -79,7 +81,7 @@
 
 | Konu | Durum |
 |---|---|
-| Canlı | **`8d56cc40`** · asset **v334** · `/giris` `/kurye` `/restoran` `/admin` `/indir` `/destek` `/gizlilik` **200** · APK **3.2.1** · AAB **3.2.1** · e2e **567/567** |
+| Canlı | **`2ca70817`** · asset **v339** · `/giris` `/kurye` `/restoran` `/admin` `/indir` `/destek` `/gizlilik` **200** · APK **3.2.1** · AAB **3.2.1** · e2e **567/567** |
 | Arayüz | kurye: havuz/paketlerim/geçmiş + hamburger menü + **(+) Paket Ekle** (QR/Kod tuş takımı) · **sipariş kartı tek tema** (başlık + ÖDEME/BÖLGE çipleri) · restoran: sipariş ekle/**QR ile ekle**/paketlerim/rapor |
 | Plan | **Workers Paid ($5/ay)** — CPU 503'leri bitti, deploy açık |
 | Performans | **Faz A–E bitti** · kapasite ~1.290 kurye (hatasız), p95 ~170 ms → `docs/Kapasite-Raporu.md` |

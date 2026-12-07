@@ -24,7 +24,8 @@ input,select{font:inherit;background:#121416;border:1px solid var(--line2);borde
   height:40px;padding:0 10px;width:100%;outline:none}
 input:focus{border-color:var(--acl)}
 
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 12px;
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+  padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
   background:rgba(19,21,22,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
 .geri{
   width:34px;height:34px;min-height:34px;flex:none;padding:0;border-radius:8px;

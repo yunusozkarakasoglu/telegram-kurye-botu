@@ -342,6 +342,7 @@
         '<button data-m="busy" class="' + (u.busy ? 'on' : '') + '">● Meşgul</button>' +
         '<button data-m="offline" class="' + (!u.online ? 'on' : '') + '">● Offline</button>' +
         '<div class="sep"></div>' +
+        '<button data-m="profil">📇 Profil</button>' +
         '<button data-m="gecmis">📜 Geçmiş ve kazanç</button>' +
         '<button data-m="vardiya">📅 Vardiyalarım</button>' +
         '<button data-m="destek">☎ Destek</button>' +
@@ -360,8 +361,10 @@
         if (m === 'cikis') { cikis(); return; }
         if (m === 'bildirim') { kapat(); pushAbone(); return; }
         if (m === 'hesapsil') { kapat(); hesapSil(); return; }
-        if (m === 'gecmis' || m === 'vardiya' || m === 'destek') {
-          kapat(); KY.S.sekme = m; ciz(); return;
+        if (m === 'gecmis' || m === 'vardiya' || m === 'destek' || m === 'profil') {
+          kapat();
+          if (m === 'profil' && KY.profilSifirla) KY.profilSifirla();
+          KY.S.sekme = m; ciz(); return;
         }
         KY.istek('POST', '/api/durum', { status: m }).then(function () {
           kapat(); KY.toast(m === 'online' ? 'Çevrimiçi oldunuz' : m === 'busy' ? 'Meşgul' : 'Çevrimdışı');

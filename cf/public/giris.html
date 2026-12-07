@@ -8,36 +8,126 @@
 <link rel="canonical" href="https://panel.packonexpress.com/giris">
 <title>Giriş — PackOn Express</title>
 <link rel="icon" type="image/png" sizes="192x192" href="kurye-icon-192.png">
-<link rel="stylesheet" href="vardiya.css?v=334">
-<link rel="stylesheet" href="kurye.css?v=334">
+<link rel="apple-touch-icon" href="kurye-icon-192.png">
+<link rel="stylesheet" href="vardiya.css?v=339">
+<link rel="stylesheet" href="kurye.css?v=339">
 <style>
-  body{display:flex;align-items:center;justify-content:center;min-height:100dvh;margin:0}
-  .giris-kart{width:100%;max-width:360px;margin:16px}
-  .giris-kart h1{font-size:19px;margin:0 0 4px}
-  .giris-kart p.alt{color:var(--t2);font-size:12.5px;margin:0 0 14px}
-  .giris-kart .fld{margin-bottom:10px}
-  .giris-kart input{height:46px;font-size:17px}
-  .giris-kart button.pri{width:100%;height:48px;font-size:15px;border-radius:11px}
-  .giris-hata{color:#e08a8a;font-size:12.5px;min-height:16px;margin:8px 0 0}
-  .giris-rol{display:flex;gap:6px;justify-content:center;margin-top:16px;font-size:11px;color:var(--t2);flex-wrap:wrap}
-  .giris-rol span{border:1px solid var(--line2);border-radius:20px;padding:3px 9px}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100dvh;display:flex;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+  .g-sayfa{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+  /* üstte logo kartı */
+  .g-logo{background:var(--kart,#17191c);border:1px solid var(--line2);border-radius:16px;
+    padding:16px;display:flex;align-items:center;gap:12px;
+    box-shadow:0 8px 26px rgba(0,0,0,.35)}
+  .g-logo img{width:52px;height:52px;border-radius:12px;flex:none;background:#0f1113;object-fit:contain}
+  .g-logo h1{margin:0;font-size:17px;letter-spacing:.2px;line-height:1.25}
+  .g-logo h1 b{color:var(--ac)}
+  .g-logo p{margin:2px 0 0;font-size:11.5px;color:var(--t2)}
+  .g-kart{padding:14px;display:flex;flex-direction:column;gap:10px}
+  .g-kart h2{margin:0 0 2px;font-size:14.5px}
+  .g-kart .fld{display:flex;flex-direction:column;gap:4px}
+  .g-kart label{font-size:11.5px;color:var(--t2)}
+  .g-kart input{height:46px;font-size:17px;text-align:left;padding:0 12px}
+  #g-kod,#s-kod,#s-kod2{letter-spacing:10px;text-align:center;font-size:24px;font-weight:600}
+  .g-kart button.pri{width:100%;height:48px;font-size:15px;border-radius:11px}
+  .g-kart button.duz{width:100%;height:44px;border-radius:11px;background:var(--in);border:1px solid var(--line2);font-size:13.5px}
+  .g-hata{color:#e08a8a;font-size:12.5px;min-height:15px}
+  .g-not{font-size:11.5px;color:var(--t2);margin:0}
+  .g-link{background:none;border:0;color:#8fc79a;font-size:12.5px;height:34px;min-height:34px;padding:0;cursor:pointer}
+  .g-link[disabled]{color:var(--t3);cursor:not-allowed}
+  .g-alt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .g-geri{background:none;border:0;color:var(--t2);font-size:12.5px;height:34px;padding:0;cursor:pointer}
 </style>
 </head>
 <body class="ky-app">
-<div class="card giris-kart">
-  <h1>Giriş</h1>
-  <p class="alt">Telefon ve 4 haneli PIN. Rolünüz otomatik belirlenir.</p>
-  <form id="g-form" autocomplete="on">
-    <div class="fld"><label for="g-tel">Telefon</label>
-      <input id="g-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></div>
-    <div class="fld"><label for="g-pin">PIN</label>
-      <input id="g-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••"></div>
-    <button class="pri" id="g-gir" type="submit">Giriş Yap</button>
-    <div class="giris-hata" id="g-hata" role="alert"></div>
-  </form>
-  <p style="text-align:center;margin:14px 0 0;font-size:12px"><a href="/destek" style="color:#8fc79a">Destek</a> · <a href="/gizlilik" style="color:#8fc79a">Gizlilik</a></p>
-  <div class="giris-rol"><span>🛵 Kurye</span><span>🍽️ Restoran</span><span>⚙️ Yönetici</span></div>
-</div>
-<script src="giris.js?v=334"></script>
+<main class="g-sayfa">
+
+  <!-- Logo kartı -->
+  <section class="g-logo">
+    <img src="kurye-icon-192.png" alt="PackOn Express" width="52" height="52">
+    <div>
+      <h1>PackOn <b>Express</b></h1>
+      <p>Restoran · Kurye · Yönetim panelleri</p>
+    </div>
+  </section>
+
+  <!-- 1. adım: telefon + PIN -->
+  <section class="card g-kart" id="g-adim1">
+    <h2>Giriş yap</h2>
+    <form id="g-form" autocomplete="on">
+      <div class="fld"><label for="g-tel">Telefon</label>
+        <input id="g-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></div>
+      <div class="fld"><label for="g-pin">PIN</label>
+        <input id="g-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••"></div>
+      <div class="g-hata" id="g-hata" role="alert"></div>
+      <button class="pri" id="g-gir" type="submit">Giriş Yap</button>
+    </form>
+    <div class="g-alt">
+      <button class="g-link" id="g-unuttum" type="button">PIN’imi unuttum</button>
+      <a href="/destek" style="color:var(--t2);font-size:12px;text-decoration:none">Destek</a>
+    </div>
+  </section>
+
+  <!-- 2. adım: WhatsApp doğrulama kodu -->
+  <section class="card g-kart" id="g-adim2" hidden>
+    <h2>Doğrulama kodu</h2>
+    <p class="g-not" id="g-kod-not">WhatsApp’tan gönderilen 4 haneli kodu girin.</p>
+    <form id="g-kod-form">
+      <div class="fld"><label for="g-kod">Kod</label>
+        <input id="g-kod" type="tel" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="0000"></div>
+      <div class="g-hata" id="g-kod-hata" role="alert"></div>
+      <button class="pri" type="submit">Doğrula ve gir</button>
+    </form>
+    <div class="g-alt">
+      <button class="g-link" id="g-tekrar" type="button" disabled>Tekrar gönder (60)</button>
+      <button class="g-geri" id="g-vazgec" type="button">Geri</button>
+    </div>
+  </section>
+
+  <!-- Sıfırlama adımları (giris-sifirla.js) -->
+  <section class="card g-kart" id="s-adim1" hidden>
+    <h2>PIN sıfırlama</h2>
+    <p class="g-not">Telefon numaranızı girin; WhatsApp’tan doğrulama kodu göndereceğiz.</p>
+    <form id="s-form">
+      <div class="fld"><label for="s-tel">Telefon</label>
+        <input id="s-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></div>
+      <div class="g-hata" id="s-hata" role="alert"></div>
+      <button class="pri" type="submit">Kod gönder</button>
+    </form>
+    <button class="g-geri" id="s-vazgec" type="button">← Giriş ekranına dön</button>
+  </section>
+
+  <section class="card g-kart" id="s-adim2" hidden>
+    <h2>Kodu doğrula</h2>
+    <p class="g-not" id="s-kod-not">WhatsApp’tan gönderilen 4 haneli kodu girin.</p>
+    <form id="s-kod-form">
+      <div class="fld"><label for="s-kod">Kod</label>
+        <input id="s-kod" type="tel" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="0000"></div>
+      <div class="g-hata" id="s-kod-hata" role="alert"></div>
+      <button class="pri" type="submit">Devam</button>
+    </form>
+    <button class="g-geri" id="s-geri1" type="button">← Numarayı değiştir</button>
+  </section>
+
+  <section class="card g-kart" id="s-adim3" hidden>
+    <h2>Yeni PIN</h2>
+    <p class="g-not">4 haneli yeni PIN’inizi belirleyin.</p>
+    <form id="s-pin-form">
+      <div class="fld"><label for="s-yeni">Yeni PIN</label>
+        <input id="s-yeni" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div>
+      <div class="fld"><label for="s-yeni2">Yeni PIN (tekrar)</label>
+        <input id="s-yeni2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div>
+      <div class="g-hata" id="s-pin-hata" role="alert"></div>
+      <button class="pri" type="submit">PIN’i kaydet</button>
+    </form>
+  </section>
+
+  <p style="text-align:center;margin:0;font-size:11.5px;color:var(--t3)">
+    <a href="/gizlilik" style="color:var(--t2);text-decoration:none">Gizlilik ve KVKK</a> · PackOn Express
+  </p>
+</main>
+<script src="giris.js?v=339"></script>
+<script src="giris-sifirla.js?v=339"></script>
 </body>
 </html>

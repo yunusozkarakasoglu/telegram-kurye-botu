@@ -713,6 +713,39 @@ def senaryo_admin_kullanici_ekleme(api: Api, o: dict[str, Oturum]) -> None:
     T.esit("davet ucu kapalı (410)", 410, davet.get("_status"))
 
 
+
+def senaryo_whatsapp_otp(api: Api, o: dict[str, Oturum]) -> None:
+    """WhatsApp doğrulama katmanı: yapılandırma yokken PIN girişi bozulmaz, uçlar kapalı davranır."""
+    T.bolum("WHATSAPP DOĞRULAMA (OTP) KATMANI")
+    durum = api.cagir("GET", "/api/sifirla/durum")
+    T.ok("sıfırlama durumu okunuyor", "aktif" in durum, f"aktif={durum.get('aktif')}")
+    T.esit("kanal", "whatsapp", durum.get("kanal"))
+    T.esit("kod uzunluğu", 4, durum.get("kod_uzunluk"))
+
+    if not durum.get("aktif"):
+        kapali = api.cagir("POST", "/api/sifirla/baslat", {"phone": PHONES[K1]}, bekle_hata=True)
+        T.esit("WA kapalıyken sıfırlama 503", 503, kapali.get("_status"))
+    else:
+        basla = api.cagir("POST", "/api/sifirla/baslat", {"phone": PHONES[K1]})
+        T.ok("WA açıkken kod gönderildi", bool(basla.get("challenge")), f"exp={basla.get('exp')}")
+        yok = api.cagir("POST", "/api/sifirla/baslat", {"phone": "05000000000"}, bekle_hata=True)
+        T.esit("kayıtsız numara 404", 404, yok.get("_status"))
+
+    # Kod ucu: geçersiz challenge her durumda reddeder (kod olmadan oturum açılmaz)
+    kotu = api.cagir("POST", "/api/giris/kod", {"challenge": "yok", "kod": "0000"}, bekle_hata=True)
+    T.ok("geçersiz challenge reddedildi", kotu.get("_status") in (401, 409, 410), f"kod={kotu.get('code')}")
+
+    bicim = api.cagir("POST", "/api/giris/kod", {"challenge": "yok", "kod": "abc"}, bekle_hata=True)
+    T.ok("hatalı kod biçimi reddedildi", bicim.get("_status") in (401, 422), f"kod={bicim.get('code')}")
+
+    # Sıfırlama jetonu olmadan yeni PIN yazılamaz
+    sahte = api.cagir("POST", "/api/sifirla/kaydet", {"reset": "sifir.1.1.x", "pin": "1234"}, bekle_hata=True)
+    T.esit("sahte reset jetonu reddedildi", 401, sahte.get("_status"))
+
+    # PIN girişi (WA kapalıyken) hâlâ tek adımda oturum veriyor
+    g = api.cagir("POST", "/api/giris", {"phone": PHONES[K1], "pin": "1234"})
+    T.ok("PIN girişi çalışıyor", bool(g.get("ok")), f"otp={g.get('otp')}")
+
 def senaryo_durum_yetki(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
     T.bolum("DURUM · YETKİ · KİMLİK")
     rest, k1, k2 = o["rest"], o["k1"], o["k2"]
@@ -2240,8 +2273,9 @@ def senaryo_on_yuz(api: Api) -> None:
         gp = y.read().decode()
     with urllib.request.urlopen(f"{api.base}/giris.js", timeout=20) as y:
         gj = y.read().decode()
-    T.ok("giriş: tek sayfa (telefon + PIN + rol etiketleri)",
-         all(x in gp for x in ("g-tel", "g-pin", "giris.js", "Kurye", "Restoran", "Yönetici")), str(len(gp)))
+    T.ok("giriş: tek sayfa (logo kartı + telefon + PIN + şifre sıfırlama)",
+         all(x in gp for x in ("g-tel", "g-pin", "giris.js", "giris-sifirla.js", "g-unuttum",
+                               "kurye-icon-192.png", "PackOn")), str(len(gp)))
     T.ok("giriş: role göre yönlendirme haritası",
          all(x in gj for x in ("/kurye", "/restoran", "/admin", "hatirlaVeGit")), "router eksik")
     r = urllib.request.Request(f"{api.base}/", method="GET")
@@ -2398,6 +2432,7 @@ def main() -> int:
     senaryo_kurye_kurye(api, oturumlar, baglam)
     senaryo_restoran_kuryeye_gonder(api, oturumlar, baglam)
     senaryo_admin_kullanici_ekleme(api, oturumlar)
+    senaryo_whatsapp_otp(api, oturumlar)
     senaryo_durum_yetki(api, oturumlar, baglam)
     senaryo_bolge_senkron(api, oturumlar)
     senaryo_destek(api, oturumlar)

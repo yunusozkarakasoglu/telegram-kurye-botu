@@ -16,6 +16,9 @@ import { checkPinHash, loginToken, makePinHash, pinToken, refreshToken, validLog
 import { CANCEL_REASONS, PAYMENTS, MAX_PACKAGES, UNSPECIFIED } from "./constants";
 import * as assign from "./assign";
 import * as ops from "./ops";
+import { oturumVer, rtCerez, rtKaydet } from "./oturum";
+import { kodGonder, maskele, waAktif } from "./whatsapp";
+import { otpOlustur, otpDogrula, sifirJetonu, sifirJetonuGecerli } from "./otp";
 
 /**
  * Mini App JSON API'si.
@@ -125,16 +128,7 @@ function cerezOku(request: Request, ad: string): string {
   const m = c.split(";").map((x) => x.trim()).find((x) => x.startsWith(ad + "="));
   return m ? decodeURIComponent(m.slice(ad.length + 1)) : "";
 }
-function rtCerez(token: string, maxAge: number): string {
-  return `${RT_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
-}
-async function rtKaydet(db: D1Database, account: number, jti: string, exp: number, ua: string) {
-  const now = Math.floor(Date.now() / 1000);
-  await db.prepare("INSERT OR REPLACE INTO refresh_tokens(account,jti,created,expires,revoked,ua) VALUES (?,?,?,?,NULL,?)")
-    .bind(account, jti, now, exp, ua.slice(0, 120)).run();
-  // eski/süresi geçmiş kayıtları buda
-  await db.prepare("DELETE FROM refresh_tokens WHERE expires < ?").bind(now - 86400).run();
-}
+
 /** Rotation toleransı: iptal edilmiş token 120 sn içinde hâlâ kabul edilir (çoklu sekme yarışı). */
 const RT_GRACE_SN = 120;
 async function rtGecerli(db: D1Database, account: number, jti: string): Promise<boolean> {
@@ -176,6 +170,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     return json({ ok: true });
   }
   bot.ignoreNotifyErrors = true; // Mini App akışında bildirim hatası isteği bozmasın.
+  // Giriş/sıfırlama uçları OTP tablosuna dokunur → şema (kolon + tablo) burada da hazır olmalı.
+  if (url.pathname.startsWith("/api/giris") || url.pathname.startsWith("/api/sifirla")) {
+    await bot.db.ensureColumns();
+  }
   // GEÇİCİ TEST GİRİŞİ: tüm hesapların PIN'ini 1234 yapar ve listeyi döner. Kaldırılacak.
   if (url.pathname === "/api/giris" && request.method === "POST") {
     const body = await readBody(request);
@@ -200,30 +198,79 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       await env.DB.prepare("UPDATE accounts SET pin_fail=?, pin_lock=? WHERE id=?").bind(fails, lock, match.id).run();
       return fail(fails >= 3 ? "3 hatalı deneme. 5 dakika kilitlendi." : `Hatalı PIN. Kalan deneme: ${3 - fails}`, 401, "wrong_pin");
     }
-    // Telegram sohbetini bu hesaba bağla (Mini App içinden giriş yapıldıysa)
-    let tg: number | null = null;
-    const initData = request.headers.get("x-telegram-init-data") || "";
-    if (initData) {
-      tg = null;   // F4: initData kimliği kullanılmıyor (Telegram söküldü)
+    // Kod doğrulandıktan sonra ortak "oturum ver" çağrılır (aşağıda /api/giris/kod).
+    await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0 WHERE id=?").bind(match.id).run();
+    if (waAktif(env)) {
+      let kod: { challenge: string; kod: string; exp: number };
+      try {
+        kod = await otpOlustur(env, match, "giris");
+      } catch (e) {
+        return fail(String((e as Error).message || "Kod üretilemedi."), 429, "otp_bekle");
+      }
+      const g = await kodGonder(env, match.phone, kod.kod);
+      if (!g.ok) return fail("Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.", 502, "wa_hata");
+      return json({ ok: false, otp: true, challenge: kod.challenge, exp: kod.exp, phone: maskele(match.phone), test_kod: g.kod });
     }
-    await env.DB.prepare(`UPDATE accounts SET pin_fail=0, pin_lock=0, pin_ok_until=?,
-        tg_chat_id=coalesce(?, tg_chat_id) WHERE id=?`)
-      .bind(now + 24 * 3600, tg, match.id).run();
-    const t = await loginToken(env, match.id);
-    // PIN doğrulaması burada zaten yapıldı → istemci ikinci PBKDF2 çağrısı yapmasın
-    const pt = await pinToken(env, match.id);
-    // F2: yenileme token'ı (7 gün, rotation) + HttpOnly çerez
-    const rt = await refreshToken(env, match.id);
-    await rtKaydet(env.DB, match.id, rt.jti, rt.exp, request.headers.get("user-agent") || "");
-    const yanit = json({
-      ok: true, token: t.token, exp: t.exp, role: match.role, name: match.name,
-      id: match.id, phone: match.phone, pin_must_change: !!match.pin_must_change,
-      tg_linked: !!(tg || match.tg_chat_id),
-      refresh: rt.token, refresh_exp: rt.exp,
-      pin_token: pt.token, pin_exp: pt.exp,
-    });
-    yanit.headers.append("set-cookie", rtCerez(rt.token, 7 * 24 * 3600));
-    return yanit;
+    const kisi = { ...match, pin_fail: 0, pin_lock: 0 } as Account;
+    const oturum = await oturumVer(env, kisi, request);
+    return oturum;
+  }
+  // Doğrulama kodu (WhatsApp) — PIN'den sonra ikinci adım
+  if (url.pathname === "/api/giris/kod" && request.method === "POST") {
+    const body = await readBody(request);
+    const sonuc = await otpDogrula(env, String(body.challenge || ""), String(body.kod || ""), "giris");
+    if (!sonuc.ok) return fail(sonuc.error, sonuc.status, sonuc.code);
+    const kisi = await env.DB.prepare("SELECT * FROM accounts WHERE id=?").bind(sonuc.hesap).first<Account>();
+    if (!kisi || kisi.deleted || !kisi.active) return fail("Hesap aktif değil.", 403, "account_inactive");
+    await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0, pin_ok_until=? WHERE id=?")
+      .bind(Math.floor(Date.now() / 1000) + 24 * 3600, kisi.id).run();
+    return oturumVer(env, kisi, request);
+  }
+  // PIN sıfırlama: kullanılabilirlik
+  if (url.pathname === "/api/sifirla/durum" && request.method === "GET") {
+    return json({ aktif: waAktif(env), kanal: "whatsapp", kod_uzunluk: 4 });
+  }
+  // PIN sıfırlama: telefon → WhatsApp kodu
+  if (url.pathname === "/api/sifirla/baslat" && request.method === "POST") {
+    if (!waAktif(env)) return fail("WhatsApp doğrulama henüz açık değil. Yöneticinizden PIN sıfırlama isteyin.", 503, "wa_yok");
+    const body = await readBody(request);
+    const phone = String(body.phone || "").replace(/\D/g, "").slice(-10);
+    if (phone.length < 10) return fail("Telefon numarası geçersiz.", 422, "invalid");
+    const kisi = await env.DB.prepare(
+      `SELECT * FROM accounts WHERE deleted=0 AND active=1 AND replace(replace(replace(replace(replace(phone,' ',''),'(',''),')',''),'-',''),'+','') LIKE ?`,
+    ).bind(`%${phone}`).first<Account>();
+    if (!kisi) return fail("Bu numarayla kayıtlı hesap bulunamadı.", 404, "hesap_yok");
+    let kod: { challenge: string; kod: string; exp: number };
+    try {
+      kod = await otpOlustur(env, kisi, "sifir");
+    } catch (e) {
+      return fail(String((e as Error).message || "Kod üretilemedi."), 429, "otp_bekle");
+    }
+    const g = await kodGonder(env, kisi.phone, kod.kod);
+    if (!g.ok) return fail("Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.", 502, "wa_hata");
+    return json({ ok: true, otp: true, challenge: kod.challenge, exp: kod.exp, phone: maskele(kisi.phone), test_kod: g.kod });
+  }
+  // PIN sıfırlama: kod → kısa ömürlü reset jetonu
+  if (url.pathname === "/api/sifirla/kod" && request.method === "POST") {
+    const body = await readBody(request);
+    const sonuc = await otpDogrula(env, String(body.challenge || ""), String(body.kod || ""), "sifir");
+    if (!sonuc.ok) return fail(sonuc.error, sonuc.status, sonuc.code);
+    const jeton = await sifirJetonu(env, sonuc.hesap);
+    return json({ ok: true, reset: jeton.token, exp: jeton.exp });
+  }
+  // PIN sıfırlama: yeni PIN kaydet → tüm oturumlar kapanır
+  if (url.pathname === "/api/sifirla/kaydet" && request.method === "POST") {
+    const body = await readBody(request);
+    const hesap = await sifirJetonuGecerli(env, String(body.reset || ""));
+    if (!hesap) return fail("Sıfırlama süresi doldu. Kodu yeniden alın.", 401, "reset_gecersiz");
+    const pin = String(body.pin || "");
+    if (!validPin(pin)) return fail("PIN 4 haneli olmalı.", 422, "invalid");
+    const hash = await makePinHash(pin);
+    await env.DB.prepare("UPDATE accounts SET pin_hash=?, pin_must_change=0, pin_fail=0, pin_lock=0 WHERE id=?")
+      .bind(hash, hesap).run();
+    await env.DB.prepare("UPDATE refresh_tokens SET revoked=? WHERE account=? AND revoked IS NULL")
+      .bind(Math.floor(Date.now() / 1000), hesap).run().catch(() => null);
+    return json({ ok: true });
   }
   // F2: erişim token'ı yenile (cookie veya gövdedeki refresh) — rotation
   if (url.pathname === "/api/refresh" && request.method === "POST") {

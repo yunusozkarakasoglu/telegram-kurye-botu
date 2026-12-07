@@ -9,7 +9,10 @@
   var TAB = [['bos', 'Boş Slotlar'], ['benim', 'Slotlarım'], ['aktarim', 'Aktarımlar']];
   var S = { sekme: 'bos', hafta: '', durum: null, haftaVeri: null, benim: null, secili: {}, sayac: null };
 
-  function tok() { try { return localStorage.getItem('loginToken') || ''; } catch (e) { return ''; } }
+  // Kurye oturumu ky_login'de tutulur (tek giriş ekranı); loginToken yalnız eski/yönetici uyumu için.
+  function tok() {
+    try { return localStorage.getItem('ky_login') || localStorage.getItem('loginToken') || ''; } catch (e) { return ''; }
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -35,6 +38,8 @@
   /* ---------------- giriş kapısı ---------------- */
   function girisKapisi(next) {
     if (tok()) { next(); return; }
+    // Tek giriş ekranı kuralı: role özel login gösterilmez → /giris?next=/vardiya
+    try { location.replace('/giris?next=' + encodeURIComponent('/vardiya')); return; } catch (e) {}
     $('vd-login').hidden = false;
     $('vd-login-form').onsubmit = function (ev) {
       ev.preventDefault();

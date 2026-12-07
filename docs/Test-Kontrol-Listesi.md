@@ -29,6 +29,9 @@
 | A9 | **Çıkış (kurye)** | Menü → Çıkış → **varsayılan `/giris`** ekranı (role özel login YOK) | |
 | A10 | **Çıkış (restoran)** | Hamburger → Çıkış → **varsayılan `/giris`** | |
 | A11 | Yönetici mobil | Header çentik altında değil; **sağ-alt yuvarlak ☰**; menü **2 sütun** | |
+| A13 | **Giriş ekranı** | Üstte logo kartı (PackOn Express); “kurye girişi” ibaresi YOK; “PIN’imi unuttum” görünür | |
+| A14 | **PIN sıfırlama** (WhatsApp açıksa) | Telefon → WhatsApp kodu → yeni PIN → giriş ekranı; yeni PIN ile giriş | |
+| A15 | **Doğrulama kodu** (WhatsApp açıksa) | Telefon+PIN sonrası 4 haneli kod ekranı; yanlış kodda kalan deneme; 45 sn’de bir tekrar gönder | |
 | A12 | Menü öğeleri (3 panel) | Her öğe **kenarlıklı buton**; aktif öğede yeşil kenar/vurgu; alt sekmeler de kenarlıklı | |
 
 ## B. Kurye — `/kurye` (mobil) / APK

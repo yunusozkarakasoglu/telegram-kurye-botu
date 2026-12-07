@@ -1572,3 +1572,14 @@ Sorularınız için: Menü → Destek
   · sipariş kartı **MESAFE ✎** → km 5 → **190 TL / Kuryede-Yolda** ✔ · (+) → QR ekranı + yapıştırma yedeği ✔
 - Mobil restoran (390 px): alt bar (Kurye Çağır/Paketlerim/Hamburger) ✔ · Paketlerim varsayılan **Açık** ✔ · 5 kolon tablo ✔
 - Play **AAB** 3.2.1 (3,4 MB) CI'da üretildi ✔
+
+## 07.12.2026 — v339 (profil + giriş + WhatsApp OTP)
+| Takım | Sonuç |
+| --- | --- |
+| `tests-e2e/akis.py` | **577/577** (OTP senaryosu: durum/503, geçersiz challenge, hatalı biçim, sahte reset, PIN girişi) |
+| `tests-e2e/cron.py` | 15/15 |
+| `tests-e2e/vardiya-yaris.py` | 13/13 |
+| `tests.test_js_yukleme` | OK (3) |
+| `tools/tutarlilik.py` | TEMİZ |
+| `tools/surum-kontrol.py` | TEMİZ · v339 · 28 dosya |
+| `tsc --noEmit` | OK |

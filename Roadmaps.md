@@ -123,6 +123,13 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 | **App Store** | 99 USD/yıl + Mac/bulut macOS + App Privacy/hesap silme (hazır) | **Her şey bitince** (kullanıcı kararı) |
 | **Capacitor oturum kalıcılığı** | Refresh token güvenli depoda (`@capacitor/preferences` + native keystore) → 15 dk sonra tekrar giriş istemez | Sıradaki teknik adım |
 
+## Sonraki faz — SMS ile doğrulama (planlı)
+- **Amaç:** WhatsApp’a erişemeyen kullanıcı için ikinci kanal; aynı `otp_codes` tablosu ve akış kullanılır.
+- **Sağlayıcı:** Netgsm / İletimerkezi (TR), `SMS_API_KEY` sırrı `Env` tipinde zaten rezerve.
+- **Akış:** `/giris` → “SMS ile kod al” → `/api/sifirla/baslat?kanal=sms` → `sms.ts` (whatsapp.ts ile aynı arayüz).
+- **Kural:** kanal seçimi kullanıcıya bırakılır, kod her iki kanalda da 4 hane + 5 dk + 5 deneme.
+- **Başlangıç:** WhatsApp canlıda 2 hafta sorunsuz çalıştıktan sonra.
+
 ## 07.12.2026 — Mobil UX düzeltmeleri (v334–v335)
 - Yönetici mobil header güvenli alan + küçültme · **sağ-alt yuvarlak hamburger** (backdrop-filter tuzağı çözüldü) · menü **2 sütun**.
 - **Tek giriş kuralı tamam**: kurye/restoran çıkışı ve oturumsuz açılış → **`/giris`**.
