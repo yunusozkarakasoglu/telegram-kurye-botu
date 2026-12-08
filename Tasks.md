@@ -26,7 +26,7 @@
 - [ ] **İşletme doğrulaması** (Meta Business verification) — belgeler: vergi levhası/ticaret sicil + adres + telefon (kullanıcı yapar, 1–5 iş günü, ücretsiz)
 - [ ] **Gerçek gönderen numara** (Production setup → Add phone number): numara WhatsApp uygulamasından silinmeli + SMS/arama doğrulaması (kullanıcı, ~10 dk)
 - [ ] **Ödeme yöntemi (kart)** — Meta Business → Faturalama (kart bilgisi **yalnız Meta’ya** girilir, bize verilmez; mesaj başına ~$0,0009)
-- [ ] **Netgsm başlık (originator) başvurusu → `PACKON`** (vergi levhası/ticaret sicil veya marka tescil, 1–3 iş günü) — onaylanınca `SMS_BASLIK=PACKON` + kanal sırası **SMS → WhatsApp**
+- [ ] **Netgsm başlık (originator) başvurusu → `PACKON`** (vergi levhası/ticaret sicil veya marka tescil, 1–3 iş günü) — onaylanınca `SMS_BASLIK=PACKON` + kanal sırası **SMS → WhatsApp** · *şu an gönderen `YOZKRAKSOGL` (otomatik başlık)*
 - [ ] **SMS ile doğrulama** (Netgsm, OTP paketi alındı): uç `POST /sms/v3/send/otp` · **0850 abone numarası gönderen olabilir** (marka için `PACKON` başlığı önerilir) · **API’de e-İmza gerekmez** · OTP paketi Türkçe karakter desteklemez (ASCII metin) → `sms.ts` + `SMS_API_KEY` sırrı
 - [ ] **Mağaza başvuruları** (kullanıcı kararı): Play Console 25 USD + 12 tester × 14 gün · App Store 99 USD/yıl
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)

@@ -3,14 +3,17 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`e24ceae4-962a-4234-82ef-6c3654f05ca0`** · asset **v346** (28 dosya mühürlü) |
+| Canlı sürüm | **`1aa33712-c7d4-4d0d-a4b6-69c9c293d583`** · asset **v346** (28 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
-| Şifre hatırlatma | `/giris` → **Şifremi unuttum** → WhatsApp’a **mevcut şifre** (`/api/sifirla/baslat`, 45 sn limit) |
+| Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
-| WhatsApp | Meta app `PackOn Express` (App ID `1404307179443198`) · test numarası `+1 555 645 0451` · **Phone ID `1553809384475477`** · `WA_TOKEN` **System User (süresiz)** |
+| WhatsApp | Meta app `PackOn Express` (App ID `1404307179443198`) · test numarası `+1 555 645 0451` · **Phone ID `1553809384475477`** · `WA_TOKEN` **System User (süresiz)** · şablon `packon_giris_sifresi` (PENDING) |
+| **SMS (Netgsm)** | OTP paketi 1.000 · `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` · `cf/src/sms.ts` (`POST /sms/v3/send/otp`) · **yedek kanal** |
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
 | Test | e2e **577/577** · cron 15/15 · vardiya 13/13 · `test_js_yukleme` 3/3 · tutarlılık **TEMİZ** |
+
+**09.12 kapanışı (v351):** Netgsm OTP SMS canlı → **WhatsApp birincil, SMS yedek**; yedek geçiş **gerçek telefonla** kanıtlandı (WA kapatıldı → `code=100` → SMS `jobId` → telefonuna geldi → WA geri açıldı). `PACKON` başlık başvurusu onaylanınca **SMS birincil** olacak.
 
 **07.12 kapanışı (v342 → v350):** WhatsApp Cloud API canlı (test numarası) → **System User süresiz jeton** → **giriş tek adım** (telefon+şifre) → **Şifremi unuttum = mevcut şifre WhatsApp’a** → yönetici/oturumsuz panel → `/giris` → **rastgele şifre üretimi sertleştirildi** (red örnekleme + zayıf PIN filtresi). Arşiv rehberi: `docs/WhatsApp-SMS-Dogrulama-Kurulum.md`.
 

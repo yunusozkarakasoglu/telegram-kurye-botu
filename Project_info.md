@@ -33,5 +33,6 @@
 
 ## Bildirim/doğrulama kanalları (07.12.2026)
 - **Push**: FCM (Capacitor APK) + Web Push/VAPID (PWA/TWA) — `bildirim.ts`, `fcm.ts`, `webpush.ts`.
+- **Netgsm OTP SMS**: `sms.ts` — WhatsApp gönderemezse **yedek kanal** (`POST /sms/v3/send/otp`, Bearer token 55 dk önbellek, ASCII metin, `jobId` günlüğü). Sırlar: `SMS_API_KEY`, `SMS_BASLIK` (şu an `YOZKRAKSOGL`; `PACKON` başvurusu bekliyor).
 - **WhatsApp Cloud API**: `whatsapp.ts` — yalnız **şifre hatırlatma**; Meta app `PackOn Express` (App ID `1404307179443198`), test numarası `+1 555 645 0451`, Phone ID `1553809384475477`, `WA_TOKEN` System User (süresiz), şablon `packon_giris_sifresi` (AUTHENTICATION, tr).
 - **Telegram**: tamamen kaldırıldı (F4).
