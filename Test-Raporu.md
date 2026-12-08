@@ -1597,3 +1597,13 @@ Sorularınız için: Menü → Destek
 - `rastgelePin()` red örnekleme + zayıf PIN filtresi → **200.000 örnek**: 9.980 farklı PIN, beklenen ≈20/sayı, zayıf sızıntı **0**.
 - Akış doğrulaması: `sifirla` günlüklerinde **7/7 `gecici=0`** → tekrar gelen 5536 = aynı kayıtlı şifre (yeniden üretim yok).
 - Kalite kapısı: e2e 577/577 · cron 15/15 · vardiya 13/13 · tutarlılık TEMİZ · sürüm sigortası TEMİZ (v346).
+
+## 09.12.2026 — v351 (Netgsm SMS yedeği, gerçek telefonla)
+| Test | Sonuç |
+| --- | --- |
+| Doğrudan Netgsm OTP gönderimi (05510098529) | ✔ `202` + `jobId` · SMS telefona geldi ("PACKON SIFRENIZ 5536") |
+| WhatsApp birincil | ✔ `{kanal:"whatsapp"}` (izin listesindeki numara) |
+| **Yedek geçiş (gerçek telefon)** | ✔ `WA_PHONE_ID=0` → `code=100` → **SMS** `jobId=1796772303279298185845310` → SMS geldi |
+| Geri alma | ✔ `WA_PHONE_ID` eski değere döndü · sonraki istek yine `kanal:"whatsapp"` |
+| `/api/sifirla/durum` | ✔ `{aktif:true, kanal:"whatsapp", yedek:"sms"}` |
+| Kalite kapısı | e2e 576/576 · cron 15/15 · vardiya 13/13 · JS 3/3 · tutarlılık TEMİZ |

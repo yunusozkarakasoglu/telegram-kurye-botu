@@ -10,6 +10,9 @@ Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
   Canlı kanıt: izin listesi dışı numara → `131030` → SMS `jobId=1796771801387298185899067` ✔
 - **0850 gönderen değil**: `REJECTED_HEADER/NOT_REGISTERED` (hesapta kayıtlı başlık: `YOZKRAKSOGL`).
   `PACKON` başlığı başvurusu bekliyor; onaylanınca **SMS birincil** olacak (Roadmaps).
+- **Gerçek telefonla uçtan uca kanıt (09.12, 02:25):** WhatsApp geçici kapatıldı (`WA_PHONE_ID=0`)
+  → `WA gönderilemedi: code=100` → **SMS yedek** `jobId=1796772303279298185845310` → kullanıcının telefonuna **SMS geldi** ✔
+  → WhatsApp geri açıldı, sonraki istek yine `kanal:"whatsapp"` ✔
 - `tools/sms-test.sh` (gönderen listesi + OTP testi) · e2e 576/576 · cron 15/15 · vardiya 13/13.
 
 ## v350 — 07.12.2026 (rastgele şifre üretimi sertleştirildi)
