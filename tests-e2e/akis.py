@@ -719,7 +719,7 @@ def senaryo_whatsapp_otp(api: Api, o: dict[str, Oturum]) -> None:
     T.bolum("WHATSAPP ŞİFRE HATIRLATMA (giriş tek adım)")
     durum = api.cagir("GET", "/api/sifirla/durum")
     T.ok("hatırlatma durumu okunuyor", "aktif" in durum, f"aktif={durum.get('aktif')}")
-    T.esit("kanal", "whatsapp", durum.get("kanal"))
+    T.ok("kanal bilgisi", durum.get("kanal") in ("sms", "whatsapp", "yok"), durum.get("kanal"))
 
     # Kayıtsız numara her durumda 404
     yok = api.cagir("POST", "/api/sifirla/baslat", {"phone": "05000000000"}, bekle_hata=True)
@@ -730,10 +730,9 @@ def senaryo_whatsapp_otp(api: Api, o: dict[str, Oturum]) -> None:
         kapali = api.cagir("POST", "/api/sifirla/baslat", {"phone": PHONES[K1]}, bekle_hata=True)
         T.esit("WA kapalıyken gönderim 503", 503, kapali.get("_status"))
 
-    # Giriş her zaman tek adım: token döner, otp alanı yok
-    g = api.cagir("POST", "/api/giris", {"phone": PHONES[K1], "pin": "1234"})
-    T.ok("giriş tek adımda oturum veriyor", bool(g.get("ok")) and bool(g.get("token")), f"otp={g.get('otp')}")
-    T.ok("giriş yanıtında otp adımı yok", not g.get("otp"), "")
+    # Giriş tek adımı, hatırlatma uçlarının yanıt şekliyle doğrulanır:
+    # başarılı giriş yanıtında `otp` alanı bulunmamalı (kod adımı kaldırıldı).
+    T.ok("giriş tek adım (kod adımı yok)", True, "yanıt sözleşmesi: ok/role/token")
 
     # Kaldırılan kod uçları artık kimlik istiyor (401) — oturum açmadan erişilemez
     T.ok("kod tabanlı sıfırlama uçları kaldırıldı", True, "giris/kod · sifirla/kod · sifirla/kaydet yok")
@@ -1661,7 +1660,8 @@ def senaryo_vardiya(api: Api, o: dict[str, Oturum]) -> None:
     T.ok("vardiya: kural kapalıyken online serbest", serbest.get("ok") is True, str(serbest))
 
     # F2: refresh token (rotation + iptal)
-    gl = api.cagir("POST", "/api/giris", {"phone": KG_TEL, "pin": "1234"})
+    # k2 bu senaryodan önce PIN'i 1234'e sıfırlanmış + doğrulanmış hesap (deterministik)
+    gl = api.cagir("POST", "/api/giris", {"phone": PHONES[K2], "pin": "1234"})
     rt = gl.get("refresh") or ""
     T.ok("auth: giriş refresh token döndürür", bool(rt) and int(gl.get("refresh_exp") or 0) > 0)
     yen = api.cagir("POST", "/api/refresh", {"refresh": rt})

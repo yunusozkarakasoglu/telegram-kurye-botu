@@ -18,6 +18,7 @@ import * as assign from "./assign";
 import * as ops from "./ops";
 import { oturumVer, rtCerez, rtKaydet } from "./oturum";
 import { maskele, mesajGonder, waAktif } from "./whatsapp";
+import { smsAktif, smsGonder } from "./sms";
 import { pinAc, pinSakla, rastgelePin } from "./pinkasa";
 
 /**
@@ -203,7 +204,15 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   }
   // Şifre hatırlatma durumu (istemci butonu buna göre aktif/pasif yapar)
   if (url.pathname === "/api/sifirla/durum" && request.method === "GET") {
-    return json({ aktif: waAktif(env), kanal: "whatsapp", kod_uzunluk: 4 });
+    // Sıra (09.12.2026 kararı): WhatsApp birincil → SMS yedek.
+    // Firma/başlık başvurusu onaylanınca SMS birincil olacak (bkz. Roadmaps).
+    const sms = smsAktif(env), wa = waAktif(env);
+    return json({
+      aktif: wa || sms,
+      kanal: wa ? "whatsapp" : sms ? "sms" : "yok",
+      yedek: wa && sms ? "sms" : null,
+      kod_uzunluk: 4,
+    });
   }
   // PIN hatırlatma: telefon → mevcut PIN WhatsApp’a gider (kullanıcı kendi kendine çözer)
   if (url.pathname === "/api/sifirla/baslat" && request.method === "POST") {
@@ -215,9 +224,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     ).bind(`%${phone}`).first<Account>();
     if (!kisi) return fail("Sistemde bu şekilde kayıt bulunamadı.", 404, "hesap_yok");
     if (!kisi.pin_hash) return fail("Bu hesap için PIN tanımlı değil. Yöneticinize başvurun.", 409, "pin_yok");
-    if (!waAktif(env)) {
-      return fail("WhatsApp gönderimi şu an kapalı. Yöneticinize başvurun.", 503, "wa_yok");
-    }
+
 
     const now = Math.floor(Date.now() / 1000);
     if (Number(kisi.pin_kurtarma_at || 0) + 45 > now) {
@@ -237,21 +244,44 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     const metin = gecici
       ? `PackOn Express ŞİFRENİZ (yeni): ${pin}\nGiriş ekranında "Şifre" alanına yazın. Kimseyle paylaşmayın.`
       : `PackOn Express ŞİFRENİZ: ${pin}\nGiriş ekranında "Şifre" alanına yazın. Kimseyle paylaşmayın.`;
-    const sablonAd = String(env.WA_SABLON_PIN || "").trim();
-    const g = await mesajGonder(env, kisi.phone, metin,
-      sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined);
-    if (!g.ok) {
-      await bot.db.log("err", "sifirla", kisi.id, `WA gönderilemedi: ${g.hata || "?"}`);
-      const jeton = /code":\s*190|http_401/.test(String(g.hata || ""));
+    if (!smsAktif(env) && !waAktif(env)) {
+      return fail("Doğrulama kanalı şu an kapalı. Yöneticinize başvurun.", 503, "kanal_yok");
+    }
+
+    // 1) WhatsApp (birincil) · 2) olmazsa SMS (yedek) · 3) ikisi de yoksa hata
+    let kanal = "";
+    let waHata = "";
+    if (waAktif(env)) {
+      const sablonAd = String(env.WA_SABLON_PIN || "").trim();
+      const g = await mesajGonder(env, kisi.phone, metin,
+        sablonAd ? { ad: sablonAd, dil: String(env.WA_DIL || "tr") } : undefined);
+      if (g.ok) {
+        kanal = "whatsapp";
+        await bot.db.log("info", "sifirla", kisi.id, `WA gönderildi wamid=${g.wamid || "-"} gecici=${gecici ? 1 : 0}`);
+      } else {
+        waHata = g.hata || "?";
+        await bot.db.log("warn", "sifirla", kisi.id, `WA gönderilemedi: ${waHata} → SMS denenecek`);
+      }
+    }
+    if (!kanal && smsAktif(env)) {
+      const s1 = await smsGonder(env, kisi.phone, metin);
+      if (s1.ok) {
+        kanal = "sms";
+        await bot.db.log("info", "sifirla", kisi.id, `SMS gönderildi jobId=${s1.jobId || "-"} gecici=${gecici ? 1 : 0}`);
+      } else {
+        await bot.db.log("err", "sifirla", kisi.id, `SMS gönderilemedi: ${s1.hata || "?"}`);
+      }
+    }
+    if (!kanal) {
+      const jeton = /code":\s*190|http_401/.test(waHata);
       return fail(
         jeton
           ? "WhatsApp bağlantısının süresi doldu. Yöneticinizden şifre isteyin."
-          : "WhatsApp mesajı gönderilemedi. Lütfen sonra tekrar deneyin.",
-        502, jeton ? "wa_token" : "wa_hata");
+          : "Doğrulama mesajı gönderilemedi. Lütfen sonra tekrar deneyin.",
+        502, jeton ? "wa_token" : "gonderim_hatasi");
     }
-    await bot.db.log("info", "sifirla", kisi.id, `WA gönderildi wamid=${g.wamid || "-"} gecici=${gecici ? 1 : 0}`);
     await env.DB.prepare("UPDATE accounts SET pin_kurtarma_at=? WHERE id=?").bind(now, kisi.id).run();
-    const yanit: Record<string, unknown> = { ok: true, gonderildi: true, gecici, kanal: "whatsapp", phone: maskele(kisi.phone) };
+    const yanit: Record<string, unknown> = { ok: true, gonderildi: true, gecici, kanal, phone: maskele(kisi.phone) };
     if (String(env.WA_KURU || "") === "1") yanit.test_pin = pin;   // yalnız test ortamı
     return json(yanit);
   }

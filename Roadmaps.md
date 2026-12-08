@@ -135,6 +135,14 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
   - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
+## 09.12.2026 — SMS kanalı CANLI (Netgsm OTP) · kanal önceliği
+- **Karar (kullanıcı):** Şu an **birincil = WhatsApp**, **yedek = SMS**. *Firma/başlık başvurusu onaylandıktan sonra* **SMS birincil** olacak (tek kanal doğrulama).
+- **Netgsm entegrasyonu canlı:** `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` sırları yazıldı; `cf/src/sms.ts` (`POST /sms/v3/send/otp`, Bearer token 55 dk önbellek, ASCII metin, `jobId`).
+- **Fallback kanıtı (canlı):** WhatsApp `131030` (izin listesi) → otomatik SMS `jobId=179677…` ✔
+- **Bekleyen:** Netgsm **başlık (originator) başvurusu** → `PACKON` (vergi levhası/ticaret sicil veya marka tescil; 1–3 iş günü). `YOZKRAKSOGL` (otomatik başlık) müşteriye gösterilmek istenmiyor.
+- **Başlık onaylanınca yapılacak:** 1) `SMS_BASLIK=PACKON` güncelle → 2) kanal sırasını **SMS → WhatsApp** yap (tek satır) → 3) canlı test → 4) WhatsApp yedek konumuna düşer.
+- **Bilinen kısıt:** 0850 numara gönderen olarak **kayıtlı değil** (`REJECTED_HEADER/NOT_REGISTERED`); hesapta kayıtlı tek başlık `YOZKRAKSOGL`. OTP paketi: ASCII, tek mesaj, 1.000 adet.
+
 ## Üretim (gerçek numara) için kalan adımlar — sıra ve sorumluluk
 | # | Adım | Kim yapar | Ücret | Süre | Bağımlılık |
 | --- | --- | --- | --- | --- | --- |

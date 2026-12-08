@@ -345,7 +345,13 @@ curl -s "https://api.netgsm.com.tr/sms/rest/v2/send" \
 4. Yanıt kodu `00` = kabul. Hata kodlarını tabloya ekleyin (`20` mesaj metni, `30` yetki, `40` başlık…).
 5. Maliyet ~0,05 TL/SMS → OTP için WhatsApp’tan pahalı ama **kanal bağımsızlığı** sağlar.
 
-### 9.1 0850 numaramı SMS gönderen olarak kullanabilir miyim? — **EVET (Netgsm ile)**
+### 9.0 Sahadan düzeltme (09.12.2026) — gönderen **kayıtlı başlık** olmalı
+Netgsm hesabında gönderen, `GET /sms/v3/senders` ile dönen **kayıtlı başlık** olmak zorunda.
+- 0850 numarası **kayıtlı değilse** gönderim: `422 REJECTED_HEADER / NOT_REGISTERED`.
+- Hesaba otomatik atanan başlık kişi adından türetilir (ör. `YOZKRAKSOGL`) — müşteriye gösterilmez.
+- Marka başlığı (`PACKON`) için **başlık talebi** + vergi levhası/ticaret sicil (veya marka tescil) gerekir (1–3 iş günü).
+
+### 9.1 0850 numaramı SMS gönderen olarak kullanabilir miyim? — kayıtlıysa
 **Düzeltme (08.12.2026):** Önceki sürümde “0850 SMS gönderen olamaz” yazmıştım; **Netgsm için bu yanlış**.
 Netgsm SMS API’sinde gönderen iki türlü olabilir:
 1. **Alfanümerik başlık** (ör. `PACKON`) — marka görünür, en yaygın.

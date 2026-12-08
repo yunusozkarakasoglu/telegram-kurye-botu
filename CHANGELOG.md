@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v351 — 09.12.2026 (Netgsm OTP SMS entegrasyonu · WhatsApp birincil, SMS yedek)
+- **Netgsm canlı**: API anahtarı (`SMS_API_KEY`) + `SMS_BASLIK=YOZKRAKSOGL`; `cf/src/sms.ts`
+  (`POST /sms/v3/send/otp`, token 55 dk önbellek, ASCII dönüşümü, `jobId` günlüğü).
+- **Kanal sırası:** WhatsApp birincil → başarısızsa **SMS** (`/api/sifirla/durum` → `{kanal:"whatsapp", yedek:"sms"}`).
+  Canlı kanıt: izin listesi dışı numara → `131030` → SMS `jobId=1796771801387298185899067` ✔
+- **0850 gönderen değil**: `REJECTED_HEADER/NOT_REGISTERED` (hesapta kayıtlı başlık: `YOZKRAKSOGL`).
+  `PACKON` başlığı başvurusu bekliyor; onaylanınca **SMS birincil** olacak (Roadmaps).
+- `tools/sms-test.sh` (gönderen listesi + OTP testi) · e2e 576/576 · cron 15/15 · vardiya 13/13.
+
 ## v350 — 07.12.2026 (rastgele şifre üretimi sertleştirildi)
 - `rastgelePin()`: **red örnekleme** (modulo yanlılığı kaldırıldı) + **zayıf PIN filtresi** (0000, 1111, 1234, 4321, 2580 … üretilmez).
 - 200.000 örnek testi: 9.980 farklı PIN, beklenen ~20/sayı, zayıf PIN sızıntısı **0**.
