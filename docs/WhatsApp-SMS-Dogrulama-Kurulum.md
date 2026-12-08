@@ -345,6 +345,26 @@ curl -s "https://api.netgsm.com.tr/sms/rest/v2/send" \
 4. Yanıt kodu `00` = kabul. Hata kodlarını tabloya ekleyin (`20` mesaj metni, `30` yetki, `40` başlık…).
 5. Maliyet ~0,05 TL/SMS → OTP için WhatsApp’tan pahalı ama **kanal bağımsızlığı** sağlar.
 
+### 9.1 “0850 numaram var, SMS gönderen olarak kullanabilir miyim?”
+**Hayır.** Türkiye’de (BTK düzeni) 0850 bir **UAN / çağrı merkezi numarasıdır** — ses için verilir, **A2P SMS gönderen kimliği olamaz**.
+Toplu SMS’te gönderen bir numara değil, **başlık (originator / alfanümerik sender ID)** olur:
+
+| Kanal | Gönderen kimliği | Örnek |
+| --- | --- | --- |
+| SMS | **Başlık** (en fazla 11 karakter, operatör listesinde kayıtlı) | `PACKON`, `PACKONEXP` |
+| WhatsApp | Telefon numarası (WhatsApp Business hesabı) | `+90 5xx …` |
+| Sesli OTP | Numara (0850 dahil olabilir) | arama ile kod okuma |
+| E-posta | Alan adı (DKIM/SPF) | `no-reply@packonexpress.com` |
+
+**0850’nin gerçek kullanımı:** müşteri hizmetleri hattı (ses), çağrı merkezi, mesajlarda “bize 0850 …’dan ulaşın” bilgisi veya **sesli doğrulama** (bazı sağlayıcılar destekler).
+
+**SMS başlığı açtırma (Netgsm):**
+1. Hesap açılışı + **firma belgeleri** (vergi levhası, imza sirküleri, yetkili kimlik).
+2. **Başlık (originator) başvurusu** → onay 1–3 iş günü; başlık operatör listelerine tanımlanır.
+3. API bilgileri: `usercode` + `password` (veya API anahtarı) + `msgheader`.
+4. Bilgilendirme/OTP iletileri İYS kapsamı dışında; **ticari** içerik için İYS onayı zorunlu.
+5. Maliyet: ~0,05–0,15 TL/SMS — WhatsApp’ın ~₺0,04’lük mesajından pahalı, ama kanal bağımsızlığı sağlar.
+
 **SMS’te kritik:** başlık onayı olmadan gönderim yapılamaz; ayrıca **İYS (İleti Yönetim Sistemi)** filtresi ticari iletiler için zorunlu, bilgilendirme (OTP) iletileri kapsam dışı.
 
 ---

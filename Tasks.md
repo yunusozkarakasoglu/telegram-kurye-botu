@@ -26,7 +26,7 @@
 - [ ] **İşletme doğrulaması** (Meta Business verification) — belgeler: vergi levhası/ticaret sicil + adres + telefon (kullanıcı yapar, 1–5 iş günü, ücretsiz)
 - [ ] **Gerçek gönderen numara** (Production setup → Add phone number): numara WhatsApp uygulamasından silinmeli + SMS/arama doğrulaması (kullanıcı, ~10 dk)
 - [ ] **Ödeme yöntemi (kart)** — Meta Business → Faturalama (kart bilgisi **yalnız Meta’ya** girilir, bize verilmez; mesaj başına ~$0,0009)
-- [ ] **SMS ile doğrulama** (Roadmaps — WhatsApp 2 hafta sorunsuzsa)
+- [ ] **SMS ile doğrulama** (Netgsm): **0850 numara gönderen olamaz** (BTK) → **başlık** `PACKON` başvurusu + firma belgeleri (1–3 iş günü); sonra `sms.ts` + `SMS_API_KEY`
 - [ ] **Mağaza başvuruları** (kullanıcı kararı): Play Console 25 USD + 12 tester × 14 gün · App Store 99 USD/yıl
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
