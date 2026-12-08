@@ -345,25 +345,52 @@ curl -s "https://api.netgsm.com.tr/sms/rest/v2/send" \
 4. Yanıt kodu `00` = kabul. Hata kodlarını tabloya ekleyin (`20` mesaj metni, `30` yetki, `40` başlık…).
 5. Maliyet ~0,05 TL/SMS → OTP için WhatsApp’tan pahalı ama **kanal bağımsızlığı** sağlar.
 
-### 9.1 “0850 numaram var, SMS gönderen olarak kullanabilir miyim?”
-**Hayır.** Türkiye’de (BTK düzeni) 0850 bir **UAN / çağrı merkezi numarasıdır** — ses için verilir, **A2P SMS gönderen kimliği olamaz**.
-Toplu SMS’te gönderen bir numara değil, **başlık (originator / alfanümerik sender ID)** olur:
+### 9.1 0850 numaramı SMS gönderen olarak kullanabilir miyim? — **EVET (Netgsm ile)**
+**Düzeltme (08.12.2026):** Önceki sürümde “0850 SMS gönderen olamaz” yazmıştım; **Netgsm için bu yanlış**.
+Netgsm SMS API’sinde gönderen iki türlü olabilir:
+1. **Alfanümerik başlık** (ör. `PACKON`) — marka görünür, en yaygın.
+2. **Hesabın kendi abone numarası** — Netgsm “size özel abone numaranız ile SMS gönderin” diyor; **0850 hattınız da bu kapsamda kullanılabilir**.
+   Kayıtlı gönderenleri doğrulamak için: `GET /sms/v3/senders`.
 
-| Kanal | Gönderen kimliği | Örnek |
-| --- | --- | --- |
-| SMS | **Başlık** (en fazla 11 karakter, operatör listesinde kayıtlı) | `PACKON`, `PACKONEXP` |
-| WhatsApp | Telefon numarası (WhatsApp Business hesabı) | `+90 5xx …` |
-| Sesli OTP | Numara (0850 dahil olabilir) | arama ile kod okuma |
-| E-posta | Alan adı (DKIM/SPF) | `no-reply@packonexpress.com` |
+**Karar:** Marka görünürlüğü ve teslim edilebilirlik için **alfanümerik başlık** (`PACKON`) önerilir;
+0850 numarası yedek/ikincil gönderen olarak kalır (numara olarak görünür, marka adı görünmez).
 
-**0850’nin gerçek kullanımı:** müşteri hizmetleri hattı (ses), çağrı merkezi, mesajlarda “bize 0850 …’dan ulaşın” bilgisi veya **sesli doğrulama** (bazı sağlayıcılar destekler).
+### 9.2 Netgsm OTP SMS — teknik gerçekler (08.12.2026)
+| Konu | Değer |
+| --- | --- |
+| Uç | `POST https://ext-api.netgsm.com.tr/sms/v3/send/otp` |
+| Kimlik | `Authorization: Bearer <token>`; token `POST https://ext-api.netgsm.com.tr/auth/v3/token/refresh` + `{refresh_token: <API anahtarı>}` |
+| Gövde | `{ "sender": "PACKON" \| "0850…", "recipient": "+905XXXXXXXXX", "text": "..." }` |
+| Alıcı biçimi | **Yalnız E.164 `+905XXXXXXXXX`** (başka yazım 400) |
+| Yanıt | `202` = operatöre iletildi (teslim sonradan) |
+| Limit | Hesap başına **30.000 istek/dk**; 429 + `Retry-After` |
+| OTP paketi | 1.000 SMS · **yalnız API** · tek mesaj/tek alıcı (toplu yok) · **Türkçe karakter yok** · ileri tarihli yok (maks 3 dk) · yurt içi · 1 yıl geçerli |
+| Raporlama | OTP raporları ayrı; `jobId` ile `/report` sorgulanmaz |
 
-**SMS başlığı açtırma (Netgsm):**
-1. Hesap açılışı + **firma belgeleri** (vergi levhası, imza sirküleri, yetkili kimlik).
-2. **Başlık (originator) başvurusu** → onay 1–3 iş günü; başlık operatör listelerine tanımlanır.
-3. API bilgileri: `usercode` + `password` (veya API anahtarı) + `msgheader`.
-4. Bilgilendirme/OTP iletileri İYS kapsamı dışında; **ticari** içerik için İYS onayı zorunlu.
-5. Maliyet: ~0,05–0,15 TL/SMS — WhatsApp’ın ~₺0,04’lük mesajından pahalı, ama kanal bağımsızlığı sağlar.
+> **Metin kuralı:** OTP paketinde Türkçe karakter desteği yok → mesajı ASCII yazın:
+> `PackOn Express sifreniz: 5536` (ş/ı/ğ kullanmayın) veya karakter çevrimi yapan katmanı kullanın.
+
+### 9.3 e-İmza gerekli mi? — **API için HAYIR**
+- BTK kararı (01.04.2026) **SMS gönderim arayüzlerine (web panel)** e-İmza zorunluluğu getirdi.
+- Netgsm açıkça yazıyor: **“API üzerinden gerçekleştirilen SMS gönderimlerinde e-İmza zorunluluğu bulunmamaktadır.”**
+- Yani bizim kullanımımız (API) için **3 yıllık ~3.000 TL e-İmza dongle gerekmez**. Yalnız panelden elle SMS atacaksanız gerekir.
+- İsterseniz e-İmza yine de alınabilir (panel erişimi + kurumsal imza ihtiyaçları için), ama **OTP entegrasyonu için şart değil**.
+
+### 9.4 Önerilen entegrasyon (kod tarafı)
+```ts
+// sms.ts — whatsapp.ts ile aynı arayüz
+export async function smsGonder(env, telefon, metin) {
+  const token = await netgsmToken(env);            // API anahtarı → Bearer (55 dk önbellek)
+  const r = await fetch("https://ext-api.netgsm.com.tr/sms/v3/send/otp", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ sender: env.SMS_BASLIK || "PACKON", recipient: e164(telefon), text: metin }),
+  });
+  if (r.status === 202) return { ok: true };
+  return { ok: false, hata: `http_${r.status}:${(await r.text()).slice(0, 200)}` };
+}
+```
+**Yedek kanal mantığı:** `mesajGonder()` önce WhatsApp → `ok:false` ise **otomatik SMS** → ikisi de başarısızsa kullanıcıya “yöneticinize başvurun”.
 
 **SMS’te kritik:** başlık onayı olmadan gönderim yapılamaz; ayrıca **İYS (İleti Yönetim Sistemi)** filtresi ticari iletiler için zorunlu, bilgilendirme (OTP) iletileri kapsam dışı.
 
