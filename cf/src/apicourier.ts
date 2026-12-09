@@ -55,7 +55,8 @@ export async function deliver(bot: Bot, user: Account, packageId: number, paid?:
   if (rows[0].delivered_at) return { ok: false, error: "Bu paket zaten teslim edildi." };
   if (!rows[0].picked_up_at) return { ok: false, error: "Önce paketi restorandan aldığınızı işaretleyin." };
   // Kredi modunda kurye tahsilat yapmaz → paid yok sayılır; anlık modda işaretlenir
-  const mod = String(rows[0].odeme_bicimi || "");
+  const sahip = await bot.db.first<Account>("SELECT odeme_bicimi FROM accounts WHERE id=?", rows[0].owner);
+  const mod = String(rows[0].odeme_bicimi || sahip?.odeme_bicimi || "anlik");
   if (paid != null && mod !== "kredi") {
     await bot.db.run("UPDATE packages SET payment_received=? WHERE id=? AND courier=?", paid ? 1 : 0, packageId, user.id);
   }
