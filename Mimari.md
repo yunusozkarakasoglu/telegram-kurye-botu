@@ -139,3 +139,11 @@ Mantık dosyaları 300 satır altında tutulur. UI metinleri ve tekrar eden say�
 - **Şifre hatırlatma**: `POST /api/sifirla/baslat` → kasayı çözer (yoksa yeni rastgele şifre üretip kaydeder) → `whatsapp.ts:mesajGonder()` (Meta Cloud API; `WA_SABLON_PIN` varsa şablon, yoksa düz metin) → `app_logs`'a `wamid`/hata.
 - **Kilit**: 3 hatalı şifre → 60 sn (`pin_lock`). Eski 5 dk kaldırıldı.
 - **Kaldırılan**: `otp.ts`, `otp_codes`, `/api/giris/kod`, `/api/sifirla/kod|kaydet` (girişte kod yok — ürün kararı 07.12).
+
+## Cari / kredi katmanı (v352–v355)
+- **Tek defter:** `cari_hareket(taraf, hesap, tur, tutar, paket, kaynak, tekil UNIQUE)`. Bakiye = `SUM(tutar)`, ayrı kolon yok.
+- **Kurye carisi yalnız `kaynak='sistem'`** (kredi paket hakedişleri + admin ödemeleri). Anlık (restoran) alacakları paketlerden okunur → admin ödemesi onları **etkilemez**.
+- **Restoran carisi:** `kredi(+) · ucret(−) · odeme(+) · duzeltme(±) · acilis(−)`; kredi modunda limit kontrolü `bakiye ≥ kredi_limiti`.
+- **Snapshot:** `packages.odeme_bicimi` teslim/iptal anında yazılır (restoran sonradan mod değiştirse geçmiş bozulmaz).
+- **Toplu ödeme:** `kurye_odeme` + `cari_hareket(odeme, −tutar)`; tutar ≤ sistem alacağı (tek transaction).
+- **Hook'lar:** `ops.advance` (teslim), `ops.confirmCancel`, `cancelPackageAdmin` → `cari.paketCariYaz`.

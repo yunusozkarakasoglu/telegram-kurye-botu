@@ -152,6 +152,8 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Durum:** şema + hook'lar + API + arayüz **canlı (v352)**, e2e 586/586.
 - **Açılış göçü tamam (09.12):** 880 TL → 3 restoran (7002:-500 · 7001:-190 · 7017:-190).
 - **Canlı smoke:** limit blok 409 · kredi yükleme · kredi teslim → sistem alacağı · admin ödeme → sistem 0 / restoran alacağı **değişmedi** ✔
+- **Matris testi (v355):** `tests-e2e/kredi-coklu.py` — 4 restoran (2 kredi + 2 anlık) × 3 kurye, 7 paket + iptal → **61/61 PASS**.
+  Test ayrıca **admin iptal 500** hatasını yakaladı (var olmayan `cancelled_by_role` kolonu) → düzeltildi.
 
 ## Üretim (gerçek numara) için kalan adımlar — sıra ve sorumluluk
 | # | Adım | Kim yapar | Ücret | Süre | Bağımlılık |

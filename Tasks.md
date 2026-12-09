@@ -36,6 +36,9 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (09.12.2026)
+- [x] **v355** kredi matris testi 61/61 + admin iptal 500 düzeltmesi
+- [x] **v354** restoran header (Kayıt Türü/Bakiye) + Rapor/Ödeme inline filtre + arama + tablo kolonları
+- [x] **v353** web giriş ekranı ortalama · **v351** Netgsm SMS yedeği canlı
 - [x] **Netgsm OTP SMS canlı**: API anahtarı alındı, alt kullanıcı + API erişimi onaylandı, `sms.ts` entegre edildi
 - [x] Kanal önceliği: **WhatsApp birincil → SMS yedek**; fallback canlıda kanıtlandı (`131030` → `jobId`)
 - [x] `tools/sms-test.sh` (token + gönderen listesi + OTP testi)

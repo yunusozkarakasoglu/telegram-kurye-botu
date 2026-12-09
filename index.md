@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`1aa33712-c7d4-4d0d-a4b6-69c9c293d583`** · asset **v346** (28 dosya mühürlü) |
+| Canlı sürüm | **`5f4e5136-3e4a-439e-821d-69e3e320fabe`** · asset **v353** (28 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -11,7 +11,7 @@
 | **SMS (Netgsm)** | OTP paketi 1.000 · `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` · `cf/src/sms.ts` (`POST /sms/v3/send/otp`) · **yedek kanal** |
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
-| Test | e2e **577/577** · cron 15/15 · vardiya 13/13 · `test_js_yukleme` 3/3 · tutarlılık **TEMİZ** |
+| Test | e2e **586/586** · cron 15/15 · vardiya 13/13 · `test_js_yukleme` 3/3 · tutarlılık **TEMİZ** |
 
 **09.12 kapanışı (v351):** Netgsm OTP SMS canlı → **WhatsApp birincil, SMS yedek**; yedek geçiş **gerçek telefonla** kanıtlandı (WA kapatıldı → `code=100` → SMS `jobId` → telefonuna geldi → WA geri açıldı). `PACKON` başlık başvurusu onaylanınca **SMS birincil** olacak.
 
@@ -36,6 +36,8 @@ Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/ko
 **F4 hazırlık (v307):** kurulum mesajı/linkler panel+APK odaklı · `TELEGRAM_KAPALI=1` → `/webhook` 410 + `initData` reddi (doğrulandı) · söküm sırası `docs/Telegram-Sokum.md`.
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
+
+**Kredi sistemi (v352–v355, CANLI):** restoran `kredi|anlik` modu · `cari_hareket` (taraf: restoran/kurye, `tekil` UNIQUE) · `kurye_odeme` (toplam hakediş) · teslim/iptal hook'ları · limit bloğu (409 `bakiye_yetersiz`) · admin **Kredi/Cari** ekranı · kurye **Alacaklarım** (sistem/restoran ayrımı) · restoran **bakiye/ekstre** · açılış göçü 880 TL · **matris testi 61/61** (`tests-e2e/kredi-coklu.py`) · admin iptal 500 hatası düzeltildi. Plan: `docs/Kredi-Sistemi-Plani.md`.
 
 **Kredi sistemi (tasarım, 09.12):** `docs/Kredi-Sistemi-Plani.md` — restoran `kredi|anlik` modu, `cari_hareket` (restoran+kurye), `kurye_odeme` (toplam hakediş bazlı), kurye **Ödeme ve Geçmiş** kaynak filtreleri, admin **Ödemeler** ekranı. Kod başlamadı.
 
