@@ -895,6 +895,97 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       });
     }
 
+
+    // ---------- cari / kredi sistemi (09.12.2026) ----------
+    // Kurye: alacak özeti (sistem + restoran kovası)
+    if (path === "/kurye/alacak" && method === "GET") {
+      if (user.role !== "kurye") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const { kuryeSistemAlacak, kuryeRestoranAlacak } = await import("./cari");
+      const sistem = await kuryeSistemAlacak(bot, user.id);
+      const restoran = await kuryeRestoranAlacak(bot, user.id);
+      return json({
+        ok: true,
+        sistem,
+        restoran: restoran.tutar,
+        restoran_adet: restoran.adet,
+        toplam: sistem + restoran.tutar,
+      });
+    }
+
+    // Kurye: ödeme geçmişi (cari hareketler + anlık paketler) — tarih/durum/kaynak filtresi
+    if (path === "/kurye/odeme-gecmis" && method === "GET") {
+      if (user.role !== "kurye") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const from = Number(url.searchParams.get("from") || 0) || 0;
+      const to = Number(url.searchParams.get("to") || 0) || bot.now() + 60;
+      const kaynak = String(url.searchParams.get("kaynak") || "hepsi");  // hepsi | sistem | restoran
+      const durum = String(url.searchParams.get("durum") || "hepsi");    // hepsi | alindi | alinmadi
+      const satirlar: any[] = [];
+
+      if (kaynak !== "restoran") {
+        const hareketler = await bot.db.all<any>(
+          `SELECT id,tur,tutar,paket,aciklama,at FROM cari_hareket
+           WHERE taraf='kurye' AND hesap=? AND kaynak='sistem' AND at>=? AND at<?
+           ORDER BY id DESC LIMIT 300`, user.id, from, to);
+        for (const h of hareketler) {
+          if (h.tur === "hakedis" && (durum === "alindi")) continue;          // hakediş = alınmadı
+          if (h.tur === "odeme" && (durum === "alinmadi")) continue;          // ödeme = alındı
+          satirlar.push({
+            tur: h.tur, kaynak: "sistem", tutar: h.tutar, paket: h.paket,
+            aciklama: h.aciklama, at: h.at,
+            durum: h.tur === "odeme" ? "alindi" : "alinmadi",
+          });
+        }
+      }
+      if (kaynak !== "sistem") {
+        const paketler = await bot.db.all<any>(
+          `SELECT id,batch,number,restaurant,courier_fee,payment_received,delivered_at
+           FROM packages
+           WHERE courier=? AND odeme_bicimi='anlik' AND cancelled_at IS NULL
+             AND delivered_at IS NOT NULL AND delivered_at>=? AND delivered_at<?
+           ORDER BY id DESC LIMIT 300`, user.id, from, to);
+        for (const p of paketler) {
+          const alindi = Number(p.payment_received || 0) === 1;
+          if (durum === "alindi" && !alindi) continue;
+          if (durum === "alinmadi" && alindi) continue;
+          satirlar.push({
+            tur: "anlik_paket", kaynak: "restoran", tutar: Number(p.courier_fee || 0), paket: p.id,
+            aciklama: `${p.restaurant || ""} · ${p.batch}-${p.number}`.trim(), at: p.delivered_at,
+            durum: alindi ? "alindi" : "alinmadi",
+          });
+        }
+      }
+      satirlar.sort((a, b) => Number(b.at) - Number(a.at));
+      return json({
+        ok: true, satirlar,
+        toplam_alacak: satirlar.filter((x) => x.durum === "alinmadi").reduce((a, b) => a + b.tutar, 0),
+        toplam_alinan: satirlar.filter((x) => x.durum === "alindi").reduce((a, b) => a + b.tutar, 0),
+      });
+    }
+
+    // Restoran: cari özeti + ekstre
+    if (path === "/restoran/cari" && method === "GET") {
+      if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const { restoranBakiye } = await import("./cari");
+      const bakiye = await restoranBakiye(bot, user.id);
+      const hareketler = await bot.db.all<any>(
+        "SELECT id,tur,tutar,paket,kaynak,aciklama,at FROM cari_hareket WHERE taraf='restoran' AND hesap=? ORDER BY id DESC LIMIT 100",
+        user.id);
+      const b = await bot.db.first<{ borc: number; adet: number }>(
+        `SELECT coalesce(sum(p.courier_fee),0) AS borc, count(*) AS adet
+         FROM packages p JOIN batches bt ON bt.id=p.batch
+         WHERE bt.owner=? AND p.delivered_at IS NOT NULL AND p.cancelled_at IS NULL
+           AND (p.payment_received IS NULL OR p.payment_received=0)`, user.id);
+      return json({
+        ok: true,
+        mod: String(user.odeme_bicimi || "anlik"),
+        limit: Number(user.kredi_limiti ?? 0),
+        bakiye,
+        borc_anlik: Number(b?.borc ?? 0),
+        borc_adet: Number(b?.adet ?? 0),
+        hareketler,
+      });
+    }
+
     // ---------- restoran ----------
     if (path === "/restoran/talep" && method === "POST") {
       if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");

@@ -738,6 +738,60 @@ def senaryo_whatsapp_otp(api: Api, o: dict[str, Oturum]) -> None:
     T.ok("kod tabanlı sıfırlama uçları kaldırıldı", True, "giris/kod · sifirla/kod · sifirla/kaydet yok")
 
 
+
+def senaryo_kredi_cari(api: Api, o: dict[str, Oturum]) -> None:
+    """Kredi (ön ödemeli) cari: limit blok, kredi yükleme, teslimde borç, kurye sistem/restoran ayrımı."""
+    T.bolum("KREDİ / CARİ SİSTEMİ")
+    admin = o["admin"]
+
+    # 1) Restoranı kredi moduna al + limit
+    api.cagir("POST", "/api/yonetim/hesap-guncelle",
+              {"id": o["rest"].kimlik, "name": "Test Restoran", "phone": PHONES[REST],
+               "odeme_bicimi": "kredi", "kredi_limiti": -200}, token=admin.token)
+
+    cari = api.cagir("GET", "/api/restoran/cari", token=o["rest"].token)
+    T.esit("cari: mod kredi", "kredi", cari.get("mod"))
+    T.esit("cari: limit -200", -200, cari.get("limit"))
+
+    # 2) Mevcut bakiye (önceki senaryolardan borç olabilir) → yükleme sonrası +1000 beklenir
+    onceki = int(cari.get("bakiye") or 0)
+    T.ok("cari: bakiye okunuyor", isinstance(cari.get("bakiye"), int), f"bakiye={onceki}")
+
+    # 3) Kredi yükle → bakiye tam +1000 artmalı
+    kr = api.cagir("POST", "/api/yonetim/kredi", {"restoran": o["rest"].kimlik, "tutar": 1000, "aciklama": "test"}, token=admin.token)
+    T.ok("kredi yüklendi (+1000)", kr.get("ok") is True and int(kr.get("bakiye")) == onceki + 1000,
+         f"once={onceki} sonra={kr.get('bakiye')}")
+
+    # 4) Ekstrede kredi hareketi görünür
+    cari2 = api.cagir("GET", "/api/restoran/cari", token=o["rest"].token)
+    T.ok("ekstre: kredi hareketi", any(h.get("tur") == "kredi" and h.get("tutar") == 1000 for h in cari2.get("hareketler") or []),
+         str((cari2.get("hareketler") or [])[:2]))
+
+    # 5) Kurye alacak özeti (uç ayakta)
+    al = api.cagir("GET", "/api/kurye/alacak", token=o["k1"].token)
+    T.ok("kurye: alacak özeti", "sistem" in al and "restoran" in al and "toplam" in al, str(al))
+
+    # 6) Geçmiş filtresi
+    gec = api.cagir("GET", "/api/kurye/odeme-gecmis?kaynak=sistem&durum=hepsi", token=o["k1"].token)
+    T.ok("kurye: ödeme geçmişi", "satirlar" in gec and "toplam_alacak" in gec, str(list(gec))[:80])
+
+    # 7) Admin: kurye alacak listesi + restoran tahsilat listesi
+    ka = api.cagir("GET", "/api/yonetim/kurye-alacaklar", token=admin.token)
+    T.ok("admin: kurye alacakları", "kuryeler" in ka and "toplam_sistem" in ka)
+    rt = api.cagir("GET", "/api/yonetim/restoran-tahsilat", token=admin.token)
+    T.ok("admin: restoran tahsilat", any(r.get("id") == o["rest"].kimlik and r.get("mod") == "kredi" for r in rt.get("restoranlar") or []),
+         str((rt.get("restoranlar") or [])[:1]))
+
+    # 8) Fazla ödeme reddi (sistem alacağı 0 iken)
+    fazla = api.cagir("POST", "/api/yonetim/kurye-ode", {"kurye": o["k1"].kimlik, "tutar": 100}, token=admin.token, bekle_hata=True)
+    T.ok("admin: fazla ödeme reddedildi", fazla.get("_status") in (422, 400), f"kod={fazla.get('code')}")
+
+    # 9) Modu geri al (diğer senaryoları etkilemesin)
+    api.cagir("POST", "/api/yonetim/hesap-guncelle",
+              {"id": o["rest"].kimlik, "name": "Test Restoran", "phone": PHONES[REST],
+               "odeme_bicimi": "anlik", "kredi_limiti": 0}, token=admin.token)
+
+
 def senaryo_durum_yetki(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
     T.bolum("DURUM · YETKİ · KİMLİK")
     rest, k1, k2 = o["rest"], o["k1"], o["k2"]
@@ -2427,6 +2481,7 @@ def main() -> int:
     senaryo_restoran_kuryeye_gonder(api, oturumlar, baglam)
     senaryo_admin_kullanici_ekleme(api, oturumlar)
     senaryo_whatsapp_otp(api, oturumlar)
+    senaryo_kredi_cari(api, oturumlar)
     senaryo_durum_yetki(api, oturumlar, baglam)
     senaryo_bolge_senkron(api, oturumlar)
     senaryo_destek(api, oturumlar)

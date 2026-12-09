@@ -54,8 +54,16 @@ export async function deliver(bot: Bot, user: Account, packageId: number, paid?:
   if (!rows.length) return { ok: false, error: "Bu paket size ait değil." };
   if (rows[0].delivered_at) return { ok: false, error: "Bu paket zaten teslim edildi." };
   if (!rows[0].picked_up_at) return { ok: false, error: "Önce paketi restorandan aldığınızı işaretleyin." };
-  if (paid != null) await bot.db.run("UPDATE packages SET payment_received=? WHERE id=? AND courier=?", paid ? 1 : 0, packageId, user.id);
+  // Kredi modunda kurye tahsilat yapmaz → paid yok sayılır; anlık modda işaretlenir
+  const mod = String(rows[0].odeme_bicimi || "");
+  if (paid != null && mod !== "kredi") {
+    await bot.db.run("UPDATE packages SET payment_received=? WHERE id=? AND courier=?", paid ? 1 : 0, packageId, user.id);
+  }
   await ops.advance(bot, user, packageId, "deliver");
+  if (paid === true) {
+    const { anlikOdemeYaz } = await import("./cari");
+    await anlikOdemeYaz(bot, { id: packageId, owner: rows[0].owner, courier_fee: rows[0].courier_fee });
+  }
   await logEvent(bot, packageId, "teslim", user.id, { paid: paid ?? null });
   return { ok: true };
 }
