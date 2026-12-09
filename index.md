@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`5f4e5136-3e4a-439e-821d-69e3e320fabe`** · asset **v353** (28 dosya mühürlü) |
+| Canlı sürüm | **`294c04ce-043e-434b-9c13-f8ae940c3e43`** · asset **v355** (28 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -11,7 +11,7 @@
 | **SMS (Netgsm)** | OTP paketi 1.000 · `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` · `cf/src/sms.ts` (`POST /sms/v3/send/otp`) · **yedek kanal** |
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
-| Test | e2e **586/586** · cron 15/15 · vardiya 13/13 · `test_js_yukleme` 3/3 · tutarlılık **TEMİZ** |
+| Test | e2e **587/587** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · `test_js_yukleme` 3/3 · tutarlılık **TEMİZ** |
 
 **09.12 kapanışı (v351):** Netgsm OTP SMS canlı → **WhatsApp birincil, SMS yedek**; yedek geçiş **gerçek telefonla** kanıtlandı (WA kapatıldı → `code=100` → SMS `jobId` → telefonuna geldi → WA geri açıldı). `PACKON` başlık başvurusu onaylanınca **SMS birincil** olacak.
 
@@ -36,6 +36,8 @@ Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/ko
 **F4 hazırlık (v307):** kurulum mesajı/linkler panel+APK odaklı · `TELEGRAM_KAPALI=1` → `/webhook` 410 + `initData` reddi (doğrulandı) · söküm sırası `docs/Telegram-Sokum.md`.
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
+
+**09.12 kapanışı (v351 → v357):** Netgsm OTP SMS (yedek) → **kredi/cari sistemi canlı** (şema, hook'lar, API, arayüz, açılış göçü 880 TL, matris testi 61/61) → giriş ekranı ortalama → restoran header rozetleri + Rapor inline filtre → **admin restoran formunda çalışma tipi** + **satırdan kredi yükleme**. Admin iptal 500 hatası (var olmayan kolon) düzeltildi.
 
 **Kredi yükleme yolu (v357):** Admin → **Restoranlar** → satırdaki **💰 Kredi Yükle** (veya **Kredi / Cari** sayfası) → tutar + açıklama → `POST /api/yonetim/kredi` (`+kredi` hareketi).
 

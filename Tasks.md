@@ -36,6 +36,12 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (09.12.2026)
+- [x] **v357** restoran satırından **💰 Kredi Yükle** (mod + mevcut bakiye gösterimi)
+- [x] **v356** Restoran Ekle/Düzenle → **Çalışma tipi (Bakiyeli/Anlık) + Kredi limiti** (eksikti)
+- [x] **v354** restoran header rozetleri + Rapor/Ödeme inline filtre + arama + tablo kolonları
+- [x] **v353** web giriş ekranı ortalama
+- [x] **v352** kredi/cari sistemi canlı + açılış göçü (880 TL)
+- [x] **v351** Netgsm OTP SMS yedeği canlı
 - [x] **v357** admin restoran satırında **💰 Kredi Yükle** (çalışma tipi + mevcut bakiye ile)
 - [x] **v356** admin **Restoran Ekle/Düzenle → Çalışma tipi (Bakiyeli/Anlık) + Kredi limiti** alanları (eksikti)
 - [x] **v355** kredi matris testi 61/61 + admin iptal 500 düzeltmesi

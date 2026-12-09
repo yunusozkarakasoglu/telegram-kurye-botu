@@ -1624,3 +1624,11 @@ Sorularınız için: Menü → Destek
 | İptal hakedişi (kredi, 10+ dk) → restoran borcu + kurye sistem alacağı | ✔ |
 | **Toplam** | **61/61 PASS** |
 | Regresyon: akis 586/586 · cron 15/15 · vardiya 13/13 | ✔ |
+
+## 09.12.2026 — v356/v357 (admin formu + kredi yükleme)
+| Kontrol | Sonuç |
+| --- | --- |
+| Restoran Ekle/Düzenle → **çalışma tipi + kredi limiti** alanları (e2e statik) | ✔ |
+| Restoran satırında **💰 Kredi Yükle** paneli (canlı, 1440×900) | ✔ (mod + mevcut bakiye gösterildi) |
+| akis **587/587** · kredi matrisi **61/61** · cron 15/15 · vardiya-yarış 13/13 · JS 3/3 | ✔ |
+| Canlı asset v355 · sürüm sigortası temiz (28 dosya) | ✔ |

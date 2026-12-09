@@ -41,3 +41,5 @@
 - Restoran iki modda çalışır: **kredi** (restoran→admin→kurye) veya **anlık** (restoran→kurye doğrudan).
 - Kurye alacağı iki kovada izlenir: **restorandan** (anlık paketler, `payment_received=0`) ve **sistemden** (kredi hakedişleri, kurye carisi).
 - Açılış göçü: mevcut ödenmemiş paketler 880 TL olarak carilere `acilis` hareketiyle aktarıldı.
+- **Kredi yükleme:** Yönetici → Restoranlar → satırdaki **💰 Kredi Yükle** ya da **Kredi / Cari** sayfası → `POST /api/yonetim/kredi` (+kredi hareketi).
+- **Çalışma tipi** restoran kaydında/düzenlemesinde seçilir (Bakiyeli/Anlık + kredi limiti).

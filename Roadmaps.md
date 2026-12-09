@@ -139,6 +139,7 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Karar (kullanıcı):** Şu an **birincil = WhatsApp**, **yedek = SMS**. *Firma/başlık başvurusu onaylandıktan sonra* **SMS birincil** olacak (tek kanal doğrulama).
 - **Netgsm entegrasyonu canlı:** `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` sırları yazıldı; `cf/src/sms.ts` (`POST /sms/v3/send/otp`, Bearer token 55 dk önbellek, ASCII metin, `jobId`).
 - **Fallback kanıtı (canlı, gerçek telefon):** WhatsApp geçici kapatıldı (`code=100`) → otomatik **SMS** `jobId=1796772303279298185845310` → **SMS telefona ulaştı** ✔ · ardından WhatsApp geri açıldı (kanal yine `whatsapp`) ✔
+- **Kredi sistemi (v352–v357) tamam:** şema + hook + API + arayüz + **admin formunda çalışma tipi** + **satırdan kredi yükleme** + matris testi 61/61 + açılış göçü.
 - **Bekleyen:** Netgsm **başlık (originator) başvurusu** → `PACKON` (vergi levhası/ticaret sicil veya marka tescil; 1–3 iş günü). `YOZKRAKSOGL` (otomatik başlık) müşteriye gösterilmek istenmiyor.
 - **Başlık onaylanınca yapılacak:** 1) `SMS_BASLIK=PACKON` güncelle → 2) kanal sırasını **SMS → WhatsApp** yap (tek satır) → 3) canlı test → 4) WhatsApp yedek konumuna düşer.
 - **Bilinen kısıt:** 0850 numara gönderen olarak **kayıtlı değil** (`REJECTED_HEADER/NOT_REGISTERED`); hesapta kayıtlı tek başlık `YOZKRAKSOGL`. OTP paketi: ASCII, tek mesaj, 1.000 adet.
