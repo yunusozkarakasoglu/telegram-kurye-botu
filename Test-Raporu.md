@@ -1607,3 +1607,20 @@ Sorularınız için: Menü → Destek
 | Geri alma | ✔ `WA_PHONE_ID` eski değere döndü · sonraki istek yine `kanal:"whatsapp"` |
 | `/api/sifirla/durum` | ✔ `{aktif:true, kanal:"whatsapp", yedek:"sms"}` |
 | Kalite kapısı | e2e 576/576 · cron 15/15 · vardiya 13/13 · JS 3/3 · tutarlılık TEMİZ |
+
+## 09.12.2026 — v355 (kredi sistemi matris testi)
+| Senaryo | Sonuç |
+| --- | --- |
+| 4 restoran (2 kredi + 2 anlık) × 3 kurye, 7 paket | ✔ |
+| Kurye: **sistem** ve **restoran** alacağı ayrı ayrı doğru | ✔ |
+| Kurye: ödeme geçmişi (kaynak filtresi) | ✔ |
+| Restoran: kredi bakiyesi / anlık borç doğru | ✔ |
+| Restoran: kurye bazlı ödeme dökümü (kim ne kadar) | ✔ |
+| Admin: kurye alacakları + restoran tahsilat listesi | ✔ |
+| Admin ödeme: yalnız sistem düşer, restoran alacağı sabit | ✔ |
+| Fazla ödeme reddi (422) | ✔ |
+| Kredi limit bloğu → 409 `bakiye_yetersiz` | ✔ |
+| Anlık “ödendi” işaretleme → borç düşer | ✔ |
+| İptal hakedişi (kredi, 10+ dk) → restoran borcu + kurye sistem alacağı | ✔ |
+| **Toplam** | **61/61 PASS** |
+| Regresyon: akis 586/586 · cron 15/15 · vardiya 13/13 | ✔ |

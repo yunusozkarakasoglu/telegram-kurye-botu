@@ -13,9 +13,17 @@ export async function cancelPackageAdmin(bot: Bot, id: number, reason: string, a
   const hesap = await cancelEarning(bot, pkg, "restoran");
   const fee = hesap.minutes == null ? null : hesap.fee;
   await bot.db.run(
-    `UPDATE packages SET cancelled_at=?, cancel_reason=?, cancelled_by=?, cancelled_by_role='yonetici',
+    // NOT: `cancelled_by_role` gerçek kolon değil (SELECT'te x.role AS alias) → yazılmaz.
+    `UPDATE packages SET cancelled_at=?, cancel_reason=?, cancelled_by=?,
        courier_fee=?, incoming=0, incoming_from=NULL, incoming_at=NULL WHERE id=?`,
     bot.now(), reason, adminId, fee, id);
+  if (fee && Number(fee) > 0) {
+    const sahip = await bot.db.first<{ odeme_bicimi?: string | null }>(
+      "SELECT odeme_bicimi FROM accounts WHERE id=?", pkg.owner);
+    const mod = String(pkg.odeme_bicimi || sahip?.odeme_bicimi || "anlik");
+    const { paketCariYaz } = await import("./cari");
+    await paketCariYaz(bot, { ...pkg, courier_fee: Number(fee), odeme_bicimi: mod }, mod);
+  }
   await bot.db.run("DELETE FROM pending_distance WHERE package=?", id);
   await bot.db.run("DELETE FROM reservations WHERE package=?", id);
   await bot.db.run("DELETE FROM claim_offers WHERE package=?", id);

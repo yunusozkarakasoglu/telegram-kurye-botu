@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v355 — 09.12.2026 (kredi matris testi + admin iptal düzeltmesi)
+- **Yeni test:** `tests-e2e/kredi-coklu.py` — **4 restoran (2 kredi + 2 anlık) × 3 kurye**, 7 paket + iptal senaryosu.
+  Doğrulananlar: kurye **sistem/restoran** alacağı ayrımı, kurye ödeme geçmişi, restoran **bakiye/borç + kurye dökümü**,
+  admin **kurye alacakları / restoran tahsilatları**, admin ödemesi (sistem düşer, restoran değişmez), fazla ödeme reddi,
+  kredi limit bloğu (409 `bakiye_yetersiz`), anlık “ödendi” işaretleme, **iptal hakedişi** (kredi paket).
+  **Sonuç: 61/61 PASS.**
+- **🔴 Gerçek hata bulundu ve düzeltildi:** `apiadmin-iptal.ts` var olmayan `cancelled_by_role` kolonuna yazıyordu →
+  yönetici sipariş iptali **500** veriyordu. Kolon kaldırıldı; iptal hakedişi artık carilere de yazılıyor.
+- Kalite: akis **586/586** · cron **15/15** · vardiya **13/13** · kredi matris **61/61** · tutarlılık (canlı) TEMİZ.
+- Canlı sürüm `5f4e5136` · asset **v353**.
+
 ## v354 — 09.12.2026 (restoran paneli: kayıt türü rozetleri + Rapor filtresi)
 - **Global header (restoran):** `Kayıt Türü: Kredili|Anlık` + `Bakiye: X TL` / `Kuryeye borç: X TL` rozetleri (`/api/restoran/cari`).
   Ayrıca başlık alt satırına özet: `Ödeme: Ön ödemeli (Sistem) · Bakiye: …` / `Ödeme: Günlük (Kurye) · Kuryeye borç: …`.
