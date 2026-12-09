@@ -8,15 +8,21 @@
   var esc = RP.esc, money = RP.money, saat = RP.saat;
 
   var sekme = 'paket';                 // paket | odeme
-  var aralik = 'today';
+  var aralik = 'today';   // range parametresi (qs) — FILTRE.zaman'dan türetilir
   var ozelFrom = '', ozelTo = '';
   var acikKurye = 0;                   // ödeme dökümü açık olan kurye
 
-  var ARALIKLAR = [['today', 'Bugün'], ['week', 'Bu hafta'], ['month', 'Bu ay'], ['all', 'Tümü'], ['custom', 'Aralık']];
+  /* Filtre durumu (09.12 kararı): tek "Filtrele" düğmesi + sheet
+     Zaman: tümü|bugun|hafta|ozel (varsayılan bugun) · Ödeme: tumu|odendi|odenmedi (varsayılan odenmedi) · Grupla: kurye */
+  var FILTRE = { zaman: 'bugun', odeme: 'odenmedi', grupla: 'kurye' };
+  var ARALIK_ETIKET = { tumu: 'Tümü', bugun: 'Bugün', hafta: 'Bu hafta', ay: 'Bu ay', ozel: 'Özel aralık' };
+  var ODEME_ETIKET = { tumu: 'Tümü', odendi: 'Ödendi', odenmedi: 'Ödenmedi' };
 
   function qs() {
+    aralik = FILTRE.zaman === 'bugun' ? 'today' : FILTRE.zaman === 'hafta' ? 'week'
+      : FILTRE.zaman === 'ay' ? 'month' : FILTRE.zaman === 'ozel' ? 'custom' : 'all';
     var q = '?range=' + encodeURIComponent(aralik);
-    if (aralik === 'custom') {
+    if (FILTRE.zaman === 'ozel') {
       if (ozelFrom) q += '&from=' + encodeURIComponent(ozelFrom);
       if (ozelTo) q += '&to=' + encodeURIComponent(ozelTo);
     }
@@ -34,30 +40,121 @@
         return '<button data-s="' + t[0] + '" class="' + (sekme === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
       }).join('') +
       '<span style="flex:1"></span>' +
-      ARALIKLAR.map(function (a) {
-        return '<button data-a="' + a[0] + '" class="' + (aralik === a[0] ? 'on' : '') + '">' + a[1] + '</button>';
-      }).join('') + '</div>' +
-      (aralik === 'custom'
-        ? '<div class="filters" style="margin-bottom:8px"><label class="note">Başlangıç</label>' +
-          '<input type="date" id="rs-from" value="' + esc(ozelFrom) + '">' +
-          '<label class="note">Bitiş</label><input type="date" id="rs-to" value="' + esc(ozelTo) + '">' +
-          '<button class="p-btn pri" id="rs-uygula">Uygula</button></div>'
+      '<button id="rs-filtre" class="p-btn pri" title="Filtre">⚙︎ Filtre · ' +
+        esc(ARALIK_ETIKET[FILTRE.zaman] || 'Bugün') + ' ▾</button></div>' +
+      '<div id="rs-filtre-panel" hidden style="background:var(--card);border:1px solid var(--line2);' +
+        'border-radius:12px;padding:10px;margin:0 0 10px">' + filtrePanel() + '</div>' +
+      (sekme === 'odeme'
+        ? '<div style="margin:0 0 8px"><input id="rs-ara" placeholder="Paket no veya bölge ara…" ' +
+          'style="height:36px;width:100%"></div>'
         : '');
+  }
+
+  /** Satır içi filtre paneli (hedef tasarım) */
+  function filtrePanel() {
+    var Z = [['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['tumu', 'Tümü']];
+    return '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">' +
+      '<div style="min-width:150px">' +
+        '<div class="note" style="margin-bottom:4px">Grupla:</div>' +
+        '<label style="display:flex;gap:6px;align-items:center;font-size:12px">' +
+          'Kuryeye göre <input type="checkbox" id="rs-grupla" checked style="width:auto;height:auto"></label>' +
+      '</div>' +
+      '<div>' +
+        '<div class="note" style="margin-bottom:4px">Zaman:</div>' +
+        '<div class="filters" style="gap:6px">' + Z.map(function (z) {
+          return '<button class="p-btn' + (FILTRE.zaman === z[0] ? ' pri' : '') + '" data-z="' + z[0] + '">' + z[1] + '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="note" style="margin-bottom:4px">Aralık:</div>' +
+        '<div class="filters" style="gap:6px;align-items:center">' +
+          '<input type="date" id="rs-from" value="' + esc(ozelFrom) + '" style="height:34px;width:135px">' +
+          '<span class="note">—</span>' +
+          '<input type="date" id="rs-to" value="' + esc(ozelTo) + '" style="height:34px;width:135px">' +
+        '</div>' +
+      '</div>' +
+      '<div style="margin-left:auto;display:flex;gap:6px;align-self:flex-end">' +
+        '<button class="p-btn" id="rs-f-temizle">Temizle</button>' +
+        '<button class="p-btn pri" id="rs-f-uygula">Uygula</button>' +
+      '</div></div>';
+  }
+
+  function filtrePanelBagla(hedef, alt) {
+    var sec = function (z) { FILTRE.zaman = z; ozelFrom = ''; ozelTo = ''; RP.gorunumler.rapor(hedef, alt); };
+    Array.prototype.forEach.call(RP.$('rs-govde').querySelectorAll('[data-z]'), function (b) {
+      b.onclick = function () { sec(b.getAttribute('data-z')); };
+    });
+    var temiz = RP.$('rs-f-temizle');
+    if (temiz) temiz.onclick = function () { FILTRE.zaman = 'bugun'; FILTRE.odeme = 'odenmedi'; ozelFrom = ''; ozelTo = ''; RP.gorunumler.rapor(hedef, alt); };
+    var uy = RP.$('rs-f-uygula');
+    if (uy) uy.onclick = function () {
+      ozelFrom = (RP.$('rs-from') || {}).value || '';
+      ozelTo = (RP.$('rs-to') || {}).value || '';
+      if ((ozelFrom || ozelTo) && !ozelFrom) { RP.toast('Başlangıç tarihi seçin', 'hata'); return; }
+      FILTRE.zaman = (ozelFrom || ozelTo) ? 'ozel' : FILTRE.zaman;
+      RP.gorunumler.rapor(hedef, alt);
+    };
+  }
+
+  /** Filtre sheet: zaman + ödeme + grupla (grupla sabit: kuryeye göre) */
+  function filtreSheet(hedef, alt) {
+    var Z = [['tumu', 'Tümü'], ['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ozel', 'Özel aralık 📅']];
+    var O = [['tumu', 'Tümü'], ['odendi', 'Ödendi'], ['odenmedi', 'Ödenmedi']];
+    function cipler(liste, secili, alan) {
+      return liste.map(function (x) {
+        return '<button class="p-btn' + (secili === x[0] ? ' pri' : '') + '" data-f="' + alan + '" data-v="' + x[0] + '">' + x[1] + '</button>';
+      }).join(' ');
+    }
+    RP.modal('<h2>Filtrele</h2>' +
+      '<div class="f"><label class="note">Zaman</label><div class="filters">' + cipler(Z, FILTRE.zaman, 'zaman') + '</div>' +
+        '<div id="rs-ozel"' + (FILTRE.zaman === 'ozel' ? '' : ' hidden') + ' class="filters" style="margin-top:6px">' +
+          '<input type="date" id="rs-from" value="' + esc(ozelFrom) + '"><span class="note">—</span>' +
+          '<input type="date" id="rs-to" value="' + esc(ozelTo) + '">' +
+        '</div></div>' +
+      '<div class="f"><label class="note">Ödeme</label><div class="filters">' + cipler(O, FILTRE.odeme, 'odeme') + '</div></div>' +
+      '<div class="f"><label class="note">Grupla</label><div class="filters">' +
+        '<button class="p-btn pri">Kuryeye göre</button></div></div>' +
+      '<div class="acts"><button class="p-btn pri" id="rs-f-uygula">Uygula</button>' +
+        '<button class="p-btn" id="rs-f-kapat">Vazgeç</button></div>');
+
+    Array.prototype.forEach.call(RP.$('rs-modal').querySelectorAll('[data-f]'), function (b) {
+      b.onclick = function () {
+        FILTRE[b.getAttribute('data-f')] = b.getAttribute('data-v');
+        if (b.getAttribute('data-f') === 'zaman') {
+          var oz = RP.$('rs-ozel'); if (oz) oz.hidden = FILTRE.zaman !== 'ozel';
+        }
+        Array.prototype.forEach.call(RP.$('rs-modal').querySelectorAll('[data-f="' + b.getAttribute('data-f') + '"]'), function (x) {
+          x.classList.toggle('pri', x === b);
+        });
+      };
+    });
+    RP.$('rs-f-kapat').onclick = RP.modalKapat;
+    RP.$('rs-f-uygula').onclick = function () {
+      ozelFrom = (RP.$('rs-from') || {}).value || '';
+      ozelTo = (RP.$('rs-to') || {}).value || '';
+      if (FILTRE.zaman === 'ozel' && !ozelFrom) { RP.toast('Başlangıç tarihi seçin', 'hata'); return; }
+      RP.modalKapat();
+      acikKurye = 0;
+      RP.gorunumler.rapor(hedef, alt);
+    };
   }
 
   function bagla(hedef, alt) {
     Array.prototype.forEach.call(hedef.querySelectorAll('[data-s]'), function (b) {
       b.onclick = function () { sekme = b.getAttribute('data-s'); acikKurye = 0; RP.gorunumler.rapor(hedef, alt); };
     });
-    Array.prototype.forEach.call(hedef.querySelectorAll('[data-a]'), function (b) {
-      b.onclick = function () { aralik = b.getAttribute('data-a'); acikKurye = 0; RP.gorunumler.rapor(hedef, alt); };
-    });
-    var uy = RP.$('rs-uygula');
-    if (uy) uy.onclick = function () {
-      ozelFrom = (RP.$('rs-from') || {}).value || '';
-      ozelTo = (RP.$('rs-to') || {}).value || '';
-      if (!ozelFrom) { RP.toast('Başlangıç tarihi seçin', 'hata'); return; }
-      RP.gorunumler.rapor(hedef, alt);
+    var f = RP.$('rs-filtre');
+    if (f) f.onclick = function () {
+      var p = RP.$('rs-filtre-panel');
+      if (p) p.hidden = !p.hidden;
+    };
+    filtrePanelBagla(hedef, alt);
+    var ara = RP.$('rs-ara');
+    if (ara) ara.oninput = function () {
+      var q = (ara.value || '').toLowerCase().trim();
+      Array.prototype.forEach.call(RP.$('rs-govde').querySelectorAll('.rs-kurye, .rs-tablo tbody tr'), function (el) {
+        el.hidden = q && (el.textContent || '').toLowerCase().indexOf(q) < 0;
+      });
     };
   }
 
@@ -89,6 +186,8 @@
   function odemeCiz(d) {
     var o = d.ozet || {};
     var kuryeler = (d.kuryeler || []).filter(function (k) { return (k.tutar || 0) > 0 || (k.kalan_tutar || 0) > 0; });
+    if (FILTRE.odeme === 'odenmedi') kuryeler = kuryeler.filter(function (k) { return (k.kalan_tutar || 0) > 0; });
+    if (FILTRE.odeme === 'odendi') kuryeler = kuryeler.filter(function (k) { return (k.odenen_tutar || 0) > 0 && (k.kalan_tutar || 0) === 0; });
     var h = '<div class="kpis k4">' +
         kpi('Paket', o.paket, (o.iptal_hakedis || 0) + ' iptal hakedişi') +
         kpi('Ödendi', money(o.odenen_tl), (o.odenen_adet || 0) + ' paket') +
@@ -104,8 +203,8 @@
       var acik = Number(acikKurye) === Number(k.courier);
       return '<div class="rs-kurye' + (acik ? ' on' : '') + '">' +
         '<div class="rs-kurye-hd" data-k="' + k.courier + '">' +
-          '<b>' + esc(k.name || k.courier_name || 'Kurye') + '</b>' +
-          '<span class="p-badge">' + (k.adet || 0) + ' paket</span>' +
+          '<b>' + esc(k.ad || k.name || k.courier_name || 'Kurye') + '</b>' +
+          '<span class="p-badge">' + (k.paket || k.adet || 0) + ' paket</span>' +
           '<span class="p-badge">Toplam ' + money(k.tutar) + '</span>' +
           '<span class="p-badge g">Ödenen ' + money(k.odenen_tutar) + '</span>' +
           (k.kalan_tutar ? '<span class="p-badge r">Kalan ' + money(k.kalan_tutar) + '</span>' : '') +
@@ -131,15 +230,16 @@
           '</div>' +
           (o.kalan_tl ? '<button class="p-btn pri" id="rs-kurye-ode">✔ Bu kuryeyi ödendi işaretle</button>' : '') +
           '<div class="tw" style="margin-top:8px"><table class="p-tbl rs-tablo"><thead><tr>' +
-            '<th>Talep</th><th>Bölge</th><th class="num">Tutar</th><th>Durum</th><th>Tarih</th></tr></thead><tbody>' +
+            '<th>Tarih</th><th>Paket No</th><th>Kurye Adı</th><th>Bölge</th><th class="num">Tutar</th><th>Durum</th></tr></thead><tbody>' +
             items.map(function (p) {
-              return '<tr><td>#' + esc(p.batch) + '-' + esc(p.number) + '</td>' +
+              return '<tr><td class="kucuk">' + saat(p.delivered_at || p.cancelled_at) + '</td>' +
+                '<td>#' + esc(p.batch) + '-' + esc(p.number) + '</td>' +
+                '<td>' + esc(p.courier_name || d.ad || '—') + '</td>' +
                 '<td>' + esc(p.region || '—') + '</td>' +
                 '<td class="num">' + money(p.courier_fee) + '</td>' +
                 '<td>' + (p.cancelled_at ? '<span class="p-badge r">İptal</span>'
                   : p.payment_received === 1 ? '<span class="p-badge g">Ödendi</span>'
-                  : '<span class="p-badge a">Ödenmedi</span>') + '</td>' +
-                '<td class="kucuk">' + saat(p.delivered_at || p.cancelled_at) + '</td></tr>';
+                  : '<span class="p-badge a">Bekliyor</span>') + '</td></tr>';
             }).join('') + '</tbody></table></div>';
         var b = RP.$('rs-kurye-ode');
         if (b) b.onclick = function () {

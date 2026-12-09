@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v354 — 09.12.2026 (restoran paneli: kayıt türü rozetleri + Rapor filtresi)
+- **Global header (restoran):** `Kayıt Türü: Kredili|Anlık` + `Bakiye: X TL` / `Kuryeye borç: X TL` rozetleri (`/api/restoran/cari`).
+  Ayrıca başlık alt satırına özet: `Ödeme: Ön ödemeli (Sistem) · Bakiye: …` / `Ödeme: Günlük (Kurye) · Kuryeye borç: …`.
+- **Rapor → Ödeme:** aralık düğmeleri (Bugün/Bu hafta/Bu ay/Tümü/Aralık) kaldırıldı → tek **`⚙︎ Filtre · Bugün ▾`** düğmesi.
+  Açılan **satır içi panel**: Grupla (Kuryeye göre switch) · Zaman (Bugün/Bu hafta/Bu ay/Tümü) · **Aralık** (başlangıç–bitiş tarih, takvim) · Temizle/Uygula.
+- **Arama:** “Paket no veya bölge ara…” (grupları ve detay satırlarını anında filtreler).
+- **Grup başlığı:** kurye adı + paket/toplam/ödenen/kalan rozetleri (API alanları `ad`, `paket` ile eşlendi).
+- **Detay tablosu kolonları:** Tarih · Paket No · Kurye Adı · Bölge · Tutar · Durum (Bekliyor/Ödendi/İptal).
+- e2e **586/586** · canlı asset **v353**.
+
 ## v353 — 09.12.2026 (giriş ekranı ortalama)
 - Web giriş ekranı geniş ekranda **sol üstte** kalıyordu: `vardiya.css` gövdeyi `column` flex yapıyor, sayfanın kendi
   `row/justify-center` kuralı eziliyordu.

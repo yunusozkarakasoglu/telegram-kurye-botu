@@ -247,8 +247,35 @@
   }
   RP.altNavBagla = altNavBagla;
 
+  /** Header alt satırı: "Kurye Çağır · Ödeme: Ön ödemeli (Sistem) · Bakiye: 810 TL" */
+  var CARI = null;   // son okunan cari (header etiketi için)
+
+  /** #rs-alt satırına "Ödeme: ... · Bakiye/Borç: ..." ekler (RP.cariVeri'den okur). */
+  function cariEtiketiYaz() {
+    var el = RP.$('rs-alt');
+    if (!el) return;
+    var temel = el.dataset.temel || '';
+    var ek = RP.cariVeri ? RP.cariEtiket(RP.cariVeri) : '';
+    el.textContent = [temel, ek].filter(Boolean).join(' · ');
+  }
+
+  RP.cariEtiket = function (d) {
+    if (!d) return '';
+    var kredi = String(d.mod) === 'kredi';
+    var tip = kredi ? 'Ön ödemeli (Sistem)' : 'Günlük (Kurye)';
+    var tutar = kredi ? (d.bakiye || 0) : (d.borc_anlik || 0);
+    var etiket = kredi ? 'Bakiye' : 'Kuryeye borç';
+    return 'Ödeme: ' + tip + ' · ' + etiket + ': ' + RP.money(tutar);
+  };
+
   RP.baslik = function (baslik, alt) {
     RP.$('rs-baslik').textContent = baslik;
+    var altEl = RP.$('rs-alt');
+    if (altEl) {
+      altEl.dataset.temel = alt || '';
+      var ek = (RP.cariVeri || CARI) ? RP.cariEtiket(RP.cariVeri || CARI) : '';
+      altEl.textContent = [alt || '', ek].filter(Boolean).join(' · ');
+    }
     var nav = RP.$('rs-altnav');
     if (nav) {
       var hangi = /Paketlerim/i.test(baslik) ? 'paketler' : 'cagir';
@@ -271,6 +298,7 @@
   function gecis(ad) {
     RP.aktif = ad;
     menuCiz(ad);
+    cariEtiketiYaz();
     var fn = (RP.gorunumler || {})[ad];
     var hedef = RP.$('rs-govde');
     if (!fn) { hedef.innerHTML = '<div class="empty">Sayfa bulunamadı</div>'; return; }
@@ -282,6 +310,13 @@
   /** Cari kartı: kredi modunda bakiye+limit, anlık modda borç. */
   function cariKarti() {
     return RP.istek('GET', '/api/restoran/cari').then(function (d) {
+      CARI = d;
+      RP.cariVeri = d;
+      cariEtiketiYaz();
+      var kk = RP.$('rs-kayit'), bb = RP.$('rs-bakiye');
+      if (kk) kk.textContent = 'Kayıt Türü: ' + (String(d.mod) === 'kredi' ? 'Kredili' : 'Anlık');
+      if (bb) bb.textContent = (String(d.mod) === 'kredi' ? 'Bakiye: ' : 'Kuryeye borç: ') +
+        RP.money(String(d.mod) === 'kredi' ? (d.bakiye || 0) : (d.borc_anlik || 0));
       var kredi = String(d.mod) === 'kredi';
       var ana = kredi ? (d.bakiye || 0) : (d.borc_anlik || 0);
       var etiket = kredi ? 'BAKİYE' : 'BORÇ (kuryeye)';
