@@ -99,10 +99,36 @@ Listede her satırda kaynak rozeti: `RESTORAN` / `CARİ`.
 - "Hangi kuryeye ne kadar ödeme var" listesi (anlık mod)
 
 ### 5.3 Admin → Ödemeler (2 sekme)
-**a) Kurye alacakları**
-| Kurye | Restorandan (anlık) | Sistemden (kredi) | Toplam | [Öde] |
+
+**a) Kurye alacakları** — iki kova **asla karışmaz**
+
+| Kurye | Restorandan alacak (anlık) | Sistemden alacak (kredi) | Toplam | [Öde] |
 | --- | --- | --- | --- | --- |
-Hızlı ödeme: tutar girişi → `kurye_odeme` + kurye carisi `−tutar` → alacak kapanır.
+| Ahmet | 1.140 TL (6 paket) | 1.330 TL (7 paket) | 2.470 TL | 💸 |
+
+**Kritik kural (09.12.2026):**
+- `[Öde]` ekranı **yalnız `Sistemden alacak` (kredi) kovasını** hedefler.
+- Girilen tutar **≤ sistem alacağı** olmalı; fazlası `422 tutar_fazla` ile reddedilir.
+- Ödeme yazımı: `kurye_odeme` kaydı + kurye carisine **`odeme` (−tutar), kaynak=sistem**.
+- **Restorandan alacak (anlık) hiç etkilenmez** — o para kuryeye doğrudan restorandan gelir,
+  sistemde yalnız `payment_received` ile işaretlenir.
+- Ekranda ödeme sonrası: `Sistemden alacak` düşer, `Restorandan alacak` **aynı kalır**, `Toplam` yeni değerle güncellenir.
+
+**Kurye carisinin içeriği:** yalnız **sistem** hakedişleri (`hakedis`, `kaynak=sistem`) ve admin ödemeleri (`odeme`, `kaynak=sistem`).
+Anlık (restoran) paketler kurye carisine **hiç yazılmaz** → iki kova fiziksel olarak ayrı kaynaklardan okunur:
+
+| Kova | Kaynak tablo/sorgu |
+| --- | --- |
+| **Sistemden alacak** | `SUM(cari_hareket) WHERE taraf='kurye' AND hesap=? AND kaynak='sistem'` |
+| **Restorandan alacak** | `SUM(packages.courier_fee) WHERE courier=? AND odeme_bicimi='anlik' AND delivered_at IS NOT NULL AND payment_received=0` |
+
+**Örnek (senin senaryon):**
+```
+Başlangıç:  Restorandan 1.140 · Sistemden 1.330 · Toplam 2.470
+Admin öder 1.000  →  Restorandan 1.140 · Sistemden 330 · Toplam 1.470
+Admin öder   330  →  Restorandan 1.140 · Sistemden 0   · Toplam 1.140
+Admin 1.500 girmeye çalışır → 422 "Sistem alacağı 330 TL; fazlası ödenemez."
+```
 
 **b) Restoran tahsilatları**
 | Restoran | Mod | Bekleyen | Bakiye/Limit | İşlem |
@@ -114,11 +140,11 @@ Ayrıca **"kuryeye ödenmemiş kredi paketleri"** toplamı (admin yükümlülü�
 ## 6. Rapor kuralları
 | Soru | Kaynak |
 | --- | --- |
-| Kurye ne kadar alacak? | kurye cari bakiyesi (`hakedis − odeme`) |
+| Kurye ne kadar alacak? | **iki kova toplamı**: sistem (kurye cari) + restoran (anlık paketler) |
 | Restorandan alacak | anlık paketlerde `payment_received=0` toplamı |
-| Sistemden alacak | kurye cari bakiyesi (kredi paketlerin hakedişleri) |
+| Sistemden alacak | kurye cari bakiyesi (`hakedis − odeme`, kaynak=sistem) |
 | Restoran borcu | restoran cari bakiyesi (negatif) |
-| Admin kuryeye ne borçlu | kurye cari pozitif bakiyeler toplamı |
+| Admin kuryeye ne borçlu | yalnız **sistem** kovalarının toplamı (restoran kovası hariç) |
 
 ## 7. Geçiş (migration)
 Tek seferlik betik (`tools/cari-acilis.py`):

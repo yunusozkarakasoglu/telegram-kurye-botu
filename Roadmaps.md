@@ -147,6 +147,7 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Amaç:** restoran ödeme biçimine göre iki para akışı: **kredi** (restoran→admin→kurye) ve **anlık** (restoran→kurye).
 - **Kararlar:** limit aşılınca sipariş bloklanır · borç **teslimde** yazılır · anlık tahsilatta **kurye teyidi** yeterli · geçmiş borçlar **açılış** hareketiyle aktarılır · **admin→kurye ödemesi toplam hakediş bazlı** (paket bazlı değil).
 - **Model:** `accounts.odeme_bicimi|kredi_limiti` · `packages.odeme_bicimi` (teslimde snapshot) · `cari_hareket` (taraf: restoran/kurye) · `kurye_odeme` (toplu ödeme).
+- **Kritik kural:** admin ödemesi **yalnız sistem (kredi) alacağından** düşer; **restorandan alacak (anlık) etkilenmez**. Tutar ≤ sistem alacağı; fazlası 422.
 - **Ekranlar:** kurye **Ödeme ve Geçmiş** (tarih + restoran/cari kaynak filtresi, toplam alacak kartı) · restoran **bakiye/borç + ekstre** · admin **Ödemeler** (kurye alacakları + restoran tahsilatları, hızlı ödeme).
 - **Plan:** `docs/Kredi-Sistemi-Plani.md` · **tahmini 3–4 gün** (testler dahil) — kod başlamadı.
 
