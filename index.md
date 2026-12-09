@@ -37,6 +37,8 @@ Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/ko
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Kredi sistemi (tasarım, 09.12):** `docs/Kredi-Sistemi-Plani.md` — restoran `kredi|anlik` modu, `cari_hareket` (restoran+kurye), `kurye_odeme` (toplam hakediş bazlı), kurye **Ödeme ve Geçmiş** kaynak filtreleri, admin **Ödemeler** ekranı. Kod başlamadı.
+
 **SMS kanalı (v351):** Netgsm OTP SMS canlı · sırlar `SMS_API_KEY`/`SMS_BASLIK=YOZKRAKSOGL` · **WhatsApp birincil → SMS yedek** (`/api/sifirla/durum` → `{kanal,yedek}`) · `PACKON` başlığı onaylanınca **SMS birincil** olacak (Roadmaps).
 
 **Şifre üretimi (v350):** kasa boşsa `crypto.getRandomValues` + red örnekleme + zayıf PIN filtresi; üretilen şifre `pin_hash`+`pin_enc`. Kasa doluysa **mevcut** şifre gönderilir (`gecici=0`).

@@ -18,6 +18,9 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [ ] **Kredi (ön ödemeli) cari sistemi** — tasarım onaylandı (`docs/Kredi-Sistemi-Plani.md`)
+      · şema: `accounts.odeme_bicimi|kredi_limiti`, `packages.odeme_bicimi`, `cari_hareket`, `kurye_odeme`
+      · teslim/iptal hook'ları · sipariş limit kontrolü · admin kredi/tahsilat/kurye ödemesi · kurye Ödeme ve Geçmiş filtreleri · açılış göçü · e2e (~40 iddia)
 - [ ] **Meta mesaj şablonu ONAYI alınacak** — `packon_giris_sifresi`
       · kategori **AUTHENTICATION** · dil **tr** · ID `1278284067855400` · durum **PENDING** (07.12.2026 gönderildi)
       · onay = Meta’nın denetimi (WhatsApp/Meta); süre 1–15 dk, en fazla 24 saat
