@@ -592,6 +592,8 @@
   }
 
   var Api = {
+    get: function (path) { return req('GET', path); },
+    post: function (path, body) { return req('POST', path, body || {}); },
     get mode() { return mode; },
     mock: mock,
     feeFor: feeFor,

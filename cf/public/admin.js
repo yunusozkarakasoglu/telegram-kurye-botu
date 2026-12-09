@@ -11,7 +11,7 @@
   var TABS = [
     ['ozet', 'Canlı Saha'], ['havuz', 'Havuz'], ['sontalepler', 'Son Talepler'], ['iptaller', 'İptal Siparişler'],
     ['bolgeler', 'Bölgeler'], ['restoranlar', 'Restoranlar'], ['kuryeler', 'Kuryeler'],
-    ['kuryedurum', 'Kurye Durumu'], ['rapor', 'Raporlar'], ['odemeler', 'Ödemeler'], ['mesaj', 'Mesaj'],
+    ['kuryedurum', 'Kurye Durumu'], ['rapor', 'Raporlar'], ['odemeler', 'Ödemeler'], ['cari', 'Kredi / Cari'], ['mesaj', 'Mesaj'],
     ['profil', 'Profil'], ['ayarlar', 'Ayarlar']
   ];
 
@@ -65,6 +65,7 @@
       navItem('vardiya', 'Vardiyalar') +
       navItem('rapor', 'Raporlar') +
       navItem('odemeler', 'Ödemeler', S.pillOdenmeyen ? String(S.pillOdenmeyen) : '', 'warn') +
+      navItem('cari', 'Kredi / Cari') +
       navItem('mesaj', 'Mesaj') +
       '<div class="p-nav-sec">SİSTEM</div>' +
       navItem('ayarlar', 'Sistem') +
@@ -1962,6 +1963,102 @@
     });
   }
 
+  /* ---------------- Kredi / Cari (ön ödemeli sistem) ---------------- */
+  function viewCari() {
+    panel('<div class="empty">Yükleniyor…</div>');
+    Promise.all([API.get('/api/yonetim/kurye-alacaklar'), API.get('/api/yonetim/restoran-tahsilat')])
+      .then(function (r) {
+        var ka = r[0] || {}, rt = r[1] || {};
+        var kuryeler = ka.kuryeler || [], restoranlar = rt.restoranlar || [];
+
+        var kuryeSatir = kuryeler.map(function (k) {
+          return '<tr data-kurye="' + k.id + '">' +
+            '<td><b>' + esc(k.name) + '</b><div class="mini">' + (k.online ? '● çevrimiçi' : '○ çevrimdışı') + '</div></td>' +
+            '<td class="num">' + money(k.restoran) + '<div class="mini">' + (k.restoran_adet || 0) + ' paket</div></td>' +
+            '<td class="num"><b>' + money(k.sistem) + '</b></td>' +
+            '<td class="num">' + money(k.toplam) + '</td>' +
+            '<td><button class="btn-s" data-ode="' + k.id + '" data-sistem="' + k.sistem + '">Öde</button></td>' +
+          '</tr>';
+        }).join('');
+
+        var restSatir = restoranlar.map(function (x) {
+          return '<tr data-rest="' + x.id + '">' +
+            '<td><b>' + esc(x.name) + '</b><div class="mini">' + (x.mod === 'kredi' ? 'Ön ödemeli' : 'Anlık ödeme') + '</div></td>' +
+            '<td class="num">' + (x.mod === 'kredi' ? money(x.bakiye) + '<div class="mini">limit ' + money(x.limit) + '</div>' : money(x.bekleyen) + '<div class="mini">' + (x.bekleyen_adet || 0) + ' paket</div>') + '</td>' +
+            '<td><button class="btn-s" data-kredi="' + x.id + '">' + (x.mod === 'kredi' ? 'Kredi yükle' : 'Tahsilat gir') + '</button>' +
+              ' <button class="btn-s" data-ekstre="' + x.id + '">Ekstre</button></td>' +
+          '</tr>';
+        }).join('');
+
+        panel('<div class="p-hd"><h2>Kredi / Cari</h2>' +
+            '<div class="mini">Kurye alacakları: restorandan (anlık) + sistemden (kredi) · Admin ödemesi yalnız <b>sistem</b> alacağından düşer.</div></div>' +
+          '<section class="p-card"><h3>Kurye alacakları</h3>' +
+            '<div class="mini">Sistem borcu toplamı: <b>' + money(ka.toplam_sistem || 0) + '</b> · Restoran alacağı toplamı: <b>' + money(ka.toplam_restoran || 0) + '</b></div>' +
+            '<table class="p-tbl"><thead><tr><th>Kurye</th><th>Restorandan</th><th>Sistemden</th><th>Toplam</th><th></th></tr></thead>' +
+            '<tbody>' + (kuryeSatir || '<tr><td colspan="5" class="empty">Alacak yok</td></tr>') + '</tbody></table></section>' +
+          '<section class="p-card"><h3>Restoran carileri</h3>' +
+            '<table class="p-tbl"><thead><tr><th>Restoran</th><th>Bakiye / Bekleyen</th><th></th></tr></thead>' +
+            '<tbody>' + (restSatir || '<tr><td colspan="3" class="empty">Restoran yok</td></tr>') + '</tbody></table></section>');
+
+        Array.prototype.forEach.call(document.querySelectorAll('[data-ode]'), function (b) {
+          b.onclick = function () { kuryeOde(Number(b.getAttribute('data-ode')), Number(b.getAttribute('data-sistem') || 0)); };
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-kredi]'), function (b) {
+          b.onclick = function () { krediYukle(Number(b.getAttribute('data-kredi'))); };
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-ekstre]'), function (b) {
+          b.onclick = function () { cariEkstre(Number(b.getAttribute('data-ekstre'))); };
+        });
+      }).catch(function (e) {
+        panel('<div class="empty">Yüklenemedi: ' + esc(e.message) + '</div>');
+      });
+  }
+
+  function kuryeOde(id, sistem) {
+    UI.openSheet('<h2>Kuryeye ödeme</h2>' +
+      '<p class="note">Sistem alacağı: <b>' + money(sistem) + '</b> — bu tutardan fazlası ödenemez.' +
+      '<br>Restorandan alacakları bu ödemeden <b>etkilenmez</b>.</p>' +
+      '<div class="f"><label>Tutar (TL)</label><input id="ko-tutar" type="number" min="1" max="' + sistem + '" value="' + sistem + '"></div>' +
+      '<div class="f"><label>Açıklama (opsiyonel)</label><input id="ko-not" placeholder="ör. haftalık ödeme"></div>' +
+      '<div class="acts"><button class="pri" id="ko-ok">Öde</button><button data-kapat>Vazgeç</button></div>');
+    document.getElementById('ko-ok').onclick = function () {
+      var tutar = Number(document.getElementById('ko-tutar').value || 0);
+      var not = (document.getElementById('ko-not').value || '').trim();
+      API.post('/api/yonetim/kurye-ode', { kurye: id, tutar: tutar, aciklama: not }).then(function (r) {
+        UI.closeSheet(); UI.toast('Ödendi · kalan sistem alacağı: ' + money(r.kalan || 0)); refresh();
+      }).catch(function (e) { UI.toast(e.message || 'Ödenemedi', 'error'); });
+    };
+  }
+
+  function krediYukle(id) {
+    UI.openSheet('<h2>Kredi yükle / tahsilat</h2>' +
+      '<p class="note">Girilen tutar restoran carisine <b>+kredi</b> olarak yazılır (tahsil edilen para).</p>' +
+      '<div class="f"><label>Tutar (TL)</label><input id="ky-tutar" type="number" min="1" placeholder="1000"></div>' +
+      '<div class="f"><label>Açıklama</label><input id="ky-not" placeholder="ör. nakit tahsilat"></div>' +
+      '<div class="acts"><button class="pri" id="ky-ok">Kaydet</button><button data-kapat>Vazgeç</button></div>');
+    document.getElementById('ky-ok').onclick = function () {
+      var tutar = Number(document.getElementById('ky-tutar').value || 0);
+      var not = (document.getElementById('ky-not').value || '').trim();
+      API.post('/api/yonetim/kredi', { restoran: id, tutar: tutar, aciklama: not }).then(function (r) {
+        UI.closeSheet(); UI.toast('Yüklendi · yeni bakiye: ' + money(r.bakiye || 0)); refresh();
+      }).catch(function (e) { UI.toast(e.message || 'Kaydedilemedi', 'error'); });
+    };
+  }
+
+  function cariEkstre(id) {
+    API.get('/api/yonetim/cari?taraf=restoran&id=' + id).then(function (d) {
+      var satir = (d.hareketler || []).map(function (h) {
+        return '<tr><td>' + new Date(Number(h.at) * 1000).toLocaleString('tr-TR') + '</td>' +
+          '<td>' + esc(h.tur) + (h.paket ? ' #' + h.paket : '') + '</td>' +
+          '<td class="num">' + (h.tutar > 0 ? '+' : '') + money(h.tutar) + '</td></tr>';
+      }).join('');
+      UI.openSheet('<h2>Ekstre</h2><div class="mini">Bakiye: <b>' + money(d.bakiye) + '</b></div>' +
+        '<div style="max-height:55vh;overflow:auto"><table class="p-tbl"><tbody>' +
+        (satir || '<tr><td class="empty">Hareket yok</td></tr>') + '</tbody></table></div>' +
+        '<div class="acts"><button data-kapat>Kapat</button></div>');
+    }).catch(function (e) { UI.toast(e.message || 'Ekstre alınamadı', 'error'); });
+  }
+
   function viewOdemeler() {
     head('Ödemeler', 'Tahsil edilmemiş siparişler');
     function load(refresh) {
@@ -2163,7 +2260,7 @@
     ({
       saha: viewSaha, vardiya: viewVardiya, bakim: viewBakim, bilgi: viewBilgi, ozet: viewOzet, havuz: viewHavuz, kuryeler: viewKuryeler, restoranlar: viewRestoranlar,
       bolgeler: viewBolgeler, rapor: viewRapor, iptaller: viewIptaller, ayarlar: viewAyarlar, profil: viewProfil,
-      sontalepler: viewSonTalepler, kuryedurum: viewKuryeDurum, mesaj: viewMesaj, odemeler: viewOdemeler
+      sontalepler: viewSonTalepler, kuryedurum: viewKuryeDurum, mesaj: viewMesaj, odemeler: viewOdemeler, cari: viewCari
     })[view]();
   }
 

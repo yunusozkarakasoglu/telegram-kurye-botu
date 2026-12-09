@@ -65,7 +65,8 @@
 
       '<div class="sk-tilelar">' +
         '<div class="t bolge"><span>BÖLGE</span><b>' + esc(p.region || '—') + '</b></div>' +
-        '<div class="t odeme"><span>ÖDEME</span><b>' + esc(p.payment || '—') + '</b></div>' +
+        '<div class="t odeme"><span>ÖDEME</span><b>' + esc(p.payment || '—') +
+          (String(p.odeme_bicimi || '') === 'kredi' ? ' <em class="sk-kredi">ÖN ÖDEMELİ</em>' : '') + '</b></div>' +
       '</div>' +
 
       '<div class="sk-kutu">' +
@@ -99,6 +100,8 @@
       '</div>' +
 
       '<div class="sk-aksiyon">' +
+        (rol === 'kurye' && !kapali && p.picked_up_at && !p.delivered_at
+          ? '<button class="teslim" data-sk="teslim">✅ Teslim ettim</button>' : '') +
         (rol === 'restoran' || kapali ? '' : '<button class="aktar" data-sk="aktar">🔁 Aktar</button>') +
         (kapali ? '' : '<button class="iptal" data-sk="iptal">İptal et</button>') +
         '<button class="cikis" data-sk="cikis">Çıkış</button>' +
@@ -114,6 +117,7 @@
         ev.stopPropagation();
         var a = b.getAttribute('data-sk');
         if (a === 'km' && eylemler.km && !b.disabled) return eylemler.km(p);
+        if (a === 'teslim' && eylemler.teslim) return eylemler.teslim(p);
         if (a === 'aktar' && eylemler.aktar) return eylemler.aktar(p);
         if (a === 'iptal' && eylemler.iptal) return eylemler.iptal(p);
         if (a === 'cikis' && eylemler.cikis) return eylemler.cikis(p);
@@ -153,4 +157,5 @@
     '.sk-aksiyon button{height:40px;border-radius:9px;font-size:13.5px;border:1px solid #26333d;background:#16202a;color:#cfe3f5}' +
     '.sk-aksiyon .iptal{color:#e08a8a;border-color:#4a2f2f}' +
     '.sk-aksiyon .cikis{background:#e8837f;border-color:#e8837f;color:#2a0d0c;font-weight:700}';
+    '.sk-kredi{font-style:normal;font-size:9.5px;border:1px solid #3d6b46;background:#1c2f22;color:#a9dcb6;border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:1px}'
 })();

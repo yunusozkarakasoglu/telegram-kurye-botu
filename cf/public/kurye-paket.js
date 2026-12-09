@@ -164,11 +164,48 @@
     var kok = KY.$('ky-sh');
     SK.baglan(kok, p, 'kurye', {
       km: function (x) { kmFormu(x); },              // MESAFE kutusuna tıkla → km gir/düzenle
+      teslim: function (x) { teslimAkisi(x); },
       aktar: function (x) { aktarFormu(x); },
       iptal: function (x) { iptalFormu(x); },
       cikis: function () { KY.kapat(); },
       notDuzenle: function (x, kutu) { if (kutu === 'kurye') notFormu(x); },
     });
+  }
+
+  /* ---------------- Teslim (ödeme biçimine göre) ---------------- */
+  /**
+   * Kredi (ön ödemeli) restoran: kurye tahsilat yapmaz → "ödeme aldım" sorulmaz.
+   * Anlık ödeme: kurye "aldım / almadım" seçer (paid parametresi).
+   */
+  function teslimAkisi(p) {
+    var kredi = String(p.odeme_bicimi || '') === 'kredi';
+    if (kredi) {
+      KY.onay('Teslim onayı',
+        'Ön ödemeli restoran — tahsilat yapmayın.\n\nPaketi teslim ettiğinizi onaylıyor musunuz?', 'Teslim ettim')
+        .then(function (evet) {
+          if (!evet) return;
+          gonder(null);
+        });
+      return;
+    }
+    KY.sheet('<h2>Teslim — ödeme</h2>' +
+      '<p class="note" style="margin:0 0 8px">Restorandan <b>' + money(p.fee_tl) + '</b> tahsil ettiniz mi?</p>' +
+      '<div class="ky-menu">' +
+        '<button data-odeme="1">✅ Evet, ödemeyi aldım</button>' +
+        '<button data-odeme="0">❌ Hayır, ödeme almadım</button>' +
+      '</div>');
+    Array.prototype.forEach.call(KY.$('ky-sh').querySelectorAll('[data-odeme]'), function (b) {
+      b.onclick = function () { gonder(b.getAttribute('data-odeme') === '1'); };
+    });
+
+    function gonder(paid) {
+      var govde = paid === null ? {} : { paid: !!paid };
+      KY.istek('POST', '/api/paket/' + p.id + '/teslim', govde).then(function () {
+        KY.kapat();
+        KY.toast('Teslim edildi ✓');
+        KY.yukle();
+      }).catch(function (e) { KY.toast(e.message || 'Teslim edilemedi', 'hata'); });
+    }
   }
 
   /* ---------------- Aksiyon formları ---------------- */
@@ -243,40 +280,94 @@
 
 
   /* ---------------- Geçmiş + Kazanç ---------------- */
+  /* ---------------- Geçmiş + Alacaklar (kaynak filtreli) ---------------- */
+  var GEC = { tarih: 'bugun', durum: 'hepsi', kaynak: 'hepsi', satir: [] };
+
+  function gunAralik(secim) {
+    var now = Math.floor(Date.now() / 1000);
+    var gun = 86400;
+    if (secim === 'dun') return { from: now - 2 * gun, to: now - gun };
+    if (secim === 'hafta') return { from: now - 7 * gun, to: now + 60 };
+    return { from: now - gun, to: now + 60 };
+  }
+
+  function alacakKarti() {
+    return KY.istek('GET', '/api/kurye/alacak').then(function (a) {
+      return '<div class="card" style="padding:11px;margin-bottom:10px">' +
+        '<div style="font-size:11px;color:var(--t2);letter-spacing:.4px">TOPLAM ALACAK</div>' +
+        '<div style="font-size:21px;font-weight:600;margin:2px 0 6px">' + money(a.toplam || 0) + '</div>' +
+        '<div class="ky-kv" style="display:flex;gap:10px;font-size:12px">' +
+          '<div class="ky-kv" style="flex:1"><span>RESTORANDAN</span><b>' + money(a.restoran || 0) +
+            ' <small style="color:var(--t3)">(' + (a.restoran_adet || 0) + ' paket)</small></b></div>' +
+          '<div class="ky-kv" style="flex:1"><span>SİSTEMDEN (kredi)</span><b>' + money(a.sistem || 0) + '</b></div>' +
+        '</div></div>';
+    }).catch(function () { return ''; });
+  }
+
+  function filtreCubugu() {
+    var T = [['bugun', 'Bugün'], ['dun', 'Dün'], ['hafta', '7 gün']];
+    var D = [['hepsi', 'Tümü'], ['alinmadi', 'Alınmadı'], ['alindi', 'Alındı']];
+    var K = [['hepsi', 'Tümü'], ['restoran', 'Restoran'], ['sistem', 'Sistem (cari)']];
+    return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' +
+      T.map(function (t) {
+        return '<button data-f="tarih" data-v="' + t[0] + '" class="pill' + (GEC.tarih === t[0] ? ' on' : '') + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' +
+      K.map(function (k) {
+        return '<button data-f="kaynak" data-v="' + k[0] + '" class="pill' + (GEC.kaynak === k[0] ? ' on' : '') + '">' + k[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' +
+      D.map(function (d) {
+        return '<button data-f="durum" data-v="' + d[0] + '" class="pill' + (GEC.durum === d[0] ? ' on' : '') + '">' + d[1] + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function gecmisCiz(kart) {
+    var ar = gunAralik(GEC.tarih);
+    var yol = '/api/kurye/odeme-gecmis?from=' + ar.from + '&to=' + ar.to +
+      '&durum=' + encodeURIComponent(GEC.durum) + '&kaynak=' + encodeURIComponent(GEC.kaynak);
+    Promise.all([KY.istek('GET', yol), KY.istek('GET', '/api/kazanc?range=today').catch(function () { return {}; })])
+      .then(function (r) {
+        var d = r[0] || {}, k = r[1] || {};
+        var satirlar = d.satirlar || [];
+        var bugun = (k.ozet && k.ozet.total) || k.total || 0;
+        KY.$('ky-govde').innerHTML =
+          (kart || '') +
+          '<div class="kpis" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
+            '<div class="card" style="padding:10px;margin:0"><small style="color:#9aa0a6">Bugün kazanç</small>' +
+              '<div style="font-size:18px">' + money(bugun) + '</div></div>' +
+            '<div class="card" style="padding:10px;margin:0"><small style="color:#9aa0a6">Seçili dönem alacak</small>' +
+              '<div style="font-size:18px">' + money(d.toplam_alacak || 0) + '</div></div>' +
+          '</div>' + filtreCubugu() +
+          (satirlar.length ? satirlar.slice(0, 100).map(function (x) {
+            var rozet = x.kaynak === 'sistem'
+              ? '<span class="pill" style="border-color:#3d6b46;background:#1c2f22;color:#a9dcb6">CARİ</span>'
+              : '<span class="pill" style="border-color:#3d5c6b;background:#1c2830;color:#a9cfe0">RESTORAN</span>';
+            return '<div class="card" style="padding:10px">' +
+              '<div class="hd" style="display:flex;gap:8px;align-items:center">' +
+                '<b>' + money(x.tutar) + '</b>' + rozet +
+                '<span class="pill" style="margin-left:auto">' + (x.durum === 'alindi' ? 'Alındı' : 'Alınmadı') + '</span>' +
+              '</div>' +
+              '<div class="meta" style="font-size:12px;color:#9aa0a6">' + esc(x.aciklama || '') + '</div></div>';
+          }).join('') : '<div class="empty">Kayıt yok</div>');
+
+        Array.prototype.forEach.call(KY.$('ky-govde').querySelectorAll('[data-f]'), function (b) {
+          b.onclick = function () {
+            GEC[b.getAttribute('data-f')] = b.getAttribute('data-v');
+            gecmisCiz();
+          };
+        });
+      }).catch(function (e) {
+        KY.$('ky-govde').innerHTML = '<div class="empty">Alınamadı: ' + esc(e.message) + '</div>';
+      });
+  }
+
   KY.gorunumler.gecmis = function () {
     KY.$('ky-not').textContent = '';
     KY.$('ky-govde').innerHTML = '<div class="empty">Yükleniyor…</div>';
-    Promise.all([
-      KY.istek('GET', '/api/gecmis'),
-      KY.istek('GET', '/api/kazanc?range=today').catch(function () { return {}; }),
-    ]).then(function (r) {
-      var items = (r[0] || {}).items || [];
-      var k = r[1] || {};
-      var bugun = (k.ozet && k.ozet.total) || k.total || 0;
-      var adet = (k.ozet && k.ozet.count) || k.count || 0;
-      KY.$('ky-govde').innerHTML =
-        '<div class="kpis k4" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
-          '<div class="card" style="padding:10px;margin:0"><small style="color:#9aa0a6">Bugün kazanç</small>' +
-            '<div style="font-size:18px">' + money(bugun) + '</div></div>' +
-          '<div class="card" style="padding:10px;margin:0"><small style="color:#9aa0a6">Bugün paket</small>' +
-            '<div style="font-size:18px">' + adet + '</div></div>' +
-        '</div>' +
-        (items.length ? items.slice(0, 60).map(function (p) {
-          return '<div class="card" style="padding:10px">' +
-            '<div class="hd" style="display:flex;gap:8px;align-items:center">' +
-              '<b>#' + esc(p.batch) + '-' + esc(p.number) + '</b>' +
-              '<span class="pill" style="margin-left:auto">' + esc(p.status || '') + '</span></div>' +
-            '<div class="meta" style="font-size:12px;color:#9aa0a6">' + esc(p.restaurant || '') +
-              ' · ' + esc(p.region || '—') + ' · ' +
-              (p.distance_km == null ? 'km yok' : esc(p.distance_km) + ' km') + ' · ' + money(p.fee_tl || 0) + '</div>' +
-            '</div>';
-        }).join('') : '<div class="empty">Geçmiş yok</div>');
-    }).catch(function (e) {
-      KY.$('ky-govde').innerHTML = '<div class="empty">Alınamadı: ' + esc(e.message) + '</div>';
-    });
+    alacakKarti().then(function (kart) { gecmisCiz(kart); });
   };
 
-  /* ---------------- Vardiyalarım ---------------- */
   KY.gorunumler.vardiya = function () {
     KY.$('ky-not').textContent = '';
     KY.$('ky-govde').innerHTML = '<div class="empty">Yükleniyor…</div>';

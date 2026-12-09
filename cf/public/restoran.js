@@ -279,11 +279,54 @@
   RP.gecis = gecis;
 
   /* ---------------- başlat ---------------- */
+  /** Cari kartı: kredi modunda bakiye+limit, anlık modda borç. */
+  function cariKarti() {
+    return RP.istek('GET', '/api/restoran/cari').then(function (d) {
+      var kredi = String(d.mod) === 'kredi';
+      var ana = kredi ? (d.bakiye || 0) : (d.borc_anlik || 0);
+      var etiket = kredi ? 'BAKİYE' : 'BORÇ (kuryeye)';
+      var alt = kredi
+        ? 'Limit: ' + (d.limit || 0) + ' TL · Kullanılabilir: ' + ((d.bakiye || 0) - (d.limit || 0)) + ' TL'
+        : (d.borc_adet || 0) + ' paket ödenmedi';
+      return '<div class="card" id="rs-cari-kart" style="margin-bottom:10px;padding:11px">' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+          '<div><div style="font-size:10.5px;letter-spacing:.5px;color:var(--t2)">' + etiket + '</div>' +
+            '<div style="font-size:20px;font-weight:600">' + RP.money(ana) + '</div></div>' +
+          '<button id="rs-ekstre" style="margin-left:auto;height:32px">Ekstre</button>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:var(--t2);margin-top:4px">' +
+          (kredi ? 'Ön ödemeli' : 'Anlık ödeme') + ' · ' + alt + '</div>' +
+      '</div>';
+    }).catch(function () { return ''; });
+  }
+
+  function ekstreAc() {
+    RP.istek('GET', '/api/restoran/cari').then(function (d) {
+      var satirlar = (d.hareketler || []).map(function (h) {
+        var isaret = h.tutar > 0 ? '+' : '';
+        var ad = ({ kredi: 'Kredi yükleme', ucret: 'Teslim ücreti', odeme: 'Kurye tahsilatı', duzeltme: 'Düzeltme', acilis: 'Açılış' })[h.tur] || h.tur;
+        return '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">' +
+          '<div style="flex:1"><div>' + RP.esc(ad) + (h.paket ? ' · #' + h.paket : '') + '</div>' +
+            '<div style="font-size:11px;color:var(--t2)">' + new Date(Number(h.at) * 1000).toLocaleString('tr-TR') + '</div></div>' +
+          '<b style="color:' + (h.tutar > 0 ? '#8fc79a' : '#e08a8a') + '">' + isaret + RP.money(h.tutar) + '</b></div>';
+      }).join('');
+      RP.modal('<h2>Ekstre</h2><div style="max-height:60vh;overflow:auto">' +
+        (satirlar || '<div class="empty">Hareket yok</div>') + '</div>');
+    }).catch(function (e) { RP.toast(e.message || 'Ekstre alınamadı', 'hata'); });
+  }
+  RP.ekstreAc = ekstreAc;
+
   function baslaPanel() {
     RP.baslik('Kurye Çağır', GORUNUM_ALT.siparis);
     RP.istek('GET', '/api/sistem').then(function (d) {
       RP.ayar = d.settings || {};
       gecis('siparis');
+      cariKarti().then(function (h) {
+        var govde = RP.$('rs-govde');
+        if (h && govde && !RP.$('rs-cari-kart')) govde.insertAdjacentHTML('afterbegin', h);
+        var b = RP.$('rs-ekstre');
+        if (b) b.onclick = ekstreAc;
+      });
     }).catch(function (e) {
       RP.$('rs-govde').innerHTML = '<div class="empty">Ayarlar alınamadı: ' + RP.esc(e.message) + '</div>';
       if (e.status === 401 || e.status === 403) cikis();
