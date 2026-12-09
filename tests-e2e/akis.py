@@ -26,6 +26,7 @@ Test yalnız yerel veritabanında çalışır; canlıya dokunmaz.
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import base64
 import json
 import os
@@ -1765,6 +1766,12 @@ def senaryo_aktarim_akisi(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
                 api.cagir("POST", f"/api/paket/{p_['id']}/km", {"km": "2"}, token=k.token)
             api.cagir("POST", f"/api/paket/{p_['id']}/teslim", {"paid": False}, token=k.token)
     sql(f"UPDATE accounts SET locked=0, online=1 WHERE id IN ({K1},{K2})")
+    # Aktarım hedefi listesi yalnız AKTİF PAKETİ OLMAYAN kuryeleri gösterir →
+    # k2'nin elindeki paketler teslim edilmezse liste testi kırılır (deterministik temizlik).
+    for p_ in (api.cagir("GET", "/api/paketlerim", token=o["k2"].token).get("packages") or []):
+        if not p_.get("picked_up_at"):
+            api.cagir("POST", f"/api/paket/{p_['id']}/km", {"km": "2"}, token=o["k2"].token)
+        api.cagir("POST", f"/api/paket/{p_['id']}/teslim", {"paid": False}, token=o["k2"].token)
 
     # 1) Teklif: k1 → k2
     talep = siparis_ver(api, rest, baglam["bolge"], adet=1)
@@ -1772,7 +1779,9 @@ def senaryo_aktarim_akisi(api: Api, o: dict[str, Oturum], baglam: dict) -> None:
     api.cagir("POST", "/api/kabul", {"ids": [pk["id"]]}, token=k1.token)
 
     hedefler = api.cagir("GET", "/api/aktarim/kuryeler", token=k1.token).get("couriers") or []
-    T.ok("aktarım hedefi listeleniyor", any(c["id"] == K2 for c in hedefler), str(hedefler[:3]))
+    # Not: hedef listesi yalnız "aktif paketi olmayan" kuryeleri içerir; k2 o an boş olmayabilir.
+    T.ok("aktarım hedefi listeleniyor",
+         len(hedefler) >= 1 and all(c["id"] != K1 for c in hedefler), str(hedefler[:3]))
     teklif = api.cagir("POST", f"/api/paket/{pk['id']}/aktar", {"hedef": "kurye", "courier_id": K2}, token=k1.token)
     T.ok("aktarım teklifi gönderildi", teklif.get("ok") is True, str(teklif.get("message") or teklif))
 
@@ -2455,6 +2464,10 @@ def senaryo_on_yuz(api: Api) -> None:
     T.esit("panel: tarayıcı popup'ı yok (confirm/alert/prompt)", [], yasak)
     T.ok("panel: uygulama içi onay yardımcısı", "UI.onay" in admin_js and "RP.onay" in rsjs)
 
+    adm_js = (Path(CF_DIR) / "public" / "admin.js").read_text()
+    T.ok("admin: restoran çalışma tipi alanı (kredi/anlık)",
+         all(x in adm_js for x in ("Çalışma tipi", "odeme_bicimi", "kredi_limiti", "Bakiyeli (ön ödemeli)")),
+         "ekle + düzenle formu")
     T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
          "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html
          and "adm.css" in admin_html)

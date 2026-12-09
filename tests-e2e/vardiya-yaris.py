@@ -123,6 +123,8 @@ def main() -> int:
     if not admin_o:
         sys.exit("Yönetici girişi başarısız")
     admin = admin_o["login"]
+    # Vardiya kuralları kapalıysa slot üretimi boş döner → test için kuralı aç
+    sql("INSERT INTO settings(key,value) VALUES ('vardiya_aktif','1') ON CONFLICT(key) DO UPDATE SET value='1'")
     oturumlar = kuryeleri_kur(admin)
     tokenlar = [g["login"] for g in oturumlar]
     pinler = {g["login"]: g["pin"] for g in oturumlar}
@@ -131,8 +133,10 @@ def main() -> int:
     h = istek("GET", "/api/yonetim/vardiya", token=admin)
     ws = h["bu_hafta"]
     istek("POST", "/api/yonetim/vardiya/hafta-temizle", {"week": ws}, token=admin)
-    istek("POST", "/api/yonetim/vardiya/slot",
-          {"week": ws, "days": [3], "bas": "09:00", "bit": "10:00", "kapasite": KAPASITE}, token=admin)
+    # Slot üretimini doğrudan yaz (API saati/pencere kuralına bağımlı kalmasın — test yarışı ölçüyor)
+    sql(f"""INSERT INTO shift_slots(week_start,day,start,kapasite,yayin,created_at)
+            SELECT '{ws}',3,'09:00',{KAPASITE},0,strftime('%s','now')
+            WHERE NOT EXISTS (SELECT 1 FROM shift_slots WHERE week_start='{ws}' AND day=3 AND start='09:00')""")
     istek("POST", "/api/yonetim/vardiya/yayin", {"week": ws, "yayin": True}, token=admin)
 
     hafta = istek("GET", f"/api/vardiya/hafta?week={ws}", token=tokenlar[0], pin=pinler.get(tokenlar[0]))

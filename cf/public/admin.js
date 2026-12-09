@@ -1328,16 +1328,30 @@
       (role === 'restoran' ? '<div class="fld"><label>Yetkili adı</label><input id="e-contact" value="' + esc(contact || '') + '"></div>' : '') +
       (role === 'restoran' ? '<div class="fld"><label>Restoran konumu (Maps linki veya lat,lng)</label>' +
         '<input id="e-loc" value="' + esc(konum || '') + '" placeholder="https://maps.app.goo.gl/…"></div>' : '') +
+      (role === 'restoran' ? '<div class="fld"><label>Çalışma tipi</label>' +
+        '<select id="e-mod" style="height:40px;width:100%;background:#121416;border:1px solid var(--line2);border-radius:8px;color:var(--tx)">' +
+          '<option value="kredi">Bakiyeli (ön ödemeli)</option><option value="anlik">Anlık ödeme</option></select></div>' +
+        '<div class="fld"><label>Kredi limiti (TL, eksi sınır)</label><input id="e-limit" type="number" value="0"></div>' : '') +
       '<div class="fld"><label>Telefon</label><input id="e-phone" inputmode="tel" value="' + esc(phone || '') + '"></div>' +
       '<div class="err" id="e-err"></div>' +
       '<button class="p" id="e-save">Kaydet</button>' +
       '<button class="d" id="e-cancel">Vazgeç</button>');
+    if (role === 'restoran') {
+      API.get('/api/yonetim/cari?taraf=restoran&id=' + id).then(function (d) {
+        var em = sh.querySelector('#e-mod'), el = sh.querySelector('#e-limit');
+        if (em && d.hesap) em.value = String(d.hesap.odeme_bicimi || 'anlik');
+        if (el && d.hesap) el.value = Number(d.hesap.kredi_limiti || 0);
+      }).catch(function () {});
+    }
     sh.querySelector('#e-cancel').onclick = function () { UI.closeSheet(); };
     sh.querySelector('#e-save').onclick = function () {
       var body = { id: id, name: sh.querySelector('#e-name').value.trim(), phone: sh.querySelector('#e-phone').value.trim() };
       if (role === 'restoran') {
         body.contact_name = sh.querySelector('#e-contact').value.trim();
         body.location = (sh.querySelector('#e-loc').value || '').trim();
+        var em = sh.querySelector('#e-mod'), el = sh.querySelector('#e-limit');
+        if (em) body.odeme_bicimi = em.value;
+        if (el) body.kredi_limiti = Number(el.value || 0);
       }
       API.yonetim('hesapGuncelle', body).then(function () {
         UI.closeSheet(); UI.toast('Kaydedildi', 'success'); render();
@@ -2197,7 +2211,15 @@
       (isRest ? '<div class="fld"><label>Yetkili adı soyadı</label><input id="ku-contact" placeholder="Ali Usta"></div>' : '') +
       '<div class="fld"><label>Telefon</label><input id="ku-phone" inputmode="tel" placeholder="0546 208 99 00"></div>' +
       '<div class="fld"><label>PIN (varsayılan 1234)</label><input id="ku-pin" inputmode="numeric" maxlength="4" value="1234"></div>' +
-      (isRest ? '<div class="fld"><label>Restoran konumu (Google Maps linki veya 40.9901,29.0270)</label>' +
+      (isRest ? '<div class="fld"><label>Çalışma tipi <b>(hesaplamayı belirler)</b></label>' +
+        '<select id="ku-mod" style="height:40px;width:100%;background:#121416;border:1px solid var(--line2);border-radius:8px;color:var(--tx)">' +
+          '<option value="kredi">Bakiyeli (ön ödemeli) — restoran admin’e, admin kuryeye öder</option>' +
+          '<option value="anlik">Anlık ödeme — kurye ücretini restorandan alır</option>' +
+        '</select></div>' +
+        '<div class="fld" id="ku-lim-fld"><label>Kredi limiti (TL) — eksi bakiye sınırı</label>' +
+          '<input id="ku-limit" type="number" value="0" placeholder="0 = eksiye izin yok · -500 = 500 TL eksiye kadar">' +
+          '<p class="note" style="margin:2px 0 0">Bakiye bu sınırın altına düşünce yeni sipariş **bloklanır**.</p></div>' +
+      '<div class="fld"><label>Restoran konumu (Google Maps linki veya 40.9901,29.0270)</label>' +
         '<input id="ku-loc" placeholder="https://maps.app.goo.gl/… veya 40.9901,29.0270"></div>' +
       '<p class="note" style="margin:-4px 0 8px">Linki Google Maps’te restoranı bulup <b>Paylaş → Bağlantıyı kopyala</b> ile alabilirsiniz. ' +
         'Konum girilirse kurye kartında “Haritada aç” çalışır.</p>' : '') +
@@ -2205,6 +2227,11 @@
       '<div id="ku-out" style="margin-top:14px"></div>' +
       '<p class="note">Hesap yönetici tarafından açılır. Kişiye giriş bağlantısını gönderin; ilk girişte PIN değiştirmesi istenir.</p>';
 
+    var modSec = host.querySelector('#ku-mod');
+    if (modSec) modSec.onchange = function () {
+      var f = host.querySelector('#ku-lim-fld');
+      if (f) f.style.display = modSec.value === 'kredi' ? '' : 'none';
+    };
     host.querySelector('#ku-save').onclick = function () {
       var body = {
         role: role,
@@ -2213,7 +2240,11 @@
         pin: host.querySelector('#ku-pin').value.trim() || '1234',
         contact_name: isRest ? host.querySelector('#ku-contact').value.trim() : '',
       };
-      if (isRest) body.location = (host.querySelector('#ku-loc').value || '').trim();
+      if (isRest) {
+        body.location = (host.querySelector('#ku-loc').value || '').trim();
+        body.odeme_bicimi = (host.querySelector('#ku-mod') || {}).value || 'kredi';
+        body.kredi_limiti = Number((host.querySelector('#ku-limit') || {}).value || 0);
+      }
       var btn = host.querySelector('#ku-save');
       btn.disabled = true;
       API.yonetim('kullanici', body).then(function (d) {

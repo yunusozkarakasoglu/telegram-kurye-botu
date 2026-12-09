@@ -288,6 +288,12 @@ def main() -> int:
     kontrol("iptal: kurye sistem alacağı arttı", son_al.get("sistem", 0) > once_al.get("sistem", 0),
             f"{once_al.get('sistem')} → {son_al.get('sistem')} (fee {fee})")
 
+    # ---------- 11) Temizlik: test hesaplarını pasifleştir ----------
+    for grp in (restoranlar, kuryeler):
+        for x in grp.values():
+            api.cagir("POST", "/api/yonetim/hesap", {"id": x["id"], "action": "delete"}, adm)
+    print("\n== 11) Temizlik == test hesapları pasifleştirildi")
+
     print(f"\n== ÖZET == {BASARILI}/{BASARILI + BASARISIZ} PASS, {BASARISIZ} FAIL")
     return 0 if BASARISIZ == 0 else 1
 

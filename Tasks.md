@@ -36,6 +36,7 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (09.12.2026)
+- [x] **v356** admin **Restoran Ekle/Düzenle → Çalışma tipi (Bakiyeli/Anlık) + Kredi limiti** alanları (eksikti)
 - [x] **v355** kredi matris testi 61/61 + admin iptal 500 düzeltmesi
 - [x] **v354** restoran header (Kayıt Türü/Bakiye) + Rapor/Ödeme inline filtre + arama + tablo kolonları
 - [x] **v353** web giriş ekranı ortalama · **v351** Netgsm SMS yedeği canlı

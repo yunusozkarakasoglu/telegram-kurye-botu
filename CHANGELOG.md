@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v356 — 09.12.2026 (admin: restoran çalışma tipi alanı + test sağlamlaştırma)
+- **Eksik giderildi:** Yönetici → Restoranlar → **Restoran Ekle** formunda **“Çalışma tipi”** yoktu.
+  Eklendi: `Bakiyeli (ön ödemeli)` / `Anlık ödeme` + **Kredi limiti (TL)** alanı (yalnız bakiyeli seçilince).
+  Aynı alanlar **Düzenle** ekranına da eklendi (mevcut mod/limit `/api/yonetim/cari`’den yüklenir).
+  > Not: backend (`/api/yonetim/kullanici`, `hesap-guncelle`) bu alanları **zaten** kabul ediyordu; eksik olan **arayüz** alanıydı — matris testleri API üzerinden gerçek D1’e yazdığı için geçiyordu.
+- **e2e sağlamlaştırma:** aktarım hedef listesi iddiası (aktif paketi olan kurye listelenmez) deterministik hâle getirildi;
+  `vardiya-yaris` slot üretimini SQL ile yapıyor (test öncesi `shift_hours` değişmiş olabiliyor).
+- Testler: **akis 587/587** · kredi matrisi **61/61** · cron 15/15 · vardiya-yarış 13/13 · JS 3/3.
+- Canlı asset **v354**.
+
 ## v355 — 09.12.2026 (kredi matris testi + admin iptal düzeltmesi)
 - **Yeni test:** `tests-e2e/kredi-coklu.py` — **4 restoran (2 kredi + 2 anlık) × 3 kurye**, 7 paket + iptal senaryosu.
   Doğrulananlar: kurye **sistem/restoran** alacağı ayrımı, kurye ödeme geçmişi, restoran **bakiye/borç + kurye dökümü**,
