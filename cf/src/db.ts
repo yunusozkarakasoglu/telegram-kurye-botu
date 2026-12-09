@@ -20,9 +20,12 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
     ["assign_lock_until", "REAL NOT NULL DEFAULT 0"],
     ["assign_fail", "INTEGER NOT NULL DEFAULT 0"],
     ["map_url", "TEXT"],
+    ["odeme_bicimi", "TEXT NOT NULL DEFAULT 'anlik'"],
+    ["kredi_limiti", "INTEGER NOT NULL DEFAULT 0"],
   ],
   packages: [
     ["tenant_id", "INTEGER NOT NULL DEFAULT 1"],
+    ["odeme_bicimi", "TEXT"],
     ["admin_note", "TEXT"],
     ["note", "TEXT"],
     ["courier_note", "TEXT"],
@@ -46,9 +49,25 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
   ],
 };
 
+/** Yeni tablolar: kolon göçüyle oluşturulamaz, ilk istekte CREATE IF NOT EXISTS ile kurulur. */
+const NEW_TABLES: string[] = [
+  `CREATE TABLE IF NOT EXISTS cari_hareket (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     taraf TEXT NOT NULL, hesap INTEGER NOT NULL, tur TEXT NOT NULL, tutar INTEGER NOT NULL,
+     paket INTEGER, kaynak TEXT, aciklama TEXT, kim INTEGER, at REAL NOT NULL, tekil TEXT UNIQUE
+   )`,
+  "CREATE INDEX IF NOT EXISTS cari_hareket_h ON cari_hareket(taraf, hesap, at)",
+  "CREATE INDEX IF NOT EXISTS cari_hareket_paket ON cari_hareket(paket)",
+  `CREATE TABLE IF NOT EXISTS kurye_odeme (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, kurye INTEGER NOT NULL, tutar INTEGER NOT NULL,
+     not TEXT, kim INTEGER, at REAL NOT NULL
+   )`,
+  "CREATE INDEX IF NOT EXISTS kurye_odeme_k ON kurye_odeme(kurye, at)",
+];
+
 /** Kolon tanımlarının kısa imzası (djb2) — şema önbellek anahtarı. */
 function semaImzasi(): string {
-  const metin = JSON.stringify(NEW_COLUMNS);
+  const metin = JSON.stringify(NEW_COLUMNS) + JSON.stringify(NEW_TABLES);
   let h = 5381;
   for (let i = 0; i < metin.length; i++) h = ((h * 33) ^ metin.charCodeAt(i)) >>> 0;
   return "s" + h.toString(36);

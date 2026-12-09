@@ -258,3 +258,42 @@ CREATE TABLE IF NOT EXISTS counters (
   name TEXT PRIMARY KEY,
   value INTEGER NOT NULL DEFAULT 0
 );
+
+-- ============================================================
+-- Kredi (ön ödemeli) cari sistemi — 09.12.2026
+-- ============================================================
+-- restoran ödeme biçimi + negatif limit
+ALTER TABLE accounts ADD COLUMN odeme_bicimi TEXT NOT NULL DEFAULT 'anlik';
+ALTER TABLE accounts ADD COLUMN kredi_limiti INTEGER NOT NULL DEFAULT 0;
+
+-- teslim anında snapshot (restoran sonradan mod değiştirse de geçmiş bozulmaz)
+ALTER TABLE packages ADD COLUMN odeme_bicimi TEXT;
+
+-- tek cari defteri: restoran ve kurye aynı tabloda 'taraf' ile ayrılır
+CREATE TABLE IF NOT EXISTS cari_hareket (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  taraf TEXT NOT NULL,          -- 'restoran' | 'kurye'
+  hesap INTEGER NOT NULL,       -- accounts.id
+  tur TEXT NOT NULL,            -- restoran: kredi|ucret|odeme|duzeltme|acilis
+                                -- kurye:    hakedis|odeme|duzeltme|acilis
+  tutar INTEGER NOT NULL,       -- + / -  (TL)
+  paket INTEGER,
+  kaynak TEXT,                  -- 'restoran' | 'sistem'
+  aciklama TEXT,
+  kim INTEGER,
+  at REAL NOT NULL,
+  tekil TEXT UNIQUE
+);
+CREATE INDEX IF NOT EXISTS cari_hareket_h ON cari_hareket(taraf, hesap, at);
+CREATE INDEX IF NOT EXISTS cari_hareket_paket ON cari_hareket(paket);
+
+-- admin -> kurye toplu ödeme kaydı
+CREATE TABLE IF NOT EXISTS kurye_odeme (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kurye INTEGER NOT NULL,
+  tutar INTEGER NOT NULL,
+  not TEXT,
+  kim INTEGER,
+  at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS kurye_odeme_k ON kurye_odeme(kurye, at);
