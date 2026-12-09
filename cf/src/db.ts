@@ -60,7 +60,7 @@ const NEW_TABLES: string[] = [
   "CREATE INDEX IF NOT EXISTS cari_hareket_paket ON cari_hareket(paket)",
   `CREATE TABLE IF NOT EXISTS kurye_odeme (
      id INTEGER PRIMARY KEY AUTOINCREMENT, kurye INTEGER NOT NULL, tutar INTEGER NOT NULL,
-     not TEXT, kim INTEGER, at REAL NOT NULL
+     aciklama TEXT, kim INTEGER, at REAL NOT NULL
    )`,
   "CREATE INDEX IF NOT EXISTS kurye_odeme_k ON kurye_odeme(kurye, at)",
 ];
@@ -99,6 +99,9 @@ export class Db {
         if (mevcut.has(ad)) continue;
         try { await this.d1.prepare(`ALTER TABLE ${tablo} ADD COLUMN ${ad} ${tip}`).run(); } catch {}
       }
+    }
+    for (const sql of NEW_TABLES) {
+      try { await this.d1.prepare(sql).run(); } catch {}
     }
     try { await this.d1.prepare("UPDATE accounts SET tg_chat_id=id WHERE tg_chat_id IS NULL AND id > 1000").run(); } catch {}
     try {

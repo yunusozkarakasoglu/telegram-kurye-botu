@@ -106,7 +106,12 @@ export async function advance(bot: Bot, user: Account, packageId: number, action
     return startKm(bot, user, packageId);
   }
   if (!pkg.picked_up_at) return "Önce paketi restorandan aldığınızı işaretleyin.";
-  await bot.db.run("UPDATE packages SET delivered_at=?,incoming=0 WHERE id=?", bot.now(), packageId);
+  // Kredi (ön ödemeli) sistemi: ödeme biçimini teslim anında sabitle (snapshot)
+  const sahip = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=?", pkg.owner);
+  const mod = String(sahip?.odeme_bicimi || "anlik");
+  await bot.db.run("UPDATE packages SET delivered_at=?,incoming=0,odeme_bicimi=? WHERE id=?", bot.now(), mod, packageId);
+  const { paketCariYaz } = await import("./cari");
+  await paketCariYaz(bot, { ...pkg, odeme_bicimi: mod }, mod);
   await bot.db.run("DELETE FROM transfer_offers WHERE package=?", packageId);
   const fresh = (await bot.packages("p.id=?", [packageId]))[0];
   const { cardMarkup } = await import("./pool");
@@ -234,8 +239,15 @@ export async function confirmCancel(bot: Bot, user: Account): Promise<any> {
   if (!allowed || pkg.delivered_at || pkg.cancelled_at) return "Bu paket artık iptal edilemez.";
   const hesap = await cancelEarning(bot, pkg, user.role);
   const fee = hesap.minutes == null ? null : hesap.fee;
-  await bot.db.run(`UPDATE packages SET cancelled_at=?,cancel_reason=?,cancelled_by=?,courier_fee=?,
-    incoming=0,incoming_from=NULL,incoming_at=NULL WHERE id=?`, bot.now(), flow.reason, user.id, fee, pkg.id);
+  // Kredi sistemi: iptal anındaki moda göre cari yazımı
+  const sahipIptal = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=?", pkg.owner);
+  const modIptal = String(sahipIptal?.odeme_bicimi || "anlik");
+  await bot.db.run(`UPDATE packages SET cancelled_at=?,cancel_reason=?,cancelled_by=?,courier_fee=?,odeme_bicimi=?,
+    incoming=0,incoming_from=NULL,incoming_at=NULL WHERE id=?`, bot.now(), flow.reason, user.id, fee, modIptal, pkg.id);
+  if (fee && Number(fee) > 0) {
+    const { paketCariYaz } = await import("./cari");
+    await paketCariYaz(bot, { ...pkg, courier_fee: Number(fee), odeme_bicimi: modIptal }, modIptal);
+  }
   await bot.db.run("DELETE FROM pending_distance WHERE package=?", pkg.id);
   await bot.db.run("DELETE FROM reservations WHERE package=?", pkg.id);
   await bot.db.run("DELETE FROM transfer_offers WHERE package=?", pkg.id);

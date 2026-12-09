@@ -137,7 +137,7 @@ export async function kuryeOde(
   }
   const simdi = bot.now();
   const kayit = await bot.db.first<{ id: number }>(
-    "INSERT INTO kurye_odeme(kurye,tutar,not,kim,at) VALUES (?,?,?,?,?) RETURNING id",
+    "INSERT INTO kurye_odeme(kurye,tutar,aciklama,kim,at) VALUES (?,?,?,?,?) RETURNING id",
     kurye, t, not ?? null, kim ?? null, simdi,
   );
   const odemeId = Number(kayit?.id ?? 0);

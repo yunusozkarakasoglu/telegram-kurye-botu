@@ -19,6 +19,7 @@ import * as ops from "./ops";
 import { oturumVer, rtCerez, rtKaydet } from "./oturum";
 import { maskele, mesajGonder, waAktif } from "./whatsapp";
 import { smsAktif, smsGonder } from "./sms";
+import { siparisIzinli } from "./cari";
 import { pinAc, pinSakla, rastgelePin } from "./pinkasa";
 
 /**
@@ -898,6 +899,12 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     if (path === "/restoran/talep" && method === "POST") {
       if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
       const body = await readBody(request);
+      // Kredi (ön ödemeli) modunda bakiye/limit kontrolü
+      const izin = await siparisIzinli(bot, user.id);
+      if (!izin.ok) {
+        return fail(`Bakiye yetersiz. Güncel bakiye ${izin.bakiye} TL, limit ${izin.limit} TL. Kredi yükleyin.`,
+          409, "bakiye_yetersiz");
+      }
       const items = Array.isArray(body.packages) ? body.packages : [];
       if (!items.length) return fail("En az bir paket girin.", 422, "invalid");
       if (items.length > MAX_PACKAGES) return fail(`En fazla ${MAX_PACKAGES} paket girilebilir.`, 422, "invalid");
@@ -932,6 +939,11 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     if (path === "/restoran/atama-ac" && method === "POST") {
       if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
       const body = await readBody(request);
+      const izinQr = await siparisIzinli(bot, user.id);
+      if (!izinQr.ok) {
+        return fail(`Bakiye yetersiz. Güncel bakiye ${izinQr.bakiye} TL, limit ${izinQr.limit} TL. Kredi yükleyin.`,
+          409, "bakiye_yetersiz");
+      }
       const region = String(body.region ?? "").trim();
       const payment = String(body.payment ?? "").trim();
       const note = String(body.note ?? "").trim().slice(0, 200);
