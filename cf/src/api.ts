@@ -200,7 +200,9 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       await env.DB.prepare("UPDATE accounts SET pin_fail=?, pin_lock=? WHERE id=?").bind(fails, lock, match.id).run();
       return fail(fails >= 3 ? "3 hatalı şifre. 1 dakika kilitlendi." : `Hatalı şifre. Kalan deneme: ${3 - fails}`, 401, "wrong_pin");
     }
-    await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0 WHERE id=?").bind(match.id).run();
+    // PIN doğrulaması bu uçta yapıldı → pin_ok_until tazele (istemci X-Pin-Token ile işlem yapar)
+    await env.DB.prepare("UPDATE accounts SET pin_fail=0, pin_lock=0, pin_ok_until=? WHERE id=?")
+      .bind(Math.floor(Date.now() / 1000) + 24 * 3600, match.id).run();
     return oturumVer(env, { ...match, pin_fail: 0, pin_lock: 0 } as Account, request);
   }
   // Şifre hatırlatma durumu (istemci butonu buna göre aktif/pasif yapar)

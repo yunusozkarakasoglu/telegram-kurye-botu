@@ -44,6 +44,19 @@ KONTROLLER = [
      "SELECT count(*) AS n FROM notify_outbox o LEFT JOIN accounts a ON a.id=o.account WHERE a.id IS NULL"),
     ("kuryede olup havuza düşmüş işaretli paket",
      "SELECT count(*) AS n FROM packages WHERE courier IS NULL AND accepted_at IS NOT NULL AND delivered_at IS NULL"),
+    # --- kredi / cari sistemi (v352) ---
+    ("cari: hesabı olmayan hareket",
+     "SELECT count(*) AS n FROM cari_hareket h LEFT JOIN accounts a ON a.id=h.hesap WHERE a.id IS NULL"),
+    ("cari: geçersiz taraf/tur",
+     "SELECT count(*) AS n FROM cari_hareket WHERE taraf NOT IN ('restoran','kurye') OR tur NOT IN ('kredi','ucret','odeme','duzeltme','acilis','hakedis')"),
+    ("cari: mükerrer tekil (ucret/hakedis)",
+     "SELECT count(*) AS n FROM (SELECT tekil FROM cari_hareket WHERE tekil IS NOT NULL GROUP BY tekil HAVING count(*)>1)"),
+    ("kredi paketinde ücret hareketi yok",
+     "SELECT count(*) AS n FROM packages p WHERE p.odeme_bicimi='kredi' AND p.cancelled_at IS NULL AND p.delivered_at IS NOT NULL AND coalesce(p.courier_fee,0) > 0 AND NOT EXISTS (SELECT 1 FROM cari_hareket h WHERE h.tekil='ucret:PKG'||p.id)"),
+    ("kredi paketinde kurye hakedişi yok",
+     "SELECT count(*) AS n FROM packages p WHERE p.odeme_bicimi='kredi' AND p.cancelled_at IS NULL AND p.delivered_at IS NOT NULL AND p.courier IS NOT NULL AND coalesce(p.courier_fee,0) > 0 AND NOT EXISTS (SELECT 1 FROM cari_hareket h WHERE h.tekil='hakedis:PKG'||p.id)"),
+    ("kurye sistem alacağı negatif (fazla ödeme)",
+     "SELECT count(*) AS n FROM (SELECT hesap, sum(tutar) AS b FROM cari_hareket WHERE taraf='kurye' GROUP BY hesap HAVING b < 0)"),
 ]
 
 ESIKLER = {
@@ -53,6 +66,12 @@ ESIKLER = {
     "süresi geçmiş bekleyen atama kodu (>1 sa)": 0,
     "sahipsiz bildirim kuyruğu (account yok)": 0,
     "kuryede olup havuza düşmüş işaretli paket": 0,
+    "cari: hesabı olmayan hareket": 0,
+    "cari: geçersiz taraf/tur": 0,
+    "cari: mükerrer tekil (ucret/hakedis)": 0,
+    "kredi paketinde ücret hareketi yok": 0,
+    "kredi paketinde kurye hakedişi yok": 0,
+    "kurye sistem alacağı negatif (fazla ödeme)": 0,
 }
 
 

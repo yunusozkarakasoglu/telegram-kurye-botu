@@ -18,7 +18,7 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
-- [ ] **Kredi (ön ödemeli) cari sistemi** — tasarım onaylandı (`docs/Kredi-Sistemi-Plani.md`)
+- [x] **Kredi (ön ödemeli) cari sistemi** — **CANLI (v352)**: şema + hook + API + arayüz + açılış göçü (880 TL) + smoke ✔
       · şema: `accounts.odeme_bicimi|kredi_limiti`, `packages.odeme_bicimi`, `cari_hareket`, `kurye_odeme`
       · teslim/iptal hook'ları · sipariş limit kontrolü · admin kredi/tahsilat/kurye ödemesi · kurye Ödeme ve Geçmiş filtreleri · açılış göçü · e2e (~40 iddia)
 - [ ] **Meta mesaj şablonu ONAYI alınacak** — `packon_giris_sifresi`

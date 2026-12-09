@@ -10,7 +10,10 @@ Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 - **API:** `POST /yonetim/kredi`, `GET /yonetim/cari`, `GET /yonetim/kurye-alacaklar`, `POST /yonetim/kurye-ode`, `GET /yonetim/restoran-tahsilat`, `GET /kurye/alacak`, `GET /kurye/odeme-gecmis?from&to&durum&kaynak`, `GET /restoran/cari`.
 - **Arayüz:** kurye **Teslim ettim** akışı (kredi → tahsilat sorusu YOK · anlık → "aldım/almadım"), kurye **Alacaklarım** kartı + tarih/kaynak/durum filtreleri, restoran **cari kartı + ekstre**, admin **Kredi / Cari** ekranı (kurye alacakları + restoran carileri, Öde / Kredi yükle / Ekstre).
 - **Kural:** admin ödemesi **yalnız sistem (kredi) alacağından** düşer; restorandan alacak **etkilenmez**.
-- **Göç:** `tools/cari-acilis.py` (idempotent, `acilis:<restoran>`) — canlıda **onay bekliyor**.
+- **Göç UYGULANDI (kullanıcı onayı):** 3 restoran · **880 TL** açılış borcu (7002: -500, 7001: -190, 7017: -190) · `acilis:<id>` idempotent.
+- **Canlı smoke (gerçek hesaplar):** anlık paket → teslim → restoran borcu 190→380 ✔ · kredi modu `-100` limit → **409 bakiye_yetersiz** ✔ · limit `-300` → sipariş ✔ · **kredi yükle 1000** → bakiye 810 ✔ · kredi paket teslim → kurye **sistem 150** ✔ · admin ödeme 150 → sistem 0, **restoran alacağı 570 → 570 (değişmedi)** ✔
+- **Ek düzeltme:** `/api/giris` artık `pin_ok_until` tazeliyor (OTP kaldırıldıktan sonra PIN jetonuyla işlem yapan istemciler için şart).
+- `tools/tutarlilik.py` → 6 yeni cari kontrolü; **canlı sonuç TEMİZ**.
 - e2e **586/586** · cron 15/15 · vardiya 13/13 · tutarlılık temiz · canlı sürüm `ffb8574e` · asset **v348**.
 
 ## v351 — 09.12.2026 (Netgsm OTP SMS entegrasyonu · WhatsApp birincil, SMS yedek)

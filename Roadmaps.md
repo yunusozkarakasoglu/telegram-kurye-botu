@@ -150,7 +150,8 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Kritik kural:** admin ödemesi **yalnız sistem (kredi) alacağından** düşer; **restorandan alacak (anlık) etkilenmez**. Tutar ≤ sistem alacağı; fazlası 422.
 - **Ekranlar:** kurye **Ödeme ve Geçmiş** (tarih + restoran/cari kaynak filtresi, toplam alacak kartı) · restoran **bakiye/borç + ekstre** · admin **Ödemeler** (kurye alacakları + restoran tahsilatları, hızlı ödeme).
 - **Durum:** şema + hook'lar + API + arayüz **canlı (v352)**, e2e 586/586.
-- **Bekleyen:** açılış göçü (`tools/cari-acilis.py`) — canlıda 3 restoran / 880 TL, kullanıcı onayı bekliyor.
+- **Açılış göçü tamam (09.12):** 880 TL → 3 restoran (7002:-500 · 7001:-190 · 7017:-190).
+- **Canlı smoke:** limit blok 409 · kredi yükleme · kredi teslim → sistem alacağı · admin ödeme → sistem 0 / restoran alacağı **değişmedi** ✔
 
 ## Üretim (gerçek numara) için kalan adımlar — sıra ve sorumluluk
 | # | Adım | Kim yapar | Ücret | Süre | Bağımlılık |
