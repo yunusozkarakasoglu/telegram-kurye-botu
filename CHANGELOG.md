@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v353 — 09.12.2026 (giriş ekranı ortalama)
+- Web giriş ekranı geniş ekranda **sol üstte** kalıyordu: `vardiya.css` gövdeyi `column` flex yapıyor, sayfanın kendi
+  `row/justify-center` kuralı eziliyordu.
+- Çözüm: gövde `display:block!important`; ortalama **`.g-sayfa`** üzerinde (`margin:0 auto`, `min-height:calc(100dvh…)`,
+  `justify-content:center`) → body flex ayarından bağımsız. Mobilde (`≤520px`) üstten hizalama korunuyor.
+- Doğrulama (1440×900): kart **orta** — `sol 530 + genişlik 380 → merkez 720 = ekran merkezi` ✔
+
 ## v352 — 09.12.2026 (Kredi / ön ödemeli cari sistemi — canlı)
 - **Şema:** `accounts.odeme_bicimi|kredi_limiti` · `packages.odeme_bicimi` (teslimde snapshot) · `cari_hareket` (taraf: restoran/kurye, `tekil` UNIQUE) · `kurye_odeme`.
 - **Çekirdek:** `cf/src/cari.ts` — `hareketYaz` (idempotent), `bakiye`, `kuryeSistemAlacak`, `kuryeRestoranAlacak`, `siparisIzinli`, `paketCariYaz`, `anlikOdemeYaz`, `kuryeOde` (tutar ≤ sistem alacağı).
