@@ -143,13 +143,14 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Başlık onaylanınca yapılacak:** 1) `SMS_BASLIK=PACKON` güncelle → 2) kanal sırasını **SMS → WhatsApp** yap (tek satır) → 3) canlı test → 4) WhatsApp yedek konumuna düşer.
 - **Bilinen kısıt:** 0850 numara gönderen olarak **kayıtlı değil** (`REJECTED_HEADER/NOT_REGISTERED`); hesapta kayıtlı tek başlık `YOZKRAKSOGL`. OTP paketi: ASCII, tek mesaj, 1.000 adet.
 
-## 09.12.2026 — Kredi (ön ödemeli) cari sistemi — TASARIM ONAYLANDI
+## 09.12.2026 — Kredi (ön ödemeli) cari sistemi — CANLI (v352)
 - **Amaç:** restoran ödeme biçimine göre iki para akışı: **kredi** (restoran→admin→kurye) ve **anlık** (restoran→kurye).
 - **Kararlar:** limit aşılınca sipariş bloklanır · borç **teslimde** yazılır · anlık tahsilatta **kurye teyidi** yeterli · geçmiş borçlar **açılış** hareketiyle aktarılır · **admin→kurye ödemesi toplam hakediş bazlı** (paket bazlı değil).
 - **Model:** `accounts.odeme_bicimi|kredi_limiti` · `packages.odeme_bicimi` (teslimde snapshot) · `cari_hareket` (taraf: restoran/kurye) · `kurye_odeme` (toplu ödeme).
 - **Kritik kural:** admin ödemesi **yalnız sistem (kredi) alacağından** düşer; **restorandan alacak (anlık) etkilenmez**. Tutar ≤ sistem alacağı; fazlası 422.
 - **Ekranlar:** kurye **Ödeme ve Geçmiş** (tarih + restoran/cari kaynak filtresi, toplam alacak kartı) · restoran **bakiye/borç + ekstre** · admin **Ödemeler** (kurye alacakları + restoran tahsilatları, hızlı ödeme).
-- **Plan:** `docs/Kredi-Sistemi-Plani.md` · **tahmini 3–4 gün** (testler dahil) — kod başlamadı.
+- **Durum:** şema + hook'lar + API + arayüz **canlı (v352)**, e2e 586/586.
+- **Bekleyen:** açılış göçü (`tools/cari-acilis.py`) — canlıda 3 restoran / 880 TL, kullanıcı onayı bekliyor.
 
 ## Üretim (gerçek numara) için kalan adımlar — sıra ve sorumluluk
 | # | Adım | Kim yapar | Ücret | Süre | Bağımlılık |

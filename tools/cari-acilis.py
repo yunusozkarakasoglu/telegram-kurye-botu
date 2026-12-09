@@ -69,8 +69,8 @@ def main() -> None:
         restoran = int(r["restoran"])
         borc = int(r["borc"] or 0)
         adet = int(r["adet"] or 0)
-        if borc <= 0:
-            continue
+        if borc <= 0 or restoran <= 0:
+            continue   # owner=0 = sahipsiz/fikstür verisi
         toplam += borc
         atlandi = restoran in yazilan
         print(f"  restoran {restoran}: {adet} paket · {borc} TL" + ("  [zaten yazılmış, atlanır]" if atlandi else ""))

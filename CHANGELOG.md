@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v352 — 09.12.2026 (Kredi / ön ödemeli cari sistemi — canlı)
+- **Şema:** `accounts.odeme_bicimi|kredi_limiti` · `packages.odeme_bicimi` (teslimde snapshot) · `cari_hareket` (taraf: restoran/kurye, `tekil` UNIQUE) · `kurye_odeme`.
+- **Çekirdek:** `cf/src/cari.ts` — `hareketYaz` (idempotent), `bakiye`, `kuryeSistemAlacak`, `kuryeRestoranAlacak`, `siparisIzinli`, `paketCariYaz`, `anlikOdemeYaz`, `kuryeOde` (tutar ≤ sistem alacağı).
+- **Hook'lar:** teslim → `ucret` (−) + kredi ise kurye `hakedis` (+) · iptal hakedişi → aynı kural · sipariş ve QR oluşturmada kredi modunda **limit kontrolü** (`409 bakiye_yetersiz`).
+- **API:** `POST /yonetim/kredi`, `GET /yonetim/cari`, `GET /yonetim/kurye-alacaklar`, `POST /yonetim/kurye-ode`, `GET /yonetim/restoran-tahsilat`, `GET /kurye/alacak`, `GET /kurye/odeme-gecmis?from&to&durum&kaynak`, `GET /restoran/cari`.
+- **Arayüz:** kurye **Teslim ettim** akışı (kredi → tahsilat sorusu YOK · anlık → "aldım/almadım"), kurye **Alacaklarım** kartı + tarih/kaynak/durum filtreleri, restoran **cari kartı + ekstre**, admin **Kredi / Cari** ekranı (kurye alacakları + restoran carileri, Öde / Kredi yükle / Ekstre).
+- **Kural:** admin ödemesi **yalnız sistem (kredi) alacağından** düşer; restorandan alacak **etkilenmez**.
+- **Göç:** `tools/cari-acilis.py` (idempotent, `acilis:<restoran>`) — canlıda **onay bekliyor**.
+- e2e **586/586** · cron 15/15 · vardiya 13/13 · tutarlılık temiz · canlı sürüm `ffb8574e` · asset **v348**.
+
 ## v351 — 09.12.2026 (Netgsm OTP SMS entegrasyonu · WhatsApp birincil, SMS yedek)
 - **Netgsm canlı**: API anahtarı (`SMS_API_KEY`) + `SMS_BASLIK=YOZKRAKSOGL`; `cf/src/sms.ts`
   (`POST /sms/v3/send/otp`, token 55 dk önbellek, ASCII dönüşümü, `jobId` günlüğü).
