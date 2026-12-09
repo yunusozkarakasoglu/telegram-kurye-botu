@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v357 — 09.12.2026 (admin: restoran satırından kredi yükleme)
+- **Restoranlar listesine `💰 Kredi Yükle`** düğmesi eklendi (mobil kart + masaüstü satır).
+  Açılan panelde: restoran adı, **çalışma tipi**, **mevcut bakiye/limit**, tutar ve açıklama → `POST /api/yonetim/kredi`.
+- Aynı ekranda **Düzenle** bağlaması düzeltildi (satır→hesap düzenleme sheet'i doğru verilerle açılıyor).
+- `Kredi / Cari` sayfasındaki kredi/tahsilat işlemleri de mevcut bakiyeyi göstererek açılıyor.
+- Doğrulama (canlı, 1440×900): **Burger House (fikstür) · Çalışma tipi: Anlık · Mevcut bakiye: −500 TL** paneli açıldı ✔
+- e2e **587/587** · canlı asset **v355**.
+
 ## v356 — 09.12.2026 (admin: restoran çalışma tipi alanı + test sağlamlaştırma)
 - **Eksik giderildi:** Yönetici → Restoranlar → **Restoran Ekle** formunda **“Çalışma tipi”** yoktu.
   Eklendi: `Bakiyeli (ön ödemeli)` / `Anlık ödeme` + **Kredi limiti (TL)** alanı (yalnız bakiyeli seçilince).

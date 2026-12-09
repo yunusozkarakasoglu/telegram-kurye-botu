@@ -37,6 +37,8 @@ Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/ko
 
 **🔴 Güvenlik (v306):** `/api/giris/kullanicilar` (tüm PIN'leri 1234 yapan uç) **kaldırıldı** · `pin_plain` kolonu **DROP edildi** (canlı+staging) · PIN sıfırlama yalnız yönetici. Tuzak: `pin-sifirla` `pin_ok_until`'ı sıfırlar → kurye yeniden PIN doğrulamalı.
 
+**Kredi yükleme yolu (v357):** Admin → **Restoranlar** → satırdaki **💰 Kredi Yükle** (veya **Kredi / Cari** sayfası) → tutar + açıklama → `POST /api/yonetim/kredi` (`+kredi` hareketi).
+
 **Kredi sistemi (v352–v355, CANLI):** restoran `kredi|anlik` modu · `cari_hareket` (taraf: restoran/kurye, `tekil` UNIQUE) · `kurye_odeme` (toplam hakediş) · teslim/iptal hook'ları · limit bloğu (409 `bakiye_yetersiz`) · admin **Kredi/Cari** ekranı · kurye **Alacaklarım** (sistem/restoran ayrımı) · restoran **bakiye/ekstre** · açılış göçü 880 TL · **matris testi 61/61** (`tests-e2e/kredi-coklu.py`) · admin iptal 500 hatası düzeltildi. Plan: `docs/Kredi-Sistemi-Plani.md`.
 
 **Kredi sistemi (tasarım, 09.12):** `docs/Kredi-Sistemi-Plani.md` — restoran `kredi|anlik` modu, `cari_hareket` (restoran+kurye), `kurye_odeme` (toplam hakediş bazlı), kurye **Ödeme ve Geçmiş** kaynak filtreleri, admin **Ödemeler** ekranı. Kod başlamadı.

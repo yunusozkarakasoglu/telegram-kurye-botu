@@ -1267,6 +1267,7 @@
             '<div class="ameta">Yetkili: ' + esc(r.contact_name || '—') + '</div>' +
             '<div class="ameta">' + (r.phone ? '☎ ' + esc(r.phone) + ' <a class="tel" href="tel:' + esc(r.phone) + '">📞</a>' : 'Telefon yok') + '</div>' +
             '<div class="acts"><button class="sm" data-edit="' + r.id + '">Düzenle</button>' +
+            '<button class="sm" data-kredi="' + r.id + '">💰 Kredi Yükle</button>' +
             '<button class="sm" data-acc="' + r.id + '" data-act="toggle">' + (r.active ? 'Pasif Yap' : 'Aktif Yap') + '</button>' +
             '<button class="sm d" data-acc="' + r.id + '" data-act="delete">Sil</button></div></div>';
         }
@@ -1280,6 +1281,7 @@
             '<td>' + hesapCip(r.active) + '</td>' +
             '<td class="acts-cell">' +
               '<button class="p-btn" data-edit="' + r.id + '">Düzenle</button>' +
+              '<button class="p-btn" data-kredi="' + r.id + '">💰 Kredi</button>' +
               '<button class="p-btn" data-acc="' + r.id + '" data-act="toggle">' + (r.active ? 'Pasif' : 'Aktif') + '</button>' +
               (r.phone ? '<a class="p-btn" href="tel:' + esc(r.phone) + '" title="Ara">☎</a>' : '') +
             '</td></tr>';
@@ -1316,6 +1318,15 @@
         bindSort(S.rSort, draw);
         bindBulk();
         bindAccountActions(all);
+        Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-kredi]'), function (b) {
+          b.onclick = function () { krediYukle(Number(b.getAttribute('data-kredi'))); };
+        });
+        Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-edit]'), function (b) {
+          b.onclick = function () {
+            var r = all.filter(function (x) { return x.id === Number(b.getAttribute('data-edit')); })[0] || {};
+            accountEdit(Number(b.getAttribute('data-edit')), 'restoran', r.name, r.phone, r.contact_name, r.location);
+          };
+        });
       }
       draw();
     }).catch(showError);
@@ -2045,6 +2056,26 @@
   }
 
   function krediYukle(id) {
+    API.get('/api/yonetim/cari?taraf=restoran&id=' + id).then(function (d) {
+      var h = d.hesap || {}, bakiye = Number(d.bakiye || 0);
+      var mod = String(h.odeme_bicimi || 'anlik');
+      UI.openSheet('<h2>Kredi yükle · ' + esc(h.name || '') + '</h2>' +
+        '<div class="mini" style="margin-bottom:8px">Çalışma tipi: <b>' + (mod === 'kredi' ? 'Bakiyeli' : 'Anlık') +
+        '</b> · Mevcut bakiye: <b>' + money(bakiye) + '</b>' + (mod === 'kredi' && Number(h.kredi_limiti) ? ' · Limit: ' + money(h.kredi_limiti) : '') + '</div>' +
+        '<p class="note">Girilen tutar restoran carisine <b>+kredi</b> olarak yazılır (tahsil edilen para).</p>' +
+        '<div class="fld"><label>Tutar (TL)</label><input id="ky-tutar" type="number" min="1" placeholder="1000"></div>' +
+        '<div class="fld"><label>Açıklama</label><input id="ky-not" placeholder="ör. nakit tahsilat"></div>' +
+        '<div class="acts"><button class="pri" id="ky-ok">Kaydet</button><button data-kapat>Vazgeç</button></div>');
+      document.getElementById('ky-ok').onclick = function () {
+        var tutar = Number(document.getElementById('ky-tutar').value || 0);
+        var not = (document.getElementById('ky-not').value || '').trim();
+        API.post('/api/yonetim/kredi', { restoran: id, tutar: tutar, aciklama: not }).then(function (r) {
+          UI.closeSheet(); UI.toast('Yüklendi · yeni bakiye: ' + money(r.bakiye || 0)); render();
+        }).catch(function (e) { UI.toast(e.message || 'Kaydedilemedi', 'error'); });
+      };
+    }).catch(function (e) { UI.toast(e.message || 'Cari okunamadı', 'error'); });
+    return;
+    /* eski gövde (kullanılmıyor) */
     UI.openSheet('<h2>Kredi yükle / tahsilat</h2>' +
       '<p class="note">Girilen tutar restoran carisine <b>+kredi</b> olarak yazılır (tahsil edilen para).</p>' +
       '<div class="f"><label>Tutar (TL)</label><input id="ky-tutar" type="number" min="1" placeholder="1000"></div>' +
