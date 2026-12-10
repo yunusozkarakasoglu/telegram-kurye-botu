@@ -117,6 +117,10 @@
       "v": 392,
       "sha256": "9e4306c77c372a772ec0c804cff2445278db51ad4b9b29e24083f895e5b26d6c"
     },
+    "native-geri.js": {
+      "v": 392,
+      "sha256": "154ca21f5becb57086336ecd7d409d7463aaea889ab35a6a478935309271373d"
+    },
     "vendor/qrcode.min.js": {
       "v": 1,
       "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
