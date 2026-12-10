@@ -1317,10 +1317,23 @@ export async function adminRoutes(
     const { start, end } = aralik;
     const odeme = String(url.searchParams.get("odeme") || "all");
     const taraf = String(url.searchParams.get("taraf") || "all");
+    const durum = String(url.searchParams.get("durum") || "all");
+    // Paket durumu (tarih alanlarından türetilir)
+    const DURUM_SQL = `CASE
+        WHEN p.cancelled_at IS NOT NULL THEN 'iptal'
+        WHEN p.delivered_at IS NOT NULL THEN 'teslim'
+        WHEN p.picked_up_at IS NOT NULL THEN 'yolda'
+        WHEN p.accepted_at IS NOT NULL THEN 'kabul'
+        WHEN p.incoming=1 THEN 'aktarim'
+        ELSE 'havuz' END`;
     let ek = "";
     if (odeme === "odenen") ek += " AND p.payment_received=1";
     else if (odeme === "odenmeyen") ek += " AND (p.payment_received IS NULL OR p.payment_received=0)";
     // Ödeme yönü: restoran kuryeye borçlu (elden) · kurye sistemden alacaklı (kredi hakedişi)
+    if (durum !== "all") {
+      const izin = ["havuz", "kabul", "yolda", "teslim", "iptal", "aktarim"];
+      if (izin.includes(durum)) ek += ` AND ${DURUM_SQL}='${durum}'`;
+    }
     if (taraf === "restoran_borc") {            // R → Kurye (elden, ödenmemiş)
       ek += " AND coalesce(p.odeme_bicimi,'anlik')<>'kredi' AND (p.payment_received IS NULL OR p.payment_received=0)";
     } else if (taraf === "restoran_sistem") {   // R → Sistem (kredili paketler)
@@ -1330,13 +1343,18 @@ export async function adminRoutes(
         SELECT hesap FROM cari_hareket WHERE taraf='kurye' GROUP BY hesap HAVING sum(tutar) > 0)`;
     }
     const rows = await bot.db.all<any>(
-      `SELECT p.id, p.number, p.delivered_at, p.distance_km, p.courier_fee, p.payment_received,
+      `SELECT p.id, p.number, p.delivered_at, p.cancelled_at, p.accepted_at, p.picked_up_at,
+              p.distance_km, p.courier_fee, p.payment_received, b.created_at AS batch_at,
               coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik') AS mod,
+              ${DURUM_SQL} AS durum,
               r.name AS restoran, a.name AS kurye
          FROM packages p JOIN batches b ON b.id=p.batch
          JOIN accounts r ON r.id=b.owner LEFT JOIN accounts a ON a.id=p.courier
-        WHERE p.delivered_at>=? AND p.delivered_at<?${ek}
-        ORDER BY p.delivered_at DESC, p.id DESC LIMIT 2000`, start, end);
+        WHERE ((p.delivered_at>=? AND p.delivered_at<?)
+           OR (p.cancelled_at>=? AND p.cancelled_at<?)
+           OR (p.delivered_at IS NULL AND p.cancelled_at IS NULL))${ek}
+        ORDER BY coalesce(p.delivered_at, p.cancelled_at, p.accepted_at, b.created_at) DESC, p.id DESC LIMIT 2000`,
+      start, end, start, end);
     const bakiyeler = await bot.db.all<{ hesap: number; n: number }>(
       "SELECT hesap, coalesce(sum(tutar),0) AS n FROM cari_hareket WHERE taraf='restoran' GROUP BY hesap");
     const bakiyeHarita = new Map(bakiyeler.map((b) => [b.hesap, Number(b.n || 0)]));
@@ -1344,14 +1362,21 @@ export async function adminRoutes(
       "SELECT id, name FROM accounts WHERE role='restoran'");
     const restId = new Map(restIdler.map((r) => [r.name, r.id]));
     const paketler = rows.map((x) => ({
-      id: x.id, no: x.number, tarih: x.delivered_at, restoran: x.restoran || "—", kurye: x.kurye || "—",
+      id: x.id, no: x.number,
+      tarih: x.delivered_at || x.cancelled_at || x.picked_up_at || x.accepted_at || x.batch_at || null,
+      durum: String(x.durum || "havuz"),
+      restoran: x.restoran || "—", kurye: x.kurye || "—",
       mod: String(x.mod || "anlik"),
       bakiye: String(x.mod || "anlik") === "kredi" ? (bakiyeHarita.get(restId.get(x.restoran) || 0) ?? 0) : null,
       km: Math.round(Number(x.distance_km || 0) * 10) / 10, hakedis: Number(x.courier_fee || 0),
       odendi: Number(x.payment_received || 0) === 1,
     }));
     const odendiAdet = paketler.filter((x) => x.odendi).length;
+    const durumSay = paketler.reduce<Record<string, number>>((a, x) => {
+      a[x.durum] = (a[x.durum] || 0) + 1; return a;
+    }, {});
     const ozet = {
+      durum: durumSay,
       paket: paketler.length,
       km: Math.round(paketler.reduce((a, x) => a + x.km, 0) * 10) / 10,
       hakedis: paketler.reduce((a, x) => a + x.hakedis, 0),

@@ -1899,13 +1899,18 @@
   /* ---------------- Raporlar · Dashboard + Analiz ---------------- */
   function viewRapor() {
     var tab = S.raporTab || 'dashboard';
-    if (!S.raporF) S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok', acik: false };
+    if (!S.raporF) S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', durum: 'all', grupla: 'yok', acik: false };
     var F = S.raporF;
     head('Raporlar', 'Dashboard · Analiz');
 
     var ARALIK = [['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['tum', 'Tümü']];
     var ODEME = [['all', 'Tümü'], ['odenen', 'Yapıldı'], ['odenmeyen', 'Yapılmadı']];
     var GRUP = [['yok', 'Gruplama yok'], ['kurye', 'Kuryeye göre'], ['restoran', 'Restorana göre']];
+    var DURUM = [
+      ['all', 'Tümü'], ['havuz', 'Havuzda'], ['kabul', 'Kabul Edildi'], ['yolda', 'Yolda'],
+      ['teslim', 'Teslim Edildi'], ['iptal', 'İptal'], ['aktarim', 'Aktarıldı']
+    ];
+    var DURUM_ET = { havuz: 'Havuzda', kabul: 'Kabul Edildi', yolda: 'Yolda', teslim: 'Teslim Edildi', iptal: 'İptal', aktarim: 'Aktarıldı' };
     var TARAF = [
       ['all', 'Tümü', 'Tüm ödeme yönleri'],
       ['restoran_borc', 'R - Kurye', 'Restoran → Kurye (elden, ödenmemiş paketler)'],
@@ -1939,7 +1944,16 @@
       var d = new Date(Number(ts) * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
       return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
     }
+    function durumRozet(d) {
+      var m = {
+        havuz: ['', 'Havuzda'], kabul: ['b', 'Kabul Edildi'], yolda: ['b', 'Yolda'],
+        teslim: ['g', 'Teslim Edildi'], iptal: ['r', 'İptal'], aktarim: ['', 'Aktarıldı'],
+      };
+      var x = m[d] || ['', d || '—'];
+      return '<span class="p-badge ' + x[0] + '">' + x[1] + '</span>';
+    }
     function tarihSaat(ts) {
+      if (!ts) return '<span class="muted">—</span>';
       var d = new Date(Number(ts) * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
       return tarihKisa(ts) + ' <span class="muted">' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + '</span>';
     }
@@ -1984,7 +1998,7 @@
             var doluluk = Math.min(100, Math.round((k.aktif / Math.max(1, d.kapasite || 1)) * 100));
             return '<div class="dk-satir"><div class="dk-av">' + esc((k.name || '?').charAt(0).toUpperCase()) + '</div>' +
               '<div class="dk-orta"><b>' + esc(k.name) + '</b>' +
-                '<div class="dk-alt">' + k.teslim + ' paket · ' + k.km + ' km bugün</div>' +
+                '<div class="dk-alt">Bugün: <b>' + k.teslim + '</b> paket · ' + k.km + ' km' + (k.aktif ? ' · ' + k.aktif + ' açık' : '') + '</div>' +
                 '<span class="dk-bar"><i style="width:' + doluluk + '%"></i></span></div>' +
               '<div class="dk-sag"><span class="p-badge ' + renk + '">' + durum + '</span></div></div>';
           }
@@ -1992,7 +2006,7 @@
           function restKart(x) {
             var yogun = (x.paket || 0) >= 8;
             return '<div class="dk-satir"><div class="dk-orta" style="flex:1"><b>' + esc(x.name) + '</b>' +
-              '<div class="dk-alt">' + (x.paket || 0) + ' paket bugün' + (x.ort_dk ? ' · Ort. ' + x.ort_dk + ' dk' : '') +
+              '<div class="dk-alt">Bugün: <b>' + (x.paket || 0) + '</b> paket' + (x.ort_dk ? ' · Ort. ' + x.ort_dk + ' dk' : '') +
               (x.aktif ? ' · ' + x.aktif + ' açık' : '') + '</div></div>' +
               '<div class="dk-sag"><span class="p-badge ' + (yogun ? 'r' : 'g') + '">' + (yogun ? 'Yoğun' : 'Açık') + '</span>' +
               '<div class="dk-sayi">' + (x.paket || 0) + ' paket</div></div></div>';
@@ -2050,7 +2064,7 @@
       return '<button class="rap-chip' + (secili ? ' on' : '') + '" data-rap-f="' + alan + '" data-rap-v="' + deger + '"' +
         (ipucu ? ' title="' + esc(ipucu) + '"' : '') + '>' + etiket + '</button>';
     }
-    var secimVar = (F.aralik !== 'tum') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all';
+    var secimVar = (F.aralik !== 'tum') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all' || (F.durum || 'all') !== 'all';
     function filtreKutusu() {
       return '<div class="rap-filtre-kutu">' +
         '<div class="rap-filtre-hd"><span class="rap-f-lb">FİLTRELER</span>' +
@@ -2071,6 +2085,9 @@
           '<div class="rap-grup"><span class="rap-f-lb">ÖDEME YÖNÜ</span>' +
             '<div class="rap-chips">' + TARAF.map(function (x) { return chip('taraf', x[0], x[1], x[2]); }).join('') + '</div>' +
           '</div>' +
+          '<div class="rap-grup rap-grup-genis"><span class="rap-f-lb">DURUM</span>' +
+            '<div class="rap-chips rap-chips-sar">' + DURUM.map(function (x) { return chip('durum', x[0], x[1]); }).join('') + '</div>' +
+          '</div>' +
         '</div></div>';
     }
 
@@ -2080,11 +2097,15 @@
       (F.from ? '&from=' + encodeURIComponent(F.from) : '') +
       (F.to ? '&to=' + encodeURIComponent(F.to) : '') +
       '&odeme=' + encodeURIComponent(F.odeme || 'all') +
-      '&taraf=' + encodeURIComponent(F.taraf || 'all');
+      '&taraf=' + encodeURIComponent(F.taraf || 'all') +
+      '&durum=' + encodeURIComponent(F.durum || 'all');
     API.get('/api/yonetim/paket-rapor' + q).then(function (d) {
       var list = d.paketler || [];
       // Kartlar ve özet, tabloda görünen filtrelenmiş satırlardan hesaplanır (dinamik).
+      var durumSay = {};
+      list.forEach(function (x) { durumSay[x.durum] = (durumSay[x.durum] || 0) + 1; });
       var o = {
+        durum: durumSay,
         paket: list.length,
         km: Math.round(list.reduce(function (a, x) { return a + (x.km || 0); }, 0) * 10) / 10,
         hakedis: list.reduce(function (a, x) { return a + (x.hakedis || 0); }, 0),
@@ -2101,7 +2122,8 @@
           '<td class="num">' + money(x.hakedis) + '</td>' +
           '<td>' + (x.mod === 'kredi' ? '<span class="p-badge b">Sisteme ödeme</span>' : '<span class="p-badge">Kuryeye ödeme</span>') + '</td>' +
           '<td class="num">' + (x.bakiye == null ? '<span class="muted">—</span>' : money(x.bakiye)) + '</td>' +
-          '<td>' + (x.odendi ? '<span class="p-badge g">Yapıldı</span>' : '<span class="p-badge r">Yapılmadı</span>') + '</td></tr>';
+          '<td>' + (x.odendi ? '<span class="p-badge g">Yapıldı</span>' : '<span class="p-badge r">Yapılmadı</span>') + '</td>' +
+          '<td>' + durumRozet(x.durum) + '</td></tr>';
       };
       var govde = '';
       if (F.grupla === 'yok') {
@@ -2119,7 +2141,7 @@
           var km = Math.round(g.reduce(function (a, x) { return a + x.km; }, 0) * 10) / 10;
           var fee = g.reduce(function (a, x) { return a + x.hakedis; }, 0);
           var odm = g.filter(function (x) { return !x.odendi; }).reduce(function (a, x) { return a + x.hakedis; }, 0);
-          govde += '<tr class="rap-grp"><td colspan="9"><b>' + esc(k) + '</b> · ' + g.length + ' paket · ' + km + ' km · ' +
+          govde += '<tr class="rap-grp"><td colspan="10"><b>' + esc(k) + '</b> · ' + g.length + ' paket · ' + km + ' km · ' +
             money(fee) + ' hakediş' + (odm ? ' · ödenmeyen ' + money(odm) : '') + '</td></tr>' + g.map(satir).join('');
         });
       }
@@ -2136,12 +2158,15 @@
           '</b><div>' +
           (o.paket || 0) + ' paket · ' + (o.km || 0) + ' km · ' + money(o.hakedis || 0) + ' hakediş · ' +
           money(o.odenmeyen || 0) + ' ödenmeyen · ' + (o.odendi_adet || 0) + ' yapıldı / ' +
-          (o.odenmedi_adet || 0) + ' yapılmadı</div></div>' +
+          (o.odenmedi_adet || 0) + ' yapılmadı' +
+          '<div style="margin-top:4px">Durum: ' + Object.keys(o.durum || {}).map(function (k) {
+            return (DURUM_ET[k] || k) + ' ' + o.durum[k];
+          }).join(' · ') + '</div></div>' +
         '<div class="sh-title"><h3>PAKET LİSTESİ</h3></div>' +
         tbl(['<th>Tarih / Saat</th>', '<th class="num">Talep no</th>', '<th>Restoran</th>', '<th>Kurye adı</th>',
           '<th class="num">Km</th>', '<th class="num">Hakediş</th>', '<th>Ödeme tipi</th>',
-          '<th class="num">Kredi bakiyesi</th>', '<th>Ödeme</th>']) +
-        (govde || tblEmpty(9, 'Bu filtrede kayıt yok')) + '</tbody></table></div>');
+          '<th class="num">Kredi bakiyesi</th>', '<th>Ödeme</th>', '<th>Durum</th>']) +
+        (govde || tblEmpty(10, 'Bu filtrede kayıt yok')) + '</tbody></table></div>');
 
       baglaTabs();
       Array.prototype.forEach.call(document.querySelectorAll('.rap-satir[data-paket]'), function (row) {
@@ -2165,16 +2190,16 @@
       if (rt) rt.onchange = function () { F.to = rt.value; viewRapor(); };
       var tem = $('rap-temizle');
       if (tem) tem.onclick = function () {
-        S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok' };
+        S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', durum: 'all', grupla: 'yok' };
         viewRapor();
       };
       $('rap-csv').onclick = function () {
-        csvIndir('paket-rapor.csv', [['Tarih', 'Saat', 'Talep no', 'Restoran', 'Kurye', 'Km', 'Hakediş (TL)', 'Ödeme tipi', 'Kredi bakiyesi', 'Ödeme']]
+        csvIndir('paket-rapor.csv', [['Tarih', 'Saat', 'Talep no', 'Restoran', 'Kurye', 'Km', 'Hakediş (TL)', 'Ödeme tipi', 'Kredi bakiyesi', 'Ödeme', 'Durum']]
           .concat(list.map(function (x) {
             var d = new Date(Number(x.tarih) * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
             return [tarihKisa(x.tarih), p2(d.getHours()) + ':' + p2(d.getMinutes()), x.no || '', x.restoran, x.kurye, x.km,
               x.hakedis, x.mod === 'kredi' ? 'Sisteme ödeme' : 'Kuryeye ödeme', x.bakiye == null ? '' : x.bakiye,
-              x.odendi ? 'Yapıldı' : 'Yapılmadı'];
+              x.odendi ? 'Yapıldı' : 'Yapılmadı', DURUM_ET[x.durum] || x.durum || ''];
           })));
       };
     }).catch(showError);

@@ -1697,3 +1697,13 @@ Sorularınız için: Menü → Destek
 | Restoran listesi | 4 satır · “Aktif 4 restoran · Bugün 0 paket” ✔ |
 | CSS düzeltmesi | eksik `.rap-chips{display:flex}` geri eklendi (chip’ler dikey yığılıyordu) ✔ |
 | akis | **593/593** · canlı asset **v377** |
+
+## 10.12.2026 — v378/v379 (durum filtresi)
+| Kontrol | Sonuç |
+| --- | --- |
+| Filtre grupları | TARİH · ÖDEME · GRUPLA · ÖDEME YÖNÜ · **DURUM** (7 chip, sarılı) ✔ |
+| Durum filtresi | havuz 493 · teslim 35 · iptal 9 · yolda 1 · kabul 63 (tek tek doğrulandı) ✔ |
+| Açık paketler | listede tarih = paket oluşturma anı (1970 hatası yok) ✔ |
+| Özet | `Durum: Teslim Edildi 48 · Havuzda 6 · İptal 22 · Kabul Edildi 2` ✔ |
+| Kolonlar | … Ödeme · **Durum** (10 kolon) ✔ |
+| akis | **594/594** · canlı asset **v379** |

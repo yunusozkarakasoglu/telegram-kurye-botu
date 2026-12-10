@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v379 — 10.12.2026 (Analiz: DURUM filtresi + kolonu · Dashboard ek bilgiler)
+- **Analiz tablosuna `Durum` kolonu**: Havuzda / Kabul Edildi / Yolda / Teslim Edildi / İptal / Aktarıldı (rozetli).
+- **Filtreye `DURUM` grubu** (7 seçenek, 2 sütun genişliğinde sarılı). `?durum=` API parametresi.
+- Özet şeridine **durum dökümü** eklendi (`Durum: Teslim Edildi 48 · Havuzda 6 · İptal 22 · Kabul Edildi 2`).
+- **Açık paketler artık listede** (havuz/kabul/yolda): dönem filtresi teslim/iptal dışında açık paketleri de kapsar; WHERE parantez hatası düzeltildi (durum filtresi etkisizdi).
+- Tarih yoksa **paket oluşturma anı** gösterilir (1970 hatası giderildi).
+- **Dashboard**: kurye satırlarında “Bugün: **N** paket · X km · M açık”, restoran satırlarında “Bugün: **N** paket · Ort. dk · M açık”.
+- Testler: akis **594/594**. Canlı: `0c0a0e7a-153f-4c8a-8791-e25b23c40a9b` · asset **v379**.
+
 ## v377 — 10.12.2026 (Dashboard 3 sütun)
 - **Raporlar → Dashboard 3 sütuna** bölündü:
   1. **BÖLGE DAĞILIMI** — `Bugün / Tüm Zamanlar` seçeneği (bar grafik + adet · TL, ilk 10 bölge, toplam satırı)

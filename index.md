@@ -316,7 +316,7 @@ kurye mobil UX (alt bar, havuz gruplama, **kart → sipariş kartı** akışı),
 Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle açık** → test **orada açılmaz**.
 - Ayrı görünür Chrome: profil `/tmp/cdp-test-profile`, port **9333**, pencere **arka planda** (`background: true`, odak çalınmaz) — kullanıcı isterse geçip izler.
 - Yardımcı: `NODE_PATH=$(npm root -g) node /tmp/cdp-vis.cjs <url> [çıktı.png] [gen] [yük] [bekleme]`
-- Kalıcı başlatma: `google-chrome --remote-debugging-port=9333 --user-data-dir=/tmp/cdp-test-profile --window-size=1440,960 --window-position=60,60`
+- Kalıcı başlatma: `google-chrome --remote-debugging-port=9333 --user-data-dir=/tmp/cdp-test-profile --window-size=1440,900 --window-position=-2400,-1500` → **ekran dışında** (kullanıcının penceresini kapatmaz, odak çalmaz)
 - Port 9222 (kullanıcının tarayıcısı) yalnız **kullanıcı isterse** (canlı oturum izleme) kullanılır.
 
 ## Rapor tutarlılığı tuzağı (10.12.2026)
