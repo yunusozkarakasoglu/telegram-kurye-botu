@@ -1707,3 +1707,14 @@ Sorularınız için: Menü → Destek
 | Özet | `Durum: Teslim Edildi 48 · Havuzda 6 · İptal 22 · Kabul Edildi 2` ✔ |
 | Kolonlar | … Ödeme · **Durum** (10 kolon) ✔ |
 | akis | **594/594** · canlı asset **v379** |
+
+## 10.12.2026 — v381 (ödeme durumu ayrımı)
+| Kontrol | Sonuç |
+| --- | --- |
+| Kredi paketi (teslim) | Restoran ödemesi **Tahsil edildi** · Kurye hakedişi **Ödenecek/Ödendi** (FIFO) ✔ |
+| Elden paket | Restoran ödemesi = kurye “aldım” durumu · Kurye hakedişi `—` (sistem borcu yok) ✔ |
+| Kolonlar | 11 kolon: … Ödeme tipi · Kredi bakiyesi · **Restoran ödemesi** · **Kurye hakedişi** · Durum ✔ |
+| Filtre grupları | TARİH · ÖDEME · GRUPLA · ÖDEME YÖNÜ · **HAKEDİŞ** · DURUM ✔ |
+| Önizleme | `kurye-odeme-onizleme` → `alacak 190 · kapanan 1 paket` ✔ |
+| rapor.odeme | `elde 720 + sistem 1.710 = kuryeye ödenecek 2.430` ✔ |
+| akis | **595/595** · canlı asset **v381** |

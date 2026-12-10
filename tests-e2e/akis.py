@@ -2492,6 +2492,9 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("analiz: durum filtresi + kolonu",
          "['havuz', 'Havuzda']" in adm_js and "Teslim Edildi" in adm_js and "durumRozet" in adm_js
          and "chip('durum'" in adm_js and "&durum=" in adm_js)
+    T.ok("analiz: iki ödeme kolonu (restoran/kurye) + hakediş filtresi",
+         "Restoran ödemesi" in adm_js and "Kurye hakedişi" in adm_js and "kurye-odeme-onizleme" in adm_js
+         and "['odenecek', 'Ödenecek']" in adm_js and "kurye_odendi" in adm_js)
     T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
          "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html
          and "adm.css" in admin_html)

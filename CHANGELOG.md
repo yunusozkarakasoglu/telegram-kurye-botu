@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v381 — 10.12.2026 (Ödeme durumu ikiye ayrıldı: restoran ↔ kurye hakedişi)
+**Kök neden:** tek `payment_received` bayrağı iki farklı borcu temsil ediyordu. Kredili restoranın paketi teslimde bakiyeden **tahsil ediliyor** ama satır “ödenmedi” görünüyordu.
+- **İki ayrı durum (türetilmiş, yeni kolon yok):**
+  - `restoran_odendi` → kredi: teslimde **Tahsil edildi** · elden: kurye “aldım” dediyse **Ödendi**
+  - `kurye_odendi` → yalnız kredi paketlerinde: cari `odeme` toplamı ile **FIFO** eşleşmesinden türetilir (**Ödendi / Ödenecek**)
+- **`cari.ts`**: `kuryeHakedisDurum` · `kuryeHakedisDurumToplu` · `kuryeOdemeOnizleme` (en eski paketten başlayan kapama simülasyonu)
+- **API**: `GET /yonetim/kurye-odeme-onizleme?kurye&tutar`; `paket-rapor` satırlarına `restoran_odendi`/`kurye_odendi`; `rapor.odeme` iki kovaya ayrıldı (`kuryeye_odenecek`, `elden_bekleyen`, `sistem_kalan`)
+- **Arayüz:** Analiz tablosunda **Restoran ödemesi** ve **Kurye hakedişi** kolonları + **HAKEDİŞ** filtresi (Tümü/Ödendi/Ödenecek); kurye ödeme sheet’inde **“bu ödeme N paketi kapatır · kalan alacak”** önizlemesi
+- Testler: akis **595/595**. Canlı: `f049bc61-8e68-4280-9cd3-4fe59d197b88` · asset **v381**.
+
 ## v380 — 10.12.2026 (Dashboard kartları tek satır)
 - Kurye ve restoran kartları **tek satıra** indirildi: `[avatar] Ad … Bugün N paket [Durum]`.
 - Kaldırılanlar: kapasite çubuğu, ikinci satır (“X km · Ort. dk · M açık”), sağdaki ayrı paket kolonu.

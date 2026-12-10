@@ -321,3 +321,8 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 
 ## Rapor tutarlılığı tuzağı (10.12.2026)
 `/api/yonetim/rapor` ve `/paket-rapor` **İngilizce** aralık anahtarı bekler: `today|week|month|all|custom`. Türkçe anahtar (`bugun`, `tum`) gönderilirse **sessizce “bugün”e düşer** → rapor 0 görünür. Frontend eşlemesi: `ARALIK_API = {bugun:'today', hafta:'week', ay:'month', tum:'all'}`.
+
+## Ödeme durumu kuralı (v381)
+- `restoran_odendi`: kredi → teslimde tahsil (otomatik) · elden → `payment_received`
+- `kurye_odendi`: YALNIZ kredi paketlerinde, cari `odeme` toplamı ile **FIFO** eşleşmesinden türetilir (`kuryeHakedisDurum`)
+- Ayrı “ödendi” kolonu tutulmaz; tek doğruluk kaynağı `cari_hareket`.

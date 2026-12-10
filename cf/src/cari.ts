@@ -148,3 +148,66 @@ export async function kuryeOde(
   });
   return { ok: true, kalan: alacak - t, odeme: odemeId };
 }
+/**
+ * Kurye hakediş ödeme durumu (paket bazlı, TÜRETİLMİŞ).
+ *
+ * İlke: ayrı "ödendi" kolonu tutmayız; cari defterdeki `odeme` toplamı ile
+ * paket hakedişleri FIFO (en eski önce) eşleştirilir.
+ *   - Sistem (kredi) paketleri: hakediş sistemden ödenir → FIFO ile kapanır.
+ *   - Anlık (elden) paketleri: restoran öder → `payment_received` ile kapanır.
+ */
+export type HakedisDurum = { odenen: number; toplam: number; kalan: number; kapali: Set<number>; kismi: Map<number, number> };
+
+export async function kuryeHakedisDurum(bot: Bot, kurye: number): Promise<HakedisDurum> {
+  const odeme = await bot.db.first<{ t: number }>(
+    "SELECT coalesce(sum(-tutar),0) AS t FROM cari_hareket WHERE taraf='kurye' AND hesap=? AND tur='odeme'", kurye);
+  const odenen = Math.max(0, Number(odeme?.t ?? 0));
+  const paketler = await bot.db.all<{ id: number; fee: number }>(
+    `SELECT p.id, coalesce(p.courier_fee,0) AS fee
+       FROM packages p
+      WHERE p.courier=? AND p.odeme_bicimi='kredi' AND coalesce(p.courier_fee,0) > 0
+        AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
+      ORDER BY coalesce(p.delivered_at, p.cancelled_at) ASC, p.id ASC`, kurye);
+  const toplam = paketler.reduce((a, p) => a + Number(p.fee || 0), 0);
+  const kapali = new Set<number>();
+  const kismi = new Map<number, number>();
+  let kalanPara = odenen;
+  for (const p of paketler) {
+    const fee = Number(p.fee || 0);
+    if (kalanPara >= fee) { kapali.add(p.id); kalanPara -= fee; }
+    else if (kalanPara > 0) { kismi.set(p.id, kalanPara); kalanPara = 0; }
+  }
+  return { odenen, toplam, kalan: Math.max(0, toplam - odenen), kapali, kismi };
+}
+
+/** Birden çok kurye için ödeme durumu (rapor ekranları). */
+export async function kuryeHakedisDurumToplu(bot: Bot, kuryeler: number[]): Promise<Map<number, HakedisDurum>> {
+  const harita = new Map<number, HakedisDurum>();
+  for (const k of kuryeler) harita.set(k, await kuryeHakedisDurum(bot, k));
+  return harita;
+}
+
+/** Yeni bir ödeme yapılırsa hangi paketler kapanır? (önizleme, yazma yok) */
+export async function kuryeOdemeOnizleme(bot: Bot, kurye: number, tutar: number) {
+  const durum = await kuryeHakedisDurum(bot, kurye);
+  const hedef = durum.odenen + Math.max(0, Math.round(Number(tutar) || 0));
+  const paketler = await bot.db.all<any>(
+    `SELECT p.id, p.number, coalesce(p.delivered_at, p.cancelled_at) AS t, coalesce(p.courier_fee,0) AS fee,
+            r.name AS restoran
+       FROM packages p JOIN batches b ON b.id=p.batch JOIN accounts r ON r.id=b.owner
+      WHERE p.courier=? AND p.odeme_bicimi='kredi' AND coalesce(p.courier_fee,0) > 0
+        AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
+      ORDER BY coalesce(p.delivered_at, p.cancelled_at) ASC, p.id ASC`, kurye);
+  let biriken = durum.odenen;
+  const kapanan = [];
+  for (const p of paketler) {
+    const fee = Number(p.fee || 0);
+    if (biriken >= fee) { kapanan.push({ id: p.id, no: p.number, restoran: p.restoran, tutar: fee, tarih: p.t, durum: "kapali" }); biriken -= fee; }
+    else if (biriken + Math.max(0, hedef - durum.odenen) > 0 && hedef > durum.odenen && biriken < fee) {
+      const eklenen = hedef - durum.odenen;
+      kapanan.push({ id: p.id, no: p.number, restoran: p.restoran, tutar: fee, tarih: p.t, durum: eklenen >= fee ? "kapali" : "kismi" });
+      break;
+    }
+  }
+  return { alacak: durum.toplam - durum.odenen, kalan: Math.max(0, durum.toplam - hedef), kapanan };
+}

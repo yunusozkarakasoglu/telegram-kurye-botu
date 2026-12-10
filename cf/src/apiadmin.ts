@@ -2,7 +2,7 @@ import { Bot } from "./core";
 import type { Account } from "./types";
 import { json, fail, pkgDto, settings, statesFor } from "./apidto";
 import { pinSakla } from "./pinkasa";
-import { hareketYaz, kuryeOde, kuryeRestoranAlacak, kuryeSistemAlacak, restoranBakiye } from "./cari";
+import { hareketYaz, kuryeHakedisDurumToplu, kuryeOde, kuryeOdemeOnizleme, kuryeRestoranAlacak, kuryeSistemAlacak, restoranBakiye } from "./cari";
 import { makePinHash, validPin } from "./pin";
 import { topluOdeme } from "./odemeler";
 import { CANCEL_REASONS, RULE_DEFAULTS } from "./constants";
@@ -781,6 +781,15 @@ export async function adminRoutes(
     return json({ ok: true, kuryeler: satirlar, toplam_sistem: satirlar.reduce((a, b) => a + b.sistem, 0), toplam_restoran: satirlar.reduce((a, b) => a + b.restoran, 0) });
   }
 
+  // Kurye ödeme önizlemesi: hangi paketler kapanacak?
+  if (path === "/yonetim/kurye-odeme-onizleme" && method === "GET") {
+    const kurye = Number(url.searchParams.get("kurye") || 0);
+    const tutar = Number(url.searchParams.get("tutar") || 0);
+    if (!kurye) return fail("Kurye seçilmedi.", 422, "invalid");
+    const o = await kuryeOdemeOnizleme(bot, kurye, tutar);
+    return json({ ok: true, ...o });
+  }
+
   // Admin → kurye ödeme (yalnız SİSTEM alacağından düşer)
   if (path === "/yonetim/kurye-ode" && method === "POST") {
     const body = await readBody(request);
@@ -1347,7 +1356,7 @@ export async function adminRoutes(
               p.distance_km, p.courier_fee, p.payment_received, b.created_at AS batch_at,
               coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik') AS mod,
               ${DURUM_SQL} AS durum,
-              r.name AS restoran, a.name AS kurye
+              r.name AS restoran, a.name AS kurye, p.courier
          FROM packages p JOIN batches b ON b.id=p.batch
          JOIN accounts r ON r.id=b.owner LEFT JOIN accounts a ON a.id=p.courier
         WHERE ((p.delivered_at>=? AND p.delivered_at<?)
@@ -1358,11 +1367,14 @@ export async function adminRoutes(
     const bakiyeler = await bot.db.all<{ hesap: number; n: number }>(
       "SELECT hesap, coalesce(sum(tutar),0) AS n FROM cari_hareket WHERE taraf='restoran' GROUP BY hesap");
     const bakiyeHarita = new Map(bakiyeler.map((b) => [b.hesap, Number(b.n || 0)]));
+    // Kurye hakediş ödeme durumu (kredi paketleri, FIFO) — satırlarda göstermek için
+    const kuryeIdler = Array.from(new Set(rows.map((x) => Number(x.courier || 0)).filter((x) => x > 0)));
+    const hakedisHarita = await kuryeHakedisDurumToplu(bot, kuryeIdler);
     const restIdler = await bot.db.all<{ id: number; name: string }>(
       "SELECT id, name FROM accounts WHERE role='restoran'");
     const restId = new Map(restIdler.map((r) => [r.name, r.id]));
     const paketler = rows.map((x) => ({
-      id: x.id, no: x.number,
+      id: x.id, no: x.number, courier: Number(x.courier || 0),
       tarih: x.delivered_at || x.cancelled_at || x.picked_up_at || x.accepted_at || x.batch_at || null,
       durum: String(x.durum || "havuz"),
       restoran: x.restoran || "—", kurye: x.kurye || "—",
@@ -1371,6 +1383,21 @@ export async function adminRoutes(
       km: Math.round(Number(x.distance_km || 0) * 10) / 10, hakedis: Number(x.courier_fee || 0),
       odendi: Number(x.payment_received || 0) === 1,
     }));
+    // Ödeme durumları: restoran (A/B) ve kurye hakedişi (C)
+    for (const x of paketler) {
+      const kredi = x.mod === "kredi";
+      (x as any).restoran_odendi = kredi ? x.tarih != null : !!x.odendi;
+      if (kredi) {
+        const h = hakedisHarita.get(x.courier);
+        const fee = x.hakedis;
+        if (!h || fee <= 0) (x as any).kurye_odendi = null;
+        else if (h.kapali.has(x.id)) (x as any).kurye_odendi = true;
+        else if (h.kismi.has(x.id)) (x as any).kurye_odendi = false;
+        else (x as any).kurye_odendi = h.odenen >= h.toplam ? true : false;
+      } else {
+        (x as any).kurye_odendi = null;   // elden: restoran öder, sistem borcu yok
+      }
+    }
     const odendiAdet = paketler.filter((x) => x.odendi).length;
     const durumSay = paketler.reduce<Record<string, number>>((a, x) => {
       a[x.durum] = (a[x.durum] || 0) + 1; return a;
@@ -1411,12 +1438,40 @@ export async function adminRoutes(
       start, end, start, end, start, end, start, end, start, end, start, end, start, end);
 
     // Ödeme durumu TÜM ZAMANLAR (Ödemeler sayfasıyla aynı kaynak) + son teslim tarihi
-    const odemeDurum = await bot.db.first<any>(
-      `SELECT coalesce(sum(CASE WHEN payment_received=1 THEN courier_fee ELSE 0 END),0) AS odenen,
-              coalesce(sum(CASE WHEN payment_received IS NULL OR payment_received=0 THEN courier_fee ELSE 0 END),0) AS odenmeyen,
-              coalesce(sum(CASE WHEN payment_received IS NULL OR payment_received=0 THEN 1 ELSE 0 END),0) AS odenmeyen_adet,
-              max(delivered_at) AS son
-         FROM packages WHERE delivered_at IS NOT NULL AND cancelled_at IS NULL`);
+    // Ödeme durumu: (B) restoranın kuryeye elden borcu + (C) sistemin kuryeye hakediş borcu
+    const eldenBekleyen = await bot.db.first<any>(
+      `SELECT coalesce(sum(courier_fee),0) AS tutar, count(*) AS adet
+         FROM packages WHERE delivered_at IS NOT NULL AND cancelled_at IS NULL
+           AND coalesce(odeme_bicimi,'anlik')<>'kredi'
+           AND (payment_received IS NULL OR payment_received=0)`);
+    const krediToplam = await bot.db.all<any>(
+      `SELECT p.courier AS k, coalesce(sum(p.courier_fee),0) AS tutar
+         FROM packages p WHERE p.courier IS NOT NULL AND p.odeme_bicimi='kredi'
+           AND coalesce(p.courier_fee,0)>0 AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
+         GROUP BY p.courier`);
+    const kuryeOdemeleri = await bot.db.all<any>(
+      `SELECT hesap AS k, coalesce(sum(-tutar),0) AS odenen FROM cari_hareket
+        WHERE taraf='kurye' AND tur='odeme' GROUP BY hesap`);
+    const odenenHarita = new Map(kuryeOdemeleri.map((x) => [Number(x.k), Number(x.odenen || 0)]));
+    let krediKalan = 0, hakedisToplam = 0;
+    for (const r of krediToplam) {
+      const toplam = Number(r.tutar || 0);
+      const odenen = odenenHarita.get(Number(r.k)) || 0;
+      hakedisToplam += toplam;
+      krediKalan += Math.max(0, toplam - odenen);
+    }
+    const eldenTutar = Number(eldenBekleyen?.tutar ?? 0);
+    const sonTeslim = await bot.db.first<any>(
+      "SELECT max(delivered_at) AS son FROM packages WHERE delivered_at IS NOT NULL");
+    const odemeDurum = {
+      odenen: hakedisToplam - krediKalan,
+      odenmeyen: krediKalan + eldenTutar,
+      odenmeyen_adet: Number(eldenBekleyen?.adet ?? 0),
+      son: sonTeslim?.son ?? null,
+      kuryeye_odenecek: krediKalan + eldenTutar,
+      elden_bekleyen: eldenTutar,
+      sistem_kalan: krediKalan,
+    };
 
     const bolgeler = await bot.db.all<any>(
       `SELECT coalesce(nullif(p.region,''),'—') AS bolge, count(*) AS adet,
@@ -1474,6 +1529,9 @@ export async function adminRoutes(
         odenen_tl: Math.round(Number(odemeDurum?.odenen ?? 0)),
         odenmeyen_tl: Math.round(Number(odemeDurum?.odenmeyen ?? 0)),
         odenmeyen_adet: Number(odemeDurum?.odenmeyen_adet ?? 0),
+        kuryeye_odenecek: Math.round(Number(odemeDurum?.kuryeye_odenecek ?? 0)),
+        elden_bekleyen: Math.round(Number(odemeDurum?.elden_bekleyen ?? 0)),
+        sistem_kalan: Math.round(Number(odemeDurum?.sistem_kalan ?? 0)),
         son_teslim: odemeDurum?.son ? Number(odemeDurum.son) : null,
       },
       kapasite,

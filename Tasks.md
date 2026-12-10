@@ -36,6 +36,7 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (10.12.2026)
+- [x] **v381** Ödeme durumu ikiye ayrıldı (restoran tahsilatı ↔ kurye hakedişi FIFO) + önizleme + hakediş filtresi
 - [x] **v380** Dashboard kurye/restoran kartları tek satır (ad · bugünkü paket · durum)
 - [x] **v378–v379** Analiz `DURUM` filtresi + kolonu · açık paketler listede · dashboard “Bugün: N paket”
 - [x] **v373–v377** Dashboard **3 sütun** (bölge bugün/tüm zamanlar · aktif kuryeler · aktif restoranlar)

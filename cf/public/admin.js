@@ -1899,13 +1899,14 @@
   /* ---------------- Raporlar · Dashboard + Analiz ---------------- */
   function viewRapor() {
     var tab = S.raporTab || 'dashboard';
-    if (!S.raporF) S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', durum: 'all', grupla: 'yok', acik: false };
+    if (!S.raporF) S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', durum: 'all', hakedis: 'all', grupla: 'yok', acik: false };
     var F = S.raporF;
     head('Raporlar', 'Dashboard · Analiz');
 
     var ARALIK = [['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['tum', 'Tümü']];
     var ODEME = [['all', 'Tümü'], ['odenen', 'Yapıldı'], ['odenmeyen', 'Yapılmadı']];
     var GRUP = [['yok', 'Gruplama yok'], ['kurye', 'Kuryeye göre'], ['restoran', 'Restorana göre']];
+    var HAKEDIS = [['all', 'Tümü'], ['odenen', 'Ödendi'], ['odenecek', 'Ödenecek']];
     var DURUM = [
       ['all', 'Tümü'], ['havuz', 'Havuzda'], ['kabul', 'Kabul Edildi'], ['yolda', 'Yolda'],
       ['teslim', 'Teslim Edildi'], ['iptal', 'İptal'], ['aktarim', 'Aktarıldı']
@@ -2062,7 +2063,7 @@
       return '<button class="rap-chip' + (secili ? ' on' : '') + '" data-rap-f="' + alan + '" data-rap-v="' + deger + '"' +
         (ipucu ? ' title="' + esc(ipucu) + '"' : '') + '>' + etiket + '</button>';
     }
-    var secimVar = (F.aralik !== 'tum') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all' || (F.durum || 'all') !== 'all';
+    var secimVar = (F.aralik !== 'tum') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all' || (F.durum || 'all') !== 'all' || (F.hakedis || 'all') !== 'all';
     function filtreKutusu() {
       return '<div class="rap-filtre-kutu">' +
         '<div class="rap-filtre-hd"><span class="rap-f-lb">FİLTRELER</span>' +
@@ -2083,6 +2084,9 @@
           '<div class="rap-grup"><span class="rap-f-lb">ÖDEME YÖNÜ</span>' +
             '<div class="rap-chips">' + TARAF.map(function (x) { return chip('taraf', x[0], x[1], x[2]); }).join('') + '</div>' +
           '</div>' +
+          '<div class="rap-grup"><span class="rap-f-lb">HAKEDİŞ</span>' +
+            '<div class="rap-chips">' + HAKEDIS.map(function (x) { return chip('hakedis', x[0], x[1]); }).join('') + '</div>' +
+          '</div>' +
           '<div class="rap-grup rap-grup-genis"><span class="rap-f-lb">DURUM</span>' +
             '<div class="rap-chips rap-chips-sar">' + DURUM.map(function (x) { return chip('durum', x[0], x[1]); }).join('') + '</div>' +
           '</div>' +
@@ -2098,7 +2102,11 @@
       '&taraf=' + encodeURIComponent(F.taraf || 'all') +
       '&durum=' + encodeURIComponent(F.durum || 'all');
     API.get('/api/yonetim/paket-rapor' + q).then(function (d) {
-      var list = d.paketler || [];
+      var list = (d.paketler || []).filter(function (x) {
+        if ((F.hakedis || 'all') === 'odenen') return x.kurye_odendi === true;
+        if ((F.hakedis || 'all') === 'odenecek') return x.kurye_odendi === false;
+        return true;
+      });
       // Kartlar ve özet, tabloda görünen filtrelenmiş satırlardan hesaplanır (dinamik).
       var durumSay = {};
       list.forEach(function (x) { durumSay[x.durum] = (durumSay[x.durum] || 0) + 1; });
@@ -2120,7 +2128,12 @@
           '<td class="num">' + money(x.hakedis) + '</td>' +
           '<td>' + (x.mod === 'kredi' ? '<span class="p-badge b">Sisteme ödeme</span>' : '<span class="p-badge">Kuryeye ödeme</span>') + '</td>' +
           '<td class="num">' + (x.bakiye == null ? '<span class="muted">—</span>' : money(x.bakiye)) + '</td>' +
-          '<td>' + (x.odendi ? '<span class="p-badge g">Yapıldı</span>' : '<span class="p-badge r">Yapılmadı</span>') + '</td>' +
+          '<td>' + (x.restoran_odendi
+            ? '<span class="p-badge g">' + (x.mod === 'kredi' ? 'Tahsil edildi' : 'Ödendi') + '</span>'
+            : '<span class="p-badge r">Ödenmedi</span>') + '</td>' +
+          '<td>' + (x.kurye_odendi == null
+            ? '<span class="muted">—</span>'
+            : (x.kurye_odendi ? '<span class="p-badge g">Ödendi</span>' : '<span class="p-badge r">Ödenecek</span>')) + '</td>' +
           '<td>' + durumRozet(x.durum) + '</td></tr>';
       };
       var govde = '';
@@ -2139,7 +2152,7 @@
           var km = Math.round(g.reduce(function (a, x) { return a + x.km; }, 0) * 10) / 10;
           var fee = g.reduce(function (a, x) { return a + x.hakedis; }, 0);
           var odm = g.filter(function (x) { return !x.odendi; }).reduce(function (a, x) { return a + x.hakedis; }, 0);
-          govde += '<tr class="rap-grp"><td colspan="10"><b>' + esc(k) + '</b> · ' + g.length + ' paket · ' + km + ' km · ' +
+          govde += '<tr class="rap-grp"><td colspan="11"><b>' + esc(k) + '</b> · ' + g.length + ' paket · ' + km + ' km · ' +
             money(fee) + ' hakediş' + (odm ? ' · ödenmeyen ' + money(odm) : '') + '</td></tr>' + g.map(satir).join('');
         });
       }
@@ -2163,8 +2176,8 @@
         '<div class="sh-title"><h3>PAKET LİSTESİ</h3></div>' +
         tbl(['<th>Tarih / Saat</th>', '<th class="num">Talep no</th>', '<th>Restoran</th>', '<th>Kurye adı</th>',
           '<th class="num">Km</th>', '<th class="num">Hakediş</th>', '<th>Ödeme tipi</th>',
-          '<th class="num">Kredi bakiyesi</th>', '<th>Ödeme</th>', '<th>Durum</th>']) +
-        (govde || tblEmpty(10, 'Bu filtrede kayıt yok')) + '</tbody></table></div>');
+          '<th class="num">Kredi bakiyesi</th>', '<th>Restoran ödemesi</th>', '<th>Kurye hakedişi</th>', '<th>Durum</th>']) +
+        (govde || tblEmpty(11, 'Bu filtrede kayıt yok')) + '</tbody></table></div>');
 
       baglaTabs();
       Array.prototype.forEach.call(document.querySelectorAll('.rap-satir[data-paket]'), function (row) {
@@ -2188,16 +2201,18 @@
       if (rt) rt.onchange = function () { F.to = rt.value; viewRapor(); };
       var tem = $('rap-temizle');
       if (tem) tem.onclick = function () {
-        S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', durum: 'all', grupla: 'yok' };
+        S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', durum: 'all', hakedis: 'all', grupla: 'yok' };
         viewRapor();
       };
       $('rap-csv').onclick = function () {
-        csvIndir('paket-rapor.csv', [['Tarih', 'Saat', 'Talep no', 'Restoran', 'Kurye', 'Km', 'Hakediş (TL)', 'Ödeme tipi', 'Kredi bakiyesi', 'Ödeme', 'Durum']]
+        csvIndir('paket-rapor.csv', [['Tarih', 'Saat', 'Talep no', 'Restoran', 'Kurye', 'Km', 'Hakediş (TL)', 'Ödeme tipi', 'Kredi bakiyesi', 'Restoran ödemesi', 'Kurye hakedişi', 'Durum']]
           .concat(list.map(function (x) {
             var d = new Date(Number(x.tarih) * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
             return [tarihKisa(x.tarih), p2(d.getHours()) + ':' + p2(d.getMinutes()), x.no || '', x.restoran, x.kurye, x.km,
               x.hakedis, x.mod === 'kredi' ? 'Sisteme ödeme' : 'Kuryeye ödeme', x.bakiye == null ? '' : x.bakiye,
-              x.odendi ? 'Yapıldı' : 'Yapılmadı', DURUM_ET[x.durum] || x.durum || ''];
+              x.restoran_odendi ? 'Ödendi' : 'Ödenmedi',
+              x.kurye_odendi == null ? '' : (x.kurye_odendi ? 'Ödendi' : 'Ödenecek'),
+              DURUM_ET[x.durum] || x.durum || ''];
           })));
       };
     }).catch(showError);
@@ -2270,10 +2285,30 @@
   function kuryeOde(id, sistem) {
     UI.openSheet('<h2>Kuryeye ödeme</h2>' +
       '<p class="note">Sistem alacağı: <b>' + money(sistem) + '</b> — bu tutardan fazlası ödenemez.' +
-      '<br>Restorandan alacakları bu ödemeden <b>etkilenmez</b>.</p>' +
+      '<br>Restorandan alacakları bu ödemeden <b>etkilenmez</b>. Ödeme <b>en eski paketten</b> başlayarak kapatılır.</p>' +
       '<div class="f"><label>Tutar (TL)</label><input id="ko-tutar" type="number" min="1" max="' + sistem + '" value="' + sistem + '"></div>' +
       '<div class="f"><label>Açıklama (opsiyonel)</label><input id="ko-not" placeholder="ör. haftalık ödeme"></div>' +
+      '<div id="ko-onizleme" class="mini">Kapanacak paketler hesaplanıyor…</div>' +
       '<div class="acts"><button class="pri" id="ko-ok">Öde</button><button data-kapat>Vazgeç</button></div>');
+
+    function onizle() {
+      var t = Number(document.getElementById('ko-tutar').value || 0);
+      var host = document.getElementById('ko-onizleme');
+      if (!host) return;
+      if (!t) { host.innerHTML = '<span class="muted">Tutar girin</span>'; return; }
+      API.get('/api/yonetim/kurye-odeme-onizleme?kurye=' + id + '&tutar=' + t).then(function (r) {
+        var liste = r.kapanan || [];
+        if (!liste.length) { host.innerHTML = '<span class="muted">Kapanacak paket yok</span>'; return; }
+        host.innerHTML = '<div style="margin:6px 0 4px"><b>Bu ödeme ' + liste.length + ' paketi kapatır</b>' +
+          ' · kalan alacak: <b>' + money(r.kalan || 0) + '</b></div>' +
+          liste.slice(0, 8).map(function (x) {
+            return '<div class="mini">#' + x.no + ' · ' + esc(x.restoran || '') + ' · ' + money(x.tutar) +
+              (x.durum === 'kismi' ? ' <span class="p-badge b">kısmi</span>' : '') + '</div>';
+          }).join('') + (liste.length > 8 ? '<div class="mini muted">+ ' + (liste.length - 8) + ' paket…</div>' : '');
+      }).catch(function () { host.innerHTML = '<span class="muted">Önizleme alınamadı</span>'; });
+    }
+    document.getElementById('ko-tutar').oninput = onizle;
+    onizle();
     document.getElementById('ko-ok').onclick = function () {
       var tutar = Number(document.getElementById('ko-tutar').value || 0);
       var not = (document.getElementById('ko-not').value || '').trim();
