@@ -1718,3 +1718,13 @@ Sorularınız için: Menü → Destek
 | Önizleme | `kurye-odeme-onizleme` → `alacak 190 · kapanan 1 paket` ✔ |
 | rapor.odeme | `elde 720 + sistem 1.710 = kuryeye ödenecek 2.430` ✔ |
 | akis | **595/595** · canlı asset **v381** |
+
+## 10.12.2026 — v382–v387 (filtre paneli)
+| Kontrol | Sonuç |
+| --- | --- |
+| Drawer | sağdan 400 px panel, 7 grup, Temizle/Kapat ✔ |
+| Ödeme tipi | kredi **50** · anlık **551** · tümü **601** paket ✔ |
+| Ödeme yönü | `Restoran → Kurye` · `Restoran → Sistem` · `Sistem → Kurye` (tam metin) ✔ |
+| Panel kalıcılığı | tablo yenilenince panel açık kalıyor (`body` düzeyi) ✔ |
+| CDP | test tarayıcısı **headless** (ekranda pencere açılmıyor) ✔ |
+| akis | **597/597** · canlı asset **v387** |

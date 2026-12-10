@@ -1327,6 +1327,7 @@ export async function adminRoutes(
     const odeme = String(url.searchParams.get("odeme") || "all");
     const taraf = String(url.searchParams.get("taraf") || "all");
     const durum = String(url.searchParams.get("durum") || "all");
+    const tip = String(url.searchParams.get("tip") || "all");   // kredi (sisteme) | anlik (kuryeye)
     // Paket durumu (tarih alanlarından türetilir)
     const DURUM_SQL = `CASE
         WHEN p.cancelled_at IS NOT NULL THEN 'iptal'
@@ -1339,6 +1340,8 @@ export async function adminRoutes(
     if (odeme === "odenen") ek += " AND p.payment_received=1";
     else if (odeme === "odenmeyen") ek += " AND (p.payment_received IS NULL OR p.payment_received=0)";
     // Ödeme yönü: restoran kuryeye borçlu (elden) · kurye sistemden alacaklı (kredi hakedişi)
+    if (tip === "kredi") ek += " AND coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik')='kredi'";
+    else if (tip === "anlik") ek += " AND coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik')<>'kredi'";
     if (durum !== "all") {
       const izin = ["havuz", "kabul", "yolda", "teslim", "iptal", "aktarim"];
       if (izin.includes(durum)) ek += ` AND ${DURUM_SQL}='${durum}'`;

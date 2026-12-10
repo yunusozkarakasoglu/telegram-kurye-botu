@@ -2480,7 +2480,7 @@ def senaryo_on_yuz(api: Api) -> None:
          'data-profil=' in adm_js and "Yönetici notu" in pf_js and "Durum kayıtları" in pf_js
          and "Hesabı kapat" in pf_js)
     T.ok("admin: raporlar iki sekme (Dashboard/Analiz) + açılır filtre",
-         "Dashboard" in adm_js and "rap-filtre-kutu" in adm_js and "FİLTRELENEN VERİLER ÖZETİ" in adm_js
+         "Dashboard" in adm_js and "rap-drawer" in adm_js and "FİLTRELENEN VERİLER ÖZETİ" in adm_js
          and "paket-rapor" in adm_js and "Gruplama yok" in adm_js and "rap-temizle" in adm_js
          and "rap-uygula" not in adm_js and "restoran_borc" in adm_js and "sistem_kurye" in adm_js
          and "rap-filtre-btn" in adm_js and "ÖDEME YÖNÜ" in adm_js)
@@ -2492,6 +2492,12 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("analiz: durum filtresi + kolonu",
          "['havuz', 'Havuzda']" in adm_js and "Teslim Edildi" in adm_js and "durumRozet" in adm_js
          and "chip('durum'" in adm_js and "&durum=" in adm_js)
+    T.ok("analiz: filtreler sağ panelde + ödeme tipi filtresi",
+         "rap-drawer" in adm_js and "filtrePanelSenkron" in adm_js and "ÖDEME TİPİ" in adm_js
+         and "Sisteme ödeme" in adm_js and "&tip=" in adm_js)
+    T.ok("analiz: ödeme yönü tam metin",
+         "Restoran → Kurye" in adm_js and "Restoran → Sistem" in adm_js and "Sistem → Kurye" in adm_js
+         and "R - Kurye" not in adm_js)
     T.ok("analiz: iki ödeme kolonu (restoran/kurye) + hakediş filtresi",
          "Restoran ödemesi" in adm_js and "Kurye hakedişi" in adm_js and "kurye-odeme-onizleme" in adm_js
          and "['odenecek', 'Ödenecek']" in adm_js and "kurye_odendi" in adm_js)

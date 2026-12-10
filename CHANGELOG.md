@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v387 — 10.12.2026 (Filtreler sağdan açılan panel + ödeme tipi filtresi)
+- Filtre alanı sayfadan kaldırıldı; **sağdan açılan panel (drawer)** oldu: `Filtre ▾` → panel, `Kapat / × / karartma` → kapanır.
+- Panel grupları: **TARİH · ÖDEME TİPİ · ÖDEME DURUMU · ÖDEME YÖNÜ · KURYE HAKEDİŞİ · PAKET DURUMU · GRUPLA**.
+- **Ödeme tipi** filtresi eklendi: `Tümü / Sisteme ödeme (kredi) / Kuryeye ödeme (elden)` → `?tip=kredi|anlik`.
+- **Ödeme yönü tam metin**: `Restoran → Kurye`, `Restoran → Sistem`, `Sistem → Kurye` (kısaltma yok).
+- Panel `body` düzeyinde tutulur → tablo yenilense de açık kalır (`filtrePanelSenkron`).
+- Testler: akis **597/597**. Canlı: `442ccec9-3319-42ec-96b2-f23bdba0981d` · asset **v387**.
+
 ## v381 — 10.12.2026 (Ödeme durumu ikiye ayrıldı: restoran ↔ kurye hakedişi)
 **Kök neden:** tek `payment_received` bayrağı iki farklı borcu temsil ediyordu. Kredili restoranın paketi teslimde bakiyeden **tahsil ediliyor** ama satır “ödenmedi” görünüyordu.
 - **İki ayrı durum (türetilmiş, yeni kolon yok):**
