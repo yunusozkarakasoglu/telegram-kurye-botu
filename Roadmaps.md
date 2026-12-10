@@ -139,7 +139,7 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
 - **Dashboard**: 9 kart + 3 sütun (bölge dağılımı bugün/tüm zamanlar · aktif kuryeler · aktif restoranlar; tek satır kartlar).
 - **Analiz**: sağdan açılan **filtre paneli** (Tarih · Ödeme tipi · Ödeme durumu · Ödeme yönü · Kurye hakedişi · Paket durumu · Grupla) + **seçili filtre etiketleri (×)** + analiz arama kutusu + 4 dinamik kart + özet şeridi + 11 kolonlu paket listesi (satıra tıkla → sipariş kartı) + CSV.
 - **Ödeme gerçeği ikiye ayrıldı**: `restoran_odendi` (kredi → teslimde tahsil; elden → “aldım”) ve `kurye_odendi` (FIFO, cari defterden türetilir) + kurye ödeme önizlemesi.
-- **Sıradaki:** admin panelinde **hash tabanlı sayfa URL'leri** (`#/raporlar/analiz?durum=teslim`) — geri/ileri, yenileme, link paylaşımı.
+- **Tamamlandı (v391):** admin panelinde **hash tabanlı sayfa URL'leri** (`#/raporlar/analiz?durum=teslim`) — geri/ileri, yenileme, link paylaşımı.
 
 ## 09.12.2026 — Admin analiz + hesap profili (TAMAMLANDI · v360)
 - Kurye/Restoran **analiz sekmeleri** (dönem + tip filtresi, KPI, CSV) · **hesap profili** (not, log, durum).

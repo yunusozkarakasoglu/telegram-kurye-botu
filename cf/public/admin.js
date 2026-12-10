@@ -2657,6 +2657,74 @@
     }
   }
 
+  /* ---------- sayfa URL'leri (hash routing) ---------- */
+  // URL adı → iç görünüm (S.tab)
+  var ROTA_AD = {
+    saha: 'saha', kuryeler: 'kuryeler', restoranlar: 'restoranlar', kuryedurum: 'kuryedurum',
+    vardiyalar: 'vardiya', raporlar: 'rapor', odemeler: 'odemeler', cari: 'cari', mesaj: 'mesaj',
+    profil: 'profil', ayarlar: 'ayarlar', bakim: 'bakim', bilgi: 'bilgi', havuz: 'havuz',
+    bolgeler: 'bolgeler', sontalepler: 'sontalepler', iptaller: 'iptaller',
+  };
+  var ROTA_TERS = {};
+  Object.keys(ROTA_AD).forEach(function (k) { ROTA_TERS[ROTA_AD[k]] = k; });
+  var ROTA_DEF = { aralik: 'tum', odeme: 'all', taraf: 'all', tip: 'all', durum: 'all', hakedis: 'all', grupla: 'yok' };
+  var sonRota = '';
+
+  function aktifRota() {
+    var v = (S.tab === 'anasayfa' || S.tab === 'ozet') ? 'saha' : (ROTA_TERS[S.tab] || 'saha');
+    var par = [v];
+    if (S.tab === 'rapor') par.push(S.raporTab === 'analiz' ? 'analiz' : 'dashboard');
+    if (S.tab === 'kuryeler') par.push(S.kuryeTab || 'list');
+    if (S.tab === 'restoranlar') par.push(S.restTab || 'list');
+    return '#/' + par.join('/');
+  }
+
+  function hashYaz() {
+    if (!S.session) return;
+    var rota = aktifRota();
+    var q = '';
+    if (S.tab === 'rapor' && S.raporTab === 'analiz' && S.raporF) {
+      var F = S.raporF, p2 = [];
+      Object.keys(ROTA_DEF).forEach(function (k) {
+        if (F[k] && F[k] !== ROTA_DEF[k]) p2.push(k + '=' + encodeURIComponent(F[k]));
+      });
+      ['from', 'to', 'q'].forEach(function (k) { if (F[k]) p2.push(k + '=' + encodeURIComponent(F[k])); });
+      if (p2.length) q = '?' + p2.join('&');
+    }
+    var yeni = rota + q;
+    if (rota !== sonRota) {
+      sonRota = rota;
+      try { location.hash = yeni; } catch (e) { /* yoksay */ }
+    } else if (location.hash !== yeni) {
+      try { history.replaceState(null, '', yeni); } catch (e) { /* yoksay */ }
+    }
+  }
+
+  /** Hash'i duruma uygular; geçersizse false. */
+  function hashUygula() {
+    var h = String(location.hash || '').replace(/^#\/?/, '');
+    if (!h) return false;
+    var par = h.split('?');
+    var yol = par[0].split('/').filter(Boolean);
+    var sorgu = par[1] || '';
+    var v = yol[0];
+    if (!ROTA_AD[v]) return false;
+    S.tab = ROTA_AD[v];
+    if (S.tab === 'rapor') S.raporTab = (yol[1] === 'analiz') ? 'analiz' : 'dashboard';
+    if (S.tab === 'kuryeler') S.kuryeTab = (yol[1] === 'analiz' || yol[1] === 'davet') ? yol[1] : 'list';
+    if (S.tab === 'restoranlar') S.restTab = (yol[1] === 'analiz' || yol[1] === 'davet') ? yol[1] : 'list';
+    if (sorgu && S.tab === 'rapor') {
+      var F = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', tip: 'all', durum: 'all', hakedis: 'all', q: '', grupla: 'yok', acik: false };
+      sorgu.split('&').forEach(function (x) {
+        var i = x.indexOf('=');
+        if (i > 0) F[decodeURIComponent(x.slice(0, i))] = decodeURIComponent(x.slice(i + 1));
+      });
+      S.raporF = F;
+    }
+    sonRota = '#/' + yol.join('/');
+    return true;
+  }
+
   function render() {
     renderTabs();
     nav();
@@ -2666,6 +2734,7 @@
       bolgeler: viewBolgeler, rapor: viewRapor, iptaller: viewIptaller, ayarlar: viewAyarlar, profil: viewProfil,
       sontalepler: viewSonTalepler, kuryedurum: viewKuryeDurum, mesaj: viewMesaj, odemeler: viewOdemeler, cari: viewCari
     })[view]();
+    hashYaz();
   }
 
   /** Kabuk: hamburger (masaüstü daralt / mobil çekmece), scrim, Esc. */
@@ -2737,6 +2806,7 @@
       if (b) b.textContent = (API.mode === 'real' ? 'CANLI' : 'MİMİK VERİ');
       var u = document.getElementById('adm-user');
       if (u && s.user && s.user.name) u.textContent = s.user.name;
+      hashUygula();
       render();
     }).catch(function (e) {
       if (e && (e.status === 401 || e.status === 403)) {
@@ -2753,6 +2823,12 @@
   // Profil sayfası (admin-profil.js) bu işlemleri yeniden kullanır
   window.ADM_EDIT = accountEdit;
   window.ADM_KREDI = krediYukle;
+
+  window.addEventListener('hashchange', function () {
+    var rota = String(location.hash || '').split('?')[0];
+    if (rota === sonRota) return;          // filtre değişimi (replaceState) → yeniden çizme
+    if (hashUygula()) render();
+  });
 
   document.addEventListener('DOMContentLoaded', function () {
     // Hamburger'ı header'dan çıkar: header'daki backdrop-filter, fixed çocuğu kendi kutusuna hapsediyordu

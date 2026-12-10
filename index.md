@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`2ab9f7b1-f4f0-4359-944d-882fd1553226`** · asset **v388** (30 dosya mühürlü) |
+| Canlı sürüm | **`04cc2ca5-771c-4b1b-917d-56494c27d1b8`** · asset **v391** (30 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -11,7 +11,7 @@
 | **SMS (Netgsm)** | OTP paketi 1.000 · `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` · `cf/src/sms.ts` (`POST /sms/v3/send/otp`) · **yedek kanal** |
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
-| Test | e2e **598/598** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
+| Test | e2e **599/599** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
 
 **09.12 kapanışı (v351):** Netgsm OTP SMS canlı → **WhatsApp birincil, SMS yedek**; yedek geçiş **gerçek telefonla** kanıtlandı (WA kapatıldı → `code=100` → SMS `jobId` → telefonuna geldi → WA geri açıldı). `PACKON` başlık başvurusu onaylanınca **SMS birincil** olacak.
 
@@ -326,3 +326,7 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 - `restoran_odendi`: kredi → teslimde tahsil (otomatik) · elden → `payment_received`
 - `kurye_odendi`: YALNIZ kredi paketlerinde, cari `odeme` toplamı ile **FIFO** eşleşmesinden türetilir (`kuryeHakedisDurum`)
 - Ayrı “ödendi” kolonu tutulmaz; tek doğruluk kaynağı `cari_hareket`.
+
+## Admin sayfa URL'leri (v391)
+`#/<ekran>/<sekme>?<filtreler>` — örn. `#/raporlar/analiz?durum=teslim&tip=kredi`.
+`hashYaz()` adresi yazar, `hashUygula()` açar, `hashchange` geri/ileri. URL adları `ROTA_AD` içinde (`raporlar`→`rapor`, `vardiyalar`→`vardiya`); geçersiz hash → Canlı Saha.

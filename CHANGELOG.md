@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v391 — 10.12.2026 (Admin panelde sayfa URL'leri — hash routing)
+- Her ekranın **adresi** var: `#/raporlar/analiz?durum=teslim&tip=kredi`, `#/kuryeler/list`, `#/rastoranlar/analiz`…
+- **Derin bağlantı**: linki aç → doğru ekran + sekmeler + filtreler yüklenir.
+- **Geri/ileri** tuşu çalışır (ekran geri gelir), **yenilemede** aynı ekran kalır, **yer imi** konabilir.
+- Rapor filtreleri adrese yazılır → **paylaşılabilir rapor linki** (ekran görüntüsü atmak yerine link).
+- Uygulama: `hashYaz()` / `hashUygula()` / `hashchange` · URL adları (`raporlar`↔`rapor`, `vardiyalar`↔`vardiya`) · geçersiz hash → varsayılan (Canlı Saha) · sunucu tarafı **değişmedi**.
+- Testler: akis **599/599**. Canlı: `04cc2ca5-771c-4b1b-917d-56494c27d1b8` · asset **v391**.
+
 ## v388 — 10.12.2026 (seçili filtre etiketleri + analiz arama kutusu)
 - Filtre panelinin **en üstünde seçili filtreler etiket** olarak listelenir; her etiketin sağ üstünde **×** ile tek tek kaldırılır (`Tarih / Tip / Ödeme / Yön / Hakediş / Durum / Grupla / Arama`).
 - **Arama kutusu** analiz araç çubuğuna taşındı (Filtre’nin solunda): `paket no · restoran · kurye` üzerinde anlık filtre; Raporlar sayfasında global arama gizlenir, diğer sayfalarda geri gelir.

@@ -2479,6 +2479,8 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("admin: hesap profili (profil butonu + not + loglar)",
          'data-profil=' in adm_js and "Yönetici notu" in pf_js and "Durum kayıtları" in pf_js
          and "Hesabı kapat" in pf_js)
+    T.ok("admin: sayfa URL'leri (hash routing)",
+         "hashYaz" in adm_js and "hashUygula" in adm_js and "ROTA_AD" in adm_js and "hashchange" in adm_js)
     T.ok("admin: raporlar iki sekme (Dashboard/Analiz) + açılır filtre",
          "Dashboard" in adm_js and "rap-drawer" in adm_js and "FİLTRELENEN VERİLER ÖZETİ" in adm_js
          and "paket-rapor" in adm_js and "Gruplama yok" in adm_js and "rap-temizle" in adm_js

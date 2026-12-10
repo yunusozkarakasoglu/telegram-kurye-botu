@@ -1728,3 +1728,13 @@ Sorularınız için: Menü → Destek
 | Panel kalıcılığı | tablo yenilenince panel açık kalıyor (`body` düzeyi) ✔ |
 | CDP | test tarayıcısı **headless** (ekranda pencere açılmıyor) ✔ |
 | akis | **597/597** · canlı asset **v387** |
+
+## 10.12.2026 — v389–v391 (hash routing)
+| Kontrol | Sonuç |
+| --- | --- |
+| Açılış | `#/saha` (varsayılan) ✔ |
+| Derin bağlantı | `#/raporlar/analiz?durum=teslim&tip=kredi` → Analiz sekmesi + 27 paket ✔ |
+| Menü gezinme | `#/kuryeler/list` ✔ |
+| Geri tuşu | analiz + filtreler geri geldi ✔ |
+| Sunucu | değişmedi (yalnız istemci) ✔ |
+| akis | **599/599** · canlı asset **v391** |
