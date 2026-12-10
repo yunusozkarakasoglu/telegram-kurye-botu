@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v369 — 10.12.2026 (Analiz: açılır filtre + ödeme yönü)
+- **Filtre artık açılır/kapanır:** sekme satırının **sağ kenarında** `Filtre ▾ / Filtre ▴` ve `⇩ CSV indir` düğmeleri; panel açılınca 4 kenarlıklı kutu (TARİH · ÖDEME · GRUPLA · ÖDEME YÖNÜ).
+- **ÖDEME YÖNÜ** (eski “Kim kime”): `Tümü` · `R - Kurye` (restoran→kurye elden, ödenmemiş) · `R - Sistem` (restoran→sistem, kredili paketler) · `S - Kurye` (sistem→kurye, kredi hakedişi ödenmemiş). Her chip’te açıklama tooltip’i.
+- Seçim yapıldığında panel içinde **Temizle** görünür; filtreler yine **anında** uygulanır (Uygula yok).
+- API: `paket-rapor?...&taraf=all|restoran_borc|restoran_sistem|sistem_kurye`.
+- Düzeltme: `.rap-ust` flex kuralı geri eklendi (düğmeler sağa yaslanıyor); Dashboard’da filtre/CSV görünmez.
+- **CDP test kuralı**: testler kullanıcının tarayıcısında değil, **ayrı Chrome penceresinde** (profil `/tmp/cdp-test-profile`, port 9333, `background:true` → arkada açılır) yapılır.
+- Testler: akis **591/591**. Canlı: `95765e9a-6ac1-4da3-8084-2a82e93e459d` · asset **v369**.
+
 ## v367 — 10.12.2026 (Analiz tablosu: yeni kolonlar + sipariş kartı)
 - Tabloya **9 kolon**: Tarih/**Saat** · **Talep no** · Restoran · Kurye · Km · Hakediş · **Ödeme tipi** (Kuryeye ödeme / Sisteme ödeme) · **Kredi bakiyesi** (yalnız kredili satırlarda; değilse “—”) · Ödeme (Yapıldı/Yapılmadı).
 - **Satıra tıklayınca sipariş kartı açılır** (`SK.html` · yönetici görünümü; iptal/not/kuryeye atama aynı kartta).

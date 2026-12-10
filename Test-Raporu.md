@@ -1668,3 +1668,12 @@ Sorularınız için: Menü → Destek
 | Kredi satırında bakiye | `mod=kredi` → 1110 TL gösterildi ✔ · elden satırlarda “—” ✔ |
 | Satır → sipariş kartı | açıldı (Teslim edildi · bölge · nakit · notlar · km/ücret/hakediş) ✔ |
 | akis | **591/591** · canlı asset **v367** |
+
+## 10.12.2026 — v369 (açılır filtre + ödeme yönü)
+| Kontrol | Sonuç |
+| --- | --- |
+| Filtre/CSV konumu | sağ kenar (Filtre sağ 1332, CSV sağ 1428 / içerik 1440) ✔ |
+| Kapalı → açık | `rap-filtre-kutu` açıldı; gruplar TARİH · ÖDEME · GRUPLA · ÖDEME YÖNÜ ✔ |
+| Ödeme yönü chip’leri | Tümü · R - Kurye · R - Sistem · S - Kurye ✔ |
+| API taraf değerleri | restoran_borc 6 · restoran_sistem 9 · sistem_kurye 3 paket ✔ |
+| akis | **591/591** · canlı asset **v369** |
