@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v380 — 10.12.2026 (Dashboard kartları tek satır)
+- Kurye ve restoran kartları **tek satıra** indirildi: `[avatar] Ad … Bugün N paket [Durum]`.
+- Kaldırılanlar: kapasite çubuğu, ikinci satır (“X km · Ort. dk · M açık”), sağdaki ayrı paket kolonu.
+- Satır yüksekliği **43 px** (tek satır), ad alanı taşarsa üç nokta ile kısalır.
+- Testler: akis **594/594**. Canlı: `6708b0b3-316c-4795-a6b1-b65dda261ea9` · asset **v380**.
+
 ## v379 — 10.12.2026 (Analiz: DURUM filtresi + kolonu · Dashboard ek bilgiler)
 - **Analiz tablosuna `Durum` kolonu**: Havuzda / Kabul Edildi / Yolda / Teslim Edildi / İptal / Aktarıldı (rozetli).
 - **Filtreye `DURUM` grubu** (7 seçenek, 2 sütun genişliğinde sarılı). `?durum=` API parametresi.

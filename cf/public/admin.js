@@ -1995,21 +1995,19 @@
           function kuryeKart(k) {
             var durum = k.busy ? 'Molada' : (k.online ? (k.aktif > 0 ? 'Sahada' : 'Restoranda') : 'Offline');
             var renk = k.busy ? 'b' : (k.online ? (k.aktif > 0 ? 'g' : 'b') : '');
-            var doluluk = Math.min(100, Math.round((k.aktif / Math.max(1, d.kapasite || 1)) * 100));
-            return '<div class="dk-satir"><div class="dk-av">' + esc((k.name || '?').charAt(0).toUpperCase()) + '</div>' +
-              '<div class="dk-orta"><b>' + esc(k.name) + '</b>' +
-                '<div class="dk-alt">Bugün: <b>' + k.teslim + '</b> paket · ' + k.km + ' km' + (k.aktif ? ' · ' + k.aktif + ' açık' : '') + '</div>' +
-                '<span class="dk-bar"><i style="width:' + doluluk + '%"></i></span></div>' +
-              '<div class="dk-sag"><span class="p-badge ' + renk + '">' + durum + '</span></div></div>';
+            return '<div class="dk-satir dk-tek">' +
+              '<div class="dk-av">' + esc((k.name || '?').charAt(0).toUpperCase()) + '</div>' +
+              '<b class="dk-ad">' + esc(k.name) + '</b>' +
+              '<span class="dk-paket">Bugün <b>' + k.teslim + '</b> paket</span>' +
+              '<span class="p-badge ' + renk + '">' + durum + '</span></div>';
           }
 
           function restKart(x) {
             var yogun = (x.paket || 0) >= 8;
-            return '<div class="dk-satir"><div class="dk-orta" style="flex:1"><b>' + esc(x.name) + '</b>' +
-              '<div class="dk-alt">Bugün: <b>' + (x.paket || 0) + '</b> paket' + (x.ort_dk ? ' · Ort. ' + x.ort_dk + ' dk' : '') +
-              (x.aktif ? ' · ' + x.aktif + ' açık' : '') + '</div></div>' +
-              '<div class="dk-sag"><span class="p-badge ' + (yogun ? 'r' : 'g') + '">' + (yogun ? 'Yoğun' : 'Açık') + '</span>' +
-              '<div class="dk-sayi">' + (x.paket || 0) + ' paket</div></div></div>';
+            return '<div class="dk-satir dk-tek">' +
+              '<b class="dk-ad">' + esc(x.name) + '</b>' +
+              '<span class="dk-paket">Bugün <b>' + (x.paket || 0) + '</b> paket</span>' +
+              '<span class="p-badge ' + (yogun ? 'r' : 'g') + '">' + (yogun ? 'Yoğun' : 'Açık') + '</span></div>';
           }
 
           var aktifKurye = (d.kurye_list || []).filter(function (k) { return k.online; });
