@@ -1899,7 +1899,7 @@
   /* ---------------- Raporlar · Dashboard + Analiz ---------------- */
   function viewRapor() {
     var tab = S.raporTab || 'dashboard';
-    if (!S.raporF) S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', tip: 'all', durum: 'all', hakedis: 'all', grupla: 'yok', acik: false };
+    if (!S.raporF) S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', tip: 'all', durum: 'all', hakedis: 'all', q: '', grupla: 'yok', acik: false };
     var F = S.raporF;
     var jeton = (S.rapJeton = (S.rapJeton || 0) + 1);
     head('Raporlar', 'Dashboard · Analiz');
@@ -1937,6 +1937,7 @@
     function ustBar(analizMi) {
       return '<div class="rap-ust">' + tabs() +
         (analizMi ? '<span class="sp" style="flex:1"></span>' +
+          '<input class="rap-q" id="rap-q" type="search" placeholder="Ara: paket no, restoran, kurye…" autocomplete="off" value="' + esc(F.q || '') + '">' +
           '<button class="p-btn rap-filtre-btn' + (F.acik ? ' on' : '') + '" id="rap-filtre-btn">' +
             'Filtre ▾</button>' +
           '<button class="p-btn" id="rap-csv">⇩ CSV indir</button>' : '') +
@@ -2020,6 +2021,7 @@
           var bolgeKaynak = S.rapBolge === 'tum' ? (tum.bolgeler || []) : (d.bolgeler || []);
           S.raporF.acik = false;
           var _dw = document.getElementById('rap-drawer-wrap'); if (_dw) _dw.remove();
+          var _gs = document.getElementById('adm-search'); if (_gs) _gs.style.display = '';
 
           panel(ustBar(false) +
             '<div class="rap-vurgu">Bugün · Önizleme' +
@@ -2069,8 +2071,29 @@
         (ipucu ? ' title="' + esc(ipucu) + '"' : '') + '>' + etiket + '</button>';
     }
     var secimVar = (F.aralik !== 'tum') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all' || (F.durum || 'all') !== 'all' || (F.hakedis || 'all') !== 'all' || (F.tip || 'all') !== 'all';
+    function seciliEtiketler() {
+      var list = [];
+      if (F.from || F.to) list.push(['tarih', 'Tarih: ' + (F.from || '…') + ' → ' + (F.to || '…')]);
+      else if (F.aralik !== 'tum') {
+        var ad = { bugun: 'Bugün', hafta: 'Bu hafta', ay: 'Bu ay' }[F.aralik] || F.aralik;
+        list.push(['aralik', 'Tarih: ' + ad]);
+      }
+      if ((F.tip || 'all') !== 'all') list.push(['tip', 'Tip: ' + ({ kredi: 'Sisteme ödeme', anlik: 'Kuryeye ödeme' }[F.tip] || F.tip)]);
+      if ((F.odeme || 'all') !== 'all') list.push(['odeme', 'Ödeme: ' + ({ odenen: 'Yapıldı', odenmeyen: 'Yapılmadı' }[F.odeme] || F.odeme)]);
+      if ((F.taraf || 'all') !== 'all') list.push(['taraf', 'Yön: ' + ({ restoran_borc: 'Restoran → Kurye', restoran_sistem: 'Restoran → Sistem', sistem_kurye: 'Sistem → Kurye', kurye_alacak: 'Sistem → Kurye' }[F.taraf] || F.taraf)]);
+      if ((F.hakedis || 'all') !== 'all') list.push(['hakedis', 'Hakediş: ' + ({ odenen: 'Ödendi', odenecek: 'Ödenecek' }[F.hakedis] || F.hakedis)]);
+      if ((F.durum || 'all') !== 'all') list.push(['durum', 'Durum: ' + (DURUM_ET[F.durum] || F.durum)]);
+      if ((F.grupla || 'yok') !== 'yok') list.push(['grupla', 'Grupla: ' + ({ kurye: 'Kuryeye göre', restoran: 'Restorana göre' }[F.grupla] || F.grupla)]);
+      if ((F.q || '').trim()) list.push(['q', 'Arama: ' + F.q]);
+      if (!list.length) return '<div class="rap-secili rap-secili-bos">Seçili filtre yok</div>';
+      return '<div class="rap-secili">' + list.map(function (x) {
+        return '<span class="rap-etiket">' + esc(x[1]) +
+          '<button data-rap-sil="' + x[0] + '" aria-label="Kaldır">×</button></span>';
+      }).join('') + '</div>';
+    }
+
     function filtreIcerik() {
-      return '<div class="rap-drawer-govde">' +
+      return '<div class="rap-drawer-govde">' + seciliEtiketler() +
         '<div class="rap-dgrp"><span class="rap-f-lb">TARİH</span>' +
           '<div class="rap-chips">' + ARALIK.map(function (x) { return chip('aralik', x[0], x[1]); }).join('') + '</div>' +
           '<div class="rap-dates"><input class="rap-d" type="date" id="rap-from" value="' + esc(F.from) + '">' +
@@ -2110,6 +2133,16 @@
       wrap.querySelector('.rap-drawer-bg').onclick = function () { S.raporF.acik = false; viewRapor(); };
       wrap.querySelector('#rap-drawer-x').onclick = function () { S.raporF.acik = false; viewRapor(); };
       wrap.querySelector('#rap-drawer-kapat').onclick = function () { S.raporF.acik = false; viewRapor(); };
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-rap-sil]'), function (b) {
+        b.onclick = function () {
+          var alan = b.getAttribute('data-rap-sil');
+          if (alan === 'tarih' || alan === 'aralik') { S.raporF.aralik = 'tum'; S.raporF.from = ''; S.raporF.to = ''; }
+          else if (alan === 'q') S.raporF.q = '';
+          else S.raporF[alan] = (alan === 'grupla') ? 'yok' : 'all';
+          S.raporF.acik = true;
+          viewRapor();
+        };
+      });
       Array.prototype.forEach.call(wrap.querySelectorAll('[data-rap-f]'), function (b) {
         b.onclick = function () {
           var alan = b.getAttribute('data-rap-f'), deger = b.getAttribute('data-rap-v');
@@ -2140,7 +2173,12 @@
       '&tip=' + encodeURIComponent(F.tip || 'all');
     API.get('/api/yonetim/paket-rapor' + q).then(function (d) {
       if (jeton !== S.rapJeton) return;
+      var qq = (F.q || '').toLocaleLowerCase('tr');
       var list = (d.paketler || []).filter(function (x) {
+        if (qq) {
+          var m = ('#' + (x.no || '') + ' ' + (x.restoran || '') + ' ' + (x.kurye || '')).toLocaleLowerCase('tr');
+          if (m.indexOf(qq) < 0) return false;
+        }
         if ((F.hakedis || 'all') === 'odenen') return x.kurye_odendi === true;
         if ((F.hakedis || 'all') === 'odenecek') return x.kurye_odendi === false;
         return true;
@@ -2218,6 +2256,16 @@
         (govde || tblEmpty(11, 'Bu filtrede kayıt yok')) + '</tbody></table></div>');
 
       baglaTabs();
+      var gs = document.getElementById('adm-search');
+      if (gs) gs.style.display = 'none';
+      var rq = $('rap-q');
+      if (rq) {
+        var zz = null;
+        rq.oninput = function () {
+          clearTimeout(zz);
+          zz = setTimeout(function () { S.raporF.q = rq.value; viewRapor(); }, 220);
+        };
+      }
       filtrePanelSenkron();
       Array.prototype.forEach.call(document.querySelectorAll('.rap-satir[data-paket]'), function (row) {
         row.onclick = function () {

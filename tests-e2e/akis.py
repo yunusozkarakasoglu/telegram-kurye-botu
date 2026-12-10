@@ -2492,6 +2492,8 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("analiz: durum filtresi + kolonu",
          "['havuz', 'Havuzda']" in adm_js and "Teslim Edildi" in adm_js and "durumRozet" in adm_js
          and "chip('durum'" in adm_js and "&durum=" in adm_js)
+    T.ok("analiz: seçili filtre etiketleri + arama kutusu",
+         "rap-secili" in adm_js and "data-rap-sil" in adm_js and "rap-q" in adm_js)
     T.ok("analiz: filtreler sağ panelde + ödeme tipi filtresi",
          "rap-drawer" in adm_js and "filtrePanelSenkron" in adm_js and "ÖDEME TİPİ" in adm_js
          and "Sisteme ödeme" in adm_js and "&tip=" in adm_js)

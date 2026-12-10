@@ -36,6 +36,7 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (10.12.2026)
+- [x] **v388** Seçili filtre etiketleri (×) + analiz arama kutusu
 - [x] **v382–v387** Filtreler sağ panel (drawer) · ödeme tipi filtresi · ödeme yönü tam metin
 - [x] **v381** Ödeme durumu ikiye ayrıldı (restoran tahsilatı ↔ kurye hakedişi FIFO) + önizleme + hakediş filtresi
 - [x] **v380** Dashboard kurye/restoran kartları tek satır (ad · bugünkü paket · durum)

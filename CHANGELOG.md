@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v388 — 10.12.2026 (seçili filtre etiketleri + analiz arama kutusu)
+- Filtre panelinin **en üstünde seçili filtreler etiket** olarak listelenir; her etiketin sağ üstünde **×** ile tek tek kaldırılır (`Tarih / Tip / Ödeme / Yön / Hakediş / Durum / Grupla / Arama`).
+- **Arama kutusu** analiz araç çubuğuna taşındı (Filtre’nin solunda): `paket no · restoran · kurye` üzerinde anlık filtre; Raporlar sayfasında global arama gizlenir, diğer sayfalarda geri gelir.
+- Testler: akis **598/598**. Canlı: `442ccec9` sonrası **v388**.
+
 ## v387 — 10.12.2026 (Filtreler sağdan açılan panel + ödeme tipi filtresi)
 - Filtre alanı sayfadan kaldırıldı; **sağdan açılan panel (drawer)** oldu: `Filtre ▾` → panel, `Kapat / × / karartma` → kapanır.
 - Panel grupları: **TARİH · ÖDEME TİPİ · ÖDEME DURUMU · ÖDEME YÖNÜ · KURYE HAKEDİŞİ · PAKET DURUMU · GRUPLA**.
