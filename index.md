@@ -312,7 +312,9 @@ kurye mobil UX (alt bar, havuz gruplama, **kart → sipariş kartı** akışı),
 2. `/webhook` dalını, `src/telegram.ts`, `verifyInitData`, `t.me` linkleri, `vendor/telegram-web-app.js`, `BOT_*` secret'larını kaldır
 3. Her adımda `tsc` + e2e + commit + push
 
-## CDP ayrı pencere kuralı (10.12.2026)
-Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle açık**; `CDP.New(...)` varsayılan olarak **onun penceresine sekme** ekliyor.
-Zorunlu: `CDP.New({ port: 9222, url, newWindow: true })` + iş sonunda `CDP.Close({ id })` (pencere kapanır).
-Hazır yardımcı: `/tmp/cdp-shot.cjs <url> <çıktı.png> [genişlik] [yükseklik]` (ayrı pencere açar, ekran görüntüsü alır, kapatır).
+## CDP test penceresi kuralı (10.12.2026)
+Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle açık** → test **orada açılmaz**.
+- Ayrı görünür Chrome: profil `/tmp/cdp-test-profile`, port **9333**, pencere **arka planda** (`background: true`, odak çalınmaz) — kullanıcı isterse geçip izler.
+- Yardımcı: `NODE_PATH=$(npm root -g) node /tmp/cdp-vis.cjs <url> [çıktı.png] [gen] [yük] [bekleme]`
+- Kalıcı başlatma: `google-chrome --remote-debugging-port=9333 --user-data-dir=/tmp/cdp-test-profile --window-size=1440,960 --window-position=60,60`
+- Port 9222 (kullanıcının tarayıcısı) yalnız **kullanıcı isterse** (canlı oturum izleme) kullanılır.

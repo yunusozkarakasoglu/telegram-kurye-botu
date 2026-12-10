@@ -2480,9 +2480,10 @@ def senaryo_on_yuz(api: Api) -> None:
          'data-profil=' in adm_js and "Yönetici notu" in pf_js and "Durum kayıtları" in pf_js
          and "Hesabı kapat" in pf_js)
     T.ok("admin: raporlar iki sekme (Dashboard/Analiz) + açılır filtre",
-         "Dashboard" in adm_js and "rap-bar" in adm_js and "FİLTRELENEN VERİLER ÖZETİ" in adm_js
+         "Dashboard" in adm_js and "rap-filtre-kutu" in adm_js and "FİLTRELENEN VERİLER ÖZETİ" in adm_js
          and "paket-rapor" in adm_js and "Gruplama yok" in adm_js and "rap-temizle" in adm_js
-         and "rap-uygula" not in adm_js and "restoran_borc" in adm_js and "kurye_alacak" in adm_js)
+         and "rap-uygula" not in adm_js and "restoran_borc" in adm_js and "sistem_kurye" in adm_js
+         and "rap-filtre-btn" in adm_js and "ÖDEME YÖNÜ" in adm_js)
     T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
          "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html
          and "adm.css" in admin_html)

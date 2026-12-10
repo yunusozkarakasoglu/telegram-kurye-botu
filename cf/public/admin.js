@@ -1906,7 +1906,12 @@
     var ARALIK = [['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['tum', 'Tümü']];
     var ODEME = [['all', 'Tümü'], ['odenen', 'Yapıldı'], ['odenmeyen', 'Yapılmadı']];
     var GRUP = [['yok', 'Gruplama yok'], ['kurye', 'Kuryeye göre'], ['restoran', 'Restorana göre']];
-    var TARAF = [['all', 'Tümü'], ['restoran_borc', 'Kuryeye borç'], ['kurye_alacak', 'Sistemden alacak']];
+    var TARAF = [
+      ['all', 'Tümü', 'Tüm ödeme yönleri'],
+      ['restoran_borc', 'R - Kurye', 'Restoran → Kurye (elden, ödenmemiş paketler)'],
+      ['restoran_sistem', 'R - Sistem', 'Restoran → Sistem (kredili paketler)'],
+      ['sistem_kurye', 'S - Kurye', 'Sistem → Kurye (sistemden alacak: kredi hakedişi ödenmemiş)']
+    ];
 
     function tabs() {
       return '<div class="rap-tabs">' +
@@ -1916,8 +1921,18 @@
     }
     function baglaTabs() {
       Array.prototype.forEach.call(document.querySelectorAll('[data-rap-tab]'), function (b) {
-        b.onclick = function () { S.raporTab = b.getAttribute('data-rap-tab'); if (S.raporF) S.raporF.acik = false; viewRapor(); };
+        b.onclick = function () { S.raporTab = b.getAttribute('data-rap-tab'); viewRapor(); };
       });
+      var fb = $('rap-filtre-btn');
+      if (fb) fb.onclick = function () { F.acik = !F.acik; viewRapor(); };
+    }
+    function ustBar(analizMi) {
+      return '<div class="rap-ust">' + tabs() +
+        (analizMi ? '<span class="sp" style="flex:1"></span>' +
+          '<button class="p-btn rap-filtre-btn' + (F.acik ? ' on' : '') + '" id="rap-filtre-btn">' +
+            (F.acik ? 'Filtre ▴' : 'Filtre ▾') + '</button>' +
+          '<button class="p-btn" id="rap-csv">⇩ CSV indir</button>' : '') +
+        '</div>';
     }
     function kart(l, v) { return '<div class="rap-kart"><div class="lbl">' + l + '</div><div class="val">' + v + '</div></div>'; }
     function tarihKisa(ts) {
@@ -1943,7 +1958,7 @@
     if (tab === 'dashboard') {
       API.yonetim('rapor', { range: 'bugun' }).then(function (d) {
         var o = d.ozet || {}, g = d.genel || {};
-        panel(tabs() +
+        panel(ustBar(false) +
           '<div class="rap-vurgu">Bugün · Önizleme</div>' +
           '<div class="rap-kartlar">' +
             kart('Restoran', g.active_restaurants || 0) + kart('Kurye', g.working_couriers || 0) +
@@ -1959,30 +1974,34 @@
     }
 
     /* -------- Analiz: tek Filtre düğmesi + 4 kart + özet + paket listesi -------- */
-    function chip(alan, deger, etiket) {
+    function chip(alan, deger, etiket, ipucu) {
       var secili = alan === 'aralik' ? (F.aralik === deger && !F.from && !F.to) : F[alan] === deger;
-      return '<button class="rap-chip' + (secili ? ' on' : '') + '" data-rap-f="' + alan + '" data-rap-v="' + deger + '">' + etiket + '</button>';
+      if (alan === 'taraf' && (F.taraf || 'all') === 'kurye_alacak' && deger === 'sistem_kurye') secili = true;
+      return '<button class="rap-chip' + (secili ? ' on' : '') + '" data-rap-f="' + alan + '" data-rap-v="' + deger + '"' +
+        (ipucu ? ' title="' + esc(ipucu) + '"' : '') + '>' + etiket + '</button>';
     }
     var secimVar = (F.aralik !== 'bugun') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all';
-    function filtreSatiri() {
-      return '<div class="rap-bar">' +
-        '<div class="rap-grup"><span class="rap-grp-lb">Tarih</span>' +
-          ARALIK.map(function (x) { return chip('aralik', x[0], x[1]); }).join('') +
-          '<input class="rap-d" type="date" id="rap-from" value="' + esc(F.from) + '">' +
-          '<input class="rap-d" type="date" id="rap-to" value="' + esc(F.to) + '">' +
+    function filtreKutusu() {
+      return '<div class="rap-filtre-kutu">' +
+        '<div class="rap-filtre-hd"><span class="rap-f-lb">FİLTRELER</span>' +
+          (secimVar ? '<button class="rap-chip" id="rap-temizle">Temizle</button>' : '') +
         '</div>' +
-        '<div class="rap-grup"><span class="rap-grp-lb">Ödeme</span>' +
-          ODEME.map(function (x) { return chip('odeme', x[0], x[1]); }).join('') +
-        '</div>' +
-        '<div class="rap-grup"><span class="rap-grp-lb">Kim kime</span>' +
-          TARAF.map(function (x) { return chip('taraf', x[0], x[1]); }).join('') +
-        '</div>' +
-        '<div class="rap-grup"><span class="rap-grp-lb">Grupla</span>' +
-          GRUP.map(function (x) { return chip('grupla', x[0], x[1]); }).join('') +
-        '</div>' +
-        (secimVar ? '<button class="p-btn rap-temizle" id="rap-temizle">Temizle</button>' : '') +
-        '<button class="p-btn" id="rap-csv">CSV</button>' +
-      '</div>';
+        '<div class="rap-filtre-grid">' +
+          '<div class="rap-grup"><span class="rap-f-lb">TARİH</span>' +
+            '<div class="rap-chips">' + ARALIK.map(function (x) { return chip('aralik', x[0], x[1]); }).join('') + '</div>' +
+            '<div class="rap-dates"><input class="rap-d" type="date" id="rap-from" value="' + esc(F.from) + '">' +
+            '<input class="rap-d" type="date" id="rap-to" value="' + esc(F.to) + '"></div>' +
+          '</div>' +
+          '<div class="rap-grup"><span class="rap-f-lb">ÖDEME</span>' +
+            '<div class="rap-chips">' + ODEME.map(function (x) { return chip('odeme', x[0], x[1]); }).join('') + '</div>' +
+          '</div>' +
+          '<div class="rap-grup"><span class="rap-f-lb">GRUPLA</span>' +
+            '<div class="rap-chips">' + GRUP.map(function (x) { return chip('grupla', x[0], x[1]); }).join('') + '</div>' +
+          '</div>' +
+          '<div class="rap-grup"><span class="rap-f-lb">ÖDEME YÖNÜ</span>' +
+            '<div class="rap-chips">' + TARAF.map(function (x) { return chip('taraf', x[0], x[1], x[2]); }).join('') + '</div>' +
+          '</div>' +
+        '</div></div>';
     }
 
     var aralikParam = (F.from || F.to) ? 'custom' : (F.aralik || 'tum');
@@ -2034,14 +2053,15 @@
         });
       }
 
-      panel(tabs() + filtreSatiri() +
+      panel(ustBar(true) + (F.acik ? filtreKutusu() : '') +
         '<div class="rap-kartlar rap-kartlar4">' +
           kart('TOPLAM PAKET', o.paket || 0) + kart('TOPLAM KM', o.km || 0) +
           kart('TOPLAM HAKEDİŞ', money(o.hakedis || 0)) + kart('ÖDENMEYEN TUTAR', money(o.odenmeyen || 0)) +
         '</div>' +
         '<div class="rap-ozet"><b>FİLTRELENEN VERİLER ÖZETİ' +
-          (F.taraf === 'restoran_borc' ? ' · RESTORAN KURYEYE BORÇLU (elden ödeme bekleyen paketler)'
-            : F.taraf === 'kurye_alacak' ? ' · KURYE SİSTEMDEN ALACAKLI (kredi hakedişi ödenmemiş paketler)' : '') +
+          (F.taraf === 'restoran_borc' ? ' · R → KURYE (elden ödeme bekleyen paketler)'
+            : F.taraf === 'restoran_sistem' ? ' · R → SİSTEM (kredili paketler)'
+            : (F.taraf === 'sistem_kurye' || F.taraf === 'kurye_alacak') ? ' · S → KURYE (sistemden alacak: kredi hakedişi ödenmemiş)' : '') +
           '</b><div>' +
           (o.paket || 0) + ' paket · ' + (o.km || 0) + ' km · ' + money(o.hakedis || 0) + ' hakediş · ' +
           money(o.odenmeyen || 0) + ' ödenmeyen · ' + (o.odendi_adet || 0) + ' yapıldı / ' +

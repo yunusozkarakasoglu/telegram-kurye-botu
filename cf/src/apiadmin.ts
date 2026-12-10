@@ -1321,9 +1321,11 @@ export async function adminRoutes(
     if (odeme === "odenen") ek += " AND p.payment_received=1";
     else if (odeme === "odenmeyen") ek += " AND (p.payment_received IS NULL OR p.payment_received=0)";
     // Ödeme yönü: restoran kuryeye borçlu (elden) · kurye sistemden alacaklı (kredi hakedişi)
-    if (taraf === "restoran_borc") {
+    if (taraf === "restoran_borc") {            // R → Kurye (elden, ödenmemiş)
       ek += " AND coalesce(p.odeme_bicimi,'anlik')<>'kredi' AND (p.payment_received IS NULL OR p.payment_received=0)";
-    } else if (taraf === "kurye_alacak") {
+    } else if (taraf === "restoran_sistem") {   // R → Sistem (kredili paketler)
+      ek += " AND coalesce(p.odeme_bicimi,'anlik')='kredi'";
+    } else if (taraf === "kurye_alacak" || taraf === "sistem_kurye") {   // S → Kurye (sistemden alacak)
       ek += ` AND coalesce(p.odeme_bicimi,'kredi')='kredi' AND p.courier IN (
         SELECT hesap FROM cari_hareket WHERE taraf='kurye' GROUP BY hesap HAVING sum(tutar) > 0)`;
     }
