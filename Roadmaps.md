@@ -135,6 +135,10 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
   - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
+## 10.12.2026 — Gün kapanışı (canlı `3446929c` · asset v392 · e2e 599/599)
+Bugün çıkanlar: **Raporlar yenilendi** (Dashboard 3 sütun + Analiz sağ panel filtre · seçili etiketler · arama · 11 kolon · satır→sipariş kartı), **ödeme gerçeği ikiye ayrıldı** (restoran tahsilatı ↔ kurye hakedişi FIFO + önizleme), **sayfa adresleri** (admin `#/raporlar/analiz?...`, kurye `#/havuz`, restoran `#/siparis`) ve **geri tuşu katman kapatıyor** (menü/sheet).
+Sıradaki işler: **APK 3.2.2** (Capacitor backButton) · Meta şablon onayı · `PACKON` SMS başlığı · mağaza başvuruları.
+
 ## 10.12.2026 — Admin Raporlar: Dashboard + Analiz (TAMAMLANDI · v361–v388)
 - **Dashboard**: 9 kart + 3 sütun (bölge dağılımı bugün/tüm zamanlar · aktif kuryeler · aktif restoranlar; tek satır kartlar).
 - **Analiz**: sağdan açılan **filtre paneli** (Tarih · Ödeme tipi · Ödeme durumu · Ödeme yönü · Kurye hakedişi · Paket durumu · Grupla) + **seçili filtre etiketleri (×)** + analiz arama kutusu + 4 dinamik kart + özet şeridi + 11 kolonlu paket listesi (satıra tıkla → sipariş kartı) + CSV.

@@ -38,6 +38,10 @@
 - [ ] **Mağaza başvuruları** (kullanıcı kararı): Play Console 25 USD + 12 tester × 14 gün · App Store 99 USD/yıl
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
+## 10.12.2026 kapanışı
+- Canlı **`3446929c`** · asset **v392** · e2e **599/599** · kredi **61/61** · tutarlılık TEMİZ.
+- Sıradaki: **APK 3.2.2** (geri tuşu) · Meta `packon_giris_sifresi` onayı · `PACKON` SMS başlığı · mağaza.
+
 ## Son tamamlananlar (10.12.2026)
 - [x] **v388** Seçili filtre etiketleri (×) + analiz arama kutusu
 - [x] **v382–v387** Filtreler sağ panel (drawer) · ödeme tipi filtresi · ödeme yönü tam metin
