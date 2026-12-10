@@ -18,6 +18,8 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## Açık
+- [ ] **Hash tabanlı sayfa URL'leri** (onaylandı): `/admin#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
+      · `hashOku()/hashYaz()`, `hashchange`, geçersiz hash → varsayılan · restoran/kurye sekmelerine de uygulanabilir · risk: düşük (sunucu değişmez)
 - [x] **Kredi matris testi** (4 restoran × 3 kurye) `tests-e2e/kredi-coklu.py` → **61/61**; admin iptal 500 hatası düzeltildi (v355)
 - [x] **Kredi (ön ödemeli) cari sistemi** — **CANLI (v352)**: şema + hook + API + arayüz + açılış göçü (880 TL) + smoke ✔
       · şema: `accounts.odeme_bicimi|kredi_limiti`, `packages.odeme_bicimi`, `cari_hareket`, `kurye_odeme`
@@ -282,6 +284,8 @@
 - [x] **Yedek yolu dışı**: `backups/` git dışı (`.gitignore`), sadece Release asset olarak uzakta.
 
 ### Açık
+- [ ] **Hash tabanlı sayfa URL'leri** (onaylandı): `/admin#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
+      · `hashOku()/hashYaz()`, `hashchange`, geçersiz hash → varsayılan · restoran/kurye sekmelerine de uygulanabilir · risk: düşük (sunucu değişmez)
 
 - **Kural:** her faz sonunda hafıza + **commit + push**. (yapılacak)
 - [ ] `tools/geri-yukle.sh`: yedeği **test D1**'e yükleyip tablo/satır sayılarını karşılaştıran otomatik geri yükleme tatbikatı.

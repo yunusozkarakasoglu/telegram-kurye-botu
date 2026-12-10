@@ -147,3 +147,8 @@ Mantık dosyaları 300 satır altında tutulur. UI metinleri ve tekrar eden say�
 - **Snapshot:** `packages.odeme_bicimi` teslim/iptal anında yazılır (restoran sonradan mod değiştirse geçmiş bozulmaz).
 - **Toplu ödeme:** `kurye_odeme` + `cari_hareket(odeme, −tutar)`; tutar ≤ sistem alacağı (tek transaction).
 - **Hook'lar:** `ops.advance` (teslim), `ops.confirmCancel`, `cancelPackageAdmin` → `cari.paketCariYaz`.
+
+## Admin panel yönlendirme (10.12.2026 durumu)
+- Bugün: tek `admin.html` + `render()` ile **durum tabanlı** ekran geçişi (`S.view`), URL değişmez → derin bağlantı/yer imi yok.
+- Plan (onaylı): **hash routing** — `#/raporlar/analiz?durum=teslim&tip=kredi`. Sunucu tarafı değişmez; `hashOku()`/`hashYaz()` + `hashchange` ile geri/ileri ve yenileme desteği.
+- Rapor filtreleri hash'e yazılabilir (paylaşılabilir rapor linki); geçersiz hash → varsayılan ekran (kuryeler).

@@ -135,6 +135,12 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
   - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
+## 10.12.2026 — Admin Raporlar: Dashboard + Analiz (TAMAMLANDI · v361–v388)
+- **Dashboard**: 9 kart + 3 sütun (bölge dağılımı bugün/tüm zamanlar · aktif kuryeler · aktif restoranlar; tek satır kartlar).
+- **Analiz**: sağdan açılan **filtre paneli** (Tarih · Ödeme tipi · Ödeme durumu · Ödeme yönü · Kurye hakedişi · Paket durumu · Grupla) + **seçili filtre etiketleri (×)** + analiz arama kutusu + 4 dinamik kart + özet şeridi + 11 kolonlu paket listesi (satıra tıkla → sipariş kartı) + CSV.
+- **Ödeme gerçeği ikiye ayrıldı**: `restoran_odendi` (kredi → teslimde tahsil; elden → “aldım”) ve `kurye_odendi` (FIFO, cari defterden türetilir) + kurye ödeme önizlemesi.
+- **Sıradaki:** admin panelinde **hash tabanlı sayfa URL'leri** (`#/raporlar/analiz?durum=teslim`) — geri/ileri, yenileme, link paylaşımı.
+
 ## 09.12.2026 — Admin analiz + hesap profili (TAMAMLANDI · v360)
 - Kurye/Restoran **analiz sekmeleri** (dönem + tip filtresi, KPI, CSV) · **hesap profili** (not, log, durum).
 - Sıradaki: analizlere grafik (günlük trend), restoran ek bilgi alanları, tek kurye detay raporu (paket dökümü).
