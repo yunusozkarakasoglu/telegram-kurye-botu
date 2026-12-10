@@ -3,6 +3,11 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v370 — 10.12.2026 (filtre seçenekleri tek satır)
+- Filtre gruplarındaki seçenekler **tek satırda, eşit genişlikte**: `grid-auto-flow: column` → 4 seçenek = 4 eşit hücre, 3 seçenek = 3 eşit hücre (TARİH 4 · ÖDEME 3 · GRUPLA 3 · ÖDEME YÖNÜ 4).
+- Chip'ler tam genişlik + ortalı metin, min 34 px yükseklik; tarih kutuları 2 eşit sütun.
+- Testler: akis **591/591**. Canlı: `c3c25439-dc61-4c2c-b5fc-590e68073908` · asset **v370**.
+
 ## v369 — 10.12.2026 (Analiz: açılır filtre + ödeme yönü)
 - **Filtre artık açılır/kapanır:** sekme satırının **sağ kenarında** `Filtre ▾ / Filtre ▴` ve `⇩ CSV indir` düğmeleri; panel açılınca 4 kenarlıklı kutu (TARİH · ÖDEME · GRUPLA · ÖDEME YÖNÜ).
 - **ÖDEME YÖNÜ** (eski “Kim kime”): `Tümü` · `R - Kurye` (restoran→kurye elden, ödenmemiş) · `R - Sistem` (restoran→sistem, kredili paketler) · `S - Kurye` (sistem→kurye, kredi hakedişi ödenmemiş). Her chip’te açıklama tooltip’i.
