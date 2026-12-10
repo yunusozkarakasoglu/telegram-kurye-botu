@@ -2468,6 +2468,17 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("admin: restoran çalışma tipi alanı (kredi/anlık)",
          all(x in adm_js for x in ("Çalışma tipi", "odeme_bicimi", "kredi_limiti", "Bakiyeli (ön ödemeli)")),
          "ekle + düzenle formu")
+    an_js = (Path(CF_DIR) / "public" / "admin-analiz.js").read_text()
+    pf_js = (Path(CF_DIR) / "public" / "admin-profil.js").read_text()
+    T.ok("admin: analiz + profil modülleri yüklü",
+         "admin-analiz.js" in admin_html and "admin-profil.js" in admin_html
+         and "ADM_ANALIZ" in an_js and "ADM_PROFIL" in pf_js)
+    T.ok("admin: kurye/restoran analiz sekmeleri",
+         adm_js.count('data-kt="analiz"') >= 1 and adm_js.count('data-rt2="analiz"') >= 1
+         and "ADM_ANALIZ.kurye" in adm_js and "ADM_ANALIZ.restoran" in adm_js)
+    T.ok("admin: hesap profili (profil butonu + not + loglar)",
+         'data-profil=' in adm_js and "Yönetici notu" in pf_js and "Durum kayıtları" in pf_js
+         and "Hesabı kapat" in pf_js)
     T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
          "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html
          and "adm.css" in admin_html)

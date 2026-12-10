@@ -1113,8 +1113,18 @@
 
   function viewKuryeler() {
     head('Kuryeler', 'Aktif/pasif yönetimi');
-    var kseg = '<div class="seg two"><button data-kt="list" class="' + (S.kuryeTab === 'list' ? 'on' : '') + '">Kuryeler</button>' +
+    var kseg = '<div class="seg three"><button data-kt="list" class="' + (S.kuryeTab === 'list' ? 'on' : '') + '">Kuryeler</button>' +
+      '<button data-kt="analiz" class="' + (S.kuryeTab === 'analiz' ? 'on' : '') + '">📊 Analiz</button>' +
       '<button data-kt="davet" class="' + (S.kuryeTab === 'davet' ? 'on' : '') + '">＋ Kurye Ekle</button></div>';
+    if (S.kuryeTab === 'analiz') {
+      panel(kseg);
+      var kah = document.createElement('div'); kah.id = 'k-analiz'; $('adm-body').appendChild(kah);
+      if (window.ADM_ANALIZ) window.ADM_ANALIZ.kurye(kah);
+      Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-kt]'), function (bb) {
+        bb.onclick = function () { S.kuryeTab = bb.getAttribute('data-kt'); render(); };
+      });
+      return;
+    }
     if (S.kuryeTab === 'davet') {
       panel(kseg);
       var kh = document.createElement('div'); kh.id = 'invite-host'; $('adm-body').appendChild(kh);
@@ -1162,7 +1172,8 @@
           return '<div class="acard"><div class="ahd"><b>' + esc(c.name) + '</b>' + hesapCip(c.active) + '</div>' +
             '<div class="ameta">' + durumCip(c) + ' · Aktif paket: ' + (c.active_packages || 0) + '</div>' +
             '<div class="ameta">' + (c.phone ? '☎ ' + esc(c.phone) : 'Telefon yok') + '</div>' +
-            '<div class="acts"><button class="sm" data-edit="' + c.id + '">Düzenle</button>' +
+            '<div class="acts"><button class="sm" data-profil="' + c.id + '">Profil</button>' +
+            '<button class="sm" data-edit="' + c.id + '">Düzenle</button>' +
             '<button class="sm" data-acc="' + c.id + '" data-act="toggle">' + (c.active ? 'Pasif Yap' : 'Aktif Yap') + '</button>' +
             '<button class="sm" data-pk="' + c.id + '">Paketler</button>' +
             '<button class="sm d" data-acc="' + c.id + '" data-act="delete">Sil</button>' +
@@ -1177,6 +1188,7 @@
             '<td class="num">' + (c.active_packages || 0) + '</td>' +
             '<td>' + hesapCip(c.active) + '</td>' +
             '<td class="acts-cell">' +
+              '<button class="p-btn" data-profil="' + c.id + '">Profil</button>' +
               '<button class="p-btn" data-edit="' + c.id + '">Düzenle</button>' +
               '<button class="p-btn" data-acc="' + c.id + '" data-act="toggle">' + (c.active ? 'Pasif' : 'Aktif') + '</button>' +
               '<button class="p-btn" data-pk="' + c.id + '">Paketler</button>' +
@@ -1212,6 +1224,11 @@
         bindSort(S.kSort, draw);
         bindBulk();
         bindAccountActions(all);
+        Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-profil]'), function (b) {
+          b.onclick = function () {
+            if (window.ADM_PROFIL) window.ADM_PROFIL.ac(Number(b.getAttribute('data-profil')), draw);
+          };
+        });
       }
       draw();
     }).catch(showError);
@@ -1219,8 +1236,18 @@
 
   function viewRestoranlar() {
     head('Restoranlar', 'Hesap yönetimi');
-    var rseg = '<div class="seg two"><button data-rt2="list" class="' + (S.restTab === 'list' ? 'on' : '') + '">Restoranlar</button>' +
+    var rseg = '<div class="seg three"><button data-rt2="list" class="' + (S.restTab === 'list' ? 'on' : '') + '">Restoranlar</button>' +
+      '<button data-rt2="analiz" class="' + (S.restTab === 'analiz' ? 'on' : '') + '">📊 Analiz</button>' +
       '<button data-rt2="davet" class="' + (S.restTab === 'davet' ? 'on' : '') + '">＋ Restoran Ekle</button></div>';
+    if (S.restTab === 'analiz') {
+      panel(rseg);
+      var rah = document.createElement('div'); rah.id = 'r-analiz'; $('adm-body').appendChild(rah);
+      if (window.ADM_ANALIZ) window.ADM_ANALIZ.restoran(rah);
+      Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-rt2]'), function (bb) {
+        bb.onclick = function () { S.restTab = bb.getAttribute('data-rt2'); render(); };
+      });
+      return;
+    }
     if (S.restTab === 'davet') {
       panel(rseg);
       var rh = document.createElement('div'); rh.id = 'invite-host'; $('adm-body').appendChild(rh);
@@ -1266,7 +1293,8 @@
           return '<div class="acard"><div class="ahd"><b>' + esc(r.name) + '</b>' + hesapCip(r.active) + '</div>' +
             '<div class="ameta">Yetkili: ' + esc(r.contact_name || '—') + '</div>' +
             '<div class="ameta">' + (r.phone ? '☎ ' + esc(r.phone) + ' <a class="tel" href="tel:' + esc(r.phone) + '">📞</a>' : 'Telefon yok') + '</div>' +
-            '<div class="acts"><button class="sm" data-edit="' + r.id + '">Düzenle</button>' +
+            '<div class="acts"><button class="sm" data-profil="' + r.id + '">Profil</button>' +
+            '<button class="sm" data-edit="' + r.id + '">Düzenle</button>' +
             '<button class="sm" data-kredi="' + r.id + '">💰 Kredi Yükle</button>' +
             '<button class="sm" data-acc="' + r.id + '" data-act="toggle">' + (r.active ? 'Pasif Yap' : 'Aktif Yap') + '</button>' +
             '<button class="sm d" data-acc="' + r.id + '" data-act="delete">Sil</button></div></div>';
@@ -1280,6 +1308,7 @@
             '<td>' + esc(konumMetni(r)) + '</td>' +
             '<td>' + hesapCip(r.active) + '</td>' +
             '<td class="acts-cell">' +
+              '<button class="p-btn" data-profil="' + r.id + '">Profil</button>' +
               '<button class="p-btn" data-edit="' + r.id + '">Düzenle</button>' +
               '<button class="p-btn" data-kredi="' + r.id + '">💰 Kredi</button>' +
               '<button class="p-btn" data-acc="' + r.id + '" data-act="toggle">' + (r.active ? 'Pasif' : 'Aktif') + '</button>' +
@@ -1318,6 +1347,11 @@
         bindSort(S.rSort, draw);
         bindBulk();
         bindAccountActions(all);
+        Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-profil]'), function (b) {
+          b.onclick = function () {
+            if (window.ADM_PROFIL) window.ADM_PROFIL.ac(Number(b.getAttribute('data-profil')), draw);
+          };
+        });
         Array.prototype.forEach.call($('adm-body').querySelectorAll('[data-kredi]'), function (b) {
           b.onclick = function () { krediYukle(Number(b.getAttribute('data-kredi'))); };
         });
@@ -2407,6 +2441,10 @@
       panel('<div class="empty"><b>Bağlantı hatası</b>' + esc(e.message || '') + '</div>');
     });
   }
+
+  // Profil sayfası (admin-profil.js) bu işlemleri yeniden kullanır
+  window.ADM_EDIT = accountEdit;
+  window.ADM_KREDI = krediYukle;
 
   document.addEventListener('DOMContentLoaded', function () {
     // Hamburger'ı header'dan çıkar: header'daki backdrop-filter, fixed çocuğu kendi kutusuna hapsediyordu

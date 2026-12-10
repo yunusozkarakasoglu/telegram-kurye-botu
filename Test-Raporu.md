@@ -1632,3 +1632,13 @@ Sorularınız için: Menü → Destek
 | Restoran satırında **💰 Kredi Yükle** paneli (canlı, 1440×900) | ✔ (mod + mevcut bakiye gösterildi) |
 | akis **587/587** · kredi matrisi **61/61** · cron 15/15 · vardiya-yarış 13/13 · JS 3/3 | ✔ |
 | Canlı asset v355 · sürüm sigortası temiz (28 dosya) | ✔ |
+
+## 09.12.2026 — v360 (admin analiz + hesap profili)
+| Kontrol | Sonuç |
+| --- | --- |
+| akis (analiz/profil statik + API kontrolleri dahil) | **590/590** |
+| kredi matrisi | **61/61** |
+| cron · tutarlılık | 15/15 · **TEMİZ** |
+| Canlı analiz sekmeleri (kurye/restoran, KPI+tablo) | ✔ |
+| Canlı hesap profili (kayıt tarihi, not, loglar, son paketler) | ✔ |
+| Asset v360 (30 dosya) · canlı `bf534163-9a71-41b7-9a75-a71f70a3c773` | ✔ |

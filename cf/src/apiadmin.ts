@@ -10,6 +10,8 @@ import { validPhone } from "./util";
 import * as accept from "./accept";
 import * as apiCourier from "./apicourier";
 import { vardiyaAdminRoutes } from "./vardiyaapi";
+import { loglar, logYaz } from "./hesaplog";
+import { donemCoz, kuryeAnaliz, restoranAnaliz } from "./analiz";
 
 /** Yönetici uçları (Mini App yönetici paneli). Kurallar mevcut modüllerden çağrılır. */
 
@@ -110,6 +112,7 @@ export async function adminRoutes(
         id: c.id, name: c.name, phone: c.phone || null, online: !!c.online, locked: !!c.locked, is_admin: c.role === "yonetici",
         busy: !!c.busy, busy_reason: c.busy_reason || null,
         active: !!c.active, deleted: !!c.deleted,
+        kayit: c.created_at ?? null, cikis: c.pasif_at ?? null, not: c.admin_not || null,
         active_packages: counts.find((x) => x.courier === c.id)?.n ?? 0,
       })),
     });
@@ -292,17 +295,90 @@ export async function adminRoutes(
     const row = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=? AND role IN ('kurye','restoran')", id);
     if (!row) return fail("Hesap bulunamadı.", 404, "not_found");
     if (action === "toggle") {
-      await bot.db.run("UPDATE accounts SET active=? WHERE id=?", row.active ? 0 : 1, id);
-      return json({ ok: true, active: !row.active });
+      const yeni = row.active ? 0 : 1;
+      await bot.db.run("UPDATE accounts SET active=?, pasif_at=? WHERE id=?", yeni, yeni ? null : bot.nowF(), id);
+      await logYaz(bot, id, yeni ? "aktif" : "pasif", yeni ? "Hesap yeniden açıldı" : "Hesap kapatıldı (giriş engellendi)", user.id);
+      return json({ ok: true, active: !!yeni });
     }
     if (action === "delete") {
-      await bot.db.run("UPDATE accounts SET deleted=1, active=0, online=0 WHERE id=?", id);
+      await bot.db.run("UPDATE accounts SET deleted=1, active=0, online=0, pasif_at=? WHERE id=?", bot.nowF(), id);
+      await logYaz(bot, id, "sil", "Hesap silindi (soft delete)", user.id);
       return json({ ok: true, deleted: true });
     }
     return fail("Geçersiz işlem.", 422, "invalid");
   }
 
   // PIN sıfırlama (yalnız yönetici). Varsayılan: kullanıcı ilk girişte PIN'i değiştirir.
+  if (path === "/yonetim/hesap-not" && method === "POST") {
+    const body = await readBody(request);
+    const id = Number(body.id || 0);
+    if (!id) return fail("Hesap seçilmedi.", 422, "invalid");
+    const hesap = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=? AND deleted=0", id);
+    if (!hesap) return fail("Hesap bulunamadı.", 404, "not_found");
+    const not = String(body.not ?? "").slice(0, 2000);
+    await bot.db.run("UPDATE accounts SET admin_not=? WHERE id=?", not || null, id);
+    await logYaz(bot, id, "not", not ? "Not güncellendi" : "Not temizlendi", user.id);
+    return json({ ok: true, not: not || null });
+  }
+
+  if (path === "/yonetim/hesap-detay" && method === "GET") {
+    const id = Number(url.searchParams.get("id") || 0);
+    if (!id) return fail("Hesap seçilmedi.", 422, "invalid");
+    const hesap = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=? AND deleted=0", id);
+    if (!hesap) return fail("Hesap bulunamadı.", 404, "not_found");
+    // Kayıt tarihi yoksa ilk paketten türet (göç öncesi hesaplar)
+    let kayit = hesap.created_at ? Number(hesap.created_at) : null;
+    if (!kayit) {
+      const b = hesap.role === "restoran"
+        ? await bot.db.first<{ t: number }>("SELECT min(created_at) AS t FROM batches WHERE owner=?", id)
+        : await bot.db.first<{ t: number }>("SELECT min(coalesce(accepted_at, delivered_at, cancelled_at)) AS t FROM packages WHERE courier=?", id);
+      kayit = b?.t ? Number(b.t) : null;
+      if (kayit) await bot.db.run("UPDATE accounts SET created_at=? WHERE id=?", kayit, id);
+    }
+    const sonPaketler = await bot.db.all<any>(
+      hesap.role === "restoran"
+        ? `SELECT p.id,p.number,p.region,p.delivered_at,p.cancelled_at,p.courier_fee,p.payment,a.name AS courier_name
+             FROM packages p JOIN batches b ON b.id=p.batch LEFT JOIN accounts a ON a.id=p.courier
+            WHERE b.owner=? ORDER BY p.id DESC LIMIT 10`
+        : `SELECT p.id,p.number,p.region,p.delivered_at,p.cancelled_at,p.courier_fee,p.payment,r.name AS restaurant
+             FROM packages p JOIN batches b ON b.id=p.batch JOIN accounts r ON r.id=b.owner
+            WHERE p.courier=? ORDER BY p.id DESC LIMIT 10`, id);
+    const ozet = hesap.role === "restoran"
+      ? { bakiye: await restoranBakiye(bot, id), mod: String(hesap.odeme_bicimi || "anlik"), limit: Number(hesap.kredi_limiti || 0) }
+      : { sistem: await kuryeSistemAlacak(bot, id), restoran: (await kuryeRestoranAlacak(bot, id)).tutar };
+    return json({
+      ok: true,
+      hesap: {
+        id: hesap.id, role: hesap.role, name: hesap.name, phone: hesap.phone || null,
+        contact_name: hesap.contact_name || null, active: !!hesap.active, online: !!hesap.online,
+        kayit, cikis: hesap.pasif_at ? Number(hesap.pasif_at) : null, not: hesap.admin_not || null,
+        mod: String(hesap.odeme_bicimi || "anlik"), limit: Number(hesap.kredi_limiti || 0),
+      },
+      ozet, loglar: await loglar(bot, id, 60), sonPaketler,
+    });
+  }
+
+  if (path === "/yonetim/analiz" && method === "GET") {
+    const taraf = url.searchParams.get("taraf") === "restoran" ? "restoran" : "kurye";
+    const d = donemCoz(url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("hazir"));
+    const id = Number(url.searchParams.get("id") || 0) || undefined;
+    if (taraf === "restoran") {
+      const satirlar = await restoranAnaliz(bot, d, id);
+      return json({ ok: true, taraf, donem: d, satirlar,
+        toplam: satirlar.reduce((a, r) => ({
+          paket: a.paket + r.paket, teslim: a.teslim + r.teslim, iptal: a.iptal + r.iptal,
+          hakedis: a.hakedis + r.hakedis, odenen: a.odenen + r.odenen, kredi: a.kredi + r.kredi,
+          tahsilat: a.tahsilat + r.tahsilat, bakiye: a.bakiye + r.bakiye, kurye_borc: a.kurye_borc + r.kurye_borc,
+        }), { paket: 0, teslim: 0, iptal: 0, hakedis: 0, odenen: 0, kredi: 0, tahsilat: 0, bakiye: 0, kurye_borc: 0 }) });
+    }
+    const satirlar = await kuryeAnaliz(bot, d, id);
+    return json({ ok: true, taraf, donem: d, satirlar,
+      toplam: satirlar.reduce((a, r) => ({
+        teslim: a.teslim + r.teslim, iptal: a.iptal + r.iptal, km: Math.round((a.km + r.km) * 10) / 10,
+        hakedis: a.hakedis + r.hakedis, odenen: a.odenen + r.odenen, bakiye: a.bakiye + r.bakiye,
+      }), { teslim: 0, iptal: 0, km: 0, hakedis: 0, odenen: 0, bakiye: 0 }) });
+  }
+
   if (path === "/yonetim/pin-sifirla" && method === "POST") {
     const body = await readBody(request);
     const id = Number(body.id || 0);
@@ -331,15 +407,22 @@ export async function adminRoutes(
     const konum = parseKonum(String(body.location ?? ""));
     await bot.db.run("UPDATE accounts SET name=?, phone=?, contact_name=?, latitude=?, longitude=?, map_url=? WHERE id=?",
       name, phone || null, contact || null, konum.lat, konum.lng, konum.url, id);
+    const degisen: string[] = [];
+    if (row.name !== name) degisen.push("ad");
+    if ((row.phone || "") !== (phone || "")) degisen.push("telefon");
     if (row.role === "restoran") {
       if (body.odeme_bicimi != null) {
         const mod = String(body.odeme_bicimi) === "kredi" ? "kredi" : "anlik";
+        if (String(row.odeme_bicimi || "anlik") !== mod) degisen.push("çalışma tipi → " + (mod === "kredi" ? "Bakiyeli" : "Anlık"));
         await bot.db.run("UPDATE accounts SET odeme_bicimi=? WHERE id=?", mod, id);
       }
       if (body.kredi_limiti != null) {
-        await bot.db.run("UPDATE accounts SET kredi_limiti=? WHERE id=?", Math.round(Number(body.kredi_limiti || 0)), id);
+        const lim = Math.round(Number(body.kredi_limiti || 0));
+        if (Number(row.kredi_limiti || 0) !== lim) degisen.push("kredi limiti → " + lim + " TL");
+        await bot.db.run("UPDATE accounts SET kredi_limiti=? WHERE id=?", lim, id);
       }
     }
+    await logYaz(bot, id, "guncelle", degisen.length ? "Güncellendi: " + degisen.join(", ") : "Kaydedildi (değişiklik yok)", user.id);
     return json({ ok: true });
   }
 
@@ -666,6 +749,7 @@ export async function adminRoutes(
       aciklama: String(body.aciklama || "kredi yükleme").slice(0, 120), kim: user.id,
       tekil: `kredi:${id}:${bot.nowF()}:${Math.random().toString(36).slice(2, 8)}`,
     });
+    await logYaz(bot, id, "kredi", "Kredi yükleme: +" + tutar + " TL" + (body.aciklama ? " · " + String(body.aciklama).slice(0, 60) : ""), user.id);
     return json({ ok: true, bakiye: await restoranBakiye(bot, id) });
   }
 
@@ -705,6 +789,7 @@ export async function adminRoutes(
     if (!kurye) return fail("Kurye seçilmedi.", 422, "invalid");
     const r = await kuryeOde(bot, kurye, tutar, user.id, String(body.aciklama || "").slice(0, 120) || null);
     if (!r.ok) return fail(r.error || "Ödeme yapılamadı.", 422, "odeme_hata");
+    await logYaz(bot, kurye, "odeme", "Ödeme yapıldı: " + tutar + " TL", user.id);
     return json({ ok: true, kalan: r.kalan, odeme: r.odeme });
   }
 
@@ -906,6 +991,7 @@ export async function adminRoutes(
     const floor = await bot.db.first<{ value: number }>("SELECT value FROM settings WHERE key='accounts_id_floor'");
     const max = await bot.db.first<{ n: number }>("SELECT coalesce(max(id),0) AS n FROM accounts WHERE id < 1000000");
     const id = Math.max(max?.n ?? 0, floor?.value ?? 2000) + 1;
+    const created = bot.nowF();
     await bot.db.run("INSERT INTO settings(key,value) VALUES ('accounts_id_floor',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", id);
 
     const pin = String(Math.floor(1000 + Math.random() * 9000));
@@ -1019,6 +1105,7 @@ export async function adminRoutes(
     const floor = await bot.db.first<{ value: number }>("SELECT value FROM settings WHERE key='accounts_id_floor'");
     const max = await bot.db.first<{ n: number }>("SELECT coalesce(max(id),0) AS n FROM accounts WHERE id < 1000000");
     const id = Math.max(max?.n ?? 0, floor?.value ?? 2000) + 1;
+    const created = bot.nowF();
     await bot.db.run("INSERT INTO settings(key,value) VALUES ('accounts_id_floor',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", id);
 
     const hash = await makePinHash(pin);
@@ -1035,10 +1122,14 @@ export async function adminRoutes(
       return fail("Konum koordinatları geçersiz.", 422, "invalid");
     }
     await bot.db.run(`INSERT INTO accounts(id,role,name,phone,contact_name,latitude,longitude,map_url,
-        pin_hash,pin_enc,pin_must_change,active,deleted,odeme_bicimi,kredi_limiti)
-      VALUES (?,?,?,?,?,?,?,?,?,?,1,1,0,?,?)`,
+        pin_hash,pin_enc,pin_must_change,active,deleted,odeme_bicimi,kredi_limiti,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,1,1,0,?,?,?)`,
       id, role, name, phone, contact ? contact : null, lat, lng, mapUrl, hash, await pinSakla(bot.env, pin),
-      role === "restoran" ? odemeBicimi : "anlik", role === "restoran" ? limit : 0);
+      role === "restoran" ? odemeBicimi : "anlik", role === "restoran" ? limit : 0, created);
+    await logYaz(bot, id, "olustur",
+      role === "restoran"
+        ? "Restoran oluşturuldu · " + (odemeBicimi === "kredi" ? "Bakiyeli" : "Anlık") + (limit ? " · limit " + limit + " TL" : "")
+        : "Kurye oluşturuldu", user.id);
 
     // Telegram artık OPSİYONEL kanal: birincil yol panel + APK/PWA.
     const PANEL = "https://panel.packonexpress.com";

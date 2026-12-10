@@ -3,6 +3,20 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v360 — 09.12.2026 (admin: analiz sekmeleri + hesap profili)
+### Yeni
+- **Kuryeler → 📊 Analiz** sekmesi: dönem filtresi (Bugün/7/30/Tümü + tarih aralığı), KPI (teslim·iptal·km·hakediş·ödenen·bakiye), kurye bazında tablo (ort. teslim süresi, kayıt tarihi), **CSV**.
+- **Restoranlar → 📊 Analiz** sekmesi: dönem + **tip filtresi (Kredili / Anlık)**, KPI (paket·hakediş·kredi yükleme·bakiye), restoran bazında tablo (teslim/iptal/hakediş/kuryeye ödenen/kredi/tahsilat/bakiye/kurye borcu), **CSV**.
+- **Hesap profili** (her iki listede **Profil** düğmesi): kayıt tarihi, çıkış/kapanış, hesap durumu, **hesabı aç/kapat**, **yönetici notu** (kalıcı), **durum kayıtları (log)**, son 10 paket, cari/alacak özeti, düzenle/kredi kısayolları.
+- **`hesap_log`** tablosu: oluşturma, aktif/pasif, güncelleme (ad/tel/mod/limit), not, kredi, ödeme, PIN işlemleri otomatik kaydedilir.
+### Teknik
+- `cf/src/analiz.ts` (dönemsel agregasyon), `cf/src/hesaplog.ts`; `accounts.admin_not|created_at|pasif_at`; `db.ts NEW_COLUMNS/NEW_TABLES` üzerinden otomatik göç.
+- API: `GET /api/yonetim/analiz?taraf=kurye|restoran&hazir|from|to`, `GET /api/yonetim/hesap-detay?id=`, `POST /api/yonetim/hesap-not`.
+- Yeni asset: `admin-analiz.js`, `admin-profil.js` (30 dosya mühürlü).
+- Tuzak: `not` SQL anahtar kelimesi → kolon adı **`admin_not`** (500 hatası veriyordu).
+- Testler: akis **590/590** · kredi **61/61** · cron 15/15 · tutarlılık **TEMİZ**.
+- Canlı: `bf534163-9a71-41b7-9a75-a71f70a3c773` · asset **v360**.
+
 ## v357 — 09.12.2026 (admin: restoran satırından kredi yükleme)
 - **Restoranlar listesine `💰 Kredi Yükle`** düğmesi eklendi (mobil kart + masaüstü satır).
   Açılan panelde: restoran adı, **çalışma tipi**, **mevcut bakiye/limit**, tutar ve açıklama → `POST /api/yonetim/kredi`.

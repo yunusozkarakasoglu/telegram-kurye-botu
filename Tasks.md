@@ -36,6 +36,7 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (09.12.2026)
+- [x] **v360** admin **Analiz sekmeleri** (kurye/restoran · filtre · KPI · CSV) + **hesap profili** (not · log · aç/kapat)
 - [x] **v357** restoran satırından **💰 Kredi Yükle** (mod + mevcut bakiye gösterimi)
 - [x] **v356** Restoran Ekle/Düzenle → **Çalışma tipi (Bakiyeli/Anlık) + Kredi limiti** (eksikti)
 - [x] **v354** restoran header rozetleri + Rapor/Ödeme inline filtre + arama + tablo kolonları

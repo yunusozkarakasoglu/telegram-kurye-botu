@@ -135,6 +135,10 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
   - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
+## 09.12.2026 — Admin analiz + hesap profili (TAMAMLANDI · v360)
+- Kurye/Restoran **analiz sekmeleri** (dönem + tip filtresi, KPI, CSV) · **hesap profili** (not, log, durum).
+- Sıradaki: analizlere grafik (günlük trend), restoran ek bilgi alanları, tek kurye detay raporu (paket dökümü).
+
 ## 09.12.2026 — SMS kanalı CANLI (Netgsm OTP) · kanal önceliği (TAMAMLANDI · v351)
 - **Karar (kullanıcı):** Şu an **birincil = WhatsApp**, **yedek = SMS**. *Firma/başlık başvurusu onaylandıktan sonra* **SMS birincil** olacak (tek kanal doğrulama).
 - **Netgsm entegrasyonu canlı:** `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` sırları yazıldı; `cf/src/sms.ts` (`POST /sms/v3/send/otp`, Bearer token 55 dk önbellek, ASCII metin, `jobId`).

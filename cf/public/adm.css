@@ -520,3 +520,18 @@ body.adm2 .vkim .vgel{height:28px;min-height:28px;padding:0 8px;font-size:12px}
 /* ---------- Vardiya: bekleme listesi ---------- */
 body.adm2 .vgrid .vh .vbk{font-style:normal;font-size:9px;margin-left:2px;opacity:.85}
 body.adm2 .vgrid .vh.vno .vbk{opacity:1}
+
+/* ---------- analiz / profil (admin-analiz.js · admin-profil.js) ---------- */
+.an-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.an-k{background:var(--p-card);border:1px solid var(--p-line2);border-radius:8px;padding:12px;min-width:0}
+.an-k .lbl{font-size:11px;letter-spacing:.3px;color:var(--p-t2)}
+.an-k .val{font-size:20px;font-weight:500;margin-top:4px;line-height:1.2}
+.an-k .alt{font-size:11px;color:var(--p-t2);margin-top:3px}
+.an-tbl{overflow:auto}
+.an-filtre{margin-bottom:4px}
+.pf-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.pf-g .an-k .val{font-size:14px;font-weight:400}
+.pf-log{max-height:220px;overflow:auto;border-top:1px solid var(--p-line2)}
+.pf-log .sat{padding:6px 0;border-bottom:1px solid var(--p-line2);font-size:12px}
+.pf-log .sat .t{font-size:10px;color:var(--p-t2)}
+@media(max-width:820px){.an-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-g{grid-template-columns:1fr}}

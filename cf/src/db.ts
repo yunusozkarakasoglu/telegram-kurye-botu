@@ -22,6 +22,9 @@ const NEW_COLUMNS: Record<string, [string, string][]> = {
     ["map_url", "TEXT"],
     ["odeme_bicimi", "TEXT NOT NULL DEFAULT 'anlik'"],
     ["kredi_limiti", "INTEGER NOT NULL DEFAULT 0"],
+    ["admin_not", "TEXT"],
+    ["created_at", "REAL"],
+    ["pasif_at", "REAL"],
   ],
   packages: [
     ["tenant_id", "INTEGER NOT NULL DEFAULT 1"],
@@ -63,6 +66,11 @@ const NEW_TABLES: string[] = [
      aciklama TEXT, kim INTEGER, at REAL NOT NULL
    )`,
   "CREATE INDEX IF NOT EXISTS kurye_odeme_k ON kurye_odeme(kurye, at)",
+  `CREATE TABLE IF NOT EXISTS hesap_log (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, hesap INTEGER NOT NULL, tur TEXT NOT NULL,
+     aciklama TEXT, kim INTEGER, at REAL NOT NULL
+   )`,
+  "CREATE INDEX IF NOT EXISTS hesap_log_h ON hesap_log(hesap, at)",
 ];
 
 /** Kolon tanımlarının kısa imzası (djb2) — şema önbellek anahtarı. */
