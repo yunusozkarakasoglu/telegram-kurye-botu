@@ -1924,6 +1924,10 @@
       var d = new Date(Number(ts) * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
       return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
     }
+    function tarihSaat(ts) {
+      var d = new Date(Number(ts) * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
+      return tarihKisa(ts) + ' <span class="muted">' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + '</span>';
+    }
     function bolge(list) {
       if (!list.length) return '<div class="empty">Bu aralıkta teslim edilmiş paket yok</div>';
       var max = list.reduce(function (m, x) { return Math.max(m, x.adet || 0); }, 1);
@@ -1999,9 +2003,14 @@
         odenmedi_adet: list.filter(function (x) { return !x.odendi; }).length,
       };
       var satir = function (x) {
-        return '<tr><td>' + tarihKisa(x.tarih) + '</td><td><b>' + esc(x.restoran) + '</b></td>' +
+        return '<tr class="rap-satir" data-paket="' + x.id + '" title="Sipariş kartını aç">' +
+          '<td>' + tarihSaat(x.tarih) + '</td>' +
+          '<td class="num">#' + (x.no || '—') + '</td>' +
+          '<td><b>' + esc(x.restoran) + '</b></td>' +
           '<td>' + esc(x.kurye) + '</td><td class="num">' + x.km + ' km</td>' +
           '<td class="num">' + money(x.hakedis) + '</td>' +
+          '<td>' + (x.mod === 'kredi' ? '<span class="p-badge b">Sisteme ödeme</span>' : '<span class="p-badge">Kuryeye ödeme</span>') + '</td>' +
+          '<td class="num">' + (x.bakiye == null ? '<span class="muted">—</span>' : money(x.bakiye)) + '</td>' +
           '<td>' + (x.odendi ? '<span class="p-badge g">Yapıldı</span>' : '<span class="p-badge r">Yapılmadı</span>') + '</td></tr>';
       };
       var govde = '';
@@ -2020,7 +2029,7 @@
           var km = Math.round(g.reduce(function (a, x) { return a + x.km; }, 0) * 10) / 10;
           var fee = g.reduce(function (a, x) { return a + x.hakedis; }, 0);
           var odm = g.filter(function (x) { return !x.odendi; }).reduce(function (a, x) { return a + x.hakedis; }, 0);
-          govde += '<tr class="rap-grp"><td colspan="6"><b>' + esc(k) + '</b> · ' + g.length + ' paket · ' + km + ' km · ' +
+          govde += '<tr class="rap-grp"><td colspan="9"><b>' + esc(k) + '</b> · ' + g.length + ' paket · ' + km + ' km · ' +
             money(fee) + ' hakediş' + (odm ? ' · ödenmeyen ' + money(odm) : '') + '</td></tr>' + g.map(satir).join('');
         });
       }
@@ -2038,11 +2047,20 @@
           money(o.odenmeyen || 0) + ' ödenmeyen · ' + (o.odendi_adet || 0) + ' yapıldı / ' +
           (o.odenmedi_adet || 0) + ' yapılmadı</div></div>' +
         '<div class="sh-title"><h3>PAKET LİSTESİ</h3></div>' +
-        tbl(['<th>Tarih</th>', '<th>Restoran</th>', '<th>Kurye adı</th>', '<th class="num">Km</th>',
-          '<th class="num">Hakediş</th>', '<th>Ödeme</th>']) +
-        (govde || tblEmpty(6, 'Bu filtrede kayıt yok')) + '</tbody></table></div>');
+        tbl(['<th>Tarih / Saat</th>', '<th class="num">Talep no</th>', '<th>Restoran</th>', '<th>Kurye adı</th>',
+          '<th class="num">Km</th>', '<th class="num">Hakediş</th>', '<th>Ödeme tipi</th>',
+          '<th class="num">Kredi bakiyesi</th>', '<th>Ödeme</th>']) +
+        (govde || tblEmpty(9, 'Bu filtrede kayıt yok')) + '</tbody></table></div>');
 
       baglaTabs();
+      Array.prototype.forEach.call(document.querySelectorAll('.rap-satir[data-paket]'), function (row) {
+        row.onclick = function () {
+          API.yonetim('siparis', { id: row.getAttribute('data-paket') }).then(function (r) {
+            if (r && r.item) siparisSheet(r.item);
+            else UI.toast('Sipariş bulunamadı', 'error');
+          }).catch(function (e) { UI.toast(e.message || 'Sipariş açılamadı', 'error'); });
+        };
+      });
       Array.prototype.forEach.call(document.querySelectorAll('[data-rap-f]'), function (b) {
         b.onclick = function () {
           var alan = b.getAttribute('data-rap-f'), deger = b.getAttribute('data-rap-v');
@@ -2060,9 +2078,12 @@
         viewRapor();
       };
       $('rap-csv').onclick = function () {
-        csvIndir('paket-rapor.csv', [['Tarih', 'Restoran', 'Kurye', 'Km', 'Hakediş (TL)', 'Ödeme']]
+        csvIndir('paket-rapor.csv', [['Tarih', 'Saat', 'Talep no', 'Restoran', 'Kurye', 'Km', 'Hakediş (TL)', 'Ödeme tipi', 'Kredi bakiyesi', 'Ödeme']]
           .concat(list.map(function (x) {
-            return [tarihKisa(x.tarih), x.restoran, x.kurye, x.km, x.hakedis, x.odendi ? 'Yapıldı' : 'Yapılmadı'];
+            var d = new Date(Number(x.tarih) * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
+            return [tarihKisa(x.tarih), p2(d.getHours()) + ':' + p2(d.getMinutes()), x.no || '', x.restoran, x.kurye, x.km,
+              x.hakedis, x.mod === 'kredi' ? 'Sisteme ödeme' : 'Kuryeye ödeme', x.bakiye == null ? '' : x.bakiye,
+              x.odendi ? 'Yapıldı' : 'Yapılmadı'];
           })));
       };
     }).catch(showError);

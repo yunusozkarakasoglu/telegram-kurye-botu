@@ -1660,3 +1660,11 @@ Sorularınız için: Menü → Destek
 | `taraf=restoran_borc` | **7 paket · 910 TL** (hepsi ödenmemiş) ✔ |
 | `taraf=kurye_alacak` | **3 paket · 570 TL · 190 TL ödenmemiş** ✔ |
 | akis | **591/591** · canlı asset **v366** |
+
+## 10.12.2026 — v367 (analiz tablosu)
+| Kontrol | Sonuç |
+| --- | --- |
+| Kolonlar (9) | Tarih/Saat · Talep no · Restoran · Kurye · Km · Hakediş · Ödeme tipi · Kredi bakiyesi · Ödeme ✔ |
+| Kredi satırında bakiye | `mod=kredi` → 1110 TL gösterildi ✔ · elden satırlarda “—” ✔ |
+| Satır → sipariş kartı | açıldı (Teslim edildi · bölge · nakit · notlar · km/ücret/hakediş) ✔ |
+| akis | **591/591** · canlı asset **v367** |

@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v367 — 10.12.2026 (Analiz tablosu: yeni kolonlar + sipariş kartı)
+- Tabloya **9 kolon**: Tarih/**Saat** · **Talep no** · Restoran · Kurye · Km · Hakediş · **Ödeme tipi** (Kuryeye ödeme / Sisteme ödeme) · **Kredi bakiyesi** (yalnız kredili satırlarda; değilse “—”) · Ödeme (Yapıldı/Yapılmadı).
+- **Satıra tıklayınca sipariş kartı açılır** (`SK.html` · yönetici görünümü; iptal/not/kuryeye atama aynı kartta).
+- CSV çıktısına saat + talep no + ödeme tipi + kredi bakiyesi eklendi.
+- API: `paket-rapor` artık `number`, `mod` (kredi/anlik) ve kredi modunda restoran **bakiyesi** döner.
+- Testler: akis **591/591** · satır tıklaması ve 9 kolon ekranda doğrulandı. Canlı: `7f9153e6-1610-407e-90fb-0b04ec36e7d3` · asset **v367**.
+
 ## v366 — 10.12.2026 (Analiz: "Kim kime" filtresi — borç/alacak raporları)
 - Analiz filtre satırına **“Kim kime”** grubu eklendi:
   - **Tümü**

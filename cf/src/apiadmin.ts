@@ -1328,14 +1328,23 @@ export async function adminRoutes(
         SELECT hesap FROM cari_hareket WHERE taraf='kurye' GROUP BY hesap HAVING sum(tutar) > 0)`;
     }
     const rows = await bot.db.all<any>(
-      `SELECT p.id, p.delivered_at, p.distance_km, p.courier_fee, p.payment_received,
+      `SELECT p.id, p.number, p.delivered_at, p.distance_km, p.courier_fee, p.payment_received,
+              coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik') AS mod,
               r.name AS restoran, a.name AS kurye
          FROM packages p JOIN batches b ON b.id=p.batch
          JOIN accounts r ON r.id=b.owner LEFT JOIN accounts a ON a.id=p.courier
         WHERE p.delivered_at>=? AND p.delivered_at<?${ek}
         ORDER BY p.delivered_at DESC, p.id DESC LIMIT 2000`, start, end);
+    const bakiyeler = await bot.db.all<{ hesap: number; n: number }>(
+      "SELECT hesap, coalesce(sum(tutar),0) AS n FROM cari_hareket WHERE taraf='restoran' GROUP BY hesap");
+    const bakiyeHarita = new Map(bakiyeler.map((b) => [b.hesap, Number(b.n || 0)]));
+    const restIdler = await bot.db.all<{ id: number; name: string }>(
+      "SELECT id, name FROM accounts WHERE role='restoran'");
+    const restId = new Map(restIdler.map((r) => [r.name, r.id]));
     const paketler = rows.map((x) => ({
-      id: x.id, tarih: x.delivered_at, restoran: x.restoran || "—", kurye: x.kurye || "—",
+      id: x.id, no: x.number, tarih: x.delivered_at, restoran: x.restoran || "—", kurye: x.kurye || "—",
+      mod: String(x.mod || "anlik"),
+      bakiye: String(x.mod || "anlik") === "kredi" ? (bakiyeHarita.get(restId.get(x.restoran) || 0) ?? 0) : null,
       km: Math.round(Number(x.distance_km || 0) * 10) / 10, hakedis: Number(x.courier_fee || 0),
       odendi: Number(x.payment_received || 0) === 1,
     }));
