@@ -1738,3 +1738,12 @@ Sorularınız için: Menü → Destek
 | Geri tuşu | analiz + filtreler geri geldi ✔ |
 | Sunucu | değişmedi (yalnız istemci) ✔ |
 | akis | **599/599** · canlı asset **v391** |
+
+## 10.12.2026 — v392 (kurye/restoran geri tuşu)
+| Kontrol | Sonuç |
+| --- | --- |
+| Kurye açılış | `#/havuz` ✔ · sekme → `#/paketlerim` ✔ |
+| Kurye menü aç → geri | menü kapandı, sayfa `/kurye`'de kaldı ✔ |
+| Restoran açılış | `#/siparis` ✔ · sekme → `#/paketler` ✔ |
+| Restoran menü aç → geri | menü kapandı ✔ |
+| akis | **599/599** · canlı asset **v392** |

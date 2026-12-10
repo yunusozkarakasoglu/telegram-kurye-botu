@@ -239,13 +239,34 @@
     Array.prototype.forEach.call(nav.querySelectorAll('[data-alt]'), function (b) {
       b.onclick = function () {
         var a = b.getAttribute('data-alt');
-        if (a === 'menu') { document.body.classList.toggle('p-open'); return; }
+        if (a === 'menu') { menuAc(); return; }
         document.body.classList.remove('p-open');
         gecis(a === 'cagir' ? 'siparis' : 'paketler');
       };
     });
   }
   RP.altNavBagla = altNavBagla;
+
+  /* Menü aç/kapat — geri tuşu menüyü kapatır (uygulamadan çıkmaz) */
+  var menuPush = false;
+  function menuAc() {
+    var acik = document.body.classList.contains('p-open');
+    document.body.classList.toggle('p-open');
+    if (!acik) { try { history.pushState({ katman: 'menu' }, ''); menuPush = true; } catch (e) {} }
+    else { document.body.classList.remove('p-open'); if (menuPush) { menuPush = false; try { history.back(); } catch (e) {} } }
+  }
+  function menuKapat(geriYok) {
+    document.body.classList.remove('p-open');
+    if (menuPush && !geriYok) { menuPush = false; try { history.back(); } catch (e) {} }
+    if (geriYok) menuPush = false;
+  }
+  RP.menuAc = menuAc;
+  RP.menuKapat = menuKapat;
+
+  window.addEventListener('popstate', function () {
+    if (document.body.classList.contains('p-open')) { menuKapat(true); return; }
+    if (hashUygula()) gecis(RP.aktif);
+  });
 
   /** Header alt satırı: "Kurye Çağır · Ödeme: Ön ödemeli (Sistem) · Bakiye: 810 TL" */
   var CARI = null;   // son okunan cari (header etiketi için)
@@ -295,6 +316,30 @@
     destek: 'Yönetici iletişimi',
   };
 
+  /* ---------- sayfa adresi (hash) + geri tuşu ---------- */
+  var ROTA_RS = ['siparis', 'paketler', 'rapor', 'sistem', 'profil', 'destek'];
+  var sonHash = '';
+
+  function hashYaz() {
+    var yeni = '#/' + (RP.aktif || 'siparis');
+    if (yeni === sonHash) {
+      if (location.hash !== yeni) { try { history.replaceState(null, '', yeni); } catch (e) {} }
+      return;
+    }
+    sonHash = yeni;
+    try { location.hash = yeni; } catch (e) {}
+  }
+
+  function hashUygula() {
+    var h = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
+    if (!h) return false;
+    var v = h.split('/')[0];
+    if (ROTA_RS.indexOf(v) < 0) return false;
+    RP.aktif = v;
+    sonHash = '#/' + v;
+    return true;
+  }
+
   function gecis(ad) {
     RP.aktif = ad;
     menuCiz(ad);
@@ -303,6 +348,7 @@
     var hedef = RP.$('rs-govde');
     if (!fn) { hedef.innerHTML = '<div class="empty">Sayfa bulunamadı</div>'; return; }
     fn(hedef, GORUNUM_ALT[ad] || '');
+    hashYaz();
   }
   RP.gecis = gecis;
 
@@ -352,10 +398,11 @@
   RP.ekstreAc = ekstreAc;
 
   function baslaPanel() {
-    RP.baslik('Kurye Çağır', GORUNUM_ALT.siparis);
+    hashUygula();                       // adres varsa o ekranla aç
+    RP.baslik('Kurye Çağır', GORUNUM_ALT[RP.aktif || 'siparis']);
     RP.istek('GET', '/api/sistem').then(function (d) {
       RP.ayar = d.settings || {};
-      gecis('siparis');
+      gecis(RP.aktif || 'siparis');
       cariKarti().then(function (h) {
         var govde = RP.$('rs-govde');
         if (h && govde && !RP.$('rs-cari-kart')) govde.insertAdjacentHTML('afterbegin', h);
@@ -378,9 +425,9 @@
   document.addEventListener('DOMContentLoaded', function () {
     // Mobil: menü alt navigasyondaki "Hamburger Menü" ile açılır (üstteki ☰ kaldırıldı)
     altNavBagla();
-    RP.$('rs-scrim').onclick = function () { document.body.classList.remove('p-open'); };
+    RP.$('rs-scrim').onclick = function () { menuKapat(); };
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') document.body.classList.remove('p-open');
+      if (e.key === 'Escape') menuKapat();
     });
     if (oturumKurtar()) {
       RP.istek('GET', '/api/oturum').then(function (s) {

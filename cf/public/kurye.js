@@ -306,6 +306,31 @@
     el.textContent = ad || 'Kurye';
   }
 
+  /* ---------- sayfa adresi (hash) + geri tuşu ---------- */
+  var ROTA_KY = ['havuz', 'paketlerim', 'gecmis', 'vardiya', 'destek', 'profil'];
+  var sonHash = '';
+
+  function hashYaz() {
+    var yeni = '#/' + (KY.S.sekme || 'havuz');
+    if (yeni === sonHash) {
+      if (location.hash !== yeni) { try { history.replaceState(null, '', yeni); } catch (e) {} }
+      return;
+    }
+    sonHash = yeni;
+    try { location.hash = yeni; } catch (e) {}
+  }
+
+  /** Adresi okur; geçersizse false. */
+  function hashUygula() {
+    var h = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
+    if (!h) return false;
+    var v = h.split('/')[0];
+    if (ROTA_KY.indexOf(v) < 0) return false;
+    KY.S.sekme = v;
+    sonHash = '#/' + v;
+    return true;
+  }
+
   function ciz() {
     adYaz();
     durumCip();
@@ -313,6 +338,7 @@
     var fn = KY.gorunumler[KY.S.sekme];
     if (fn) fn(); else $('ky-govde').innerHTML = '<div class="empty">Sayfa yok</div>';
     cizBar();
+    hashYaz();
   }
   KY.ciz = ciz;
 
@@ -378,15 +404,20 @@
   }
 
   /* ---------------- sheet ---------------- */
+  var katmanPush = false;
   function acSheet(html, tam) {
+    var ilk = $('ky-ov').hidden;
     $('ky-sh').innerHTML = html;
     $('ky-sh').classList.toggle('tam', !!tam);
     $('ky-ov').hidden = false;
+    if (ilk) { try { history.pushState({ katman: 'sheet' }, ''); katmanPush = true; } catch (e) {} }
   }
-  function kapat() {
+  function kapat(geriYok) {
     $('ky-ov').hidden = true;
     $('ky-sh').classList.remove('tam');
     $('ky-sh').innerHTML = '';
+    if (katmanPush && !geriYok) { katmanPush = false; try { history.back(); } catch (e) {} }
+    if (geriYok) katmanPush = false;
   }
   KY.sheet = acSheet;
   KY.kapat = kapat;
@@ -402,6 +433,11 @@
       $('ky-on-no').onclick = function () { bitir(false); };
     });
   };
+
+  window.addEventListener('popstate', function () {
+    if (!$('ky-ov').hidden) { kapat(true); return; }   // geri → sheet kapanır
+    if (hashUygula()) ciz();
+  });
 
   /* ---------------- başlat ---------------- */
   /* ---------------- APK (Capacitor) yerel bildirim motoru ----------------
@@ -587,6 +623,7 @@
   }
 
   function basla() {
+    hashUygula();            // adres varsa o sekme ile aç
     cihazKaydet();
     if (atamaToken()) atamaTeklif(atamaToken());
     if (native && ANLIK) fcmAbone();     // APK: izin varsa FCM token'ı otomatik kaydolur

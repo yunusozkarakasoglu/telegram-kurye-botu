@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v392 — 10.12.2026 (Kurye + Restoran panellerinde sayfa adresi ve geri tuşu)
+- **Kurye**: `#/havuz` · `#/paketlerim` · `#/gecmis` · `#/vardiya` · `#/destek` · `#/profil` — derin bağlantı, yenilemede aynı sekme, geri/ileri.
+- **Restoran**: `#/siparis` · `#/paketler` · `#/rapor` · `#/sistem` · `#/profil` · `#/destek`.
+- **Geri tuşu artık uygulamadan çıkarmıyor**: menü veya sheet açıkken geri → **katman kapanır**, sonra önceki sekmeye döner (yığın boşalınca uygulamadan çıkar — doğru davranış).
+- Uygulama: `acSheet`/`menuAc` açılışta `history.pushState`, `popstate` katmanı kapatır; adres `hashYaz()`/`hashUygula()` ile yönetilir.
+- Canlı doğrulama (mobil 412×900): kurye `#/havuz → #/paketlerim`, menü aç → **geri → menü kapandı, sayfa `/kurye`'de kaldı**; restoran `#/siparis → #/paketler`, menü aç → **geri → menü kapandı**.
+- Testler: akis **599/599**. Canlı: `3446929c-7c94-4597-ab5f-ca3b70cdbdf5` · asset **v392**.
+
 ## v391 — 10.12.2026 (Admin panelde sayfa URL'leri — hash routing)
 - Her ekranın **adresi** var: `#/raporlar/analiz?durum=teslim&tip=kredi`, `#/kuryeler/list`, `#/rastoranlar/analiz`…
 - **Derin bağlantı**: linki aç → doğru ekran + sekmeler + filtreler yüklenir.

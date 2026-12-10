@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`04cc2ca5-771c-4b1b-917d-56494c27d1b8`** · asset **v391** (30 dosya mühürlü) |
+| Canlı sürüm | **`3446929c-7c94-4597-ab5f-ca3b70cdbdf5`** · asset **v392** (30 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -330,3 +330,6 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 ## Admin sayfa URL'leri (v391)
 `#/<ekran>/<sekme>?<filtreler>` — örn. `#/raporlar/analiz?durum=teslim&tip=kredi`.
 `hashYaz()` adresi yazar, `hashUygula()` açar, `hashchange` geri/ileri. URL adları `ROTA_AD` içinde (`raporlar`→`rapor`, `vardiyalar`→`vardiya`); geçersiz hash → Canlı Saha.
+
+## Kurye/Restoran geri tuşu (v392)
+`#/havuz`, `#/paketlerim` (kurye) · `#/siparis`, `#/paketler` (restoran). Sheet/menü açılınca `history.pushState`; **geri → katman kapanır**, yığın boşalınca uygulamadan çıkar. APK'da Capacitor `backButton` → `history.back()` (3.2.2'de eklenecek).
