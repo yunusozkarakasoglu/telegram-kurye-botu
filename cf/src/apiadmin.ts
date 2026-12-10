@@ -1310,6 +1310,38 @@ export async function adminRoutes(
     return json({ item: pkgDto(rows[0], states[0], true) });
   }
 
+  // Paket düzeyi rapor (Analiz sekmesi): dönem + ödeme durumu
+  if (path === "/yonetim/paket-rapor" && method === "GET") {
+    const aralik = raporAraligi(bot.now(), url.searchParams.get("range") || "today",
+      url.searchParams.get("from") || "", url.searchParams.get("to") || "", "");
+    const { start, end } = aralik;
+    const odeme = String(url.searchParams.get("odeme") || "all");
+    let ek = "";
+    if (odeme === "odenen") ek = " AND p.payment_received=1";
+    else if (odeme === "odenmeyen") ek = " AND (p.payment_received IS NULL OR p.payment_received=0)";
+    const rows = await bot.db.all<any>(
+      `SELECT p.id, p.delivered_at, p.distance_km, p.courier_fee, p.payment_received,
+              r.name AS restoran, a.name AS kurye
+         FROM packages p JOIN batches b ON b.id=p.batch
+         JOIN accounts r ON r.id=b.owner LEFT JOIN accounts a ON a.id=p.courier
+        WHERE p.delivered_at>=? AND p.delivered_at<?${ek}
+        ORDER BY p.delivered_at DESC, p.id DESC LIMIT 2000`, start, end);
+    const paketler = rows.map((x) => ({
+      id: x.id, tarih: x.delivered_at, restoran: x.restoran || "—", kurye: x.kurye || "—",
+      km: Math.round(Number(x.distance_km || 0) * 10) / 10, hakedis: Number(x.courier_fee || 0),
+      odendi: Number(x.payment_received || 0) === 1,
+    }));
+    const odendiAdet = paketler.filter((x) => x.odendi).length;
+    const ozet = {
+      paket: paketler.length,
+      km: Math.round(paketler.reduce((a, x) => a + x.km, 0) * 10) / 10,
+      hakedis: paketler.reduce((a, x) => a + x.hakedis, 0),
+      odenmeyen: paketler.filter((x) => !x.odendi).reduce((a, x) => a + x.hakedis, 0),
+      odendi_adet: odendiAdet, odenmedi_adet: paketler.length - odendiAdet,
+    };
+    return json({ aralik: { from: aralik.from, to: aralik.to, gun: aralik.gun, range: aralik.range }, ozet, paketler });
+  }
+
   if (path === "/yonetim/rapor" && method === "GET") {
     // Aralık: range=today|week|month|all|custom · custom için from/to (YYYY-MM-DD, TR günü)
     const aralik = raporAraligi(bot.now(), url.searchParams.get("range") || "",

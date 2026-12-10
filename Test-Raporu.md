@@ -1642,3 +1642,13 @@ Sorularınız için: Menü → Destek
 | Canlı analiz sekmeleri (kurye/restoran, KPI+tablo) | ✔ |
 | Canlı hesap profili (kayıt tarihi, not, loglar, son paketler) | ✔ |
 | Asset v360 (30 dosya) · canlı `bf534163-9a71-41b7-9a75-a71f70a3c773` | ✔ |
+
+## 10.12.2026 — v361–v365 (Raporlar: Dashboard + Analiz)
+| Kontrol | Sonuç |
+| --- | --- |
+| akis (rapor sekmeleri + filtre statik iddiaları) | **591/591** |
+| kredi matrisi | **61/61** |
+| Dinamik kartlar (filtre değişince): Bugün 28 → Yapılmadı 6 | ✔ |
+| Tek satır kenarlıklı filtre (Tarih · Ödeme · Grupla) + Temizle | ✔ (bar 40 px) |
+| Gruplama (kurye/restoran) grup başlığı + alt satırlar | ✔ |
+| Canlı asset v365 · sürüm `c3dcf1f5-b340-454a-bc41-3208952b9766` | ✔ |

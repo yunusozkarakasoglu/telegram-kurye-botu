@@ -3,6 +3,17 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v365 — 10.12.2026 (Raporlar: Dashboard + Analiz)
+- **Raporlar iki sekmeye ayrıldı**: **Dashboard** ve **Analiz**.
+- **Dashboard**: filtre yok · “Bugün · Önizleme” · 9 kart (Restoran, Kurye, Paket, Teslim, İptal, Km, Hakediş, Ödenen, Ödenmeyen) + **bölge dağılımı** grafiği.
+- **Analiz**: tek satırda **kenarlıklı filtre grupları** (Tarih · Ödeme · Grupla) · **anında filtreleme** (Uygula yok) · seçim varsa **Temizle** görünür ·
+  4 dinamik kart (Toplam Paket · Km · Hakediş · Ödenmeyen) · **filtrelenen veriler özeti** · paket tablosu (Tarih, Restoran, Kurye, Km, Hakediş, Ödeme) · CSV.
+- Kartlar/özet artık **tablodaki filtrelenmiş satırlardan** hesaplanır (her filtrede güncellenir).
+- Gruplama: **Kuryeye göre / Restorana göre** → grup başlığı satırı (adet · km · hakediş · ödenmeyen) + altında paketler.
+- Yeni uç: `GET /api/yonetim/paket-rapor?range&from&to&odeme` (satır düzeyi + özet).
+- Düzeltme: tarih aralığı seçilince `range=custom` gönderilir (öncesinde from/to yok sayılıyordu).
+- Testler: akis **591/591** · kredi **61/61**. Canlı: `c3dcf1f5-b340-454a-bc41-3208952b9766` · asset **v365**.
+
 ## v360 — 09.12.2026 (admin: analiz sekmeleri + hesap profili)
 ### Yeni
 - **Kuryeler → 📊 Analiz** sekmesi: dönem filtresi (Bugün/7/30/Tümü + tarih aralığı), KPI (teslim·iptal·km·hakediş·ödenen·bakiye), kurye bazında tablo (ort. teslim süresi, kayıt tarihi), **CSV**.

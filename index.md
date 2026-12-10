@@ -39,6 +39,8 @@ Kaldırıldı: `otp.ts`, `otp_codes` tablosu, `/api/giris/kod`, `/api/sifirla/ko
 
 **09.12 kapanışı (v351 → v357):** Netgsm OTP SMS (yedek) → **kredi/cari sistemi canlı** (şema, hook'lar, API, arayüz, açılış göçü 880 TL, matris testi 61/61) → giriş ekranı ortalama → restoran header rozetleri + Rapor inline filtre → **admin restoran formunda çalışma tipi** + **satırdan kredi yükleme**. Admin iptal 500 hatası (var olmayan kolon) düzeltildi.
 
+**Raporlar (v365):** Dashboard (bugün önizleme + bölge grafiği) · Analiz (kenarlıklı tek satır filtre: Tarih/Ödeme/Grupla · anında filtre · Temizle · 4 dinamik kart · paket tablosu · CSV) · uç: `GET /api/yonetim/paket-rapor`.
+
 **Admin analiz/profil (v360):** Kuryeler → **📊 Analiz** · Restoranlar → **📊 Analiz** (dönem + tip filtresi, KPI, CSV). Satırlarda **Profil** → not, durum kayıtları (`hesap_log`), hesap aç/kapat. API: `/api/yonetim/analiz`, `/api/yonetim/hesap-detay`, `/api/yonetim/hesap-not`. Yeni asset: `admin-analiz.js`, `admin-profil.js`.
 
 **Kredi yükleme yolu (v357):** Admin → **Restoranlar** → satırdaki **💰 Kredi Yükle** (veya **Kredi / Cari** sayfası) → tutar + açıklama → `POST /api/yonetim/kredi` (`+kredi` hareketi).

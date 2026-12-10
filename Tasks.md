@@ -35,6 +35,9 @@
 - [ ] **Mağaza başvuruları** (kullanıcı kararı): Play Console 25 USD + 12 tester × 14 gün · App Store 99 USD/yıl
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
+## Son tamamlananlar (10.12.2026)
+- [x] **v361–v365** Raporlar → **Dashboard + Analiz** (kenarlıklı tek satır filtre, anında filtreleme + Temizle, 4 dinamik kart, filtre özeti, paket tablosu, gruplama, CSV)
+
 ## Son tamamlananlar (09.12.2026)
 - [x] **v360** admin **Analiz sekmeleri** (kurye/restoran · filtre · KPI · CSV) + **hesap profili** (not · log · aç/kapat)
 - [x] **v357** restoran satırından **💰 Kredi Yükle** (mod + mevcut bakiye gösterimi)
