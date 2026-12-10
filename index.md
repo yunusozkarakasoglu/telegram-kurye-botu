@@ -311,3 +311,8 @@ kurye mobil UX (alt bar, havuz gruplama, **kart → sipariş kartı** akışı),
 1. `TELEGRAM_KAPALI=1` → canlıda doğrula (push iki kanal: FCM + WebPush)
 2. `/webhook` dalını, `src/telegram.ts`, `verifyInitData`, `t.me` linkleri, `vendor/telegram-web-app.js`, `BOT_*` secret'larını kaldır
 3. Her adımda `tsc` + e2e + commit + push
+
+## CDP ayrı pencere kuralı (10.12.2026)
+Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle açık**; `CDP.New(...)` varsayılan olarak **onun penceresine sekme** ekliyor.
+Zorunlu: `CDP.New({ port: 9222, url, newWindow: true })` + iş sonunda `CDP.Close({ id })` (pencere kapanır).
+Hazır yardımcı: `/tmp/cdp-shot.cjs <url> <çıktı.png> [genişlik] [yükseklik]` (ayrı pencere açar, ekran görüntüsü alır, kapatır).
