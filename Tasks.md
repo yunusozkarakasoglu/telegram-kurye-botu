@@ -20,7 +20,8 @@
 ## Açık
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
-- [ ] APK 3.2.2: Capacitor `backButton` → `history.back()` (yığın boşsa `exitApp`) — ayrı adım
+- [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı
+- [ ] **Cihaz testi (kullanıcı)**: menü aç → geri → menü kapanır · kök ekranda geri → çıkış
 - [x] **Kredi matris testi** (4 restoran × 3 kurye) `tests-e2e/kredi-coklu.py` → **61/61**; admin iptal 500 hatası düzeltildi (v355)
 - [x] **Kredi (ön ödemeli) cari sistemi** — **CANLI (v352)**: şema + hook + API + arayüz + açılış göçü (880 TL) + smoke ✔
       · şema: `accounts.odeme_bicimi|kredi_limiti`, `packages.odeme_bicimi`, `cari_hareket`, `kurye_odeme`
@@ -291,7 +292,8 @@
 ### Açık
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
-- [ ] APK 3.2.2: Capacitor `backButton` → `history.back()` (yığın boşsa `exitApp`) — ayrı adım
+- [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı
+- [ ] **Cihaz testi (kullanıcı)**: menü aç → geri → menü kapanır · kök ekranda geri → çıkış
 
 - **Kural:** her faz sonunda hafıza + **commit + push**. (yapılacak)
 - [ ] `tools/geri-yukle.sh`: yedeği **test D1**'e yükleyip tablo/satır sayılarını karşılaştıran otomatik geri yükleme tatbikatı.

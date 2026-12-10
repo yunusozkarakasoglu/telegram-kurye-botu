@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v392b — 10.12.2026 (APK 3.2.2 · kod 9 — sistem geri tuşu)
+- **`native-geri.js`** (yeni asset, 4 sayfada): Capacitor `App.addListener('backButton')` → `history.length > 1 ? history.back() : exitApp()`.
+- **`@capacitor/app@7.1.2`** eklendi (dinleyici için zorunlu; yoksa `Cap.Plugins.App` tanımsız olur ve APK geri tuşu yine uygulamadan çıkar).
+- APK **3.2.2 (kod 9)** CI'da derlendi, imzalandı ve `/indir/kurye.apk` olarak yayınlandı.
+- Doğrulama: `surum.json` → 3.2.2 · kod 9 · boyut **3808318** · sha256 `f59f45729a5d821a…`; APK içinde `AppPlugin` mevcut; `/kurye` sayfası `native-geri.js?v=392` yüklüyor.
+- Canlı: `e5656806-73c7-4663-a484-856014495358` · asset **v392** (31 dosya).
+- **Cihaz testi kullanıcıda**: menü aç → geri → menü kapanmalı; kök ekranda geri → uygulamadan çıkmalı.
+
 ## v392 — 10.12.2026 (Kurye + Restoran panellerinde sayfa adresi ve geri tuşu)
 - **Kurye**: `#/havuz` · `#/paketlerim` · `#/gecmis` · `#/vardiya` · `#/destek` · `#/profil` — derin bağlantı, yenilemede aynı sekme, geri/ileri.
 - **Restoran**: `#/siparis` · `#/paketler` · `#/rapor` · `#/sistem` · `#/profil` · `#/destek`.

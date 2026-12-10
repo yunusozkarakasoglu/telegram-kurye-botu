@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`3446929c-7c94-4597-ab5f-ca3b70cdbdf5`** · asset **v392** (30 dosya mühürlü) |
+| Canlı sürüm | **`e5656806-73c7-4663-a484-856014495358`** · asset **v392** (31 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -333,3 +333,6 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 
 ## Kurye/Restoran geri tuşu (v392)
 `#/havuz`, `#/paketlerim` (kurye) · `#/siparis`, `#/paketler` (restoran). Sheet/menü açılınca `history.pushState`; **geri → katman kapanır**, yığın boşalınca uygulamadan çıkar. APK'da Capacitor `backButton` → `history.back()` (3.2.2'de eklenecek).
+
+## APK sürümü (10.12.2026)
+**3.2.2 · kod 9** — `native-geri.js` (Capacitor `backButton` → `history.back()`), `@capacitor/app@7.1.2`. Dosya: `cf/public/indir/kurye.apk` (boyut 3808318, sha256 `f59f45729a5d821a…`). `/indir` sayfası `surum.json`'dan okur.

@@ -1747,3 +1747,13 @@ Sorularınız için: Menü → Destek
 | Restoran açılış | `#/siparis` ✔ · sekme → `#/paketler` ✔ |
 | Restoran menü aç → geri | menü kapandı ✔ |
 | akis | **599/599** · canlı asset **v392** |
+
+## 10.12.2026 — APK 3.2.2 (kod 9)
+| Kontrol | Sonuç |
+| --- | --- |
+| CI derleme | ✔ (`android-apk.yml`, 3.2.2 / 9) |
+| APK içinde `AppPlugin` | ✔ (5 eşleşme) |
+| `surum.json` | 3.2.2 · kod 9 · boyut **3808318** · sha `f59f45729a5d…` |
+| `/indir/kurye.apk` | 200 · 3808318 bayt |
+| `native-geri.js` yüklemesi | `/kurye` → `native-geri.js?v=392` ✔ |
+| Cihazda geri tuşu | ⏳ kullanıcı testi |
