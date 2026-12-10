@@ -1385,6 +1385,14 @@ export async function adminRoutes(
             AND (payment_received IS NULL OR payment_received=0)) AS odenmeyen_tl`,
       start, end, start, end, start, end, start, end, start, end, start, end, start, end);
 
+    // Ödeme durumu TÜM ZAMANLAR (Ödemeler sayfasıyla aynı kaynak) + son teslim tarihi
+    const odemeDurum = await bot.db.first<any>(
+      `SELECT coalesce(sum(CASE WHEN payment_received=1 THEN courier_fee ELSE 0 END),0) AS odenen,
+              coalesce(sum(CASE WHEN payment_received IS NULL OR payment_received=0 THEN courier_fee ELSE 0 END),0) AS odenmeyen,
+              coalesce(sum(CASE WHEN payment_received IS NULL OR payment_received=0 THEN 1 ELSE 0 END),0) AS odenmeyen_adet,
+              max(delivered_at) AS son
+         FROM packages WHERE delivered_at IS NOT NULL AND cancelled_at IS NULL`);
+
     const bolgeler = await bot.db.all<any>(
       `SELECT coalesce(nullif(p.region,''),'—') AS bolge, count(*) AS adet,
               coalesce(sum(p.courier_fee),0) AS tl, coalesce(sum(p.distance_km),0) AS km
@@ -1417,6 +1425,12 @@ export async function adminRoutes(
         paket: Number(ozet?.paket ?? 0), teslim: Number(ozet?.teslim ?? 0), iptal: Number(ozet?.iptal ?? 0),
         km: Math.round(Number(ozet?.km ?? 0)), hakedis_tl: Math.round(Number(ozet?.hakedis_tl ?? 0)),
         odenen_tl: Math.round(Number(ozet?.odenen_tl ?? 0)), odenmeyen_tl: Math.round(Number(ozet?.odenmeyen_tl ?? 0)),
+      },
+      odeme: {
+        odenen_tl: Math.round(Number(odemeDurum?.odenen ?? 0)),
+        odenmeyen_tl: Math.round(Number(odemeDurum?.odenmeyen ?? 0)),
+        odenmeyen_adet: Number(odemeDurum?.odenmeyen_adet ?? 0),
+        son_teslim: odemeDurum?.son ? Number(odemeDurum.son) : null,
       },
       bolgeler: bolgeler.map((b) => ({ bolge: b.bolge, adet: b.adet, tl: Math.round(b.tl || 0), km: Math.round(b.km || 0) })),
       couriers: couriers.map((c) => ({

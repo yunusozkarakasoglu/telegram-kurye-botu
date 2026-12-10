@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v372 — 10.12.2026 (Raporlar ↔ Ödemeler tutarsızlığı giderildi)
+**Gerçek hata:** Analiz/Dashboard, `range` parametresini **Türkçe anahtarla** (`bugun`, `tum`) gönderiyordu; sunucu yalnız `today|week|month|all|custom` tanıyor → **her istek “bugün”e düşüyordu** (v365’te girmiş). Bu yüzden Ödemeler sayfasında 10 kalem görünürken Raporlar **0** gösteriyordu.
+- **Düzeltme 1:** `bugun→today`, `hafta→week`, `ay→month`, `tum→all` eşlemesi (frontend).
+- **Düzeltme 2:** Dashboard’da **Ödenen/Ödenmeyen kartları artık TÜM ZAMANLAR** (Ödemeler sayfasıyla aynı kaynak) + “10 paket bekliyor” dipnotu; diğer kartlar bugüne ait.
+- **Düzeltme 3:** Bugün hareket yoksa “bugün hareket yok · son teslim: 09.12.2026” uyarısı.
+- **Düzeltme 4:** Analiz varsayılan aralığı **Tümü** (Ödemeler ile aynı listeyi gösterir).
+- API: `rapor` yanıtına `odeme {odenen_tl, odenmeyen_tl, odenmeyen_adet, son_teslim}` eklendi (tüm zamanlar).
+- Doğrulama: Ödemeler 10 kalem/1.900 TL ↔ Analiz **1.900 TL ödenmeyen · 10 yapılmadı** ✔ · Dashboard ÖDENEN 76.290 / ÖDENMEYEN 1.900 ✔
+- Testler: akis **592/592**. Canlı: `30f5d0ea-2c8d-487c-bac6-7f6fcfd05bf0` · asset **v372**.
+
 ## v370 — 10.12.2026 (filtre seçenekleri tek satır)
 - Filtre gruplarındaki seçenekler **tek satırda, eşit genişlikte**: `grid-auto-flow: column` → 4 seçenek = 4 eşit hücre, 3 seçenek = 3 eşit hücre (TARİH 4 · ÖDEME 3 · GRUPLA 3 · ÖDEME YÖNÜ 4).
 - Chip'ler tam genişlik + ortalı metin, min 34 px yükseklik; tarih kutuları 2 eşit sütun.

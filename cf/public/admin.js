@@ -1899,7 +1899,7 @@
   /* ---------------- Raporlar · Dashboard + Analiz ---------------- */
   function viewRapor() {
     var tab = S.raporTab || 'dashboard';
-    if (!S.raporF) S.raporF = { aralik: 'bugun', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok', acik: false };
+    if (!S.raporF) S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok', acik: false };
     var F = S.raporF;
     head('Raporlar', 'Dashboard · Analiz');
 
@@ -1956,16 +1956,21 @@
 
     /* -------- Dashboard: filtre yok, bugünün önizlemesi + bölge grafiği -------- */
     if (tab === 'dashboard') {
-      API.yonetim('rapor', { range: 'bugun' }).then(function (d) {
-        var o = d.ozet || {}, g = d.genel || {};
+      API.yonetim('rapor', { range: 'today' }).then(function (d) {
+        var o = d.ozet || {}, g = d.genel || {}, od = d.odeme || {};
+        var bugunBos = !(o.paket || 0) && !(o.teslim || 0);
+        var sonT = od.son_teslim ? tarihKisa(od.son_teslim) : '—';
         panel(ustBar(false) +
-          '<div class="rap-vurgu">Bugün · Önizleme</div>' +
+          '<div class="rap-vurgu">Bugün · Önizleme' +
+            (bugunBos ? ' <span class="rap-uyari">— bugün hareket yok · son teslim: ' + sonT + '</span>' : '') + '</div>' +
           '<div class="rap-kartlar">' +
             kart('Restoran', g.active_restaurants || 0) + kart('Kurye', g.working_couriers || 0) +
             kart('Paket', o.paket || 0) + kart('Teslim', o.teslim || 0) + kart('İptal', o.iptal || 0) +
             kart('Km', o.km || 0) + kart('Hakediş', money(o.hakedis_tl || 0)) +
-            kart('Ödenen', money(o.odenen_tl || 0)) + kart('Ödenmeyen', money(o.odenmeyen_tl || 0)) +
+            kart('Ödenen', money(od.odenen_tl || 0)) + kart('Ödenmeyen', money(od.odenmeyen_tl || 0)) +
           '</div>' +
+          '<div class="rap-dipnot">Ödenen / Ödenmeyen kartları <b>tüm zamanlar</b> (Ödemeler sayfasıyla aynı kaynak · ' +
+            (od.odenmeyen_adet || 0) + ' paket bekliyor) · diğer kartlar bugüne aittir.</div>' +
           '<div class="sh-title"><h3>BÖLGE DAĞILIMI</h3></div>' +
           '<div class="card">' + bolge(d.bolgeler || []) + '</div>');
         baglaTabs();
@@ -1980,7 +1985,7 @@
       return '<button class="rap-chip' + (secili ? ' on' : '') + '" data-rap-f="' + alan + '" data-rap-v="' + deger + '"' +
         (ipucu ? ' title="' + esc(ipucu) + '"' : '') + '>' + etiket + '</button>';
     }
-    var secimVar = (F.aralik !== 'bugun') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all';
+    var secimVar = (F.aralik !== 'tum') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all';
     function filtreKutusu() {
       return '<div class="rap-filtre-kutu">' +
         '<div class="rap-filtre-hd"><span class="rap-f-lb">FİLTRELER</span>' +
@@ -2004,7 +2009,8 @@
         '</div></div>';
     }
 
-    var aralikParam = (F.from || F.to) ? 'custom' : (F.aralik || 'tum');
+    var ARALIK_API = { bugun: 'today', hafta: 'week', ay: 'month', tum: 'all' };
+    var aralikParam = (F.from || F.to) ? 'custom' : (ARALIK_API[F.aralik] || 'all');
     var q = '?range=' + encodeURIComponent(aralikParam) +
       (F.from ? '&from=' + encodeURIComponent(F.from) : '') +
       (F.to ? '&to=' + encodeURIComponent(F.to) : '') +
@@ -2094,7 +2100,7 @@
       if (rt) rt.onchange = function () { F.to = rt.value; viewRapor(); };
       var tem = $('rap-temizle');
       if (tem) tem.onclick = function () {
-        S.raporF = { aralik: 'bugun', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok' };
+        S.raporF = { aralik: 'tum', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok' };
         viewRapor();
       };
       $('rap-csv').onclick = function () {

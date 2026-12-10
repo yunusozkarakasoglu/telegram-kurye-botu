@@ -318,3 +318,6 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 - Yardımcı: `NODE_PATH=$(npm root -g) node /tmp/cdp-vis.cjs <url> [çıktı.png] [gen] [yük] [bekleme]`
 - Kalıcı başlatma: `google-chrome --remote-debugging-port=9333 --user-data-dir=/tmp/cdp-test-profile --window-size=1440,960 --window-position=60,60`
 - Port 9222 (kullanıcının tarayıcısı) yalnız **kullanıcı isterse** (canlı oturum izleme) kullanılır.
+
+## Rapor tutarlılığı tuzağı (10.12.2026)
+`/api/yonetim/rapor` ve `/paket-rapor` **İngilizce** aralık anahtarı bekler: `today|week|month|all|custom`. Türkçe anahtar (`bugun`, `tum`) gönderilirse **sessizce “bugün”e düşer** → rapor 0 görünür. Frontend eşlemesi: `ARALIK_API = {bugun:'today', hafta:'week', ay:'month', tum:'all'}`.

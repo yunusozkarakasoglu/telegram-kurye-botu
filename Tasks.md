@@ -36,6 +36,7 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (10.12.2026)
+- [x] **v372** Raporlar ↔ Ödemeler tutarsızlığı: `range` eşleme hatası düzeltildi; ödeme kartları tüm zamanlar; Analiz varsayılan Tümü
 - [x] **v370** Filtre seçenekleri tek satırda eşit genişlikte (4/3/3/4)
 - [x] **v369** Analiz: **açılır filtre** (sağda Filtre/CSV) + **ÖDEME YÖNÜ** (R-Kurye / R-Sistem / S-Kurye)
 - [x] **v367** Analiz tablosu: talep no · saat · ödeme tipi · kredi bakiyesi + satıra tıklayınca sipariş kartı

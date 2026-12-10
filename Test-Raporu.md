@@ -1677,3 +1677,13 @@ Sorularınız için: Menü → Destek
 | Ödeme yönü chip’leri | Tümü · R - Kurye · R - Sistem · S - Kurye ✔ |
 | API taraf değerleri | restoran_borc 6 · restoran_sistem 9 · sistem_kurye 3 paket ✔ |
 | akis | **591/591** · canlı asset **v369** |
+
+## 10.12.2026 — v371/v372 (rapor tutarlılığı)
+| Kontrol | Sonuç |
+| --- | --- |
+| Hata | `range=bugun/tum` sunucuda tanınmıyordu → her istek “bugün” (0) dönüyordu |
+| Ödemeler sayfası | 10 paket · 1.900 TL bekliyor |
+| Analiz (Tümü) | **1.900 TL ödenmeyen · 10 yapılmadı · 38 yapıldı** ✔ |
+| Dashboard | ÖDENEN **76.290 TL** · ÖDENMEYEN **1.900 TL** (tüm zamanlar) ✔ |
+| Bugün 0 | “bugün hareket yok · son teslim: 09.12.2026” uyarısı ✔ |
+| akis | **592/592** · canlı asset **v372** |
