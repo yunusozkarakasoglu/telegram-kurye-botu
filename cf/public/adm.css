@@ -550,6 +550,7 @@ body.adm2 .vgrid .vh.vno .vbk{opacity:1}
 .rap-grup{display:flex;align-items:center;gap:3px;border:1px solid var(--p-line2);background:rgba(255,255,255,.02);border-radius:8px;padding:3px 7px}
 .rap-grp-lb{font-size:10px;letter-spacing:.3px;color:var(--p-t2);text-transform:uppercase;margin-right:1px;white-space:nowrap}
 .rap-sep{width:1px;height:20px;background:var(--p-line2);margin:0 4px}
+.rap-chips{display:flex;flex-wrap:wrap;gap:6px}
 .rap-chip{background:var(--p-in);border:1px solid var(--p-line2);color:var(--p-tx);border-radius:6px;padding:4px 7px;font-size:11.5px;cursor:pointer;white-space:nowrap}
 .rap-chip.on{background:var(--p-ac);border-color:var(--p-ac);color:#08120c;font-weight:600}
 .rap-d{background:var(--p-in);border:1px solid var(--p-line2);color:var(--p-tx);border-radius:6px;height:28px;padding:0 4px;font-size:11px;width:104px;flex:none}
@@ -579,3 +580,29 @@ body.adm2 .vgrid .vh.vno .vbk{opacity:1}
 .rap-uyari{color:#eab308}
 .rap-dipnot{font-size:11.5px;color:var(--p-t2);margin:-6px 0 14px}
 .rap-dipnot b{color:var(--p-tx)}
+
+/* ---------- Dashboard 3 sütun ---------- */
+.dash3{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;align-items:start}
+.dash-kart{background:var(--p-card);border:1px solid var(--p-line2);border-radius:10px;padding:12px;min-width:0}
+.dash-kart>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;row-gap:6px}
+.dash-kart h3{white-space:nowrap;font-size:11px;letter-spacing:.6px;margin:0;color:var(--p-t2);font-weight:600;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.dash-dot{width:7px;height:7px;border-radius:50%;background:var(--p-ac);display:inline-block}
+.dash-kart .rap-chips{flex:0 0 auto;flex-wrap:nowrap}
+.dash-sec{gap:4px}
+.dash-sec .rap-chip{padding:3px 7px;font-size:10.5px;min-height:24px;white-space:nowrap;line-height:1}
+.dash-govde .bgraph{margin:0}
+.dash-liste{display:flex;flex-direction:column}
+.dk-satir{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.dk-satir:last-child{border-bottom:0}
+.dk-av{width:28px;height:28px;border-radius:50%;background:var(--p-in);border:1px solid var(--p-line2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--p-t2);flex:none}
+.dk-orta{min-width:0;flex:1}
+.dk-orta b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-alt{font-size:11px;color:var(--p-t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-bar{display:block;height:3px;border-radius:2px;background:var(--p-in);margin-top:5px;overflow:hidden}
+.dk-bar i{display:block;height:100%;background:var(--p-ac)}
+.dk-sag{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.dk-sayi{font-size:11px;color:var(--p-t2)}
+.dash-dip{font-size:11px;color:var(--p-t2);margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.05)}
+.dash-dip b{color:var(--p-tx)}
+@media(max-width:1200px){.dash3{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.dash3{grid-template-columns:1fr}}

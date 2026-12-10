@@ -2486,6 +2486,9 @@ def senaryo_on_yuz(api: Api) -> None:
          and "rap-filtre-btn" in adm_js and "ÖDEME YÖNÜ" in adm_js)
     T.ok("admin: rapor dashboard ödeme kartları tüm zamanlar",
          "tüm zamanlar" in adm_js and "Ödemeler sayfasıyla aynı kaynak" in adm_js)
+    T.ok("admin: dashboard 3 sütun + bölge bugün/tüm zamanlar",
+         "dash3" in adm_js and "BÖLGE DAĞILIMI" in adm_js and "Tüm Zamanlar" in adm_js
+         and "KURYELER" in adm_js and "RESTORANLAR" in adm_js and "kurye_list" in adm_js)
     T.ok("admin HTML: kabuk + hamburger + giriş ekranı",
          "p-shell" in admin_html and "adm-burger" in admin_html and "adm-login" in admin_html
          and "adm.css" in admin_html)

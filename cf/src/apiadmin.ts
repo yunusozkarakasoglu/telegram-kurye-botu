@@ -1410,6 +1410,25 @@ export async function adminRoutes(
        FROM accounts c WHERE c.role='kurye' AND c.deleted=0 ORDER BY delivered DESC, c.name`,
       start, end, start, end, start, end, start, end, start, end, start, end);
 
+    const kapasite = await bot.activeLimit();
+    const kuryeList = await bot.db.all<any>(
+      `SELECT a.id, a.name, a.online, a.busy, a.busy_reason,
+         (SELECT count(*) FROM packages p WHERE p.courier=a.id AND p.delivered_at>=? AND p.delivered_at<?) AS bugun_teslim,
+         (SELECT coalesce(sum(p.distance_km),0) FROM packages p WHERE p.courier=a.id AND p.delivered_at>=? AND p.delivered_at<?) AS bugun_km,
+         (SELECT count(*) FROM packages p WHERE p.courier=a.id AND p.delivered_at IS NULL AND p.cancelled_at IS NULL) AS aktif
+       FROM accounts a WHERE a.role='kurye' AND a.deleted=0 AND a.active=1
+       ORDER BY bugun_teslim DESC, a.name LIMIT 12`, start, end, start, end);
+
+    const restList = await bot.db.all<any>(
+      `SELECT a.id, a.name,
+         (SELECT count(*) FROM packages p JOIN batches b ON b.id=p.batch WHERE b.owner=a.id AND b.created_at>=? AND b.created_at<?) AS bugun,
+         (SELECT coalesce(avg(p.delivered_at - coalesce(p.accepted_at, p.delivered_at)),0)
+            FROM packages p JOIN batches b ON b.id=p.batch WHERE b.owner=a.id AND p.delivered_at>=? AND p.delivered_at<?) AS ort,
+         (SELECT count(*) FROM packages p JOIN batches b ON b.id=p.batch
+            WHERE b.owner=a.id AND p.delivered_at IS NULL AND p.cancelled_at IS NULL) AS aktif
+       FROM accounts a WHERE a.role='restoran' AND a.deleted=0 AND a.active=1
+       ORDER BY bugun DESC, a.name LIMIT 12`, start, end, start, end);
+
     const restaurants = await bot.db.all<any>(
       `SELECT a.id, a.name,
          (SELECT count(*) FROM packages p JOIN batches b ON b.id=p.batch WHERE b.owner=a.id AND b.created_at>=? AND b.created_at<?) AS created,
@@ -1432,6 +1451,15 @@ export async function adminRoutes(
         odenmeyen_adet: Number(odemeDurum?.odenmeyen_adet ?? 0),
         son_teslim: odemeDurum?.son ? Number(odemeDurum.son) : null,
       },
+      kapasite,
+      kurye_list: kuryeList.map((k) => ({
+        id: k.id, name: k.name, online: !!k.online, busy: !!k.busy, busy_reason: k.busy_reason || null,
+        teslim: Number(k.bugun_teslim || 0), km: Math.round(Number(k.bugun_km || 0)), aktif: Number(k.aktif || 0),
+      })),
+      restoran_list: restList.map((r) => ({
+        id: r.id, name: r.name, paket: Number(r.bugun || 0),
+        ort_dk: Math.round(Number(r.ort || 0) / 60), aktif: Number(r.aktif || 0),
+      })),
       bolgeler: bolgeler.map((b) => ({ bolge: b.bolge, adet: b.adet, tl: Math.round(b.tl || 0), km: Math.round(b.km || 0) })),
       couriers: couriers.map((c) => ({
         name: c.name, giris: c.giris || null, cikis: c.cikis || null,

@@ -1954,27 +1954,92 @@
       }).join('') + '</div>';
     }
 
-    /* -------- Dashboard: filtre yok, bugünün önizlemesi + bölge grafiği -------- */
+    /* -------- Dashboard: 3 sütun (bölge dağılımı · aktif kuryeler · aktif restoranlar) -------- */
     if (tab === 'dashboard') {
-      API.yonetim('rapor', { range: 'today' }).then(function (d) {
-        var o = d.ozet || {}, g = d.genel || {}, od = d.odeme || {};
-        var bugunBos = !(o.paket || 0) && !(o.teslim || 0);
-        var sonT = od.son_teslim ? tarihKisa(od.son_teslim) : '—';
-        panel(ustBar(false) +
-          '<div class="rap-vurgu">Bugün · Önizleme' +
-            (bugunBos ? ' <span class="rap-uyari">— bugün hareket yok · son teslim: ' + sonT + '</span>' : '') + '</div>' +
-          '<div class="rap-kartlar">' +
-            kart('Restoran', g.active_restaurants || 0) + kart('Kurye', g.working_couriers || 0) +
-            kart('Paket', o.paket || 0) + kart('Teslim', o.teslim || 0) + kart('İptal', o.iptal || 0) +
-            kart('Km', o.km || 0) + kart('Hakediş', money(o.hakedis_tl || 0)) +
-            kart('Ödenen', money(od.odenen_tl || 0)) + kart('Ödenmeyen', money(od.odenmeyen_tl || 0)) +
-          '</div>' +
-          '<div class="rap-dipnot">Ödenen / Ödenmeyen kartları <b>tüm zamanlar</b> (Ödemeler sayfasıyla aynı kaynak · ' +
-            (od.odenmeyen_adet || 0) + ' paket bekliyor) · diğer kartlar bugüne aittir.</div>' +
-          '<div class="sh-title"><h3>BÖLGE DAĞILIMI</h3></div>' +
-          '<div class="card">' + bolge(d.bolgeler || []) + '</div>');
-        baglaTabs();
-      }).catch(showError);
+      if (!S.rapBolge) S.rapBolge = 'bugun';
+      Promise.all([API.yonetim('rapor', { range: 'today' }), API.yonetim('rapor', { range: 'all' })])
+        .then(function (r) {
+          var d = r[0], tum = r[1];
+          var o = d.ozet || {}, g = d.genel || {}, od = d.odeme || {};
+          var bugunBos = !(o.paket || 0) && !(o.teslim || 0);
+          var sonT = od.son_teslim ? tarihKisa(od.son_teslim) : '—';
+
+          function bolgeListe(list, etiket) {
+            if (!list || !list.length) return '<div class="empty">' + etiket + ' için kayıt yok</div>';
+            var max = list.reduce(function (m, x) { return Math.max(m, x.adet || 0); }, 1);
+            var topAdet = list.reduce(function (a, x) { return a + (x.adet || 0); }, 0);
+            return '<div class="bgraph">' + list.slice(0, 10).map(function (x, i) {
+              var yuzde = Math.max(4, Math.round(((x.adet || 0) / max) * 100));
+              return '<div class="brow2"><span class="bname">' + (i + 1) + '. ' + esc(x.bolge) + '</span>' +
+                '<span class="bbar"><i class="' + (i === 0 ? 'top' : '') + '" style="width:' + yuzde + '%"></i></span>' +
+                '<span class="bval">' + (x.adet || 0) + ' · ' + money(x.tl || 0) + '</span></div>';
+            }).join('') + '</div>' +
+            '<div class="dash-dip">' + etiket + ': <b>' + topAdet + '</b> paket · ' +
+              (list.length > 10 ? 'ilk 10 bölge' : list.length + ' bölge') + '</div>';
+          }
+
+          function kuryeKart(k) {
+            var durum = k.busy ? 'Molada' : (k.online ? (k.aktif > 0 ? 'Sahada' : 'Restoranda') : 'Offline');
+            var renk = k.busy ? 'b' : (k.online ? (k.aktif > 0 ? 'g' : 'b') : '');
+            var doluluk = Math.min(100, Math.round((k.aktif / Math.max(1, d.kapasite || 1)) * 100));
+            return '<div class="dk-satir"><div class="dk-av">' + esc((k.name || '?').charAt(0).toUpperCase()) + '</div>' +
+              '<div class="dk-orta"><b>' + esc(k.name) + '</b>' +
+                '<div class="dk-alt">' + k.teslim + ' paket · ' + k.km + ' km bugün</div>' +
+                '<span class="dk-bar"><i style="width:' + doluluk + '%"></i></span></div>' +
+              '<div class="dk-sag"><span class="p-badge ' + renk + '">' + durum + '</span></div></div>';
+          }
+
+          function restKart(x) {
+            var yogun = (x.paket || 0) >= 8;
+            return '<div class="dk-satir"><div class="dk-orta" style="flex:1"><b>' + esc(x.name) + '</b>' +
+              '<div class="dk-alt">' + (x.paket || 0) + ' paket bugün' + (x.ort_dk ? ' · Ort. ' + x.ort_dk + ' dk' : '') +
+              (x.aktif ? ' · ' + x.aktif + ' açık' : '') + '</div></div>' +
+              '<div class="dk-sag"><span class="p-badge ' + (yogun ? 'r' : 'g') + '">' + (yogun ? 'Yoğun' : 'Açık') + '</span>' +
+              '<div class="dk-sayi">' + (x.paket || 0) + ' paket</div></div></div>';
+          }
+
+          var aktifKurye = (d.kurye_list || []).filter(function (k) { return k.online; });
+          var bugunPaket = (d.kurye_list || []).reduce(function (a, k) { return a + k.teslim; }, 0);
+          var bugunRestPaket = (d.restoran_list || []).reduce(function (a, x) { return a + x.paket; }, 0);
+          var bolgeKaynak = S.rapBolge === 'tum' ? (tum.bolgeler || []) : (d.bolgeler || []);
+
+          panel(ustBar(false) +
+            '<div class="rap-vurgu">Bugün · Önizleme' +
+              (bugunBos ? ' <span class="rap-uyari">— bugün hareket yok · son teslim: ' + sonT + '</span>' : '') + '</div>' +
+            '<div class="rap-kartlar">' +
+              kart('Restoran', g.active_restaurants || 0) + kart('Kurye', g.working_couriers || 0) +
+              kart('Paket', o.paket || 0) + kart('Teslim', o.teslim || 0) + kart('İptal', o.iptal || 0) +
+              kart('Km', o.km || 0) + kart('Hakediş', money(o.hakedis_tl || 0)) +
+              kart('Ödenen', money(od.odenen_tl || 0)) + kart('Ödenmeyen', money(od.odenmeyen_tl || 0)) +
+            '</div>' +
+            '<div class="rap-dipnot">Ödenen / Ödenmeyen kartları <b>tüm zamanlar</b> (Ödemeler sayfasıyla aynı kaynak · ' +
+              (od.odenmeyen_adet || 0) + ' paket bekliyor) · diğer kartlar bugüne aittir.</div>' +
+
+            '<div class="dash3">' +
+              '<section class="dash-kart"><header><h3>BÖLGE DAĞILIMI</h3>' +
+                '<div class="rap-chips dash-sec"><button class="rap-chip' + (S.rapBolge === 'bugun' ? ' on' : '') + '" data-bolge="bugun">Bugün</button>' +
+                '<button class="rap-chip' + (S.rapBolge === 'tum' ? ' on' : '') + '" data-bolge="tum">Tüm Zamanlar</button></div>' +
+              '</header><div class="dash-govde">' + bolgeListe(bolgeKaynak, S.rapBolge === 'tum' ? 'Tüm zamanlar' : 'Bugün') + '</div></section>' +
+
+              '<section class="dash-kart"><header><h3><i class="dash-dot"></i> KURYELER <span class="muted">(Aktif)</span></h3>' +
+                '<span class="p-badge g">' + aktifKurye.length + ' aktif</span></header>' +
+                '<div class="dash-liste">' + ((d.kurye_list || []).length ? (d.kurye_list || []).map(kuryeKart).join('') : '<div class="empty">Kurye yok</div>') + '</div>' +
+                '<div class="dash-dip">Aktif ' + aktifKurye.length + ' kurye' +
+                  (aktifKurye.length > (d.kurye_list || []).length ? ' (ilk ' + (d.kurye_list || []).length + ')' : '') +
+                  ' · Bugün ' + bugunPaket + ' paket</div></section>' +
+
+              '<section class="dash-kart"><header><h3><i class="dash-dot"></i> RESTORANLAR <span class="muted">(Aktif)</span></h3>' +
+                '<span class="p-badge g">' + (g.active_restaurants || 0) + ' aktif</span></header>' +
+                '<div class="dash-liste">' + ((d.restoran_list || []).length ? (d.restoran_list || []).map(restKart).join('') : '<div class="empty">Restoran yok</div>') + '</div>' +
+                '<div class="dash-dip">Aktif ' + (g.active_restaurants || 0) + ' restoran' +
+                  ((g.active_restaurants || 0) > (d.restoran_list || []).length ? ' (ilk ' + (d.restoran_list || []).length + ')' : '') +
+                  ' · Bugün ' + bugunRestPaket + ' paket</div></section>' +
+            '</div>');
+          baglaTabs();
+          Array.prototype.forEach.call(document.querySelectorAll('[data-bolge]'), function (b) {
+            b.onclick = function () { S.rapBolge = b.getAttribute('data-bolge'); viewRapor(); };
+          });
+        }).catch(showError);
       return;
     }
 

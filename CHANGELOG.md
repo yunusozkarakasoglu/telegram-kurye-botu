@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v377 — 10.12.2026 (Dashboard 3 sütun)
+- **Raporlar → Dashboard 3 sütuna** bölündü:
+  1. **BÖLGE DAĞILIMI** — `Bugün / Tüm Zamanlar` seçeneği (bar grafik + adet · TL, ilk 10 bölge, toplam satırı)
+  2. **KURYEler (Aktif)** — avatar, ad, “X paket · Y km bugün”, durum rozeti (Sahada / Restoranda / Molada / Offline), kapasite doluluk çubuğu
+  3. **RESTORANLAR (Aktif)** — ad, “X paket bugün · Ort. N dk · M açık”, **Yoğun/Açık** rozeti, paket sayısı
+- API `rapor` yanıtına **`kurye_list`**, **`restoran_list`**, **`kapasite`** eklendi (günlük teslim/km/aktif paket, ortalama teslim süresi).
+- Düzeltmeler: eksik `.rap-chips{display:flex}` kuralı geri eklendi (chip’ler dikey yığılıyordu); kart başlığı `flex-wrap` + chip `flex:0 0 auto` → **seçenek tek satır**; listelerde “(ilk N)” notu.
+- Testler: akis **593/593**. Canlı: `9c01bcd5-90e0-4ac4-8be0-8d30b2a2b647` · asset **v377**.
+
 ## v372 — 10.12.2026 (Raporlar ↔ Ödemeler tutarsızlığı giderildi)
 **Gerçek hata:** Analiz/Dashboard, `range` parametresini **Türkçe anahtarla** (`bugun`, `tum`) gönderiyordu; sunucu yalnız `today|week|month|all|custom` tanıyor → **her istek “bugün”e düşüyordu** (v365’te girmiş). Bu yüzden Ödemeler sayfasında 10 kalem görünürken Raporlar **0** gösteriyordu.
 - **Düzeltme 1:** `bugun→today`, `hafta→week`, `ay→month`, `tum→all` eşlemesi (frontend).

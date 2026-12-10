@@ -1687,3 +1687,13 @@ Sorularınız için: Menü → Destek
 | Dashboard | ÖDENEN **76.290 TL** · ÖDENMEYEN **1.900 TL** (tüm zamanlar) ✔ |
 | Bugün 0 | “bugün hareket yok · son teslim: 09.12.2026” uyarısı ✔ |
 | akis | **592/592** · canlı asset **v372** |
+
+## 10.12.2026 — v373–v377 (Dashboard 3 sütun)
+| Kontrol | Sonuç |
+| --- | --- |
+| Sütun sayısı | **3** (bölge · kuryeler · restoranlar) ✔ |
+| Bölge seçeneği | `Bugün / Tüm Zamanlar` tek satır (135 px) · Bugün 0 → “Bugün için kayıt yok”, Tüm Zamanlar 5 bölge ✔ |
+| Kurye listesi | 6 satır (bildirim/rozet/doluluk çubuğu) · “Aktif 3 kurye · Bugün 0 paket” ✔ |
+| Restoran listesi | 4 satır · “Aktif 4 restoran · Bugün 0 paket” ✔ |
+| CSS düzeltmesi | eksik `.rap-chips{display:flex}` geri eklendi (chip’ler dikey yığılıyordu) ✔ |
+| akis | **593/593** · canlı asset **v377** |
