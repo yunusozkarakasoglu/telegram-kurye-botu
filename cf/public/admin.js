@@ -1899,13 +1899,14 @@
   /* ---------------- Raporlar · Dashboard + Analiz ---------------- */
   function viewRapor() {
     var tab = S.raporTab || 'dashboard';
-    if (!S.raporF) S.raporF = { aralik: 'bugun', from: '', to: '', odeme: 'all', grupla: 'yok', acik: false };
+    if (!S.raporF) S.raporF = { aralik: 'bugun', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok', acik: false };
     var F = S.raporF;
     head('Raporlar', 'Dashboard · Analiz');
 
     var ARALIK = [['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['tum', 'Tümü']];
     var ODEME = [['all', 'Tümü'], ['odenen', 'Yapıldı'], ['odenmeyen', 'Yapılmadı']];
     var GRUP = [['yok', 'Gruplama yok'], ['kurye', 'Kuryeye göre'], ['restoran', 'Restorana göre']];
+    var TARAF = [['all', 'Tümü'], ['restoran_borc', 'Kuryeye borç'], ['kurye_alacak', 'Sistemden alacak']];
 
     function tabs() {
       return '<div class="rap-tabs">' +
@@ -1958,7 +1959,7 @@
       var secili = alan === 'aralik' ? (F.aralik === deger && !F.from && !F.to) : F[alan] === deger;
       return '<button class="rap-chip' + (secili ? ' on' : '') + '" data-rap-f="' + alan + '" data-rap-v="' + deger + '">' + etiket + '</button>';
     }
-    var secimVar = (F.aralik !== 'bugun') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok';
+    var secimVar = (F.aralik !== 'bugun') || F.from || F.to || F.odeme !== 'all' || F.grupla !== 'yok' || (F.taraf || 'all') !== 'all';
     function filtreSatiri() {
       return '<div class="rap-bar">' +
         '<div class="rap-grup"><span class="rap-grp-lb">Tarih</span>' +
@@ -1968,6 +1969,9 @@
         '</div>' +
         '<div class="rap-grup"><span class="rap-grp-lb">Ödeme</span>' +
           ODEME.map(function (x) { return chip('odeme', x[0], x[1]); }).join('') +
+        '</div>' +
+        '<div class="rap-grup"><span class="rap-grp-lb">Kim kime</span>' +
+          TARAF.map(function (x) { return chip('taraf', x[0], x[1]); }).join('') +
         '</div>' +
         '<div class="rap-grup"><span class="rap-grp-lb">Grupla</span>' +
           GRUP.map(function (x) { return chip('grupla', x[0], x[1]); }).join('') +
@@ -1981,7 +1985,8 @@
     var q = '?range=' + encodeURIComponent(aralikParam) +
       (F.from ? '&from=' + encodeURIComponent(F.from) : '') +
       (F.to ? '&to=' + encodeURIComponent(F.to) : '') +
-      '&odeme=' + encodeURIComponent(F.odeme || 'all');
+      '&odeme=' + encodeURIComponent(F.odeme || 'all') +
+      '&taraf=' + encodeURIComponent(F.taraf || 'all');
     API.get('/api/yonetim/paket-rapor' + q).then(function (d) {
       var list = d.paketler || [];
       // Kartlar ve özet, tabloda görünen filtrelenmiş satırlardan hesaplanır (dinamik).
@@ -2025,7 +2030,10 @@
           kart('TOPLAM PAKET', o.paket || 0) + kart('TOPLAM KM', o.km || 0) +
           kart('TOPLAM HAKEDİŞ', money(o.hakedis || 0)) + kart('ÖDENMEYEN TUTAR', money(o.odenmeyen || 0)) +
         '</div>' +
-        '<div class="rap-ozet"><b>FİLTRELENEN VERİLER ÖZETİ</b><div>' +
+        '<div class="rap-ozet"><b>FİLTRELENEN VERİLER ÖZETİ' +
+          (F.taraf === 'restoran_borc' ? ' · RESTORAN KURYEYE BORÇLU (elden ödeme bekleyen paketler)'
+            : F.taraf === 'kurye_alacak' ? ' · KURYE SİSTEMDEN ALACAKLI (kredi hakedişi ödenmemiş paketler)' : '') +
+          '</b><div>' +
           (o.paket || 0) + ' paket · ' + (o.km || 0) + ' km · ' + money(o.hakedis || 0) + ' hakediş · ' +
           money(o.odenmeyen || 0) + ' ödenmeyen · ' + (o.odendi_adet || 0) + ' yapıldı / ' +
           (o.odenmedi_adet || 0) + ' yapılmadı</div></div>' +
@@ -2048,7 +2056,7 @@
       if (rt) rt.onchange = function () { F.to = rt.value; viewRapor(); };
       var tem = $('rap-temizle');
       if (tem) tem.onclick = function () {
-        S.raporF = { aralik: 'bugun', from: '', to: '', odeme: 'all', grupla: 'yok' };
+        S.raporF = { aralik: 'bugun', from: '', to: '', odeme: 'all', taraf: 'all', grupla: 'yok' };
         viewRapor();
       };
       $('rap-csv').onclick = function () {

@@ -36,6 +36,7 @@
 - [ ] iOS 6.5"/6.7" ekran görüntüleri (1290×2796, 1242×2208)
 
 ## Son tamamlananlar (10.12.2026)
+- [x] **v366** Analiz → **Kim kime** filtresi (kuryeye borç / sistemden alacak paket listeleri)
 - [x] **v361–v365** Raporlar → **Dashboard + Analiz** (kenarlıklı tek satır filtre, anında filtreleme + Temizle, 4 dinamik kart, filtre özeti, paket tablosu, gruplama, CSV)
 
 ## Son tamamlananlar (09.12.2026)

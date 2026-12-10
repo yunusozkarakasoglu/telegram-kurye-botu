@@ -1652,3 +1652,11 @@ Sorularınız için: Menü → Destek
 | Tek satır kenarlıklı filtre (Tarih · Ödeme · Grupla) + Temizle | ✔ (bar 40 px) |
 | Gruplama (kurye/restoran) grup başlığı + alt satırlar | ✔ |
 | Canlı asset v365 · sürüm `c3dcf1f5-b340-454a-bc41-3208952b9766` | ✔ |
+
+## 10.12.2026 — v366 (Kim kime filtresi)
+| Kontrol | Sonuç |
+| --- | --- |
+| `taraf=all` | 35 paket · 6.540 TL |
+| `taraf=restoran_borc` | **7 paket · 910 TL** (hepsi ödenmemiş) ✔ |
+| `taraf=kurye_alacak` | **3 paket · 570 TL · 190 TL ödenmemiş** ✔ |
+| akis | **591/591** · canlı asset **v366** |

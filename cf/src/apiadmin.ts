@@ -1316,9 +1316,17 @@ export async function adminRoutes(
       url.searchParams.get("from") || "", url.searchParams.get("to") || "", "");
     const { start, end } = aralik;
     const odeme = String(url.searchParams.get("odeme") || "all");
+    const taraf = String(url.searchParams.get("taraf") || "all");
     let ek = "";
-    if (odeme === "odenen") ek = " AND p.payment_received=1";
-    else if (odeme === "odenmeyen") ek = " AND (p.payment_received IS NULL OR p.payment_received=0)";
+    if (odeme === "odenen") ek += " AND p.payment_received=1";
+    else if (odeme === "odenmeyen") ek += " AND (p.payment_received IS NULL OR p.payment_received=0)";
+    // Ödeme yönü: restoran kuryeye borçlu (elden) · kurye sistemden alacaklı (kredi hakedişi)
+    if (taraf === "restoran_borc") {
+      ek += " AND coalesce(p.odeme_bicimi,'anlik')<>'kredi' AND (p.payment_received IS NULL OR p.payment_received=0)";
+    } else if (taraf === "kurye_alacak") {
+      ek += ` AND coalesce(p.odeme_bicimi,'kredi')='kredi' AND p.courier IN (
+        SELECT hesap FROM cari_hareket WHERE taraf='kurye' GROUP BY hesap HAVING sum(tutar) > 0)`;
+    }
     const rows = await bot.db.all<any>(
       `SELECT p.id, p.delivered_at, p.distance_km, p.courier_fee, p.payment_received,
               r.name AS restoran, a.name AS kurye

@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v366 — 10.12.2026 (Analiz: "Kim kime" filtresi — borç/alacak raporları)
+- Analiz filtre satırına **“Kim kime”** grubu eklendi:
+  - **Tümü**
+  - **Kuryeye borç** → *restoranın kuryeye elden ödeyeceği* paketler (`odeme_bicimi≠kredi` ve `payment_received≠1`)
+  - **Sistemden alacak** → *kuryenin sistemden alacağı* kredi hakedişi paketleri (`cari_hareket` kurye bakiyesi > 0 olan kuryeler)
+- Seçim yapılınca özet şeridi başlığı açıklamayı gösterir; **kartlar/tablo/CSV** aynı filtreye göre güncellenir.
+- **Gruplama + Kim kime** birlikte: “Restorana göre” → restoran bazında borç listesi; “Kuryeye göre” → kurye bazında alacak listesi.
+- API: `GET /api/yonetim/paket-rapor?...&taraf=all|restoran_borc|kurye_alacak`.
+- Testler: akis **591/591**. Canlı: `0a875513-bc33-435e-9f6e-8daef48fe8bc` · asset **v366**.
+
 ## v365 — 10.12.2026 (Raporlar: Dashboard + Analiz)
 - **Raporlar iki sekmeye ayrıldı**: **Dashboard** ve **Analiz**.
 - **Dashboard**: filtre yok · “Bugün · Önizleme” · 9 kart (Restoran, Kurye, Paket, Teslim, İptal, Km, Hakediş, Ödenen, Ödenmeyen) + **bölge dağılımı** grafiği.
