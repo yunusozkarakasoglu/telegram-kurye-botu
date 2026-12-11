@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v396 — 11.12.2026 (mobil kabuk: alt menü görünürlüğü + header taşması)
+- **Alt menü kayboldu** (APK, restoran): kural `@media (max-width:900px)` içindeydi; WebView'de eşleşmeyince `display:none` kalıyordu.
+  **Çözüm:** `.rs-altnav` artık **varsayılan olarak görünür + fixed**; yalnız `@media (min-width:901px)` (masaüstü) gizliyor. `transform:translateZ(0)` ile kendi katmanı.
+- **Header taşması**: ≤520 px'de "Kayıt Türü" pili gizlendi, pill/brand küçültüldü → başlık satırı tek satırda sığıyor.
+- **Cihaz doğrulaması (Android APK 3.2.2, 1080×2400)**: giriş sonrası alt menü göründü; içerik kaydırıldıktan sonra **header üstte**, **alt menü altta** sabit kaldı (ekran görüntüleri alındı).
+- Testler: akis **599/599**. Canlı: `3631d11a-c807-40ec-a085-0f7026ea43a6` · asset **v396**.
+
 ## v395 — 11.12.2026 (Mobil: sabit header + sabit alt menü)
 **Sorun (Android APK, restoran girişi):** global header ve alt menü sayfa ile birlikte kayıyordu. Kök neden: `.p-shell{min-height:100vh}` + kaydırmanın **body** üzerinde olması; sticky/fixed katmanlar WebView'de gövde kaydırmasında yer değiştiriyordu.
 - **Uygulama kabuğu (≤900 px, `body.admin`)**: `html/body` yüksekliği `100dvh` + `overflow:hidden`; yalnız `.p-content` kaydırır (`overflow-y:auto`); `.p-top` sticky kalır; `.rs-altnav` **fixed**.

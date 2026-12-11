@@ -1775,3 +1775,11 @@ Sorularınız için: Menü → Destek
 | header | `top=0` sabit ✔ |
 | alt menü | `bottom=viewport` sabit (fixed) ✔ |
 | akis | **599/599** · canlı asset **v395** |
+
+## 11.12.2026 — v396 (cihaz doğrulaması)
+| Kontrol | Sonuç |
+| --- | --- |
+| APK 3.2.2 · restoran girişi | alt menü göründü ✔ |
+| İçerik kaydırma | header `top` sabit · alt menü `bottom` sabit ✔ |
+| Header taşması | ≤520 px'de tek satır ✔ |
+| akis | **599/599** · canlı asset **v396** |

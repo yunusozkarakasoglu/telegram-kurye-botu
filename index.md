@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`fecdd279-12d5-40bc-bad6-c336dd865531`** · asset **v395** (31 dosya mühürlü) |
+| Canlı sürüm | **`3631d11a-c807-40ec-a085-0f7026ea43a6`** · asset **v396** (31 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -336,3 +336,6 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 
 ## APK sürümü (10.12.2026)
 **3.2.2 · kod 9** — `native-geri.js` (Capacitor `backButton` → `history.back()`), `@capacitor/app@7.1.2`. Dosya: `cf/public/indir/kurye.apk` (boyut 3808318, sha256 `f59f45729a5d821a…`). `/indir` sayfası `surum.json`'dan okur.
+
+## Mobil kabuk tuzağı (v395–v396)
+`.rs-altnav` görünürlüğü `@media (max-width:900px)` içine yazılırsa WebView'de eşleşmezse menü **tamamen kaybolur**. Kural: **varsayılan görünür+fixed**, gizleme yalnız `@media (min-width:901px)`. Kaydırma **body** yerine `.p-content` içinde (`body{overflow:hidden;height:100dvh}`).

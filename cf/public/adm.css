@@ -658,3 +658,10 @@ body.adm2 .vgrid .vh.vno .vbk{opacity:1}
   /* alt menü her zaman en üstte ve sabit */
   body.admin .rs-altnav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80}
 }
+/* Mobil header: taşmayı engelle (restoran/admin) */
+@media (max-width:520px){
+  body.admin .p-top{gap:6px}
+  body.admin #rs-kayit{display:none}
+  body.admin .p-pill{font-size:10.5px;height:26px;min-height:26px;padding:0 7px;white-space:nowrap}
+  body.admin .p-top .p-brand{font-size:14px}
+}
