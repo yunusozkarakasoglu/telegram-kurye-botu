@@ -21,6 +21,7 @@
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
 - [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı
+- [x] **v393** Kurye menüsü: profil/geçmiş açılmıyordu (popstate) · `odeme-gecmis` 500 (kolon) · “Hesabımı sil” kaldırıldı
 - [ ] **Cihaz testi (kullanıcı)**: menü aç → geri → menü kapanır · kök ekranda geri → çıkış
 - [x] **Kredi matris testi** (4 restoran × 3 kurye) `tests-e2e/kredi-coklu.py` → **61/61**; admin iptal 500 hatası düzeltildi (v355)
 - [x] **Kredi (ön ödemeli) cari sistemi** — **CANLI (v352)**: şema + hook + API + arayüz + açılış göçü (880 TL) + smoke ✔
@@ -293,6 +294,7 @@
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
 - [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı
+- [x] **v393** Kurye menüsü: profil/geçmiş açılmıyordu (popstate) · `odeme-gecmis` 500 (kolon) · “Hesabımı sil” kaldırıldı
 - [ ] **Cihaz testi (kullanıcı)**: menü aç → geri → menü kapanır · kök ekranda geri → çıkış
 
 - **Kural:** her faz sonunda hafıza + **commit + push**. (yapılacak)

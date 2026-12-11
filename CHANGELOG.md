@@ -3,6 +3,14 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v393 — 11.12.2026 (Kurye paneli: profil/geçmiş düzeltmeleri)
+Cihaz testinde çıkan 3 sorun:
+1. **Menü → Profil / Geçmiş açılmıyordu**: menüden sekme değişirken `kapat()` `history.back()` çağırıyor, `popstate` eski hash'i (`#/havuz`) uygulayıp ekranı geri alıyordu. **Düzeltme:** menü geçişinde `kapat(true)` + `history.replaceState('#/<hedef>')` (restoran menüsünde de aynı).
+2. **Geçmiş ve kazanç → “sunucu hatası”**: `/api/kurye/odeme-gecmis` sorgusu `packages.restaurant` (var olmayan kolon) seçiyordu → 500. **Düzeltme:** `batches`+`accounts` JOIN ile `r.name AS restaurant`.
+3. **“Hesabımı sil” kurye menüsünden kaldırıldı** (kullanıcı kararı: hesabı **yönetici** siler); ölü `hesapSil()` fonksiyonu da temizlendi.
+- Doğrulama: menüde 9 öğe (sil yok) · `#/gecmis` → alacak kartı + kazanç · `#/profil` → ad/PIN ekranı · `/api/kurye/alacak` 570 TL (3 paket).
+- Testler: akis **599/599**. Canlı: `b472b92a-3d8b-4800-8157-ed170ef34269` · asset **v393**.
+
 ## v392b — 10.12.2026 (APK 3.2.2 · kod 9 — sistem geri tuşu)
 - **`native-geri.js`** (yeni asset, 4 sayfada): Capacitor `App.addListener('backButton')` → `history.length > 1 ? history.back() : exitApp()`.
 - **`@capacitor/app@7.1.2`** eklendi (dinleyici için zorunlu; yoksa `Cap.Plugins.App` tanımsız olur ve APK geri tuşu yine uygulamadan çıkar).

@@ -940,11 +940,12 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       }
       if (kaynak !== "sistem") {
         const paketler = await bot.db.all<any>(
-          `SELECT id,batch,number,restaurant,courier_fee,payment_received,delivered_at
-           FROM packages
-           WHERE courier=? AND odeme_bicimi='anlik' AND cancelled_at IS NULL
-             AND delivered_at IS NOT NULL AND delivered_at>=? AND delivered_at<?
-           ORDER BY id DESC LIMIT 300`, user.id, from, to);
+          `SELECT p.id, p.batch, p.number, p.courier_fee, p.payment_received, p.delivered_at,
+                  r.name AS restaurant
+             FROM packages p JOIN batches b ON b.id=p.batch JOIN accounts r ON r.id=b.owner
+            WHERE p.courier=? AND p.odeme_bicimi='anlik' AND p.cancelled_at IS NULL
+              AND p.delivered_at IS NOT NULL AND p.delivered_at>=? AND p.delivered_at<?
+            ORDER BY p.id DESC LIMIT 300`, user.id, from, to);
         for (const p of paketler) {
           const alindi = Number(p.payment_received || 0) === 1;
           if (durum === "alindi" && !alindi) continue;

@@ -372,7 +372,7 @@
         '<button data-m="gecmis">📜 Geçmiş ve kazanç</button>' +
         '<button data-m="vardiya">📅 Vardiyalarım</button>' +
         '<button data-m="destek">☎ Destek</button>' +
-        '<button data-m="hesapsil" style="color:#e08a8a">🗑 Hesabımı sil</button>' +
+
         ((native && ANLIK) || (window.Notification && Notification.permission !== 'granted')
           ? '<button data-m="bildirim">🔔 Bildirimleri aç</button>' : '') +
         '<div class="sep"></div>' +
@@ -386,11 +386,14 @@
         var m = b.getAttribute('data-m');
         if (m === 'cikis') { cikis(); return; }
         if (m === 'bildirim') { kapat(); pushAbone(); return; }
-        if (m === 'hesapsil') { kapat(); hesapSil(); return; }
+
         if (m === 'gecmis' || m === 'vardiya' || m === 'destek' || m === 'profil') {
-          kapat();
-          if (m === 'profil' && KY.profilSifirla) KY.profilSifirla();
-          KY.S.sekme = m; ciz(); return;
+          var hedef = m;
+          kapat(true);                                   // history.back() YOK
+          try { history.replaceState(null, '', '#/' + hedef); } catch (e) {}
+          sonHash = '#/' + hedef;
+          if (hedef === 'profil' && KY.profilSifirla) KY.profilSifirla();
+          KY.S.sekme = hedef; ciz(); return;
         }
         KY.istek('POST', '/api/durum', { status: m }).then(function () {
           kapat(); KY.toast(m === 'online' ? 'Çevrimiçi oldunuz' : m === 'busy' ? 'Meşgul' : 'Çevrimdışı');
@@ -533,24 +536,6 @@
     var raw = atob(p), out = new Uint8Array(raw.length);
     for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
     return out;
-  }
-
-  /** KVKK: kullanıcı kendi hesabını siler (PIN onayı ile). */
-  function hesapSil() {
-    acSheet('<h2>Hesabımı sil</h2><p style="white-space:pre-wrap">Hesabınız silinecek, ad/telefon/PIN gibi kişisel veriler anonimleştirilecek. ' +
-      'Paket ve ödeme kayıtları yasal saklama süresi boyunca tutulur. Bu işlem geri alınamaz.</p>' +
-      '<div class="ky-km"><input id="ky-delpin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN"></div>' +
-      '<div class="acts"><button class="pri" id="ky-del-ok" style="background:#3a2222;border-color:#5a3b3b">Kalıcı sil</button>' +
-      '<button id="ky-del-no">Vazgeç</button></div>');
-    $('ky-del-no').onclick = kapat;
-    $('ky-del-ok').onclick = function () {
-      var pin = ($('ky-delpin').value || '').trim();
-      if (!/^\d{4}$/.test(pin)) { KY.toast('PIN 4 haneli olmalı', 'hata'); return; }
-      KY.istek('POST', '/api/hesap/sil', { pin: pin }).then(function (r) {
-        kapat(); KY.toast((r && r.mesaj) || 'Hesabınız silindi');
-        setTimeout(function () { cikis(); }, 1400);
-      }).catch(function (e) { KY.toast(e.message || 'Silinemedi', 'hata'); });
-    };
   }
 
   function izinVerildi() { try { return localStorage.getItem('ky_fcm') === '1'; } catch (e) { return false; } }

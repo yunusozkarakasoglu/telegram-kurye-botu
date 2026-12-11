@@ -182,6 +182,9 @@
         document.body.classList.remove('p-open');
         if (hedef === 'yenile') { gecis(RP.aktif || 'siparis'); return; }
         if (hedef === 'cikis') { cikis(); return; }
+        // menü açılırken eklenen history girdisini hedef ekranla değiştir
+        if (menuPush) { menuPush = false; try { history.replaceState(null, '', '#/' + hedef); } catch (e) {} }
+        sonHash = '#/' + hedef;
         gecis(hedef);
       };
     });

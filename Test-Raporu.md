@@ -1757,3 +1757,12 @@ Sorularınız için: Menü → Destek
 | `/indir/kurye.apk` | 200 · 3808318 bayt |
 | `native-geri.js` yüklemesi | `/kurye` → `native-geri.js?v=392` ✔ |
 | Cihazda geri tuşu | ⏳ kullanıcı testi |
+
+## 11.12.2026 — v393 (kurye paneli)
+| Kontrol | Sonuç |
+| --- | --- |
+| Menü içeriği | 9 öğe · **Hesabımı sil yok** ✔ |
+| Geçmiş ve kazanç | `#/gecmis` açıldı · TOPLAM ALACAK 570 TL (3 paket) ✔ |
+| Profil | `#/profil` açıldı · ad/PIN ekranı ✔ |
+| `/api/kurye/odeme-gecmis` | 200 (önce 500 — `packages.restaurant` kolonu yok) ✔ |
+| akis | **599/599** · canlı asset **v393** |
