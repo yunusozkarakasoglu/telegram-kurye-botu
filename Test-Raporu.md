@@ -1783,3 +1783,11 @@ Sorularınız için: Menü → Destek
 | İçerik kaydırma | header `top` sabit · alt menü `bottom` sabit ✔ |
 | Header taşması | ≤520 px'de tek satır ✔ |
 | akis | **599/599** · canlı asset **v396** |
+
+## 11.12.2026 — v397/v398 (restoran paketlerim)
+| Kontrol | Sonuç |
+| --- | --- |
+| Mobil kart görünümü | talep no · durum · bölge · kurye · zaman · süre · ücret ✔ |
+| Filtre | tek düğme + açılır panel (7 seçenek), seçimde panel kapanır ✔ |
+| Masaüstü | 5 kolonlu tablo korunuyor ✔ |
+| akis | **599/599** · canlı asset **v398** |

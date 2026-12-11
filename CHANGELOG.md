@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v398 — 11.12.2026 (Restoran · Paketlerim: mobil kart + açılır filtre)
+- **Mobilde tablo → kart görünümü**: her paket kart olarak (talep no · durum rozeti · bölge · kurye/bekliyor · zaman · geçen süre · ücret); karta dokun → sipariş kartı. Masaüstünde 5 kolonlu tablo korunur (`matchMedia 900px`).
+- **Filtre çipleri kaldırıldı**: tek `⚙ Filtre ▾` düğmesi → açılır panelde 7 seçenek (Tümü·Açık·Bekleyen·Yolda·Teslim·Ödenmemiş·Kapalı); seçili filtre düğmede yazar, seçim sonrası panel kapanır.
+- Cihazda doğrulandı (Android APK, restoran): kart listesi ve açılır filtre çalışıyor.
+- Testler: akis **599/599**. Canlı: `10157702-7422-485d-a184-3e31310a6314` · asset **v398**.
+
 ## v396 — 11.12.2026 (mobil kabuk: alt menü görünürlüğü + header taşması)
 - **Alt menü kayboldu** (APK, restoran): kural `@media (max-width:900px)` içindeydi; WebView'de eşleşmeyince `display:none` kalıyordu.
   **Çözüm:** `.rs-altnav` artık **varsayılan olarak görünür + fixed**; yalnız `@media (min-width:901px)` (masaüstü) gizliyor. `transform:translateZ(0)` ile kendi katmanı.

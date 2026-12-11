@@ -13,6 +13,11 @@
     ['delivered', 'Teslim'], ['unpaid', 'Ödenmemiş'], ['closed', 'Kapalı'],
   ];
   var filtre = 'open';   // varsayılan: Açık
+  var filtreAcik = false;
+  function etiketBul(k) {
+    for (var i = 0; i < FILTRE.length; i++) if (FILTRE[i][0] === k) return FILTRE[i][1];
+    return k;
+  }
 
   function zamanKisa(ts) {
     if (!ts) return '—';
@@ -118,14 +123,15 @@
     RP.baslik('Paketlerim', alt);
     hedef.innerHTML =
       '<div id="rs-ripler"></div>' +
-      '<div class="rs-filtre">' +
-        '<div class="satir">' + FILTRE.slice(0, 5).map(function (f) {
-          return '<button data-f="' + f[0] + '" class="' + (filtre === f[0] ? 'on' : '') + '">' + f[1] + '</button>';
-        }).join('') + '</div>' +
-        '<div class="satir">' + FILTRE.slice(5).map(function (f) {
-          return '<button data-f="' + f[0] + '" class="' + (filtre === f[0] ? 'on' : '') + '">' + f[1] + '</button>';
-        }).join('') + '<span style="flex:1"></span><button class="yenile" id="rs-yenile">↻ Yenile</button></div>' +
+      '<div class="rs-fbar">' +
+        '<button class="rs-fbtn' + (filtreAcik ? ' on' : '') + '" id="rs-fbtn">⚙ Filtre ' +
+          (filtreAcik ? '▴' : '▾') + (filtre !== 'open' ? ' · ' + etiketBul(filtre) : '') + '</button>' +
+        '<span style="flex:1"></span>' +
+        '<button class="rs-fbtn" id="rs-yenile">↻ Yenile</button>' +
       '</div>' +
+      (filtreAcik ? '<div class="rs-fpanel">' + FILTRE.map(function (f) {
+        return '<button data-f="' + f[0] + '" class="' + (filtre === f[0] ? 'on' : '') + '">' + f[1] + '</button>';
+      }).join('') + '</div>' : '') +
       '<div id="rs-liste"><div class="empty">Yükleniyor…</div></div>';
 
     iptalBildirimleri().then(function (h) {
@@ -140,8 +146,10 @@
       });
     }).catch(function () {});
 
+    var fb = RP.$('rs-fbtn');
+    if (fb) fb.onclick = function () { filtreAcik = !filtreAcik; RP.gorunumler.paketler(hedef, alt); };
     Array.prototype.forEach.call(hedef.querySelectorAll('[data-f]'), function (b) {
-      b.onclick = function () { filtre = b.getAttribute('data-f'); RP.gorunumler.paketler(hedef, alt); };
+      b.onclick = function () { filtre = b.getAttribute('data-f'); filtreAcik = false; RP.gorunumler.paketler(hedef, alt); };
     });
     RP.$('rs-yenile').onclick = function () { RP.gorunumler.paketler(hedef, alt); };
 
@@ -149,6 +157,27 @@
       var items = d.items || [];
       RP._paketler = items;
       if (!items.length) { RP.$('rs-liste').innerHTML = '<div class="empty">Kayıt yok</div>'; return; }
+      var mobil = (window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+      if (mobil) {
+        RP.$('rs-liste').innerHTML = '<div class="rs-pk-list">' + items.map(function (p, i) {
+          return '<button class="rs-pk" data-p="' + i + '">' +
+            '<div class="rs-pk-hd"><b>#' + esc(p.batch) + '-' + esc(p.number) + '</b>' + durumRozet(p) + '</div>' +
+            '<div class="rs-pk-md">' +
+              '<span>📍 ' + esc(p.region || '—') + '</span>' +
+              '<span>' + (p.courier_name ? '🛵 ' + esc(p.courier_name) : '🕒 Kurye bekliyor') + '</span>' +
+            '</div>' +
+            '<div class="rs-pk-ft">' +
+              '<span>' + esc(zamanKisa(p.created_at)) + '</span>' +
+              '<span>' + esc(gecenSure(p)) + '</span>' +
+              (p.fee_tl != null ? '<b>' + money(p.fee_tl) + '</b>' : '') +
+            '</div></button>';
+        }).join('') + '</div>' +
+        '<p class="note rs-ipucu">Karta dokun → sipariş kartı (detay + iptal).</p>';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (b) {
+          b.onclick = function () { detay(items[Number(b.getAttribute('data-p'))]); };
+        });
+        return;
+      }
       RP.$('rs-liste').innerHTML =
         '<div class="rs-tablo-wrap"><table class="rs-tablo5"><thead><tr>' +
         '<th>Zaman</th><th>Talep no</th><th>Bölge</th><th>Durum</th><th class="num">Geçen süre</th>' +
