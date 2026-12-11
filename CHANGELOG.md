@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v395 — 11.12.2026 (Mobil: sabit header + sabit alt menü)
+**Sorun (Android APK, restoran girişi):** global header ve alt menü sayfa ile birlikte kayıyordu. Kök neden: `.p-shell{min-height:100vh}` + kaydırmanın **body** üzerinde olması; sticky/fixed katmanlar WebView'de gövde kaydırmasında yer değiştiriyordu.
+- **Uygulama kabuğu (≤900 px, `body.admin`)**: `html/body` yüksekliği `100dvh` + `overflow:hidden`; yalnız `.p-content` kaydırır (`overflow-y:auto`); `.p-top` sticky kalır; `.rs-altnav` **fixed**.
+- Ölçüm (412×860, uzun içerik): `body.scrollY=0`, `contentScroll=700`, **headTop=0**, **navBottom=863**, `docH=winH` ✔
+- Testler: akis **599/599**. Canlı: `fecdd279-12d5-40bc-bad6-c336dd865531` · asset **v395**.
+
 ## v393 — 11.12.2026 (Kurye paneli: profil/geçmiş düzeltmeleri)
 Cihaz testinde çıkan 3 sorun:
 1. **Menü → Profil / Geçmiş açılmıyordu**: menüden sekme değişirken `kapat()` `history.back()` çağırıyor, `popstate` eski hash'i (`#/havuz`) uygulayıp ekranı geri alıyordu. **Düzeltme:** menü geçişinde `kapat(true)` + `history.replaceState('#/<hedef>')` (restoran menüsünde de aynı).

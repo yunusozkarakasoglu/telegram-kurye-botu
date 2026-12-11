@@ -645,3 +645,16 @@ body.adm2 .vgrid .vh.vno .vbk{opacity:1}
   padding:0 10px;font-size:12.5px;min-width:240px;max-width:340px;flex:0 1 320px}
 .rap-q::placeholder{color:var(--p-t2)}
 @media(max-width:900px){.rap-q{min-width:0;flex:1 1 100%;order:3}}
+
+/* ---------- Mobil: uygulama kabuğu (header + alt menü SABİT, yalnız içerik kayar) ---------- */
+@media (max-width:900px){
+  body.admin,body.admin html{height:100dvh;overflow:hidden}
+  body.admin{height:100dvh;overflow:hidden}
+  body.admin .p-shell{height:100dvh;min-height:0}
+  body.admin .p-main{height:100%;min-height:0;display:flex;flex-direction:column}
+  body.admin .p-top{position:sticky;top:0;flex:none;z-index:40}
+  body.admin .p-content{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* alt menü her zaman en üstte ve sabit */
+  body.admin .rs-altnav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80}
+}

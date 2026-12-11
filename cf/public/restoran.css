@@ -167,9 +167,11 @@ body.adm2 .rs-tablo .kucuk{color:var(--p-t2);font-size:11px}
 .rs-altnav{display:none}
 @media (max-width:900px){
   .rs-altnav{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);
+    position:fixed !important;left:0;right:0;bottom:0 !important;top:auto !important;
+    z-index:80;display:grid;grid-template-columns:repeat(3,1fr);
     background:rgba(19,21,22,.98);border-top:1px solid var(--line);
-    padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px);
+    transform:translateZ(0);will-change:transform          /* kendi katmanı: kaydırmada yerinde kalır */
   }
   .rs-altnav button{height:48px;min-height:48px;border:1px solid var(--line2);background:var(--in);color:var(--t2);
     border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px}

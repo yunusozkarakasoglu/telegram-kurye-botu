@@ -1766,3 +1766,12 @@ Sorularınız için: Menü → Destek
 | Profil | `#/profil` açıldı · ad/PIN ekranı ✔ |
 | `/api/kurye/odeme-gecmis` | 200 (önce 500 — `packages.restaurant` kolonu yok) ✔ |
 | akis | **599/599** · canlı asset **v393** |
+
+## 11.12.2026 — v395 (mobil kabuk)
+| Kontrol | Sonuç |
+| --- | --- |
+| body kaydırma | `scrollY=0`, `overflow:hidden`, `docH=winH` ✔ |
+| içerik kaydırma | `.p-content.scrollTop=700` ✔ |
+| header | `top=0` sabit ✔ |
+| alt menü | `bottom=viewport` sabit (fixed) ✔ |
+| akis | **599/599** · canlı asset **v395** |
