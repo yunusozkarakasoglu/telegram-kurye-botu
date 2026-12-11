@@ -339,3 +339,7 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 
 ## Mobil kabuk tuzağı (v395–v396)
 `.rs-altnav` görünürlüğü `@media (max-width:900px)` içine yazılırsa WebView'de eşleşmezse menü **tamamen kaybolur**. Kural: **varsayılan görünür+fixed**, gizleme yalnız `@media (min-width:901px)`. Kaydırma **body** yerine `.p-content` içinde (`body{overflow:hidden;height:100dvh}`).
+
+## Telefon (adb) kuralı (11.12.2026)
+- **Kullanıcı açıkça "telefon takılı / taktım" demeden `adb` ile telefona dokunulmaz.** Testler bilgisayarda (headless Chrome, port 9333) yapılır.
+- Telefon otomasyonu yalnız kullanıcı söylediğinde ve **tek seferlik** yapılır; `input tap` koordinatları ekran değişirse başka uygulamaya gidebilir (11.12'de WhatsApp'a dokundu) → koordinat yerine `uiautomator dump` ile metinden hedefle, öncesinde foreground paketi doğrula (`dumpsys activity activities | grep topResumedActivity`).
