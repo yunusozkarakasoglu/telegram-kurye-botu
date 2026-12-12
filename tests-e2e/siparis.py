@@ -225,18 +225,24 @@ def main() -> int:
 
     # ---------------- S7 ----------------
     print("\n== S7) Kredi limiti bloğu ==")
-    ids7, _ = talep("SP Bos", 1)
-    pid7 = (ids7 or [None])[0]
-    if pid7:
-        kabul("K3", [pid7])
-        kt3, kp3, _ = ot["K3"]
-        api.cagir("POST", f"/api/paket/{pid7}/km", {"km": "3.0"}, kt3, kp3)
-        api.cagir("POST", f"/api/paket/{pid7}/teslim", {"paid": False}, kt3, kp3)
     s7, d7 = api.cagir("POST", "/api/restoran/talep",
                        {"packages": [{"region": bolge, "payment": "Nakit"}]},
                        ot["SP Bos"][0], ot["SP Bos"][1])
-    kontrol("S7.1 bakiye limitin altına düşünce talep bloklandı", s7 == 409 and d7.get("code") == "bakiye_yetersiz",
-            f"{s7} {d7.get('code', '')}")
+    kontrol("S7.1 SIFIR bakiyede İLK paket bloklandı (rezerv)",
+            s7 == 409 and d7.get("code") == "bakiye_yetersiz", f"{s7} {d7.get('code', '')}")
+    api.cagir("POST", "/api/yonetim/kredi", {"restoran": h["SP Bos"]["id"], "tutar": 300}, adm)
+    gecen = 0
+    for _ in range(5):
+        sid, _d = talep("SP Bos", 1)
+        if sid:
+            gecen += 1
+        else:
+            break
+    s8, d8 = api.cagir("POST", "/api/restoran/talep",
+                       {"packages": [{"region": bolge, "payment": "Nakit"}]},
+                       ot["SP Bos"][0], ot["SP Bos"][1])
+    kontrol("S7.2 rezerv dolunca yeni paket bloklandı", s8 == 409 and gecen >= 1,
+            f"gecen={gecen} son={s8} {d8.get('code', '')}")
 
     # ---------------- S8 ----------------
     print("\n== S8) Restoran izolasyonu ==")

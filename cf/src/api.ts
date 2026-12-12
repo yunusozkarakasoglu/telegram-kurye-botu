@@ -1061,15 +1061,15 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     if (path === "/restoran/talep" && method === "POST") {
       if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
       const body = await readBody(request);
-      // Kredi (ön ödemeli) modunda bakiye/limit kontrolü
-      const izin = await siparisIzinli(bot, user.id);
-      if (!izin.ok) {
-        return fail(`Bakiye yetersiz. Güncel bakiye ${izin.bakiye} TL, limit ${izin.limit} TL. Kredi yükleyin.`,
-          409, "bakiye_yetersiz");
-      }
       const items = Array.isArray(body.packages) ? body.packages : [];
       if (!items.length) return fail("En az bir paket girin.", 422, "invalid");
       if (items.length > MAX_PACKAGES) return fail(`En fazla ${MAX_PACKAGES} paket girilebilir.`, 422, "invalid");
+      // Kredi (ön ödemeli) modunda HER gönderimde bakiye/limit kontrolü (rezerv dahil)
+      const izin = await siparisIzinli(bot, user.id, items.length);
+      if (!izin.ok) {
+        return fail(`Bakiye yetersiz. Bakiye ${izin.bakiye} TL, açık paket rezervi ${izin.rezerv} TL, ` +
+          `limit ${izin.limit} TL. Kredi yükleyin.`, 409, "bakiye_yetersiz");
+      }
       const regions = await bot.regionList();
       const selected: (string | null)[] = [];
       const payments: (string | null)[] = [];
@@ -1101,10 +1101,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     if (path === "/restoran/atama-ac" && method === "POST") {
       if (user.role !== "restoran") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
       const body = await readBody(request);
-      const izinQr = await siparisIzinli(bot, user.id);
+      const izinQr = await siparisIzinli(bot, user.id, 1);
       if (!izinQr.ok) {
-        return fail(`Bakiye yetersiz. Güncel bakiye ${izinQr.bakiye} TL, limit ${izinQr.limit} TL. Kredi yükleyin.`,
-          409, "bakiye_yetersiz");
+        return fail(`Bakiye yetersiz. Bakiye ${izinQr.bakiye} TL, açık paket rezervi ${izinQr.rezerv} TL, ` +
+          `limit ${izinQr.limit} TL. Kredi yükleyin.`, 409, "bakiye_yetersiz");
       }
       const region = String(body.region ?? "").trim();
       const payment = String(body.payment ?? "").trim();

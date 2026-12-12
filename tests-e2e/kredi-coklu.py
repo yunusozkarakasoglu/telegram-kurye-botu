@@ -226,11 +226,12 @@ def main() -> int:
     kontrol("fazla ödeme reddedildi", s in (422, 400), f"{s} {fazla.get('code')}")
 
     # ---------- 8) Limit bloğu ----------
-    print("\n== 8) Kredi limiti: bakiye < limit → sipariş bloklanır ==")
+    print("\n== 8) Kredi rezervi: bakiye taban ücreti karşılamıyorsa blok ==")
     r2 = restoranlar["R2 Kredi"]
-    rt, rpin, _ = api.giris(r2["tel"])   # bakiye = 300-240 = 60, limit 0 → eksi değil, izinli
+    rt, rpin, _ = api.giris(r2["tel"])   # bakiye = 60 TL, taban ücret 120 → rezerv yetmez
     s, d = api.cagir("POST", "/api/restoran/talep", {"packages": [{"region": bolge, "payment": "Nakit"}]}, rt, rpin)
-    kontrol("limit içinde sipariş serbest", s == 200, f"{s}")
+    kontrol("rezerv yetmediğinde 409 (ilk paket istisnası yok)",
+            s == 409 and d.get("code") == "bakiye_yetersiz", f"{s} {d.get('code')}")
     # limiti yükselt (daha sıkı) → bakiye < limit olur
     api.cagir("POST", "/api/yonetim/hesap-guncelle", {"id": r2["id"], "name": "R2 Kredi", "phone": r2["tel"],
                                                       "odeme_bicimi": "kredi", "kredi_limiti": 500}, adm)

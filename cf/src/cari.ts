@@ -79,15 +79,32 @@ export async function restoranBakiye(bot: Bot, restoran: number): Promise<number
 }
 
 /** Kredi modunda sipariş izni: bakiye >= kredi_limiti (limit negatif). */
+/**
+ * Kredili (sistem ödemeli) restoranda sipariş izni.
+ *
+ * Kural (12.12.2026): **her** paket gönderiminde bakiye kontrolü yapılır — "ilk paket geçsin"
+ * istisnası yoktur. Açık paketlerin ücreti henüz bilinmiyorsa **taban ücret** kadar rezerve edilir:
+ *   kullanılabilir = bakiye − açık paket rezervi
+ *   izin = kullanılabilir − (yeni paket sayısı × taban) ≥ limit
+ */
 export async function siparisIzinli(
-  bot: Bot, restoran: number,
-): Promise<{ ok: boolean; bakiye: number; limit: number; mod: string }> {
+  bot: Bot, restoran: number, adet = 1,
+): Promise<{ ok: boolean; bakiye: number; limit: number; mod: string; rezerv: number; kullanilabilir: number }> {
   const hesap = await bot.db.first<Account>("SELECT * FROM accounts WHERE id=?", restoran);
   const mod = String(hesap?.odeme_bicimi || "anlik");
   const limit = Number(hesap?.kredi_limiti ?? 0);
-  if (mod !== "kredi") return { ok: true, bakiye: 0, limit, mod };
+  if (mod !== "kredi") return { ok: true, bakiye: 0, limit, mod, rezerv: 0, kullanilabilir: 0 };
   const b = await restoranBakiye(bot, restoran);
-  return { ok: b >= limit, bakiye: b, limit, mod };
+  const taban = (await bot.tariff())[0];
+  const r = await bot.db.first<{ n: number; rezerv: number }>(
+    `SELECT count(*) AS n, coalesce(sum(coalesce(p.courier_fee, ?)),0) AS rezerv
+       FROM packages p JOIN batches bt ON bt.id=p.batch
+      WHERE bt.owner=? AND p.delivered_at IS NULL AND p.cancelled_at IS NULL
+        AND coalesce(p.odeme_bicimi,'kredi')='kredi'`, taban, restoran);
+  const rezerv = Number(r?.rezerv ?? 0);
+  const kullanilabilir = b - rezerv;
+  const gerekli = Math.max(1, adet) * taban;
+  return { ok: kullanilabilir - gerekli >= limit, bakiye: b, limit, mod, rezerv, kullanilabilir };
 }
 
 /** Teslim/iptal anında cari kayıtları (idempotent). */

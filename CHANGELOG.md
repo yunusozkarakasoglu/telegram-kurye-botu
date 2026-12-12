@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v401d — 12.12.2026 (Kredi rezervasyonu: her gönderimde bakiye kontrolü)
+- **Kural (kullanıcı kararı):** sistem ödemeli (kredi) restoranda **her** paket gönderiminde kredi kontrolü — “ilk paket geçsin” istisnası **yok**.
+- **Uygulama — rezervasyon (hold):**
+  `kullanılabilir = bakiye − açık paketlerin rezervi` · `izin = kullanılabilir − (yeni paket sayısı × taban ücret) ≥ limit`
+  Açık paketin ücreti henüz yoksa **taban ücret** kadar rezerve edilir; km girilince gerçek ücret rezervi büyütür.
+- `/restoran/talep` artık paket sayısını da hesaba katıyor; hata mesajı `Bakiye X · rezerv Y · limit Z` gösteriyor. `/restoran/atama-ac` (QR/PIN) de aynı kontrolü kullanıyor.
+- Testler: **sipariş 26/26** (S7.1 sıfır bakiyede **ilk paket blok**, S7.2 rezerv dolunca blok) · kredi matrisi 61/61 (R2 beklentisi yeni kurala uyarlandı) · hakediş 32/32 · kayıt 17/17 · akis 601/601.
+- Canlı: `dc60dd2d-76c0-4de6-a561-5e1f49f0abb6` · asset **v401**.
+
 ## v401c — 12.12.2026 (Sipariş + Kayıt matris testleri)
 - **`tests-e2e/siparis.py` → 25/25**: oluşturma (tekli/çoklu, bölge/ödeme), kabul + **atomik yarış** (2 kurye → tek kazanan), kapasite 409, **km zorunlu**, çift teslim reddi, aktarım (kabul/ret → havuza dönüş), iptal, **kredi limiti bloğu**, restoran izolasyonu.
 - **`tests-e2e/kayit.py` → 17/17**: telefon normalizasyonu + mükerrer kayıt 409, PIN biçim kuralları, restoran mod/limit kalıcılığı, kurye girişi/rolü, **pasif hesap 401**, **3 hatalı PIN → 1 dk kilit (429 locked)**, PIN değiştirme, kayıtsız “şifremi unuttum” 404, silinen hesap 401.

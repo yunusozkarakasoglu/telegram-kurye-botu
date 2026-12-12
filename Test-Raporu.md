@@ -1839,3 +1839,11 @@ Sorularınız için: Menü → Destek
 | `tests-e2e/siparis.py` | oluşturma · kabul yarışı · kapasite · km/çift teslim · aktarım · iptal · limit · izolasyon | **25/25** |
 | `tests-e2e/kayit.py` | normalizasyon · PIN kuralları · mod/limit · pasif · kilit · PIN değiştirme · sıfırlama · silinen | **17/17** |
 | Toplam | | **42/42** (yeni) |
+
+## 12.12.2026 — v401d (kredi rezervasyonu)
+| Kontrol | Sonuç |
+| --- | --- |
+| Bakiye 0 + limit 0 → **ilk paket** | 409 bakiye_yetersiz ✔ |
+| Bakiye 300 → kaç paket | 2 paket geçti, 3. blok (300 − 240 rezerv < 120) ✔ |
+| kredi matrisi (R2 yeni kural) | 61/61 ✔ |
+| sipariş matrisi | 26/26 ✔ · hakediş 32/32 · kayıt 17/17 · akis 601/601 |
