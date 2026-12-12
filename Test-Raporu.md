@@ -1810,3 +1810,13 @@ Sorularınız için: Menü → Destek
 | Sekmeler | filtre tıklamasından sonra **Rapor/Ödemeler korunuyor** ✔ |
 | Filtre durumu | seçim korunuyor (“7 gün”) ✔ |
 | akis | **599/599** · canlı asset **v400** |
+
+## 12.12.2026 — v401 (aktarım)
+| Kontrol | Sonuç |
+| --- | --- |
+| Bekleyen aktarımda havuza atma | **409 aktarim_bekliyor** (kilit) ✔ |
+| Aktarmayı iptal | `POST /paket/:id/aktar-iptal` → teklif silinir ✔ |
+| Havuza at (onaylı) | `iptal_et:true` → iptal + havuza ✔ |
+| Teklif süresi | 5 dk (300 sn) — metin düzeltildi ✔ |
+| Kurye arama | “Kurye ara…” + 📞 `tel:` ✔ |
+| akis | **601/601** · canlı asset **v401** |

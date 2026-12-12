@@ -577,7 +577,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       return json({ ok: true, message: sonuc });
     }
 
-    let match = path.match(/^\/paket\/(\d+)\/(km|teslim|iptal|aktar|not)$/);
+    let match = path.match(/^\/paket\/(\d+)\/(km|teslim|iptal|aktar|aktar-iptal|not)$/);
     if (match && method === "POST") {
       const packageId = Number(match[1]);
       const action = match[2];
@@ -614,14 +614,22 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
           () => apiCourier.cancel(bot, user, packageId, reason));
         return result.ok ? json(result) : fail(result.error || "İşlem tamamlanamadı.", 409, "conflict");
       }
+      if (action === "aktar-iptal") {
+        const r = await apiCourier.transferIptal(bot, user, packageId);
+        return r.ok ? json(r) : fail(r.error || "Aktarım iptal edilemedi.", 409, "conflict");
+      }
+      if (action === "aktar-iptal") {
+        const r = await apiCourier.transferIptal(bot, user, packageId);
+        return r.ok ? json(r) : fail(r.error || "Aktarım iptal edilemedi.", 409, "conflict");
+      }
       if (String(body.hedef || "") === "kurye") {
         const courierId = Number(body.courier_id);
         if (!courierId) return fail("Kurye seçilmedi.", 422, "invalid");
         const sent = await apiCourier.transferToCourier(bot, user, packageId, courierId);
         return sent.ok ? json(sent) : fail(sent.error || "Aktarılamadı.", 409, "conflict");
       }
-      const result = await apiCourier.transferToPool(bot, user, packageId);
-      return result.ok ? json(result) : fail(result.message || "Aktarılamadı.", 409, "conflict");
+      const result = await apiCourier.transferToPool(bot, user, packageId, body.iptal_et === true);
+      return result.ok ? json(result) : fail(result.message || "Aktarılamadı.", 409, (result as any).code || "conflict");
     }
 
     if (path === "/durum" && method === "POST") {
@@ -769,7 +777,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
 
     if (path === "/aktarim/kuryeler" && method === "GET") {
       if (user.role !== "kurye") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
-      return json({ couriers: (await apiCourier.eligibleTargets(bot, user.id)).map((c) => ({ id: c.id, name: c.name })) });
+      return json({ couriers: (await apiCourier.eligibleTargets(bot, user.id)).map((c) => ({ id: c.id, name: c.name, phone: c.phone || null })) });
     }
 
     if (path === "/aktarim/tumu" && method === "POST") {

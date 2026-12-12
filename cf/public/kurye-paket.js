@@ -223,10 +223,41 @@
   }
 
   function aktarFormu(p) {
+    var bekliyor = String(p.status || '').indexOf('Aktarım onayı') >= 0;
+    if (bekliyor) {
+      // Aktarım teklifi bekliyor: havuza atmak için önce iptal edilmeli
+      KY.sheet('<h2>Aktarım onayı bekliyor</h2>' +
+        '<p class="note" style="margin:0 0 10px">Bu paket için başka kuryeye <b>aktarım teklifi</b> gönderildi. ' +
+        'Onay beklerken paket havuza atılamaz.</p>' +
+        '<div class="ky-menu">' +
+          '<button data-a="iptal">✖ Aktarmayı iptal et <small style="color:var(--t2)">(paket sende kalır)</small></button>' +
+          '<button data-a="havuz">🏊 Havuza bırak <small style="color:var(--t2)">(aktarım iptal edilir)</small></button>' +
+        '</div>');
+      Array.prototype.forEach.call(KY.$('ky-sh').querySelectorAll('[data-a]'), function (b) {
+        b.onclick = function () {
+          if (b.getAttribute('data-a') === 'iptal') {
+            KY.istek('POST', '/api/paket/' + p.id + '/aktar-iptal', {}).then(function () {
+              KY.kapat(); KY.toast('Aktarım iptal edildi'); KY.yukle();
+            }).catch(function (e) { KY.toast(e.message || 'İptal edilemedi', 'hata'); });
+            return;
+          }
+          KY.onay('Havuza bırak',
+            'Paket kurye aktarım onayı bekliyor. Havuza atmak için aktarım iptal edilmelidir. Onaylıyor musunuz?',
+            'Evet, havuza at').then(function (evet) {
+            if (!evet) return;
+            KY.istek('POST', '/api/paket/' + p.id + '/aktar', { hedef: 'havuz', iptal_et: true })
+              .then(function () { KY.kapat(); KY.toast('Aktarım iptal edildi, paket havuza bırakıldı'); KY.yukle(); })
+              .catch(function (e) { KY.toast(e.message || 'Aktarılamadı', 'hata'); });
+          });
+        };
+      });
+      return;
+    }
+
     KY.sheet('<h2>Paketi aktar</h2>' +
       '<div class="ky-menu">' +
         '<button data-hedef="havuz">🏊 Havuza bırak <small style="color:var(--t2)">(herkes alabilir)</small></button>' +
-        '<button data-hedef="kurye">🛵 Kuryeye gönder <small style="color:var(--t2)">(onay ister)</small></button>' +
+        '<button data-hedef="kurye">🛵 Kuryeye gönder <small style="color:var(--t2)">(onay ister · 5 dk)</small></button>' +
       '</div>');
     Array.prototype.forEach.call(KY.$('ky-sh').querySelectorAll('[data-hedef]'), function (x) {
       x.onclick = function () {
@@ -235,20 +266,44 @@
             if (!evet) return;
             KY.istek('POST', '/api/paket/' + p.id + '/aktar', { hedef: 'havuz' }).then(function () {
               KY.kapat(); KY.toast('Havuza bırakıldı'); KY.yukle();
-            }).catch(function (e) { KY.toast(e.message || 'Aktarılamadı', 'hata'); });
+            }).catch(function (e) {
+              // Sunucu kilidi: aktarım bekliyorsa kullanıcıya yönlendir
+              if (e && (e.code === 'aktarim_bekliyor' || String(e.message || '').indexOf('aktarım onayı') >= 0)) {
+                KY.toast('Aktarım onayı bekliyor — önce iptal edin', 'hata');
+                aktarFormu(Object.assign({}, p, { status: 'Aktarım onayı bekleniyor' }));
+                return;
+              }
+              KY.toast(e.message || 'Aktarılamadı', 'hata');
+            });
           });
           return;
         }
         KY.istek('GET', '/api/aktarim/kuryeler').then(function (r) {
           var liste = (r && (r.couriers || r.items)) || [];
           if (!liste.length) { KY.toast('Aktarılabilir kurye yok', true); return; }
-          KY.sheet('<h2>Kuryeye gönder</h2><div class="ky-menu">' + liste.map(function (c) {
-            return '<button data-kurye="' + c.id + '">🛵 ' + esc(c.name) + (c.online ? ' ●' : ' ○') + '</button>';
-          }).join('') + '</div>');
+          KY.sheet('<h2>Kuryeye gönder</h2>' +
+            '<input class="ky-search" id="ak-ara" type="search" placeholder="Kurye ara…" autocomplete="off">' +
+            '<div class="ky-menu" id="ak-liste">' + liste.map(function (c) {
+              return '<div class="ky-ak-satir" data-ad="' + esc((c.name || '').toLocaleLowerCase('tr')) + '">' +
+                '<button data-kurye="' + c.id + '">🛵 ' + esc(c.name) + '</button>' +
+                (c.phone ? '<a class="ky-ak-tel" href="tel:' + esc(c.phone) + '" title="Ara">📞</a>' : '') +
+              '</div>';
+            }).join('') + '</div><div class="empty" id="ak-yok" hidden>Kurye bulunamadı</div>');
+          var ara = KY.$('ak-ara');
+          ara.oninput = function () {
+            var q = (ara.value || '').toLocaleLowerCase('tr');
+            var gorunen = 0;
+            Array.prototype.forEach.call(KY.$('ak-liste').querySelectorAll('.ky-ak-satir'), function (s2) {
+              var uy = (s2.getAttribute('data-ad') || '').indexOf(q) >= 0;
+              s2.hidden = !uy;
+              if (uy) gorunen++;
+            });
+            KY.$('ak-yok').hidden = gorunen > 0;
+          };
           Array.prototype.forEach.call(KY.$('ky-sh').querySelectorAll('[data-kurye]'), function (y) {
             y.onclick = function () {
               KY.istek('POST', '/api/paket/' + p.id + '/aktar', { hedef: 'kurye', courier_id: Number(y.getAttribute('data-kurye')) })
-                .then(function () { KY.kapat(); KY.toast('Teklif gönderildi (15 dk)'); KY.yukle(); })
+                .then(function () { KY.kapat(); KY.toast('Teklif gönderildi (5 dk)'); KY.yukle(); })
                 .catch(function (e) { KY.toast(e.message || 'Aktarılamadı', 'hata'); });
             };
           });

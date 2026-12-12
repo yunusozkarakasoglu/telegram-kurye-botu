@@ -2494,6 +2494,12 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("analiz: durum filtresi + kolonu",
          "['havuz', 'Havuzda']" in adm_js and "Teslim Edildi" in adm_js and "durumRozet" in adm_js
          and "chip('durum'" in adm_js and "&durum=" in adm_js)
+    kpk = (Path(CF_DIR) / "public" / "kurye-paket.js").read_text()
+    kodjs = (Path(CF_DIR) / "public" / "kurye-odeme.js").read_text()
+    T.ok("kurye: aktarım iptali + havuza atma kilidi + kurye arama",
+         "aktar-iptal" in kpk and "iptal_et" in kpk and "ak-ara" in kpk and "5 dk" in kpk)
+    T.ok("kurye: ödeme al akışı (restoran → paket → ödeme aldım)",
+         "kurye/tahsilat" in kodjs and "kurye/odeme-al" in kodjs and "kyd-ode" in kodjs)
     T.ok("analiz: seçili filtre etiketleri + arama kutusu",
          "rap-secili" in adm_js and "data-rap-sil" in adm_js and "rap-q" in adm_js)
     T.ok("analiz: filtreler sağ panelde + ödeme tipi filtresi",

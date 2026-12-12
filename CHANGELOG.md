@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v401 — 12.12.2026 (Aktarım: iptal + havuza atma kilidi + kurye arama)
+- **Kilit**: kuryeye aktarım teklifi beklerken paket **doğrudan havuza atılamaz** → `409 aktarim_bekliyor`:
+  “Paket kurye aktarım onayı bekliyor. Havuza atmak için aktarım iptal edilmelidir.”
+- **Aktarmayı iptal et**: yeni `POST /api/paket/:id/aktar-iptal` (gönderen kurye) — teklif silinir, paket kuryede kalır, karşı tarafa bildirim gider.
+- **Havuza atarken onay**: bekleyen aktarım varsa “aktarım iptal edilsin mi?” onayı → `aktar {hedef:'havuz', iptal_et:true}` ile iptal + havuza.
+- **Süre metni düzeltildi**: teklif **5 dk** (kod zaten 300 sn; arayüzde “15 dk” yazıyordu).
+- **Kurye listesinde arama + arama (telefon)**: `Kuryeye gönder` listesinde “Kurye ara…” kutusu ve her satırda 📞 (`tel:`). `/api/aktarim/kuryeler` artık `phone` döner.
+- Testler: akis **601/601** (+2 statik iddia). Canlı: `949cf339-e6d0-4d60-a758-ca49fd93d386` · asset **v401**.
+
 ## v400 — 12.12.2026 (Kurye geçmiş ekranı: gereksiz yoklama + sekme kaybı)
 - **Sürekli yenilenme durdu**: 15 sn'lik yoklama artık **yalnız Havuz/Paketlerim** ekranlarında; Geçmiş/Kazanç, Vardiya, Destek, Profil ve **Ödemeler** ekranlarında istek yok (sheet açıkken de yok).
   · Ölçüm: Geçmiş ekranında **32 sn → 0** `/api/durum?mine=1` isteği (önce 2).

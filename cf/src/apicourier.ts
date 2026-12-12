@@ -129,6 +129,19 @@ export async function markPaid(bot: Bot, user: Account, ids: number[], all: bool
   return { ok: true, count };
 }
 
+/** Kurye kendi gönderdiği aktarım teklifini iptal eder. */
+export async function transferIptal(bot: Bot, user: Account, packageId: number) {
+  if (user.role !== "kurye") return { ok: false, error: "Bu işlem kullanılamıyor." };
+  const offer = await bot.db.first<{ to_courier: number }>(
+    "SELECT to_courier FROM transfer_offers WHERE package=? AND from_courier=? AND expires>?",
+    packageId, user.id, bot.nowF());
+  if (!offer) return { ok: false, error: "Bekleyen aktarım yok." };
+  await bot.db.run("DELETE FROM transfer_offers WHERE package=? AND from_courier=?", packageId, user.id);
+  await bot.db.run("UPDATE accounts SET locked=0 WHERE id=?", user.id);
+  await bot.send(offer.to_courier, `${user.name} kuryesi aktarım teklifini iptal etti.`);
+  return { ok: true };
+}
+
 export async function transferAllToPool(bot: Bot, user: Account) {
   if (user.role !== "kurye") return { ok: false, error: "Bu işlem kullanılamıyor." };
   const rows = await bot.activePackages(user.id);
@@ -186,7 +199,17 @@ export async function transferToCourier(bot: Bot, user: Account, packageId: numb
 }
 
 /** Aktarım: havuza geri ver (alım/mesafe/ücret sıfırlanır, geçmiş korunur). */
-export async function transferToPool(bot: Bot, user: Account, packageId: number) {
+export async function transferToPool(bot: Bot, user: Account, packageId: number, iptalEt = false) {
+  // KİLİT: kuryeye aktarım teklifi beklerken paket doğrudan havuza atılamaz.
+  const bekleyen = await bot.db.first<{ to_courier: number }>(
+    "SELECT to_courier FROM transfer_offers WHERE package=? AND expires>?", packageId, bot.nowF());
+  if (bekleyen && !iptalEt) {
+    return {
+      ok: false, code: "aktarim_bekliyor",
+      message: "Paket kurye aktarım onayı bekliyor. Havuza atmak için aktarım iptal edilmelidir.",
+    };
+  }
+  if (bekleyen && iptalEt) await bot.db.run("DELETE FROM transfer_offers WHERE package=?", packageId);
   const result = await accept.transferToPool(bot, user, packageId);
   const fresh = await packageById(bot, packageId);
   if (!fresh?.courier) {
