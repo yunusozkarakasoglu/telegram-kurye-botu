@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`555e5b4c-2ef8-46b7-a887-63e34160bbc7`** · asset **v401** (32 dosya mühürlü) |
+| Canlı sürüm | **`9d9502f4-586b-4ba6-b4a0-9554b184f695`** · asset **v401** (32 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |

@@ -1856,3 +1856,12 @@ Sorularınız için: Menü → Destek
 | Bakiye bitti bandı | ✔ `⛔ yeni paket gönderilemez` (kırmızı, kapatılamaz) |
 | `kredi_ozet` alanları | yuklenen/harcanan/oran/uyari/seviye/rezerv ✔ |
 | sipariş · akis | **28/28** · **602/602** |
+
+## 12.12.2026 — v407 (bant kapatma)
+| Kontrol | Sonuç |
+| --- | --- |
+| Kırmızı bantta × | ✔ |
+| × sonrası kapalı kalma | ✔ (imza kaydı) |
+| Aynı durumda tekrar çizim | kapalı kalır ✔ |
+| Bakiye değişince | yeniden görünür ✔ |
+| akis | **602/602** |

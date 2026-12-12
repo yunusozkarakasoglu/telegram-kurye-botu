@@ -355,33 +355,44 @@
   }
   RP.gecis = gecis;
 
-  /** Kredi tüketim bandı: %80 uyarısı ve "bakiye bitti" ekranı. */
+  /** Kredi tüketim bandı: %80 uyarısı ve "bakiye bitti" bandı.
+   *  Her iki bant da × ile kapatılır; kapatma, bant imzası (seviye+bakiye+rezerv+limit)
+   *  değişene kadar hatırlanır → aynı durumda tekrar açılmaz, bakiye değişince yeniden görünür. */
   function krediBandiCiz(d) {
     var el = RP.$('rs-uyari');
     if (!el) return;
     var oz = d.kredi_ozet || {};
     var mod = String(d.mod || 'anlik');
     if (mod !== 'kredi' || !oz.seviye || oz.seviye === 'yok') {
-      el.hidden = true; el.innerHTML = ''; return;
+      el.hidden = true; el.innerHTML = '';
+      try { localStorage.removeItem('rs_bant_kapat'); } catch (e) {}
+      return;
     }
-    var bakiye = Number(d.bakiye || 0), rezerv = Number(oz.rezerv || 0);
+    var bakiye = Number(d.bakiye || 0), rezerv = Number(oz.rezerv || 0), limit = Number(d.limit || 0);
+    var imza = oz.seviye + ':' + bakiye + ':' + rezerv + ':' + limit;
+    var kapali = '';
+    try { kapali = localStorage.getItem('rs_bant_kapat') || ''; } catch (e) {}
+    if (kapali === imza) { el.hidden = true; el.innerHTML = ''; return; }
+
+    var kapat = '<button class="rs-bant-x" id="rs-bant-x" aria-label="Kapat">×</button>';
     if (oz.seviye === 'bitti') {
       el.className = 'rs-bant bitti';
       el.innerHTML = '<b>⛔ Bakiye yetersiz — yeni paket gönderilemez' +
         (oz.uyari ? ' · bakiyenizin %' + Math.round((oz.oran || 0) * 100) + '’i tükendi' : '') + '</b>' +
         '<span>Bakiye ' + RP.money(bakiye) + ' · açık paket rezervi ' + RP.money(rezerv) +
-        ' · limit ' + RP.money(d.limit || 0) + '. Lütfen kredi yükleyin.</span>';
-      el.hidden = false;
-      return;
+        ' · limit ' + RP.money(limit) + '. Lütfen kredi yükleyin.</span>' + kapat;
+    } else {
+      var yuzde = Math.round((oz.oran || 0) * 100);
+      el.className = 'rs-bant uyari';
+      el.innerHTML = '<b>⚠️ Bakiyenizin %' + Math.min(100, Math.max(80, yuzde)) + '’i tükendi</b>' +
+        '<span>Kalan ' + RP.money(bakiye) + ' (rezerv ' + RP.money(rezerv) + '). Kredi yüklemeniz önerilir.</span>' + kapat;
     }
-    var yuzde = Math.round((oz.oran || 0) * 100);
-    el.className = 'rs-bant uyari';
-    el.innerHTML = '<b>⚠️ Bakiyenizin %' + Math.min(100, Math.max(80, yuzde)) + '’i tükendi</b>' +
-      '<span>Kalan ' + RP.money(bakiye) + ' (rezerv ' + RP.money(rezerv) + '). Kredi yüklemeniz önerilir.</span>' +
-      '<button class="rs-bant-x" id="rs-bant-x" aria-label="Kapat">×</button>';
     el.hidden = false;
     var x = RP.$('rs-bant-x');
-    if (x) x.onclick = function () { el.hidden = true; };
+    if (x) x.onclick = function () {
+      el.hidden = true;
+      try { localStorage.setItem('rs_bant_kapat', imza); } catch (e) {}
+    };
   }
 
   window.RS_BANT = krediBandiCiz;   // test/QA: bandı doğrudan çizmek için

@@ -240,6 +240,7 @@ body.adm2 .rs-tablo .kucuk{color:var(--p-t2);font-size:11px}
 .rs-bant b{font-size:13px;display:block;margin-bottom:3px}
 .rs-bant span{color:var(--t2);display:block}
 .rs-bant.uyari{background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.45)}
+.rs-bant b{padding-right:18px}
 .rs-bant.uyari b{color:#f3d36b}
 .rs-bant.bitti{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.5)}
 .rs-bant.bitti b{color:#ff9a9a}

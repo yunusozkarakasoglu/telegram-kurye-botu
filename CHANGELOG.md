@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v407 — 12.12.2026 (Bakiye bandı kapatılabilir)
+- **Kırmızı “bakiye bitti” bandı da × ile kapatılabilir** (önceden kapatılamıyordu). Bant, restoran kullanıcısı **kapatana kadar açık kalır**.
+- Kapatma **imza** ile hatırlanır: `seviye:bakiye:rezerv:limit`. Aynı durumda tekrar açılmaz; **bakiye/limit değişince** (kredi yüklenince veya harcama artınca) bant yeniden görünür.
+- Bakiye normale dönünce (`seviye='yok'`) kayıt temizlenir.
+- QA (canlı DOM): 1) gösterildi (× var) → 2) × → kapandı + imza yazıldı → 3) aynı durumda kapalı kaldı → 4) bakiye −480→−600 → **yeniden göründü** ✔
+- Testler: akis **602/602**. Canlı: `9d9502f4-586b-4ba6-b4a0-9554b184f695` · asset **v407**.
+
 ## v406 — 12.12.2026 (Kredi bakiye bildirimleri)
 - **Bakiye yetersiz bildirimi**: paket gönderirken `409 bakiye_yetersiz` gelirse kullanıcı **“Tamam”a basmadan kapanmayan** modal açılır (“Bakiye yetersiz — kredi yükleyin”, bakiye/rezerv/limit bilgisiyle).
 - **%80 tüketim bandı**: restoran panelinde başlık altında bant:
