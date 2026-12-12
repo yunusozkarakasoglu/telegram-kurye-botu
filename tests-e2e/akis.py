@@ -2505,6 +2505,8 @@ def senaryo_on_yuz(api: Api) -> None:
     T.ok("restoran: kredi bandı + bakiye yetersiz bildirimi",
          "krediBandiCiz" in rsjs2 and "rs-uyari" in rsjs2 and "bakiyeUyari" in rcjs2
          and "rs-bant bitti" in rsjs2)
+    T.ok("analiz: paylaşılabilir link düğmesi",
+         "rap-link" in adm_js and "Linki kopyala" in adm_js and "navigator.clipboard" in adm_js)
     T.ok("analiz: seçili filtre etiketleri + arama kutusu",
          "rap-secili" in adm_js and "data-rap-sil" in adm_js and "rap-q" in adm_js)
     T.ok("analiz: filtreler sağ panelde + ödeme tipi filtresi",

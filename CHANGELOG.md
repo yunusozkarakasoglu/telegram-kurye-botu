@@ -3,6 +3,16 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v408 — 12.12.2026 (Rapor matrisi + paylaşılabilir link düğmesi)
+- **`tests-e2e/rapor.py` → 25/25**:
+  · R2 kart/tablo tutarlılığı (hakediş, km, satır sayısı) · R3 **tip** filtresi (kredi+anlık=tümü)
+  · R4 **durum** filtresi (teslim/iptal/havuz) · R5 **ödeme yönü** (R→Kurye / R→Sistem / S→Kurye)
+  · R6 **ödeme durumu** · R7 dashboard ↔ analiz sayı eşitliği · R8 `rapor.odeme` iki kova
+  · R9 **paylaşılabilir link + CSV** (istemci kodu) · R10 defter tutarlılığı (defter hakedişi = paket ücreti)
+- **Panelde “🔗 Linki kopyala”**: analiz araç çubuğunda; o anki filtrelerle adresi panoya kopyalar (`navigator.clipboard`, yedek `execCommand`).
+- Canlı doğrulama: `#/raporlar/analiz?tip=kredi&hakedis=odenecek` → 3 paket · 12.8 km · 510 TL · 270 TL ödenmeyen; kart = tablo.
+- Testler: rapor **25/25** · akis **603/603**. Canlı: `b1626fe4-8e2c-41d2-82d2-d0558042164b` · asset **v408**.
+
 ## v407 — 12.12.2026 (Bakiye bandı kapatılabilir)
 - **Kırmızı “bakiye bitti” bandı da × ile kapatılabilir** (önceden kapatılamıyordu). Bant, restoran kullanıcısı **kapatana kadar açık kalır**.
 - Kapatma **imza** ile hatırlanır: `seviye:bakiye:rezerv:limit`. Aynı durumda tekrar açılmaz; **bakiye/limit değişince** (kredi yüklenince veya harcama artınca) bant yeniden görünür.

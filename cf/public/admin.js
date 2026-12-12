@@ -1940,6 +1940,7 @@
           '<input class="rap-q" id="rap-q" type="search" placeholder="Ara: paket no, restoran, kurye…" autocomplete="off" value="' + esc(F.q || '') + '">' +
           '<button class="p-btn rap-filtre-btn' + (F.acik ? ' on' : '') + '" id="rap-filtre-btn">' +
             'Filtre ▾</button>' +
+          '<button class="p-btn" id="rap-link" title="Bu raporun filtrelenmiş bağlantısını kopyala">🔗 Linki kopyala</button>' +
           '<button class="p-btn" id="rap-csv">⇩ CSV indir</button>' : '') +
         '</div>';
     }
@@ -2283,6 +2284,19 @@
           viewRapor();
         };
       });
+      var lk = $('rap-link');
+      if (lk) lk.onclick = function () {
+        var url = location.origin + location.pathname + (location.hash || '');
+        var kopyala = function (t) {
+          if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+          var ta = document.createElement('textarea');
+          ta.value = t; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } finally { ta.remove(); }
+          return Promise.resolve();
+        };
+        kopyala(url).then(function () { UI.toast('Bağlantı kopyalandı', 'success'); })
+          .catch(function () { UI.toast(url, 'error'); });
+      };
       $('rap-csv').onclick = function () {
         csvIndir('paket-rapor.csv', [['Tarih', 'Saat', 'Talep no', 'Restoran', 'Kurye', 'Km', 'Hakediş (TL)', 'Ödeme tipi', 'Kredi bakiyesi', 'Restoran ödemesi', 'Kurye hakedişi', 'Durum']]
           .concat(list.map(function (x) {

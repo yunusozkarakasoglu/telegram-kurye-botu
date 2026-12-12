@@ -1865,3 +1865,12 @@ Sorularınız için: Menü → Destek
 | Aynı durumda tekrar çizim | kapalı kalır ✔ |
 | Bakiye değişince | yeniden görünür ✔ |
 | akis | **602/602** |
+
+## 12.12.2026 — v408 (rapor matrisi)
+| Blok | Sonuç |
+| --- | --- |
+| R2 kart/tablo · R3 tip · R4 durum | 6/6 ✔ |
+| R5 yön · R6 ödeme durumu | 5/5 ✔ |
+| R7 dashboard↔analiz · R8 iki kova | 4/4 ✔ |
+| R9 link+CSV · R10 defter | 5/5 ✔ |
+| **Toplam** | **25/25** · akis 603/603 |
