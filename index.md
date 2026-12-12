@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`10157702-7422-485d-a184-3e31310a6314`** · asset **v398** (31 dosya mühürlü) |
+| Canlı sürüm | **`fe96751f-5d40-4854-bfcd-98b974ddcc10`** · asset **v399** (32 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -343,3 +343,6 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 ## Telefon (adb) kuralı (11.12.2026)
 - **Kullanıcı açıkça "telefon takılı / taktım" demeden `adb` ile telefona dokunulmaz.** Testler bilgisayarda (headless Chrome, port 9333) yapılır.
 - Telefon otomasyonu yalnız kullanıcı söylediğinde ve **tek seferlik** yapılır; `input tap` koordinatları ekran değişirse başka uygulamaya gidebilir (11.12'de WhatsApp'a dokundu) → koordinat yerine `uiautomator dump` ile metinden hedefle, öncesinde foreground paketi doğrula (`dumpsys activity activities | grep topResumedActivity`).
+
+## Kurye ödeme alma (v399)
+`Geçmiş ve kazanç → 💸 Ödemeler`: sistem alacağı (kredi, yönetici öder) + restoranlardan elden alacak; restoran seç → paket seç (tek/çoklu) → **Ödeme aldım** → `POST /api/kurye/odeme-al` (`payment_received=1`). İptal hakedişi (≥10 dk) anlık restoranda **restoran borcu** sayılır ve alacağa dahildir.

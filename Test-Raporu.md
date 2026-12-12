@@ -1791,3 +1791,14 @@ Sorularınız için: Menü → Destek
 | Filtre | tek düğme + açılır panel (7 seçenek), seçimde panel kapanır ✔ |
 | Masaüstü | 5 kolonlu tablo korunuyor ✔ |
 | akis | **599/599** · canlı asset **v398** |
+
+## 12.12.2026 — v399 (kurye ödeme al)
+| Kontrol | Sonuç |
+| --- | --- |
+| Sekmeler | 📊 Rapor · 💸 Ödemeler ✔ |
+| Sistem alacağı | ayrı gösterim, “yönetici öder” ✔ |
+| Restoran listesi | Saha Restoran 01 (190) · Pilot Restoran (380) ✔ |
+| Kısmi tahsilat | paket seç → “Ödeme aldım · 190 TL (1 paket)” → onay ✔ |
+| Sonrası | Saha Restoran listeden düştü, Pilot 380 kaldı ✔ |
+| İptal hakedişi | anlık: restoran borcu / kurye alacağı (dahil edildi) ✔ |
+| akis | **599/599** · canlı asset **v399** |

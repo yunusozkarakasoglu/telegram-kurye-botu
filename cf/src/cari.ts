@@ -65,8 +65,9 @@ export async function kuryeRestoranAlacak(bot: Bot, kurye: number): Promise<{ ad
   const r = await bot.db.first<{ adet: number; tutar: number }>(
     `SELECT count(*) AS adet, coalesce(sum(courier_fee),0) AS tutar
      FROM packages
-     WHERE courier=? AND odeme_bicimi='anlik' AND cancelled_at IS NULL
-       AND delivered_at IS NOT NULL AND (payment_received IS NULL OR payment_received=0)`,
+     WHERE courier=? AND odeme_bicimi='anlik'
+       AND (delivered_at IS NOT NULL OR (cancelled_at IS NOT NULL AND coalesce(courier_fee,0) > 0))
+       AND (payment_received IS NULL OR payment_received=0)`,
     kurye,
   );
   return { adet: Number(r?.adet ?? 0), tutar: Number(r?.tutar ?? 0) };

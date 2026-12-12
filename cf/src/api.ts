@@ -915,6 +915,66 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     }
 
     // Kurye: ödeme geçmişi (cari hareketler + anlık paketler) — tarih/durum/kaynak filtresi
+    // Kurye: restoranlardan tahsil edilecek (elden) + sistemden alacak özeti
+    if (path === "/kurye/tahsilat" && method === "GET") {
+      if (user.role !== "kurye") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const rows = await bot.db.all<any>(
+        `SELECT p.id, p.batch, p.number, p.courier_fee, coalesce(p.delivered_at, p.cancelled_at) AS at,
+                CASE WHEN p.cancelled_at IS NOT NULL THEN 'iptal' ELSE 'teslim' END AS tur,
+                r.id AS rest_id, r.name AS restoran
+           FROM packages p JOIN batches b ON b.id=p.batch JOIN accounts r ON r.id=b.owner
+          WHERE p.courier=? AND p.odeme_bicimi='anlik'
+            AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
+            AND (p.payment_received IS NULL OR p.payment_received=0)
+          ORDER BY coalesce(p.delivered_at, p.cancelled_at) ASC`, user.id);
+      const harita = new Map<number, any>();
+      for (const r of rows) {
+        const k = harita.get(r.rest_id) || { id: r.rest_id, name: r.restoran, adet: 0, tutar: 0, paketler: [] as any[] };
+        k.adet += 1; k.tutar += Number(r.courier_fee || 0);
+        k.paketler.push({ id: r.id, label: `${r.batch}-${r.number}`, at: r.at, tur: r.tur, tutar: Number(r.courier_fee || 0) });
+        harita.set(r.rest_id, k);
+      }
+      const sistem = await bot.db.first<any>(
+        `SELECT coalesce(sum(tutar),0) AS b FROM cari_hareket WHERE taraf='kurye' AND hesap=?`, user.id);
+      const sistemPaket = await bot.db.first<any>(
+        `SELECT count(*) AS n FROM packages WHERE courier=? AND odeme_bicimi='kredi'
+            AND (delivered_at IS NOT NULL OR cancelled_at IS NOT NULL) AND coalesce(courier_fee,0)>0`, user.id);
+      return json({
+        ok: true,
+        restoranlar: [...harita.values()].map((x) => ({ ...x, tutar: Math.round(x.tutar) })),
+        sistem: { tutar: Math.max(0, Math.round(Number(sistem?.b ?? 0))), paket: Number(sistemPaket?.n ?? 0) },
+      });
+    }
+
+    // Kurye: elden ödeme aldı (seçili paketler / restoranın tümü)
+    if (path === "/kurye/odeme-al" && method === "POST") {
+      if (user.role !== "kurye") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
+      const body = await readBody(request);
+      const restId = Number(body.restaurant || 0);
+      const ids = Array.isArray(body.ids) ? body.ids.map((x: any) => Number(x)).filter((x: number) => x > 0) : [];
+      const hepsi = body.all === true;
+      if (!restId) return fail("Restoran seçilmedi.", 422, "invalid");
+      if (!hepsi && !ids.length) return fail("Paket seçilmedi.", 422, "invalid");
+      const yer = ids.map(() => "?").join(",");
+      const kosul = hepsi
+        ? `p.courier=? AND b.owner=? AND p.odeme_bicimi='anlik'
+           AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
+           AND (p.payment_received IS NULL OR p.payment_received=0)`
+        : `p.courier=? AND b.owner=? AND p.odeme_bicimi='anlik' AND p.id IN (${yer})
+           AND (p.payment_received IS NULL OR p.payment_received=0)`;
+      const args: any[] = hepsi ? [user.id, restId] : [user.id, restId, ...ids];
+      await bot.db.run(
+        `UPDATE packages SET payment_received=1 WHERE id IN (
+           SELECT p.id FROM packages p JOIN batches b ON b.id=p.batch WHERE ${kosul})`, ...args);
+      const kalan = await bot.db.first<any>(
+        `SELECT count(*) AS n, coalesce(sum(p.courier_fee),0) AS tutar
+           FROM packages p JOIN batches b ON b.id=p.batch
+          WHERE p.courier=? AND b.owner=? AND p.odeme_bicimi='anlik'
+            AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
+            AND (p.payment_received IS NULL OR p.payment_received=0)`, user.id, restId);
+      return json({ ok: true, kalan_adet: Number(kalan?.n ?? 0), kalan_tutar: Math.round(Number(kalan?.tutar ?? 0)) });
+    }
+
     if (path === "/kurye/odeme-gecmis" && method === "GET") {
       if (user.role !== "kurye") return fail("Bu işlem kullanılamıyor.", 403, "forbidden");
       const from = Number(url.searchParams.get("from") || 0) || 0;

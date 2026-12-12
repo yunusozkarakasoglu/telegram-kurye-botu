@@ -1444,7 +1444,8 @@ export async function adminRoutes(
     // Ödeme durumu: (B) restoranın kuryeye elden borcu + (C) sistemin kuryeye hakediş borcu
     const eldenBekleyen = await bot.db.first<any>(
       `SELECT coalesce(sum(courier_fee),0) AS tutar, count(*) AS adet
-         FROM packages WHERE delivered_at IS NOT NULL AND cancelled_at IS NULL
+         FROM packages
+         WHERE (delivered_at IS NOT NULL OR (cancelled_at IS NOT NULL AND coalesce(courier_fee,0) > 0))
            AND coalesce(odeme_bicimi,'anlik')<>'kredi'
            AND (payment_received IS NULL OR payment_received=0)`);
     const krediToplam = await bot.db.all<any>(

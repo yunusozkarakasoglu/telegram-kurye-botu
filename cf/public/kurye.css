@@ -149,3 +149,27 @@ body.ky-app main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .ky-pf-satir .acts{display:flex;gap:8px;margin-top:2px}
 .ky-pf-satir .acts button{flex:1;height:40px}
 .ky-pf-ust .meta{margin-top:2px}
+
+/* ---------- Kurye: Ödemeler sekmesi (ödeme al akışı) ---------- */
+.kyd-card{background:var(--card);border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.kyd-card.acik{border-color:var(--acl)}
+.kyd-hd{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--tx);
+  padding:12px 14px;text-align:left}
+.kyd-ad{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kyd-tut{font-weight:600;font-size:14px}
+.kyd-adet{font-size:11px;color:var(--t2)}
+.kyd-ok{color:var(--t2);font-size:12px}
+.kyd-govde{padding:0 14px 12px}
+.kyd-paket{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.kyd-paket input{width:18px;height:18px;accent-color:#22c55e;flex:none}
+.kyd-p-l{flex:1;min-width:0}
+.kyd-p-l b{display:block;font-size:13px}
+.kyd-p-l small{color:var(--t2);font-size:11px}
+.kyd-p-r{font-size:13px;font-weight:600}
+.kyd-paket.sec{background:rgba(34,197,94,.06)}
+.kyd-tum{display:flex;gap:8px;margin:10px 0}
+.kyd-tum button{flex:1;height:34px;font-size:12px}
+.kyd-ode{width:100%;height:44px;border-radius:12px;border:1px solid var(--acl);
+  background:rgba(34,197,94,.18);color:var(--tx);font-size:14px;font-weight:600}
+.kyd-ode[disabled]{opacity:.5}
+.kyd-ode small{color:var(--t2);font-weight:400}

@@ -3,6 +3,18 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v399 — 12.12.2026 (Kurye · Ödeme al akışı + iptal hakedişi düzeltmesi)
+- **Geçmiş ve kazanç** artık **iki sekmeli**: `📊 Rapor` · `💸 Ödemeler`.
+- **Ödemeler** sekmesi (yeni `kurye-odeme.js`):
+  - Üstte **SİSTEMDEN ALACAK (kredi)** — yalnız görüntü, “yönetici öder”.
+  - Altta **RESTORANLARDAN ALACAK (elden)** — restoran kartları (ad · tutar · paket sayısı).
+  - Restoran açılır → paket listesi (teslim/iptal etiketli) → **tek veya çoklu seçim** → “✔ Ödeme aldım · X TL (N paket)” → onay → `POST /api/kurye/odeme-al`.
+  - Kısmi tahsilat destekli (8 paketten 6’sını seçip alabilir), kalan tutar listede kalır.
+- Yeni uçlar: `GET /api/kurye/tahsilat` · `POST /api/kurye/odeme-al` (yalnız **anlık** paketler; kredi paketleri sistemde kalır).
+- **İptal hakedişi kaynağı netleşti**: anlık restoranda iptal hakedişi **restoranın borcu / kuryenin alacağı**; `kuryeRestoranAlacak` ve dashboard “elden bekleyen” artık **iptal hakedişini de** içeriyor.
+- Doğrulama (canlı, mobil 412×900): restoran 190 TL seçildi → “Ödeme aldım” → kalan güncellendi, restoran listeden düştü.
+- Testler: akis **599/599**. Canlı: `fe96751f-5d40-4854-bfcd-98b974ddcc10` · asset **v399** (32 dosya).
+
 ## v398 — 11.12.2026 (Restoran · Paketlerim: mobil kart + açılır filtre)
 - **Mobilde tablo → kart görünümü**: her paket kart olarak (talep no · durum rozeti · bölge · kurye/bekliyor · zaman · geçen süre · ücret); karta dokun → sipariş kartı. Masaüstünde 5 kolonlu tablo korunur (`matchMedia 900px`).
 - **Filtre çipleri kaldırıldı**: tek `⚙ Filtre ▾` düğmesi → açılır panelde 7 seçenek (Tümü·Açık·Bekleyen·Yolda·Teslim·Ödenmemiş·Kapalı); seçili filtre düğmede yazar, seçim sonrası panel kapanır.

@@ -322,7 +322,7 @@
       }).join('') + '</div>';
   }
 
-  function gecmisCiz(kart) {
+  function gecmisCiz(kart, hedef) {
     var ar = gunAralik(GEC.tarih);
     var yol = '/api/kurye/odeme-gecmis?from=' + ar.from + '&to=' + ar.to +
       '&durum=' + encodeURIComponent(GEC.durum) + '&kaynak=' + encodeURIComponent(GEC.kaynak);
@@ -331,7 +331,7 @@
         var d = r[0] || {}, k = r[1] || {};
         var satirlar = d.satirlar || [];
         var bugun = (k.ozet && k.ozet.total) || k.total || 0;
-        KY.$('ky-govde').innerHTML =
+        (hedef || KY.$('ky-govde')).innerHTML =
           (kart || '') +
           '<div class="kpis" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
             '<div class="card" style="padding:10px;margin:0"><small style="color:#9aa0a6">Bugün kazanç</small>' +
@@ -362,10 +362,29 @@
       });
   }
 
+  var GEC_SEKME = 'rapor';   // rapor | odemeler
+
   KY.gorunumler.gecmis = function () {
     KY.$('ky-not').textContent = '';
-    KY.$('ky-govde').innerHTML = '<div class="empty">Yükleniyor…</div>';
-    alacakKarti().then(function (kart) { gecmisCiz(kart); });
+    var govde = KY.$('ky-govde');
+    govde.innerHTML =
+      '<div class="seg two" id="ky-gec-sekme">' +
+        '<button data-gs="rapor" class="' + (GEC_SEKME === 'rapor' ? 'on' : '') + '">📊 Rapor</button>' +
+        '<button data-gs="odemeler" class="' + (GEC_SEKME === 'odemeler' ? 'on' : '') + '">💸 Ödemeler</button>' +
+      '</div><div id="ky-gec-ic"></div>';
+
+    Array.prototype.forEach.call(govde.querySelectorAll('[data-gs]'), function (b) {
+      b.onclick = function () { GEC_SEKME = b.getAttribute('data-gs'); KY.gorunumler.gecmis(); };
+    });
+
+    var ic = KY.$('ky-gec-ic');
+    if (GEC_SEKME === 'odemeler') {
+      if (window.KYOD) window.KYOD.ciz(ic);
+      else ic.innerHTML = '<div class="empty">Ödeme ekranı yüklenemedi</div>';
+      return;
+    }
+    ic.innerHTML = '<div class="empty">Yükleniyor…</div>';
+    alacakKarti().then(function (kart) { gecmisCiz(kart, ic); });
   };
 
   KY.gorunumler.vardiya = function () {
