@@ -11,7 +11,7 @@
 | **SMS (Netgsm)** | OTP paketi 1.000 · `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` · `cf/src/sms.ts` (`POST /sms/v3/send/otp`) · **yedek kanal** |
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
-| Test | e2e **601/601** · hakediş matrisi **32/32** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
+| Test | e2e **601/601** · hakediş **32/32** · sipariş **25/25** · kayıt **17/17** · kredi **61/61** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
 
 **09.12 kapanışı (v351):** Netgsm OTP SMS canlı → **WhatsApp birincil, SMS yedek**; yedek geçiş **gerçek telefonla** kanıtlandı (WA kapatıldı → `code=100` → SMS `jobId` → telefonuna geldi → WA geri açıldı). `PACKON` başlık başvurusu onaylanınca **SMS birincil** olacak.
 
@@ -349,3 +349,13 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 
 ## Ödeme biçimi (snapshot) tuzağı (v401b)
 Paket oluştururken `packages.odeme_bicimi` **yazılmalı** (`forms.ts`); yoksa `='anlik'` filtreleri satırı atlar (kurye tahsilatı, restoran alacağı, dashboard elden bekleyen). Okuma yolları `coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik')` kullanır. Test: `tests-e2e/hakedis.py`.
+
+## Test komutları (12.12.2026)
+```
+python3 tests-e2e/akis.py            # 601
+python3 tests-e2e/hakedis.py         # 32  (para matrisi)
+python3 tests-e2e/siparis.py         # 25  (akış + yarış)
+python3 tests-e2e/kayit.py           # 17  (kimlik + kilit)
+python3 tests-e2e/kredi-coklu.py     # 61
+python3 tests-e2e/cron.py            # 15
+```

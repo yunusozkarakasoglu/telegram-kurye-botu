@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v401c — 12.12.2026 (Sipariş + Kayıt matris testleri)
+- **`tests-e2e/siparis.py` → 25/25**: oluşturma (tekli/çoklu, bölge/ödeme), kabul + **atomik yarış** (2 kurye → tek kazanan), kapasite 409, **km zorunlu**, çift teslim reddi, aktarım (kabul/ret → havuza dönüş), iptal, **kredi limiti bloğu**, restoran izolasyonu.
+- **`tests-e2e/kayit.py` → 17/17**: telefon normalizasyonu + mükerrer kayıt 409, PIN biçim kuralları, restoran mod/limit kalıcılığı, kurye girişi/rolü, **pasif hesap 401**, **3 hatalı PIN → 1 dk kilit (429 locked)**, PIN değiştirme, kayıtsız “şifremi unuttum” 404, silinen hesap 401.
+- Toplam yeni iddia: **74** (hakediş 32 + sipariş 25 + kayıt 17).
+- **Açık karar:** kredi limiti 0 iken *ilk* paket geçiyor (bakiye −fee’ye düşüp sonra bloklanıyor). “Bakiye 0’ın altına inemez” kuralı için **rezervasyon (hold)** gerekiyor — ayrı iş olarak önerildi.
+- Testler: hakedis **32/32** · siparis **25/25** · kayit **17/17** · akis **601/601** · kredi **61/61**.
+
 ## v401b — 12.12.2026 (Hakediş matrisi testi + gerçek hata: NULL ödeme biçimi)
 - **Yeni test: `tests-e2e/hakedis.py` → 32/32 PASS** (A–G blokları: defter kaydı, idempotency, iptal matrisi, kurye/ admin/restoran raporları, FIFO, aktarım kilidi).
 - **Bulunan GERÇEK HATA:** formdan oluşturulan paketlerde `packages.odeme_bicimi` **NULL** kalıyordu → `odeme_bicimi='anlik'` filtreleri bu paketleri **atlıyordu** (kurye tahsilat listesi, restoran alacağı, dashboard “elden bekleyen”).

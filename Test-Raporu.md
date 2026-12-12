@@ -1832,3 +1832,10 @@ Sorularınız için: Menü → Destek
 | F restoran raporu (kart = döküm = toplu) | 3/3 ✔ |
 | G aktarım kilidi + iptal | 5/5 ✔ |
 | **Toplam** | **32/32** · akis 601/601 · kredi 61/61 |
+
+## 12.12.2026 — v401c (sipariş + kayıt matrisi)
+| Dosya | Bloklar | Sonuç |
+| --- | --- | --- |
+| `tests-e2e/siparis.py` | oluşturma · kabul yarışı · kapasite · km/çift teslim · aktarım · iptal · limit · izolasyon | **25/25** |
+| `tests-e2e/kayit.py` | normalizasyon · PIN kuralları · mod/limit · pasif · kilit · PIN değiştirme · sıfırlama · silinen | **17/17** |
+| Toplam | | **42/42** (yeni) |
