@@ -63,11 +63,11 @@ export async function kuryeSistemAlacak(bot: Bot, kurye: number): Promise<number
 /** Kuryenin RESTORAN (anlık) alacağı — paketlerden okunur, cariye yazılmaz. */
 export async function kuryeRestoranAlacak(bot: Bot, kurye: number): Promise<{ adet: number; tutar: number }> {
   const r = await bot.db.first<{ adet: number; tutar: number }>(
-    `SELECT count(*) AS adet, coalesce(sum(courier_fee),0) AS tutar
-     FROM packages
-     WHERE courier=? AND odeme_bicimi='anlik'
-       AND (delivered_at IS NOT NULL OR (cancelled_at IS NOT NULL AND coalesce(courier_fee,0) > 0))
-       AND (payment_received IS NULL OR payment_received=0)`,
+    `SELECT count(*) AS adet, coalesce(sum(p.courier_fee),0) AS tutar
+     FROM packages p JOIN batches b ON b.id=p.batch JOIN accounts r ON r.id=b.owner
+     WHERE p.courier=? AND coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik') <> 'kredi'
+       AND (p.delivered_at IS NOT NULL OR (p.cancelled_at IS NOT NULL AND coalesce(p.courier_fee,0) > 0))
+       AND (p.payment_received IS NULL OR p.payment_received=0)`,
     kurye,
   );
   return { adet: Number(r?.adet ?? 0), tutar: Number(r?.tutar ?? 0) };

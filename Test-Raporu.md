@@ -1820,3 +1820,15 @@ Sorularınız için: Menü → Destek
 | Teklif süresi | 5 dk (300 sn) — metin düzeltildi ✔ |
 | Kurye arama | “Kurye ara…” + 📞 `tel:` ✔ |
 | akis | **601/601** · canlı asset **v401** |
+
+## 12.12.2026 — v401b (hakediş matrisi)
+| Blok | Sonuç |
+| --- | --- |
+| A kredi defteri + idempotency | 4/4 ✔ |
+| B anlık (cariye yazılmaz) + tahsilat | 5/5 ✔ |
+| C iptal matrisi (0 / <10 / ≥10 / kurye) | 4/4 ✔ |
+| D kurye raporu (alacak = restoran + sistem) | 3/3 ✔ |
+| E admin FIFO + fazla ödeme reddi | 3/3 ✔ |
+| F restoran raporu (kart = döküm = toplu) | 3/3 ✔ |
+| G aktarım kilidi + iptal | 5/5 ✔ |
+| **Toplam** | **32/32** · akis 601/601 · kredi 61/61 |

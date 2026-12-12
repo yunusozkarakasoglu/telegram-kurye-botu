@@ -133,10 +133,13 @@ export async function submit(bot: Bot, chat: number, selected: (string | null)[]
   const [batchId] = await nextIds(bot, "batches", 1);
   const ids = await nextIds(bot, "packages", selected.length);
   await bot.db.run("INSERT INTO batches(id,owner,created_at) VALUES (?,?,?)", batchId, chat, bot.now());
+  const restoran = await bot.db.first<{ odeme_bicimi?: string | null }>(
+    "SELECT odeme_bicimi FROM accounts WHERE id=?", chat);
+  const mod = String(restoran?.odeme_bicimi || "anlik") === "kredi" ? "kredi" : "anlik";
   const stmts: D1PreparedStatement[] = [];
   for (let i = 0; i < selected.length; i++) {
-    stmts.push(bot.db.d1.prepare("INSERT INTO packages(id,batch,number,region,payment,note) VALUES (?,?,?,?,?,?)")
-      .bind(ids[i], batchId, i + 1, selected[i] || "Belirtilmedi", payments[i] || null, notes[i] || null));
+    stmts.push(bot.db.d1.prepare("INSERT INTO packages(id,batch,number,region,payment,note,odeme_bicimi) VALUES (?,?,?,?,?,?,?)")
+      .bind(ids[i], batchId, i + 1, selected[i] || "Belirtilmedi", payments[i] || null, notes[i] || null, mod));
   }
   await bot.db.batch(stmts);
   await bot.db.run("DELETE FROM drafts WHERE owner=?", chat);
@@ -160,8 +163,10 @@ export async function submitToCourier(
   const [batchId] = await nextIds(bot, "batches", 1);
   const [pkgId] = await nextIds(bot, "packages", 1);
   await bot.db.run("INSERT INTO batches(id,owner,created_at) VALUES (?,?,?)", batchId, owner, bot.now());
-  await bot.db.run("INSERT INTO packages(id,batch,number,region,payment,note,courier,accepted_at) VALUES (?,?,?,?,?,?,?,?)",
-    pkgId, batchId, 1, region || "Belirtilmedi", payment || null, note || null, courierId, bot.now());
+  const sahibi = await bot.db.first<{ odeme_bicimi?: string | null }>("SELECT odeme_bicimi FROM accounts WHERE id=?", owner);
+  await bot.db.run("INSERT INTO packages(id,batch,number,region,payment,note,courier,accepted_at,odeme_bicimi) VALUES (?,?,?,?,?,?,?,?,?)",
+    pkgId, batchId, 1, region || "Belirtilmedi", payment || null, note || null, courierId, bot.now(),
+    String(sahibi?.odeme_bicimi || "anlik") === "kredi" ? "kredi" : "anlik");
   await bot.db.run("DELETE FROM reservations WHERE package=?", pkgId);
   await bot.db.run("DELETE FROM claim_offers WHERE package=?", pkgId);
   if ((await bot.activeCount(courierId)) >= (await bot.activeLimit())) {

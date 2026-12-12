@@ -22,7 +22,7 @@
 - Bugün: kurye **Ödeme al** akışı (Rapor|Ödemeler), iptal hakedişi alacağa dahil, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**.
 
 ## Açık
-- [ ] **`tests-e2e/hakedis.py`** — 17 maddelik para matrisi (defter kaydı · idempotency · iptal · FIFO · kısmi tahsilat · kart=tablo=CSV) · aktarım kilidi testi de buraya
+- [x] **`tests-e2e/hakedis.py`** — **32/32** (A–G: defter · idempotency · iptal · FIFO · kısmi tahsilat · kart=döküm · aktarım kilidi) + NULL `odeme_bicimi` hatası düzeltildi
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
 - [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı
@@ -300,7 +300,7 @@
 - Bugün: kurye **Ödeme al** akışı (Rapor|Ödemeler), iptal hakedişi alacağa dahil, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**.
 
 ## Açık
-- [ ] **`tests-e2e/hakedis.py`** — 17 maddelik para matrisi (defter kaydı · idempotency · iptal · FIFO · kısmi tahsilat · kart=tablo=CSV) · aktarım kilidi testi de buraya
+- [x] **`tests-e2e/hakedis.py`** — **32/32** (A–G: defter · idempotency · iptal · FIFO · kısmi tahsilat · kart=döküm · aktarım kilidi) + NULL `odeme_bicimi` hatası düzeltildi
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
 - [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı

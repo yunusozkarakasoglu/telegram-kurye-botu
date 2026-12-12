@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`949cf339-e6d0-4d60-a758-ca49fd93d386`** · asset **v401** (32 dosya mühürlü) |
+| Canlı sürüm | **`99c34bca-a383-4396-a300-df6f46324ea0`** · asset **v401** (32 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -11,7 +11,7 @@
 | **SMS (Netgsm)** | OTP paketi 1.000 · `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` · `cf/src/sms.ts` (`POST /sms/v3/send/otp`) · **yedek kanal** |
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
-| Test | e2e **601/601** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
+| Test | e2e **601/601** · hakediş matrisi **32/32** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
 
 **09.12 kapanışı (v351):** Netgsm OTP SMS canlı → **WhatsApp birincil, SMS yedek**; yedek geçiş **gerçek telefonla** kanıtlandı (WA kapatıldı → `code=100` → SMS `jobId` → telefonuna geldi → WA geri açıldı). `PACKON` başlık başvurusu onaylanınca **SMS birincil** olacak.
 
@@ -346,3 +346,6 @@ Kullanıcının Chrome'u (profil `~/.chrome-cdp-profile`) **kendi sekmeleriyle a
 
 ## Kurye ödeme alma (v399)
 `Geçmiş ve kazanç → 💸 Ödemeler`: sistem alacağı (kredi, yönetici öder) + restoranlardan elden alacak; restoran seç → paket seç (tek/çoklu) → **Ödeme aldım** → `POST /api/kurye/odeme-al` (`payment_received=1`). İptal hakedişi (≥10 dk) anlık restoranda **restoran borcu** sayılır ve alacağa dahildir.
+
+## Ödeme biçimi (snapshot) tuzağı (v401b)
+Paket oluştururken `packages.odeme_bicimi` **yazılmalı** (`forms.ts`); yoksa `='anlik'` filtreleri satırı atlar (kurye tahsilatı, restoran alacağı, dashboard elden bekleyen). Okuma yolları `coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik')` kullanır. Test: `tests-e2e/hakedis.py`.

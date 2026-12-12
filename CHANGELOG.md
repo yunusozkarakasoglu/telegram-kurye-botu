@@ -3,6 +3,13 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v401b — 12.12.2026 (Hakediş matrisi testi + gerçek hata: NULL ödeme biçimi)
+- **Yeni test: `tests-e2e/hakedis.py` → 32/32 PASS** (A–G blokları: defter kaydı, idempotency, iptal matrisi, kurye/ admin/restoran raporları, FIFO, aktarım kilidi).
+- **Bulunan GERÇEK HATA:** formdan oluşturulan paketlerde `packages.odeme_bicimi` **NULL** kalıyordu → `odeme_bicimi='anlik'` filtreleri bu paketleri **atlıyordu** (kurye tahsilat listesi, restoran alacağı, dashboard “elden bekleyen”).
+  · **Kaynak düzeltme:** `forms.ts` paket oluştururken restoranın modunu **snapshot** olarak yazıyor.
+  · **Savunma:** tüm okuma yolları `coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik')` kullanıyor (`cari.ts`, `api.ts` tahsilat/odeme-al/geçmiş, `apiadmin.ts` rapor).
+- Testler: hakedis **32/32** · akis **601/601** · kredi **61/61**. Canlı: `99c34bca-a383-4396-a300-df6f46324ea0` · asset **v401**.
+
 ## v401 — 12.12.2026 (Aktarım: iptal + havuza atma kilidi + kurye arama)
 - **Kilit**: kuryeye aktarım teklifi beklerken paket **doğrudan havuza atılamaz** → `409 aktarim_bekliyor`:
   “Paket kurye aktarım onayı bekliyor. Havuza atmak için aktarım iptal edilmelidir.”

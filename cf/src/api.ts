@@ -931,7 +931,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
                 CASE WHEN p.cancelled_at IS NOT NULL THEN 'iptal' ELSE 'teslim' END AS tur,
                 r.id AS rest_id, r.name AS restoran
            FROM packages p JOIN batches b ON b.id=p.batch JOIN accounts r ON r.id=b.owner
-          WHERE p.courier=? AND p.odeme_bicimi='anlik'
+          WHERE p.courier=? AND coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik') <> 'kredi'
             AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
             AND (p.payment_received IS NULL OR p.payment_received=0)
           ORDER BY coalesce(p.delivered_at, p.cancelled_at) ASC`, user.id);
@@ -945,7 +945,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       const sistem = await bot.db.first<any>(
         `SELECT coalesce(sum(tutar),0) AS b FROM cari_hareket WHERE taraf='kurye' AND hesap=?`, user.id);
       const sistemPaket = await bot.db.first<any>(
-        `SELECT count(*) AS n FROM packages WHERE courier=? AND odeme_bicimi='kredi'
+        `SELECT count(*) AS n FROM packages WHERE courier=? AND coalesce(odeme_bicimi,'anlik')='kredi'
             AND (delivered_at IS NOT NULL OR cancelled_at IS NOT NULL) AND coalesce(courier_fee,0)>0`, user.id);
       return json({
         ok: true,
@@ -965,10 +965,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       if (!hepsi && !ids.length) return fail("Paket seçilmedi.", 422, "invalid");
       const yer = ids.map(() => "?").join(",");
       const kosul = hepsi
-        ? `p.courier=? AND b.owner=? AND p.odeme_bicimi='anlik'
+        ? `p.courier=? AND b.owner=? AND coalesce(p.odeme_bicimi, 'anlik') <> 'kredi'
            AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
            AND (p.payment_received IS NULL OR p.payment_received=0)`
-        : `p.courier=? AND b.owner=? AND p.odeme_bicimi='anlik' AND p.id IN (${yer})
+        : `p.courier=? AND b.owner=? AND coalesce(p.odeme_bicimi, 'anlik') <> 'kredi' AND p.id IN (${yer})
            AND (p.payment_received IS NULL OR p.payment_received=0)`;
       const args: any[] = hepsi ? [user.id, restId] : [user.id, restId, ...ids];
       await bot.db.run(
@@ -977,7 +977,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       const kalan = await bot.db.first<any>(
         `SELECT count(*) AS n, coalesce(sum(p.courier_fee),0) AS tutar
            FROM packages p JOIN batches b ON b.id=p.batch
-          WHERE p.courier=? AND b.owner=? AND p.odeme_bicimi='anlik'
+          WHERE p.courier=? AND b.owner=? AND coalesce(p.odeme_bicimi, 'anlik') <> 'kredi'
             AND (p.delivered_at IS NOT NULL OR p.cancelled_at IS NOT NULL)
             AND (p.payment_received IS NULL OR p.payment_received=0)`, user.id, restId);
       return json({ ok: true, kalan_adet: Number(kalan?.n ?? 0), kalan_tutar: Math.round(Number(kalan?.tutar ?? 0)) });
@@ -1011,7 +1011,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
           `SELECT p.id, p.batch, p.number, p.courier_fee, p.payment_received, p.delivered_at,
                   r.name AS restaurant
              FROM packages p JOIN batches b ON b.id=p.batch JOIN accounts r ON r.id=b.owner
-            WHERE p.courier=? AND p.odeme_bicimi='anlik' AND p.cancelled_at IS NULL
+            WHERE p.courier=? AND coalesce(p.odeme_bicimi, r.odeme_bicimi, 'anlik') <> 'kredi' AND p.cancelled_at IS NULL
               AND p.delivered_at IS NOT NULL AND p.delivered_at>=? AND p.delivered_at<?
             ORDER BY p.id DESC LIMIT 300`, user.id, from, to);
         for (const p of paketler) {
