@@ -18,6 +18,7 @@
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
 ## 12.12.2026 kapanışı (v408)
+- `docs/Sistem-Ozeti.md` yazıldı: roller · modüller · sayfalar/ekranlar · **para denklemleri** · veri modeli · API · kalite kapısı.
 - Canlı **`b1626fe4`** · asset **v408** · **test matrisi tamam** (kayıt 17 · sipariş 28 · hakediş 32 · rapor 25 · akis 603).
 - **Beklemede (bilinçli):** mağaza başvuruları · Meta şablon onayı · `PACKON` SMS başlığı.
 
@@ -304,6 +305,7 @@
 - [x] **Yedek yolu dışı**: `backups/` git dışı (`.gitignore`), sadece Release asset olarak uzakta.
 
 ### 12.12.2026 kapanışı (v408)
+- `docs/Sistem-Ozeti.md` yazıldı: roller · modüller · sayfalar/ekranlar · **para denklemleri** · veri modeli · API · kalite kapısı.
 - Canlı **`b1626fe4`** · asset **v408** · **test matrisi tamam** (kayıt 17 · sipariş 28 · hakediş 32 · rapor 25 · akis 603).
 - **Beklemede (bilinçli):** mağaza başvuruları · Meta şablon onayı · `PACKON` SMS başlığı.
 

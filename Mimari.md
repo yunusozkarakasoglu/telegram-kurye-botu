@@ -1,3 +1,5 @@
+> Modül listesi, ekranlar ve para denklemleri → `docs/Sistem-Ozeti.md` (tek kaynak).
+
 # Mimari
 
 > **Not (2026-11-25):** Çok kiracılı (tenant) katman bu projeden geri alındı

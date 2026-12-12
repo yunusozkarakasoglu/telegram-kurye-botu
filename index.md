@@ -361,6 +361,10 @@ python3 tests-e2e/kredi-coklu.py     # 61
 python3 tests-e2e/cron.py            # 15
 ```
 
+## Hafıza haritası
+- **Sistem özeti (roller · modüller · sayfalar/ekranlar · para denklemleri · veri modeli · API)** → `docs/Sistem-Ozeti.md`
+- Komutlar/tuzaklar → bu dosya · katman/kararlar → `Mimari.md` · künye → `Project_info.md` · test sayıları → `Test-Raporu.md`
+
 ## 12.12.2026 kapanışı
 Test matrisi tamamlandı: **kayıt 17** · **sipariş 28** · **hakediş 32** · **rapor 25** (+ akis 603, kredi 61, cron 15, vardiya 13).
 Bugün canlıya çıkanlar: kurye **Ödeme al** akışı, iptal hakedişinin restoran kovasına alınması, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**, **kredi rezervasyonu** (ilk paket istisnası yok) ve **bakiye bildirimleri** (%80 bandı + kapatılabilir “bitti” bandı), **paylaşılabilir rapor linki**.

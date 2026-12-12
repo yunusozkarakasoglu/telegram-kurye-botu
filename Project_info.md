@@ -1,5 +1,16 @@
 # Proje künyesi
 
+## Güncel künye (12.12.2026)
+- **PackOn Express** — Cloudflare Workers + D1, tek uygulama (APK/PWA), tek giriş `/giris`, rol otomatik.
+- **Telegram tamamen kaldırıldı**; `bot.py` + `kurye/` dondurulmuş legacy (davranış referansı). Geçerli kaynak `cf/`.
+- Canlı `panel.packonexpress.com` · sürüm/asset bilgisi `index.md` · roller/modüller/denklemler → `docs/Sistem-Ozeti.md`.
+- Para: kredi (ön ödemeli) cari + iki ödeme kovası (`restoran_odendi` / `kurye_odendi`) · bildirim FCM + Web Push.
+- Aşağıdaki metin **legacy dönem** künyesidir; güncel bilgi için yukarıdaki satırlar ve `docs/Sistem-Ozeti.md` geçerlidir.
+
+---
+
+# Legacy künye (Telegram botu)
+
 **Telegram Kurye Botu v2** — Restoran paket taleplerini kurye firması adına Telegram üzerinden yöneten operasyon uygulaması.
 
 - Roller: yönetici, restoran, kurye. **Hesabı yalnız yönetici açar** (ad soyad/telefon + PIN); giriş **telefon + 4 haneli PIN** (24 saat HMAC token), rol otomatik belirlenir; ilk girişte PIN değiştirme zorunlu. Hesaplar aktif/pasif/silinmiş olabilir.
