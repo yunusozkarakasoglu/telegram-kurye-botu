@@ -614,7 +614,16 @@
     if (native && ANLIK) fcmAbone();     // APK: izin varsa FCM token'ı otomatik kaydolur
     yerelYoklama();
     KY.yukle();
-    setInterval(function () { if (!document.hidden && !KY.S.seciliSeçim) KY.yukle(); }, 15000);
+    // Yoklama YALNIZ canlı ekranlarda (Havuz/Paketlerim) — geçmiş/rapor/ödeme ekranlarında
+    // gereksiz istek ve ekran sıfırlaması olmasın (kota + kullanıcı deneyimi).
+    setInterval(function () {
+      if (document.hidden) return;
+      if (KY.S.seciliSeçim) return;
+      var sek = KY.S.sekme;
+      if (sek !== 'havuz' && sek !== 'paketlerim') return;
+      if (!$('ky-ov').hidden) return;          // sheet/menü açıkken yoklama yok
+      KY.yukle();
+    }, 15000);
   }
 
   // PWA: service worker (offline kabuk + push altyapısı)

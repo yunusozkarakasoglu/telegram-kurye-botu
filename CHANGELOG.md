@@ -3,6 +3,12 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v400 — 12.12.2026 (Kurye geçmiş ekranı: gereksiz yoklama + sekme kaybı)
+- **Sürekli yenilenme durdu**: 15 sn'lik yoklama artık **yalnız Havuz/Paketlerim** ekranlarında; Geçmiş/Kazanç, Vardiya, Destek, Profil ve **Ödemeler** ekranlarında istek yok (sheet açıkken de yok).
+  · Ölçüm: Geçmiş ekranında **32 sn → 0** `/api/durum?mine=1` isteği (önce 2).
+- **Rapor/Ödemeler sekmeleri korunuyor**: filtre tıklaması artık sekme kabuğunu değil **içerik kapsayıcısını** yeniden çiziyor (`#ky-gec-ic`) → sekmeler kaybolmuyor, seçili filtre de korunuyor (“7 gün” seçili kaldı).
+- Testler: akis **599/599**. Canlı: `03bc7ab1-5626-471f-8a7e-426275e47d8f` · asset **v400** (32 dosya).
+
 ## v399 — 12.12.2026 (Kurye · Ödeme al akışı + iptal hakedişi düzeltmesi)
 - **Geçmiş ve kazanç** artık **iki sekmeli**: `📊 Rapor` · `💸 Ödemeler`.
 - **Ödemeler** sekmesi (yeni `kurye-odeme.js`):

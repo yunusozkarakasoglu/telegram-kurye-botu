@@ -351,10 +351,11 @@
               '<div class="meta" style="font-size:12px;color:#9aa0a6">' + esc(x.aciklama || '') + '</div></div>';
           }).join('') : '<div class="empty">Kayıt yok</div>');
 
-        Array.prototype.forEach.call(KY.$('ky-govde').querySelectorAll('[data-f]'), function (b) {
+        var kap = hedef || KY.$('ky-govde');
+        Array.prototype.forEach.call(kap.querySelectorAll('[data-f]'), function (b) {
           b.onclick = function () {
             GEC[b.getAttribute('data-f')] = b.getAttribute('data-v');
-            gecmisCiz();
+            gecmisCiz(null, kap);          // aynı kapsayıcıya çiz → Rapor/Ödemeler sekmeleri korunur
           };
         });
       }).catch(function (e) {

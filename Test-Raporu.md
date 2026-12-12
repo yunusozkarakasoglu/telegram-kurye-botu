@@ -1802,3 +1802,11 @@ Sorularınız için: Menü → Destek
 | Sonrası | Saha Restoran listeden düştü, Pilot 380 kaldı ✔ |
 | İptal hakedişi | anlık: restoran borcu / kurye alacağı (dahil edildi) ✔ |
 | akis | **599/599** · canlı asset **v399** |
+
+## 12.12.2026 — v400 (kurye geçmiş ekranı)
+| Kontrol | Sonuç |
+| --- | --- |
+| Yoklama (Geçmiş) | 32 sn'de **0** istek (önce 2) ✔ |
+| Sekmeler | filtre tıklamasından sonra **Rapor/Ödemeler korunuyor** ✔ |
+| Filtre durumu | seçim korunuyor (“7 gün”) ✔ |
+| akis | **599/599** · canlı asset **v400** |
