@@ -3,7 +3,7 @@
 ## Güncel durum (07.12.2026 kapanışı)
 | Kalem | Değer |
 | --- | --- |
-| Canlı sürüm | **`b1626fe4-8e2c-41d2-82d2-d0558042164b`** · asset **v401** (32 dosya mühürlü) |
+| Canlı sürüm | **`b1626fe4-8e2c-41d2-82d2-d0558042164b`** · asset **v408** (32 dosya mühürlü) |
 | Giriş | **Tek ekran `/giris`** → telefon + **şifre (4 hane)** → role göre `/kurye` · `/restoran` · `/admin` (kod sorulmaz) |
 | Şifre hatırlatma | `/giris` → **Şifremi unuttum** → **WhatsApp birincil → SMS yedek** (`/api/sifirla/baslat`, 45 sn limit) |
 | Çıkışlar | kurye / restoran / yönetici → hepsi **`/giris`** (panele özel giriş kartı yok) |
@@ -11,7 +11,7 @@
 | **SMS (Netgsm)** | OTP paketi 1.000 · `SMS_API_KEY` + `SMS_BASLIK=YOZKRAKSOGL` · `cf/src/sms.ts` (`POST /sms/v3/send/otp`) · **yedek kanal** |
 | Şablon | `packon_giris_sifresi` (AUTHENTICATION · tr · ID `1278284067855400`) → **PENDING**; onaylanınca `./tools/wa-sablon-kur.sh` |
 | Mobil | APK **3.2.1 (kod 8)** `/indir` · Play AAB hazır (`kurye-3.2.1.aab`) — mağaza başvurusu test sonrası |
-| Test | e2e **603/603** · hakediş **32/32** · sipariş **28/28** · rapor **25/25** · kayıt **17/17** · kredi **61/61** · kredi matrisi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
+| Test | e2e **603/603** · hakediş **32/32** · sipariş **28/28** · rapor **25/25** · kayıt **17/17** · kredi **61/61** · cron 15/15 · vardiya 13/13 · tutarlılık **TEMİZ** |
 
 **09.12 kapanışı (v351):** Netgsm OTP SMS canlı → **WhatsApp birincil, SMS yedek**; yedek geçiş **gerçek telefonla** kanıtlandı (WA kapatıldı → `code=100` → SMS `jobId` → telefonuna geldi → WA geri açıldı). `PACKON` başlık başvurusu onaylanınca **SMS birincil** olacak.
 
@@ -360,3 +360,8 @@ python3 tests-e2e/rapor.py           # 25  (kart=tablo=CSV · filtre · link)
 python3 tests-e2e/kredi-coklu.py     # 61
 python3 tests-e2e/cron.py            # 15
 ```
+
+## 12.12.2026 kapanışı
+Test matrisi tamamlandı: **kayıt 17** · **sipariş 28** · **hakediş 32** · **rapor 25** (+ akis 603, kredi 61, cron 15, vardiya 13).
+Bugün canlıya çıkanlar: kurye **Ödeme al** akışı, iptal hakedişinin restoran kovasına alınması, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**, **kredi rezervasyonu** (ilk paket istisnası yok) ve **bakiye bildirimleri** (%80 bandı + kapatılabilir “bitti” bandı), **paylaşılabilir rapor linki**.
+Beklemede (kullanıcı kararı): **mağaza başvuruları**, Meta şablon onayı, `PACKON` SMS başlığı.

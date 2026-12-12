@@ -17,7 +17,11 @@
 - [ ] e2e + `tsc` + cron + tutarlılık → commit + push
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
-## 12.12.2026 kapanışı
+## 12.12.2026 kapanışı (v408)
+- Canlı **`b1626fe4`** · asset **v408** · **test matrisi tamam** (kayıt 17 · sipariş 28 · hakediş 32 · rapor 25 · akis 603).
+- **Beklemede (bilinçli):** mağaza başvuruları · Meta şablon onayı · `PACKON` SMS başlığı.
+
+## 12.12.2026 kapanışı (v401)
 - Canlı **`949cf339`** · asset **v401** (32 dosya) · e2e **601/601**.
 - Bugün: kurye **Ödeme al** akışı (Rapor|Ödemeler), iptal hakedişi alacağa dahil, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**.
 
@@ -299,7 +303,11 @@
 - [x] **Hata bildirimi**: yedek işi başarısız olursa Telegram'a uyarı.
 - [x] **Yedek yolu dışı**: `backups/` git dışı (`.gitignore`), sadece Release asset olarak uzakta.
 
-### 12.12.2026 kapanışı
+### 12.12.2026 kapanışı (v408)
+- Canlı **`b1626fe4`** · asset **v408** · **test matrisi tamam** (kayıt 17 · sipariş 28 · hakediş 32 · rapor 25 · akis 603).
+- **Beklemede (bilinçli):** mağaza başvuruları · Meta şablon onayı · `PACKON` SMS başlığı.
+
+## 12.12.2026 kapanışı (v401)
 - Canlı **`949cf339`** · asset **v401** (32 dosya) · e2e **601/601**.
 - Bugün: kurye **Ödeme al** akışı (Rapor|Ödemeler), iptal hakedişi alacağa dahil, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**.
 

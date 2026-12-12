@@ -135,6 +135,11 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
   - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
+## 12.12.2026 — Para/saha düzeltmeleri + TEST MATRİSİ (TAMAMLANDI · v393–v408)
+- Para & saha: kurye Ödeme al · iptal hakedişi kovası · geçmiş ekranı · aktarım iptali/kilidi/arama · kredi rezervasyonu · bakiye bildirimleri · paylaşılabilir rapor linki.
+- **Otomatik test matrisi tamamlandı:** `kayit.py` 17 · `siparis.py` 28 · `hakedis.py` 32 · `rapor.py` 25 (+ `akis.py` 603, `kredi-coklu.py` 61, `cron.py` 15, `vardiya-yaris.py` 13).
+- **Beklemede (kullanıcı kararı):** mağaza başvuruları (Play AAB hazır) · Meta `packon_giris_sifresi` onayı · `PACKON` SMS başlığı.
+
 ## 12.12.2026 — Para & saha düzeltmeleri (TAMAMLANDI · v393–v401)
 - Kurye **Ödeme al**: Geçmiş → `📊 Rapor | 💸 Ödemeler`; restoran seç → paket seç (tek/çoklu) → “Ödeme aldım”; kredi restoranlar yalnız görüntü (yönetici öder).
 - **İptal hakedişi** (≥10 dk, anlık) restoran borcu / kurye alacağı olarak alacağa dahil edildi.
