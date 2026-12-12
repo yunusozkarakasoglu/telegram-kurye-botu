@@ -3,6 +3,15 @@
 Sürüm numarası = `cf/public/index.html` içindeki `app.js?v=N`.
 Her yayından sonra tek satır eklenir (bkz. `docs/Yayin-Proseduru.md`).
 
+## v406 — 12.12.2026 (Kredi bakiye bildirimleri)
+- **Bakiye yetersiz bildirimi**: paket gönderirken `409 bakiye_yetersiz` gelirse kullanıcı **“Tamam”a basmadan kapanmayan** modal açılır (“Bakiye yetersiz — kredi yükleyin”, bakiye/rezerv/limit bilgisiyle).
+- **%80 tüketim bandı**: restoran panelinde başlık altında bant:
+  · `⚠️ Bakiyenizin %85’i tükendi · Kalan X (rezerv Y). Kredi yüklemeniz önerilir.` (× ile kapatılabilir)
+  · `⛔ Bakiye yetersiz — yeni paket gönderilemez · bakiyenizin %100’i tükendi · Bakiye/rezerv/limit` (kapatılamaz, kırmızı)
+- **API**: `/api/restoran/cari` → `kredi_ozet {yuklenen, harcanan, oran, uyari, seviye('yok|uyari|bitti'), rezerv, kullanilabilir}`.
+  `seviye` = `bitti` → `siparisIzinli` reddediyorsa; `uyari` → harcanan ≥ %80.
+- Testler: sipariş **28/28** (+S7.3 bitti, S7.4 %80 bayrağı) · akis **602/602**. Canlı: `555e5b4c-2ef8-46b7-a887-63e34160bbc7` · asset **v406**.
+
 ## v401d — 12.12.2026 (Kredi rezervasyonu: her gönderimde bakiye kontrolü)
 - **Kural (kullanıcı kararı):** sistem ödemeli (kredi) restoranda **her** paket gönderiminde kredi kontrolü — “ilk paket geçsin” istisnası **yok**.
 - **Uygulama — rezervasyon (hold):**

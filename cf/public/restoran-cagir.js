@@ -168,8 +168,23 @@
       izle();
     }).catch(function (e) {
       RP.$('rs-havuz').disabled = false;
+      if (e && (e.code === 'bakiye_yetersiz' || String(e.message || '').indexOf('Bakiye yetersiz') >= 0)) {
+        bakiyeUyari(e.message);
+        return;
+      }
       RP.toast(e.message || 'Gönderilemedi', 'hata');
     });
+  }
+
+  /** Bakiye yetersiz: kullanıcı "Tamam" demeden kapanmayan bildirim. */
+  function bakiyeUyari(mesaj) {
+    RP.modal('<h2>⛔ Bakiye yetersiz</h2>' +
+      '<p class="note" style="margin:0 0 10px">' + RP.esc(mesaj || 'Kredi yüklemeniz gerekiyor.') + '</p>' +
+      '<p class="note" style="margin:0 0 14px">Kredi yüklemek için yöneticinize başvurun. ' +
+      'Bakiye yüklendikten sonra paketi tekrar gönderebilirsiniz.</p>' +
+      '<div class="acts"><button class="p-btn pri" id="rs-bak-ok">Tamam</button></div>');
+    var b = RP.$('rs-bak-ok');
+    if (b) b.onclick = RP.modalKapat;
   }
 
   function kuryeyeAt() {
@@ -187,6 +202,10 @@
       izle();
     }).catch(function (e) {
       RP.$('rs-kurye').disabled = false;
+      if (e && (e.code === 'bakiye_yetersiz' || String(e.message || '').indexOf('Bakiye yetersiz') >= 0)) {
+        bakiyeUyari(e.message);
+        return;
+      }
       RP.toast(e.message || 'QR oluşturulamadı', 'hata');
     });
   }

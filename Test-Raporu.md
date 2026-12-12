@@ -1847,3 +1847,12 @@ Sorularınız için: Menü → Destek
 | Bakiye 300 → kaç paket | 2 paket geçti, 3. blok (300 − 240 rezerv < 120) ✔ |
 | kredi matrisi (R2 yeni kural) | 61/61 ✔ |
 | sipariş matrisi | 26/26 ✔ · hakediş 32/32 · kayıt 17/17 · akis 601/601 |
+
+## 12.12.2026 — v406 (kredi bakiye bildirimleri)
+| Kontrol | Sonuç |
+| --- | --- |
+| 409 bakiye_yetersiz → kapanmayan modal | ✔ (Tamam) |
+| %80 tüketim bandı (uyarı) | ✔ `Bakiyenizin %85’i tükendi` (× ile kapanır) |
+| Bakiye bitti bandı | ✔ `⛔ yeni paket gönderilemez` (kırmızı, kapatılamaz) |
+| `kredi_ozet` alanları | yuklenen/harcanan/oran/uyari/seviye/rezerv ✔ |
+| sipariş · akis | **28/28** · **602/602** |

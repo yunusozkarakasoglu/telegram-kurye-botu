@@ -1046,6 +1046,17 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
          FROM packages p JOIN batches bt ON bt.id=p.batch
          WHERE bt.owner=? AND p.delivered_at IS NOT NULL AND p.cancelled_at IS NULL
            AND (p.payment_received IS NULL OR p.payment_received=0)`, user.id);
+      // Kredi tüketim uyarısı: yüklenen kredinin %80'i harcandıysa / rezerv yetmiyorsa
+      const toplam = await bot.db.first<{ yuklenen: number; harcanan: number }>(
+        `SELECT coalesce(sum(CASE WHEN tur='kredi' THEN tutar ELSE 0 END),0) AS yuklenen,
+                coalesce(sum(CASE WHEN tur='ucret' THEN -tutar ELSE 0 END),0) AS harcanan
+           FROM cari_hareket WHERE taraf='restoran' AND hesap=?`, user.id);
+      const yuklenen = Math.max(0, Number(toplam?.yuklenen ?? 0));
+      const harcanan = Math.max(0, Number(toplam?.harcanan ?? 0));
+      const izin = await siparisIzinli(bot, user.id, 1);
+      const oran = yuklenen > 0 ? Math.min(1, harcanan / yuklenen) : 0;
+      const seviye = String(user.odeme_bicimi || "anlik") !== "kredi" ? "yok"
+        : (!izin.ok ? "bitti" : (oran >= 0.8 ? "uyari" : "yok"));
       return json({
         ok: true,
         mod: String(user.odeme_bicimi || "anlik"),
@@ -1053,6 +1064,12 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         bakiye,
         borc_anlik: Number(b?.borc ?? 0),
         borc_adet: Number(b?.adet ?? 0),
+        kredi_ozet: {
+          yuklenen, harcanan, oran: Math.round(oran * 100) / 100,
+          uyari: oran >= 0.8,           // %80 tüketim uyarısı (seviye 'bitti' olsa da bilgi)
+          seviye,
+          rezerv: izin.rezerv, kullanilabilir: izin.kullanilabilir,
+        },
         hareketler,
       });
     }

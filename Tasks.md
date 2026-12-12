@@ -23,6 +23,7 @@
 
 ## Açık
 - [x] **`tests-e2e/hakedis.py` 32/32 · `siparis.py` 25/25 · `kayit.py` 17/17**
+- [x] **v406** Kredi bakiye bildirimleri: 409’da kapanmayan modal + %80 tüketim bandı (`kredi_ozet`)
 - [x] **Kredi rezervasyonu (v401d)**: her gönderimde bakiye kontrolü; açık paket başına taban ücret rezervi; limit 0’da ilk paket de blok
 - [x] hakedis özeti (A–G: defter · idempotency · iptal · FIFO · kısmi tahsilat · kart=döküm · aktarım kilidi) + NULL `odeme_bicimi` hatası düzeltildi
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
@@ -303,6 +304,7 @@
 
 ## Açık
 - [x] **`tests-e2e/hakedis.py` 32/32 · `siparis.py` 25/25 · `kayit.py` 17/17**
+- [x] **v406** Kredi bakiye bildirimleri: 409’da kapanmayan modal + %80 tüketim bandı (`kredi_ozet`)
 - [x] **Kredi rezervasyonu (v401d)**: her gönderimde bakiye kontrolü; açık paket başına taban ücret rezervi; limit 0’da ilk paket de blok
 - [x] hakedis özeti (A–G: defter · idempotency · iptal · FIFO · kısmi tahsilat · kart=döküm · aktarım kilidi) + NULL `odeme_bicimi` hatası düzeltildi
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı

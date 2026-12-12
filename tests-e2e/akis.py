@@ -2500,6 +2500,11 @@ def senaryo_on_yuz(api: Api) -> None:
          "aktar-iptal" in kpk and "iptal_et" in kpk and "ak-ara" in kpk and "5 dk" in kpk)
     T.ok("kurye: ödeme al akışı (restoran → paket → ödeme aldım)",
          "kurye/tahsilat" in kodjs and "kurye/odeme-al" in kodjs and "kyd-ode" in kodjs)
+    rsjs2 = (Path(CF_DIR) / "public" / "restoran.js").read_text()
+    rcjs2 = (Path(CF_DIR) / "public" / "restoran-cagir.js").read_text()
+    T.ok("restoran: kredi bandı + bakiye yetersiz bildirimi",
+         "krediBandiCiz" in rsjs2 and "rs-uyari" in rsjs2 and "bakiyeUyari" in rcjs2
+         and "rs-bant bitti" in rsjs2)
     T.ok("analiz: seçili filtre etiketleri + arama kutusu",
          "rap-secili" in adm_js and "data-rap-sil" in adm_js and "rap-q" in adm_js)
     T.ok("analiz: filtreler sağ panelde + ödeme tipi filtresi",

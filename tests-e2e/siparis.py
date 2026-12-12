@@ -232,10 +232,12 @@ def main() -> int:
             s7 == 409 and d7.get("code") == "bakiye_yetersiz", f"{s7} {d7.get('code', '')}")
     api.cagir("POST", "/api/yonetim/kredi", {"restoran": h["SP Bos"]["id"], "tutar": 300}, adm)
     gecen = 0
+    gecen_ids = []
     for _ in range(5):
         sid, _d = talep("SP Bos", 1)
         if sid:
             gecen += 1
+            gecen_ids += sid
         else:
             break
     s8, d8 = api.cagir("POST", "/api/restoran/talep",
@@ -243,6 +245,20 @@ def main() -> int:
                        ot["SP Bos"][0], ot["SP Bos"][1])
     kontrol("S7.2 rezerv dolunca yeni paket bloklandı", s8 == 409 and gecen >= 1,
             f"gecen={gecen} son={s8} {d8.get('code', '')}")
+    _, c7 = api.cagir("GET", "/api/restoran/cari", tok=ot["SP Bos"][0], pin=ot["SP Bos"][1])
+    oz7 = c7.get("kredi_ozet") or {}
+    kontrol("S7.3 cari: 'bitti' uyarı seviyesi", oz7.get("seviye") == "bitti",
+            f"seviye={oz7.get('seviye')} oran={oz7.get('oran')}")
+    # paketleri teslim et → kredinin %80'i harcansın
+    kt3, kp3, _ = ot["K3"]
+    for pid7 in gecen_ids:
+        kabul("K3", [pid7])
+        api.cagir("POST", f"/api/paket/{pid7}/km", {"km": "3.0"}, kt3, kp3)
+        api.cagir("POST", f"/api/paket/{pid7}/teslim", {"paid": False}, kt3, kp3)
+    _, c8 = api.cagir("GET", "/api/restoran/cari", tok=ot["SP Bos"][0], pin=ot["SP Bos"][1])
+    oz8 = c8.get("kredi_ozet") or {}
+    kontrol("S7.4 %80 tüketim bayrağı", oz8.get("uyari") is True and (oz8.get("oran") or 0) >= 0.8,
+            f"uyari={oz8.get('uyari')} oran={oz8.get('oran')} seviye={oz8.get('seviye')}")
 
     # ---------------- S8 ----------------
     print("\n== S8) Restoran izolasyonu ==")
