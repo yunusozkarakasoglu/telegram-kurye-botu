@@ -17,7 +17,12 @@
 - [ ] e2e + `tsc` + cron + tutarlılık → commit + push
 - [ ] (sonra) mağaza başvuruları kararı — Play 25 USD · iOS 99 USD/yıl
 
+## 12.12.2026 kapanışı
+- Canlı **`949cf339`** · asset **v401** (32 dosya) · e2e **601/601**.
+- Bugün: kurye **Ödeme al** akışı (Rapor|Ödemeler), iptal hakedişi alacağa dahil, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**.
+
 ## Açık
+- [ ] **`tests-e2e/hakedis.py`** — 17 maddelik para matrisi (defter kaydı · idempotency · iptal · FIFO · kısmi tahsilat · kart=tablo=CSV) · aktarım kilidi testi de buraya
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
 - [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı
@@ -290,7 +295,12 @@
 - [x] **Hata bildirimi**: yedek işi başarısız olursa Telegram'a uyarı.
 - [x] **Yedek yolu dışı**: `backups/` git dışı (`.gitignore`), sadece Release asset olarak uzakta.
 
-### Açık
+### 12.12.2026 kapanışı
+- Canlı **`949cf339`** · asset **v401** (32 dosya) · e2e **601/601**.
+- Bugün: kurye **Ödeme al** akışı (Rapor|Ödemeler), iptal hakedişi alacağa dahil, kurye geçmiş ekranı yoklama/sekme düzeltmesi, **aktarım iptali + havuza atma kilidi + kurye araması**.
+
+## Açık
+- [ ] **`tests-e2e/hakedis.py`** — 17 maddelik para matrisi (defter kaydı · idempotency · iptal · FIFO · kısmi tahsilat · kart=tablo=CSV) · aktarım kilidi testi de buraya
 - [x] **Hash tabanlı sayfa URL'leri** (v391): `#/raporlar/analiz?durum=teslim&tip=kredi` · geri/ileri · yenilemede aynı ekran · link paylaşımı
 - [x] **v392** Kurye/restoran panellerinde hash adresi + **geri tuşu katman kapatır** (menü/sheet)
 - [x] **APK 3.2.2 (kod 9)**: `native-geri.js` + `@capacitor/app` · CI derleme · `/indir/kurye.apk` yayınlandı

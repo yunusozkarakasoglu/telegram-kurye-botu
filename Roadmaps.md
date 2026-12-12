@@ -135,6 +135,13 @@ Sıradaki görev: **10 restoran + 20 kurye eşzamanlı saha testi** — plan `do
   - İlk deneme `packon_sifre_hatirlatma` (UTILITY) **reddedildi** → kimlik bilgisi gönderimi Meta’da **AUTHENTICATION** sayılıyor.
 - **Sonraki**: gerçek numara (işletme doğrulaması + kart) → tüm kullanıcılar; ardından **SMS kanalı**.
 
+## 12.12.2026 — Para & saha düzeltmeleri (TAMAMLANDI · v393–v401)
+- Kurye **Ödeme al**: Geçmiş → `📊 Rapor | 💸 Ödemeler`; restoran seç → paket seç (tek/çoklu) → “Ödeme aldım”; kredi restoranlar yalnız görüntü (yönetici öder).
+- **İptal hakedişi** (≥10 dk, anlık) restoran borcu / kurye alacağı olarak alacağa dahil edildi.
+- Kurye geçmiş ekranı: gereksiz 15 sn yoklama kaldırıldı (kota), filtre sekmeleri silmiyor.
+- Aktarım: **iptal**, **bekleyen aktarımda havuza atma kilidi**, **5 dk** süre metni, kurye listesinde **arama + 📞**.
+- Sıradaki: `tests-e2e/hakedis.py` para matrisi; sonra mağaza/Meta-SMS işleri.
+
 ## 10.12.2026 — Gün kapanışı (canlı `3446929c` · asset v392 · e2e 599/599)
 Bugün çıkanlar: **Raporlar yenilendi** (Dashboard 3 sütun + Analiz sağ panel filtre · seçili etiketler · arama · 11 kolon · satır→sipariş kartı), **ödeme gerçeği ikiye ayrıldı** (restoran tahsilatı ↔ kurye hakedişi FIFO + önizleme), **sayfa adresleri** (admin `#/raporlar/analiz?...`, kurye `#/havuz`, restoran `#/siparis`) ve **geri tuşu katman kapatıyor** (menü/sheet).
 APK **3.2.2 (kod 9)** yayınlandı (geri tuşu). Sıradaki işler: (Capacitor backButton) · Meta şablon onayı · `PACKON` SMS başlığı · mağaza başvuruları.
